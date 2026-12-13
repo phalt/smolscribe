@@ -120,6 +120,16 @@ Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the referen
 - **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
 - The mascot code stays in `spikes/` until P15. The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
 
+## D18. The TUI downloads models on screen, never silently (Decided by Paul, 2026-12-13)
+
+Amends §9.4, §11.1, §13. The spike showed the ASR models are large. Whisper large-v3-turbo is 1.6 GB, and Parakeet adds more. They download from Hugging Face on first use, with no warning, in the middle of a run. smolscribe must not do that.
+
+- The Doctor screen and first-run setup list each model the config needs, with its size and whether it is cached in `~/.cache/huggingface/hub`.
+- A model setup screen lets the user pick the model, for example by size or RAM, and starts the download with a progress bar. The download runs as a Textual worker, so it can be cancelled.
+- The chosen model is saved to `config.toml`.
+- Processing never starts a download. If the model is missing, processing stops and opens the model setup screen.
+- `smolscribe doctor` on the command line reports missing models and the command that fetches them.
+
 ## P1 spike log
 
 Run 1, 2026-12-13, headphones (AirPods Pro), macOS 27.2.1, arm64:

@@ -15,7 +15,7 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P4 | Merge, dictionary, render, file writer | P3 | P1, P2 |
 | P5 | `smolscribe record` with mic and tap adapters | P1, P3 | P4 |
 | P6 | `smolscribe process` with the chosen transcriber | P2, P4, P5 | none |
-| P7 | TUI: doctor, consent, recording | P5 | P6 |
+| P7 | TUI: doctor, model setup (D18), consent, recording | P5 | P6 |
 | P8 | TUI: wizard and write | P6, P7 | none |
 | P9 | TUI: review | P8 | P10 |
 | P10 | Summary through Ollama | P6 | P9 |

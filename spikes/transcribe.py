@@ -78,7 +78,8 @@ def parakeet_runner(biased: bool) -> Callable[[np.ndarray], list[Segment]]:
         config = DecodingConfig(decoding=Greedy())
 
     def run(audio: np.ndarray) -> list[Segment]:
-        mel = get_logmel(mx.array(audio, dtype=mx.bfloat16), model.preprocessor_config)
+        # float32 like parakeet's own load_audio. get_logmel views the complex STFT in the input dtype.
+        mel = get_logmel(mx.array(audio, dtype=mx.float32), model.preprocessor_config)
         result = model.generate(mel, decoding_config=config)[0]
         return [(s.start, s.end, s.text.strip()) for s in result.sentences]
 
@@ -106,6 +107,10 @@ def main() -> None:
     parser.add_argument("recording", type=Path, help="Folder with mic.wav and system.wav from spikes/capture.py.")
     parser.add_argument("--times-read", type=int, default=2, help="How many times you read the Kraken line.")
     args = parser.parse_args()
+    missing = [name for name in ("mic.wav", "system.wav") if not (args.recording / name).is_file()]
+    if missing:
+        hint = "Record first: uv run spikes/capture.py --seconds 300"
+        parser.error(f"{args.recording} has no {' or '.join(missing)}. {hint}")
     out = args.recording / "asr"
     out.mkdir(exist_ok=True)
 
