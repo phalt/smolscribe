@@ -51,10 +51,11 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P3. Domain types and session store
 
-- [ ] Files: `src/smolscribe/model.py`, `src/smolscribe/store/session.py`, tests.
-- [ ] Change: frozen dataclasses for `Event` (note, bookmark, speaker mark), `Utterance`, `Meta`. One parser per file format at the boundary (`events.jsonl`, `transcript.jsonl`, `meta.toml`). Append-and-flush event log.
-- [ ] Unit: round-trip each format. A truncated last line in `events.jsonl` (crash mid-write) is skipped, and all earlier lines load.
-- [ ] Unit: a session folder without `ended_at` is reported as unfinished (D6).
+- [x] Files: `src/smolscribe/model.py`, `src/smolscribe/store/{fields,events,transcript,meta,session}.py`, `tests/store/`, `docs/session-files.md`. One module per file format keeps each under 170 lines.
+- [x] Change: frozen dataclasses for `Event` (`Note`, `Bookmark`, `SpeakerMark`, `Pause`), `Utterance` and `Meta`. One parser per file format at the boundary (`events.jsonl`, `transcript.jsonl`, `meta.toml`). A wrong type, a missing key or an unknown key raises `FormatError` with the file and line. Append-and-flush event log (flush and fsync per event). `meta.toml` and `transcript.jsonl` are written atomically (temp file, then rename). Runtime dependency `tomlkit` (handoff §3) writes `meta.toml`.
+- [x] Unit: round-trip each format (`tests/store/test_events.py`, `test_transcript.py`, `test_meta.py`). An `events.jsonl` cut at every byte offset loads every complete event before the cut, including a cut inside a multibyte character. A broken line before the last fails with its line number.
+- [x] Unit: a session folder without `ended_at` is reported as unfinished (D6), and the folder is named `YYYY-MM-DD_HHMMSS` (D15) (`tests/store/test_session.py`).
+- [x] `make check` passes: 2 import contracts kept (the new layers contract `cli > store > model` fails on a probe `import smolscribe.store.session` in `model.py`), 59 tests.
 
 ## P4. Merge, dictionary, render, write
 

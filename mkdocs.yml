@@ -23,6 +23,7 @@ theme:
         name: Switch to dark mode
 nav:
   - Home: index.md
+  - Session files: session-files.md
   - Change log: CHANGELOG.md
 
 markdown_extensions:
