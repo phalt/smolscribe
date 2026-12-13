@@ -18,7 +18,7 @@ smolscribe checks each file when it reads it. If a field is missing, unknown, or
 
 ## Disk space
 
-The audio files use the most space. Each WAV file stores 16-bit audio at the rate of its source (decisions D10). One hour of mono audio at 48 kHz is approximately 330 MiB. One hour at 24 kHz, the AirPods microphone rate, is approximately 165 MiB. A one-hour session with both channels at 48 kHz uses approximately 660 MiB. The text files are small.
+The audio files use the most space. Each WAV file stores 16-bit audio at the rate of its source. One hour of mono audio at 48 kHz is about 330 MiB. One hour at 24 kHz, the AirPods microphone rate, is about 165 MiB. A one-hour session with both channels at 48 kHz uses about 660 MiB. The text files of a one-hour session use less than 1 MiB.
 
 ## `meta.toml`
 
@@ -58,7 +58,7 @@ delete_after = 2026-12-20
 
 Each date and time includes your local UTC offset, for example `+01:00` in UK summer time.
 
-A session with no `ended_at` is unfinished. This means that the recorder did not stop correctly, for example because the app crashed. The audio and the events are valid up to the last write.
+A session with no `ended_at` is unfinished. smolscribe did not stop the recording correctly, for example because it crashed. The audio and the events are valid up to the last write.
 
 ## `events.jsonl`
 
@@ -74,7 +74,7 @@ One JSON object per line. `t` is seconds from the start of the session.
 
 `channel` is `mic` or `system`. A pause stops the audio, but the session clock continues, so `t` agrees with the wall clock.
 
-smolscribe writes each event as one line and flushes it to disk immediately. If the app stops during a write, the last line can be incomplete. When smolscribe reads the log, it ignores an incomplete last line and loads all the lines before it. A broken line in a different position is an error.
+smolscribe writes each event as one line and flushes it to disk before it continues. If smolscribe stops during a write, the last line can be incomplete. When smolscribe reads the log, it ignores an incomplete last line and loads all the lines before it. A broken line in a different position is an error.
 
 ## `transcript.jsonl`
 
@@ -84,4 +84,4 @@ One utterance per line. The process stage writes this file, and each run replace
 {"id": "u0001", "start": 14.2, "end": 17.8, "channel": "system", "speaker": null, "text": "So for Kraken we need to…", "raw": "So for crack end we need to…", "edited": false}
 ```
 
-`raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text manually.
+`raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand.
