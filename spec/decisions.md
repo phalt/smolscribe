@@ -21,7 +21,7 @@ Status key: **Decided** (made here, reversible, Paul can overrule), **Open** (ne
 
 Sources: [catap](https://pypi.org/project/catap/), [audiotee](https://github.com/makeusabrew/audiotee), [Core Audio taps](https://www.recall.ai/blog/core-audio-taps), [parakeet-mlx](https://pypi.org/project/parakeet-mlx/), [mlx-whisper turbo model](https://huggingface.co/mlx-community/whisper-large-v3-turbo), [Sequoia monthly prompt](https://tidbits.com/2024/08/19/apple-reduces-excessive-sequoia-permission-requests-shifts-to-monthly).
 
-## D1. System audio uses Core Audio taps, not a Swift helper (Spike)
+## D1. System audio uses Core Audio taps, not a Swift helper (Proven by P1, 2026-12-13)
 
 Amends §3, §4.1, §5, §6.2, §16, §18.3.
 
@@ -127,6 +127,22 @@ Run 1, 2026-12-13, headphones (AirPods Pro), macOS 27.2.1, arm64:
 - Mic works. The AirPods mic gives 24 kHz mono, so D10 (keep the native rate) holds.
 - The system tap opened at 48 kHz mono float32, but every buffer was zero (`captured_only_silence = true`). This matches a missing System Audio Recording permission. Paul is granting it to the terminal app and re-running.
 - First buffers arrived 329 ms (mic) and 376 ms (system) after session start. Callback arrival is not capture time, so the speakers run measures real alignment.
+
+Run 2, headphones, after granting System Audio Recording to the terminal:
+
+- System audio: -17.8 dBFS RMS, 21% silent (gaps in the video). Mic: -28.2 dBFS, 2% silent. Both channels hold sound, so D1 holds. The Swift helper, ScreenCaptureKit, and BlackHole fallbacks are not needed.
+- The alignment numbers from this run are noise. With headphones, the mic does not hear the system audio. The spike now skips alignment on a headphones run.
+
+Run 3, speakers, built-in MacBook Pro mic at 48 kHz:
+
+- The mic trails the system channel by 76.8 ms at the start and 76.6 ms at the end, so drift is -0.2 ms over 20 s. That is about 1.6 samples at the 8 kHz analysis rate, which is measurement noise.
+- The 77 ms is output latency plus input latency plus the speaker-to-mic air path. The tap reads audio before the speakers play it.
+
+Conclusions:
+
+- Store per-source offsets in `meta.toml` as the handoff says. No drift correction in v1. Notes are placed at second-level precision, so a 77 ms offset does not change where any note lands.
+- Re-check drift on the first real 60-minute recording. Add a correction only if drift goes over 100 ms per hour.
+- The first time a terminal records, it needs the System Audio Recording permission. Without it, the tap gives silence, not an error, so `doctor` must check for this (§13).
 
 ## Open questions for Paul
 
