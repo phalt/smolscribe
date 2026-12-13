@@ -30,7 +30,9 @@ type: {{ profile | yaml }}
 duration: "{{ duration }}"
 {% endif %}
 participants: [{{ participants | map("yaml") | join(", ") }}]
+{% if consent %}
 consent: "confirmed {{ consent }}"
+{% endif %}
 source: smolscribe
 ---
 {% if summary %}

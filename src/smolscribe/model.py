@@ -102,7 +102,7 @@ class Retention:
 @dataclass(frozen=True)
 class Meta:
     session: SessionInfo
-    consent: Consent
+    consent: Consent | None = None
     capture: Capture | None = None
     asr: Asr | None = None
     retention: Retention | None = None

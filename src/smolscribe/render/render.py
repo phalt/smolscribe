@@ -54,7 +54,7 @@ def render_note(
         "profile": session.profile,
         "duration": None if session.duration_s is None else _duration(session.duration_s),
         "participants": _participants(timeline),
-        "consent": meta.consent.confirmed_at.strftime("%Y-%m-%dT%H:%M"),
+        "consent": None if meta.consent is None else meta.consent.confirmed_at.strftime("%Y-%m-%dT%H:%M"),
         "summary": summary.strip() if summary and summary.strip() else None,
         "key_points": [b for b in before + body if b.block_id is not None],
         "before": before,

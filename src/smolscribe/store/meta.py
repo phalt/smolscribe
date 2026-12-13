@@ -9,7 +9,7 @@ from smolscribe.store.fields import Fields, FormatError
 
 
 def meta_to_toml(meta: Meta) -> str:
-    s, c = meta.session, meta.consent
+    s = meta.session
     tables: dict[str, dict[str, Any]] = {
         "session": {
             "id": s.id,
@@ -20,12 +20,13 @@ def meta_to_toml(meta: Meta) -> str:
             "ended_at": s.ended_at,
             "duration_s": s.duration_s,
         },
-        "consent": {
-            "confirmed_at": c.confirmed_at,
-            "participants_consent": c.participants_consent,
-            "self_confirmed": c.self_confirmed,
-        },
     }
+    if meta.consent is not None:
+        tables["consent"] = {
+            "confirmed_at": meta.consent.confirmed_at,
+            "participants_consent": meta.consent.participants_consent,
+            "self_confirmed": meta.consent.self_confirmed,
+        }
     if meta.capture is not None:
         tables["capture"] = {
             "mic_device": meta.capture.mic_device,
@@ -58,7 +59,7 @@ def parse_meta(content: str, source: str) -> Meta:
     root = Fields(data, source)
     meta = Meta(
         session=_session(root.table("session")),
-        consent=_consent(root.table("consent")),
+        consent=_optional(root.opt_table("consent"), _consent),
         capture=_optional(root.opt_table("capture"), _capture),
         asr=_optional(root.opt_table("asr"), _asr),
         retention=_optional(root.opt_table("retention"), _retention),
