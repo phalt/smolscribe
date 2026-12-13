@@ -31,13 +31,31 @@ This deletes the Swift package, the release binary, the SHA-256 download step, t
 
 The spike is [`spikes/capture.py`](../spikes/capture.py). Paul runs it. It is done when `report.json` shows sound on both channels (`silent_fraction` well under 1.0 while audio plays) and gives both first-sample offsets.
 
-## D2. Pick the ASR backend by measurement (Spike)
+## D2. The ASR backend is parakeet-mlx (Proven by P2, 2026-12-13)
 
 Amends §3, §9.
 
 Step 2 runs `mlx-whisper` (`whisper-large-v3-turbo`) and `parakeet-mlx` (`parakeet-tdt-0.6b-v3`) on the same step 1 recording. Compare word accuracy on a scripted passage that says "Kraken", wall time, and timestamp quality. Both stay behind `Transcriber`. Only the winner ships in v1.
 
 VAD follows the winner. With `mlx-whisper`, use Silero because torch is already installed. With `parakeet-mlx`, try no VAD first and add `webrtcvad-wheels` only if silence produces text.
+
+Result: `parakeet-mlx` with `mlx-community/parakeet-tdt-0.6b-v3` wins. `mlx-whisper` is dropped, and so is torch. v1 ships no VAD. Evidence, from two 30-second runs on Paul's Mac (AirPods mic at 24 kHz, resampled to 16 kHz):
+
+| | Whisper plain | Whisper biased | Parakeet plain | Parakeet biased |
+|---|---|---|---|---|
+| Mic RTF, run 1 | 0.110 | 0.064 | 0.067 | 0.054 |
+| Mic RTF, run 2 | 0.103 | 0.065 | 0.022 | 0.048 |
+| System RTF, run 2 | 0.097 | 0.143 | 0.009 | 0.025 |
+| Kraken hits, run 2 | 3 | 3 | 3 | 3 |
+| Invented text on silence | no | "Thank you." at 30.0 s | no | no |
+| Punctuation and case | none | yes | yes | yes |
+
+- All four runs got every word right on run 1.
+- All four found "Kraken" 3 times in run 2. The bias changed nothing for this word. The replacement map stays the reliable fix, as §16 says.
+- Parakeet is 2 to 10 times faster and needs no torch. Parakeet beam search with the booster costs about twice as much as greedy. Use greedy, and add the booster only if a real term gets missed.
+- Whisper's empty-audio hallucination is the failure mode the handoff wanted VAD for. Parakeet did not show it, so VAD is not needed yet.
+- The model is a 2.5 GB download (D18 covers the setup screen).
+- Open: these runs were 30 s. The first real meeting checks long-audio chunking (parakeet uses 120 s chunks with 15 s overlap) and accuracy on the system channel with real call audio.
 
 ## D3. `Transcriber` takes dictionary terms, not a prompt string (Decided)
 
@@ -131,6 +149,9 @@ Amends §9.4, §11.1, §13. The spike showed the ASR models are large. Whisper l
 - `smolscribe doctor` on the command line reports missing models and the command that fetches them.
 
 ## P1 spike log
+
+Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.
+
 
 Run 1, 2026-12-13, headphones (AirPods Pro), macOS 27.2.1, arm64:
 

@@ -166,8 +166,10 @@ def main() -> None:
     text = json.dumps(report, indent=2, default=str)
     (out / "report.json").write_text(text + "\n")
     print(text)
-    if report["system"]["silent_fraction"] > SILENT_CHANNEL:
+    if report["system_captured_only_silence"]:
         print(f"\nWARNING: {PERMISSION_HINT}")
+    elif report["system"]["silent_fraction"] > SILENT_CHANNEL:
+        print("\nNote: system.wav is mostly quiet. That is fine if little audio played.")
     elif mode == "headphones":
         print("\nNext: take your headphones off and run again with --speakers.")
 
