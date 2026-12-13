@@ -123,6 +123,9 @@ Amends §3, §17. Dev dependencies: `ruff` (lint and format), `ty` (type checks)
 
 ## D14. Docs use Zensical, like rundot and zoetty (Decided by Paul, 2026-12-13)
 
+Update (Paul, 2026-12-13): the docs go on GitHub Pages from the private repo, with GitHub Pro. The site itself is public. Deploy does not wait for P15. Only the custom domain does.
+
+
 Amends §18.5. `mkdocs.yml` uses the material theme with dark mode as the default. Pages live in `docs/`. `make docs` runs `zensical build --clean --strict`, and `make check` includes it, so a broken link fails CI. `make deploy-docs` pushes `site/` to the `gh-pages` branch with `ghp-import`. Dev dependencies: `zensical` and `ghp-import`. The custom domain (`smolscribe.dev`, a `docs/CNAME` file, and a DNS record in Cloudflare) waits for P15. GitHub Pages on a private repo needs a paid GitHub plan, or the repo must be public first.
 
 ## D15. A session folder is named by its start time only (Decided, 2026-12-13)
@@ -224,9 +227,17 @@ summary = false
 - The handoff's 1:1, standup and planning profiles are not shipped, because their templates do not exist. Paul's example note becomes the first custom template.
 - `llm.enabled` starts false, because no model name is safe to assume. P14 sets it from the models Ollama has.
 
-## D24. The recording screen shows the notes, not a live transcript (Open, Paul to decide)
+## D24. The recording screen shows a live transcript (Decided by Paul, 2026-12-13)
 
-Amends D17. The handoff has no live ASR in v1 (§1 non-goals), and the TUI runs ASR after stop. D17 describes "a live transcript" because the mascot spike played fake lines. The plan: the main panel lists the notes, bookmarks, speaker marks and pauses with their session times. Live text would need ASR during capture, which is new scope (parakeet runs at RTF 0.02 to 0.07, so it is possible, but it adds a second pipeline).
+Amends §1 (non-goals), §11.1, D17. Paul chose live text on the recording screen. This is new v1 scope.
+
+- **The live text is a preview.** The batch `process` stage still makes `transcript.jsonl`, with full attention, the dictionary and the chunk merge from P6. Live text uses local attention, so it can differ. The note always comes from the batch transcript.
+- **Live text is kept.** Each final live line is appended to `live.jsonl` in the session folder, flushed like `events.jsonl`. After a crash, the text up to the crash survives. No stage reads it, so every stage still re-runs from the audio.
+- **The engine.** parakeet-mlx 0.8.1 has `model.transcribe_stream(context_size, depth)`, which returns a `StreamingParakeet` with `add_audio(mx.array)` and a `result` of finalized and draft tokens (checked in the 0.8.1 wheel). No new dependency.
+- **Risk: one model, two channels.** `StreamingParakeet.__enter__` and `__exit__` change the attention of the shared model (`set_attention_model`). Two streams on one model in parallel would break each other. The spike must prove one of these: one worker that feeds both streams in turn, inside one attention switch; or two model copies (about twice the memory).
+- **Risk: load during a call.** The ASR runs on the GPU while the call app runs. The spike measures latency, memory and CPU and GPU load over 10 minutes.
+- **No model, no live text.** If the model is not cached, the recording screen shows the notes only, with a hint to open model setup. Recording never waits for a model.
+- Notes, bookmarks and speaker marks show inline in the live text at their session times.
 
 ## D25. TUI keys and stop (Decided, 2026-12-13, Paul can overrule)
 
@@ -281,6 +292,4 @@ Conclusions:
 
 ## Open questions for Paul
 
-1. D24: does the recording screen show a live transcript, or the notes list only?
-2. Docs hosting while the repo is private. Options: make the repo public at the first release and use GitHub Pages, as rundot and zoetty do (recommended, because a PyPI release makes the source public anyway); use GitHub Pro Pages from the private repo; or use Cloudflare Pages, where the DNS already is. Until then, `make docs-serve` is the only way to read the docs.
-3. An example note for the first custom template (Paul said he will send one).
+1. An example note for the first custom template (Paul said he will send one).

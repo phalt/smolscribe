@@ -16,7 +16,8 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P5 | `smolscribe record` with mic and tap adapters | P1, P3 | P4 |
 | P6 | `smolscribe process` with the chosen transcriber | P2, P4, P5 | none |
 | P7 | Config, profiles, user templates, library API (D22, D23) | P6 | P11 |
-| P8 | TUI: start screen, consent, recording (meeting and voice note) | P7 | P11 |
+| P8a | Live transcript spike (`spikes/live.py`, D24) | P6 | P7 |
+| P8 | TUI: start screen, consent, recording with live text (meeting and voice note) | P7, P8a | P11 |
 | P9 | TUI: doctor and model setup (D18, D29) | P8 | P11 |
 | P10 | TUI: wizard, processing, write | P9 | P11 |
 | P11 | Summary through Ollama, CLI first (D26) | P7 | P8 to P10 |
@@ -93,8 +94,8 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 These items block the TUI steps. Each one names where it is settled.
 
-- Paul: does the recording screen show a live transcript, or only the notes list (D24)? The handoff has no live ASR in v1, but the mascot spike shows live lines.
-- Paul: where do the docs live while the repo is private (Open questions in decisions.md)?
+- Paul chose a live transcript on the recording screen (D24). The P8a spike proves it on the Mac before P8 builds it.
+- Paul chose GitHub Pages with GitHub Pro (D14). Paul turns on Pages for the `gh-pages` branch in the repo settings (the cloud session cannot read or change Pages settings). Then `make deploy-docs` works at any time.
 - Paul: an example note, for the first custom template. P7 builds the template folder and the profiles. The template itself is a small PR after P7, when the example arrives.
 - P6 must land first. P7 replaces any flags P6 adds for the vault or the model with config values.
 
@@ -107,13 +108,21 @@ These items block the TUI steps. Each one names where it is settled.
 - [ ] Unit: config round trip keeps comments. A bad file gives a clear error. Backups rotate at 5. Profile lookup, template lookup order.
 - [ ] Unit: `import smolscribe` and render the fixture session to Markdown without Textual imported (§18.6).
 
+## P8a. Live transcript spike
+
+- [ ] Files: `spikes/live.py` (PEP 723 script, parakeet-mlx only).
+- [ ] Change: record mic and system audio for 10 minutes and feed both into `transcribe_stream`, about one second at a time. Try one worker that feeds both streams inside one attention switch, then two model copies. Print each final line with its session time.
+- [ ] Live: Paul runs it on the Mac during a real or test call. `report.json` gives, per channel, the delay from speech to final text, the real-time factor, peak memory, and the word difference from the batch transcript of the same audio.
+- [ ] Decision recorded in decisions.md D24: one model or two, `context_size`, `depth`, chunk size. If the delay is over about 5 s or the call stutters, stop and ask Paul.
+
 ## P8. TUI: start screen, consent, recording
 
 - [ ] Files: `tui/app.py`, `tui/theme.py`, `tui/screens/{start,consent,recording}.py`, `tui/widgets/{meter,events}.py`, `tests/tui/`, `docs/recording.md` update. Runtime dependency `textual` (handoff §3). Checked: textual 8.2.8 (2026-06-30) is current, and the spike already uses `textual>=8.2`.
-- [ ] Change: bare `smolscribe` opens the TUI. The start screen offers a meeting and a voice note (D21). A meeting opens the consent screen (§11.4), and a voice note skips it. The recording screen follows D17 (header with status, level meters, footer keys) and D24 for its main panel. Keys follow D25. The `Recorder` from P5 runs in a thread worker, and every key writes to `events.jsonl` before the screen updates.
+- [ ] Change: bare `smolscribe` opens the TUI. The start screen offers a meeting and a voice note (D21). A meeting opens the consent screen (§11.4), and a voice note skips it. The recording screen follows D17 (header with status, level meters, footer keys) and D24 for its main panel: live text with the notes inline. A third thread worker runs the live ASR from the P8a design and appends to `live.jsonl`. Keys follow D25. The `Recorder` from P5 runs in a thread worker, and every key writes to `events.jsonl` before the screen updates.
 - [ ] Change: no mascot in the app yet (D17). The corner keeps a fixed space for it.
 - [ ] Unit: Textual `run_test()` pilot tests with the fake source: each key writes the right event, the stop confirm works, a voice note has no consent table and no system meter.
-- [ ] Live: a 2-minute meeting and a 1-minute voice note on Paul's Mac. Then `kill -9` the TUI during a recording, and `smolscribe process` still works on the folder.
+- [ ] Unit: the live panel with a fake streaming transcriber. No model cached means notes only and a hint.
+- [ ] Live: a 2-minute meeting and a 1-minute voice note on Paul's Mac, with live text on both. Then `kill -9` the TUI during a recording, and `smolscribe process` still works on the folder.
 
 ## P9. TUI: doctor and model setup
 
@@ -162,5 +171,5 @@ This can land as two PRs: release and installer first, then the site and mascot.
 
 - [ ] Files: `install.sh`, `.github/workflows/release.yml`, `docs/{index,install,quickstart,faq,api}.md`, `docs/assets/` mascot SVG and PNG, `docs/CNAME`.
 - [ ] Change: `install.sh` follows §18.2, and also refuses macOS before 14.2 (D1 floor). The release workflow builds on a `v*` tag and publishes with PyPI trusted publishing. Paul must add the pending publisher on pypi.org first. The installer test runs on a fresh `macos-15` runner.
-- [ ] Change: the mascot SVG and favicon come from the Mochi sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs host follows Paul's answer on hosting.
+- [ ] Change: the mascot SVG and favicon come from the Mochi sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs are already on GitHub Pages (D14). P15 adds `docs/CNAME` and the Cloudflare DNS record for `smolscribe.dev`.
 - [ ] Live: §18.6 on a clean Mac user account.
