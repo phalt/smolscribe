@@ -629,6 +629,7 @@ name = "smolscribe"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "jinja2" },
     { name = "tomlkit" },
     { name = "typer" },
 ]
@@ -645,6 +646,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "jinja2", specifier = ">=3.1.6" },
     { name = "tomlkit", specifier = ">=0.15.3" },
     { name = "typer", specifier = ">=0.29" },
 ]

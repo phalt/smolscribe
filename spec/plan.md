@@ -60,12 +60,12 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P4. Merge, dictionary, render, write
 
-- [ ] Files: `process/merge.py`, `asr/dictionary.py`, `render/render.py`, `render/templates/default.md.j2`, `writers/file.py`, tests with fixture sessions.
-- [ ] Unit: merge rule cases from handoff §7.4, including "before the transcript starts" and a note inside an utterance.
-- [ ] Unit: dictionary replacement is whole-word and case-insensitive, keeps `raw`, and warns on a single-word source.
-- [ ] Unit: golden test renders a fixture session to an exact Markdown file, with block-ID links (D8).
-- [ ] Unit: the writer never replaces an existing file (D5).
-- [ ] Live: open the golden note in Obsidian. The key point links jump to the callouts.
+- [x] Files: `process/merge.py`, `asr/dictionary.py`, `render/render.py`, `render/templates/default.md.j2`, `writers/{base,file}.py`, tests with a fixture session (`tests/fixtures/2026-12-13_140005/`), `docs/notes.md`. Runtime dependency `jinja2` (handoff §3). The layers contract is now `cli > render > process > (asr | store | writers) > model`.
+- [x] Unit: merge rule cases from handoff §7.4, including "before the transcript starts", a note inside an utterance, a note at the exact start, overlapping channels, pause pairs (D12), and speaker marks (`tests/process/test_merge.py`).
+- [x] Unit: dictionary replacement is whole-word and case-insensitive, keeps `raw`, keeps a hand edit, does not chain, prefers the longer phrase, and warns on a single-word source (`tests/asr/test_dictionary.py`).
+- [x] Unit: golden test renders the fixture session from its files to an exact Markdown file, with block-ID links (D8) (`tests/render/`).
+- [x] Unit: the writer never replaces an existing file (D5), and refuses a folder outside the vault (`tests/writers/`).
+- [ ] Live: open the golden note (`tests/render/golden/default.md`) in Obsidian. The key point links jump to the callouts.
 
 ## P5. `smolscribe record`
 

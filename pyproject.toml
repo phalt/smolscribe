@@ -7,6 +7,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
+    "jinja2>=3.1.6",
     "tomlkit>=0.15.3",
     "typer>=0.29",
 ]
@@ -46,6 +47,12 @@ source_modules = ["smolscribe"]
 forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx_whisper", "parakeet_mlx"]
 
 [[tool.importlinter.contracts]]
-name = "Domain types know nothing of storage, and storage knows nothing of the CLI"
+name = "Each layer imports only the layers below it"
 type = "layers"
-layers = ["smolscribe.cli", "smolscribe.store", "smolscribe.model"]
+layers = [
+    "smolscribe.cli",
+    "smolscribe.render",
+    "smolscribe.process",
+    "smolscribe.asr | smolscribe.store | smolscribe.writers",
+    "smolscribe.model",
+]

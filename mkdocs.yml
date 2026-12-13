@@ -24,6 +24,7 @@ theme:
 nav:
   - Home: index.md
   - Session files: session-files.md
+  - Notes: notes.md
   - Change log: CHANGELOG.md
 
 markdown_extensions:

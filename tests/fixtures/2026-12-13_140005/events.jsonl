@@ -1,0 +1,7 @@
+{"t": 2.5, "type": "note", "text": "Sam joins late"}
+{"t": 15.0, "type": "note", "text": "Check quarterly targets"}
+{"t": 15.9, "type": "bookmark", "label": "Kraken deadline"}
+{"t": 20.0, "type": "speaker_mark", "speaker": "Sam", "channel": "system"}
+{"t": 310.55, "type": "pause", "action": "start"}
+{"t": 330.9, "type": "pause", "action": "end"}
+{"t": 3605.0, "type": "bookmark", "label": "Decision on pricing"}
