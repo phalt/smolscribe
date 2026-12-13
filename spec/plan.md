@@ -15,7 +15,7 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P4 | Merge, dictionary, render, file writer | P3 | P1, P2 |
 | P5 | `smolscribe record` with mic and tap adapters | P1, P3 | P4 |
 | P6 | `smolscribe process` with the chosen transcriber | P2, P4, P5 | none |
-| P7 | TUI: doctor, consent, recording | P5 | P6 |
+| P7 | TUI: doctor, model setup (D18), consent, recording | P5 | P6 |
 | P8 | TUI: wizard and write | P6, P7 | none |
 | P9 | TUI: review | P8 | P10 |
 | P10 | Summary through Ollama | P6 | P9 |
@@ -36,16 +36,17 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P1. Capture spike
 
-- [ ] Paul runs `uv run spikes/capture.py --seconds 30` with headphones on, then `--speakers` with headphones off, with a video playing and speech. Run 1 found silent system audio, see the P1 log in decisions.md.
-- [ ] Live: `report.json` shows `silent_fraction` under 0.5 on both channels, `system_captured_only_silence = false`, and both `first_sample_offset_s` values.
-- [ ] Live: a second run with the video on speakers gives `alignment.lag_start_ms` and `alignment.drift_ms`. Merge needs a correction if drift exceeds about 100 ms per hour. The cross-correlation was checked on synthetic audio: a 50 ms delay reads as 50.0 ms, and a 20 ms drift over 30 s reads as 13.3 ms between window centres 20 s apart, which is the expected value.
-- [ ] Record in decisions.md: macOS version, native rates, offset gap, the permission prompts seen.
-- [ ] If taps fail, try `audiotee`, then ScreenCaptureKit, and note why.
+- [x] Paul runs `uv run spikes/capture.py --seconds 30` with headphones on, then `--speakers` with headphones off, with a video playing and speech. Run 1 found silent system audio, see the P1 log in decisions.md.
+- [x] Live: `report.json` shows `silent_fraction` under 0.5 on both channels, `system_captured_only_silence = false`, and both `first_sample_offset_s` values. Run 2: system 0.207, mic 0.02.
+- [x] Live: a second run with the video on speakers gives `alignment.lag_start_ms` and `alignment.drift_ms`. Run 3: 76.8 ms lag, -0.2 ms drift over 20 s. Merge needs a correction if drift exceeds about 100 ms per hour. The cross-correlation was checked on synthetic audio: a 50 ms delay reads as 50.0 ms, and a 20 ms drift over 30 s reads as 13.3 ms between window centres 20 s apart, which is the expected value.
+- [x] Record in decisions.md: macOS version, native rates, offset gap, the permission prompts seen.
+- [x] Taps work, so no fallback is needed.
 
 ## P2. ASR spike
 
-- [ ] Files: `spikes/transcribe.py` (PEP 723 script, both backends).
-- [ ] Input: a 5-minute P1 recording that includes a scripted line with "Kraken".
+- [x] Files: `spikes/transcribe.py` (PEP 723 script, both backends, plain and biased). The non-ML flow was checked with a fake backend. The model calls follow the mlx-whisper 0.4.3 and parakeet-mlx 0.8.1 source, and have not run yet.
+- [ ] Paul runs `uv run spikes/transcribe.py <recording folder> --times-read 2` and pastes `asr/report.json`.
+- [ ] Input: a 5-minute recording from `uv run spikes/capture.py --seconds 300` with headphones on, during a real or test call. Paul reads this line into the mic at least twice: "For Kraken we need to ship the Kraken release before Friday." Copy `spikes/out/headphones/` aside, because the next run overwrites it.
 - [ ] Live: a table per backend of wall time, word errors on the scripted line, whether "Kraken" appears before and after replacement, and timestamp spread.
 - [ ] Decision recorded in decisions.md D2.
 
