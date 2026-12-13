@@ -1,0 +1,88 @@
+# v1 build plan
+
+This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into PRs. Each PR is one change with its own proof. A box is checked only with evidence: a test, a command and its output, or a recording.
+
+"Live" means a run on Paul's Apple Silicon Mac. CI runs on a `macos-15` arm64 runner, which has no microphone or call audio, so CI proves the pure code and the live boxes prove capture and ASR.
+
+## Landing order and dependencies
+
+| PR | Change | Depends on | Can run in parallel with |
+|---|---|---|---|
+| P0 | Scaffold, licence, spec, capture spike script | none | none |
+| P1 | Capture spike results (Paul runs `spikes/capture.py`) | P0 | P3 |
+| P2 | ASR spike (`spikes/transcribe.py`), pick backend | P1 | P3, P4 |
+| P3 | Domain types and session store | P0 | P1, P2 |
+| P4 | Merge, dictionary, render, file writer | P3 | P1, P2 |
+| P5 | `smolscribe record` with mic and tap adapters | P1, P3 | P4 |
+| P6 | `smolscribe process` with the chosen transcriber | P2, P4, P5 | none |
+| P7 | TUI: doctor, consent, recording | P5 | P6 |
+| P8 | TUI: wizard and write | P6, P7 | none |
+| P9 | TUI: review | P8 | P10 |
+| P10 | Summary through Ollama | P6 | P9 |
+| P11 | Retention and sessions screen | P8 | P10 |
+| P12 | TUI: settings, dictionary and prompts screens | P8, P10 | P11 |
+| P13 | Library API (`api.py`) | P6 | P7 to P12 |
+| P14 | `install.sh` and tag-based release workflow | P6 | P7 to P13 |
+| P15 | Docs pages, custom domain and mascot | P14 | none |
+
+All of handoff §18 and §20 is in v1 (decisions.md D11).
+
+## P0. Scaffold
+
+- [x] Files: `pyproject.toml`, `uv.lock`, `LICENSE`, `src/smolscribe/{__init__,__main__,cli}.py`, `tests/test_cli.py`, `Makefile`, `mkdocs.yml`, `docs/`, `CHANGELOG.md`, `.github/workflows/ci.yml`, `spec/`, `spikes/capture.py`, `CLAUDE.md`.
+- [x] Result: `uv run smolscribe --version` prints `smolscribe 0.1.0`.
+- [x] `make check` passes: ruff, ty, import-linter (1 contract kept, and it fails on a probe `import sounddevice`), Zensical strict build (fails on a probe broken link), pytest (1 test).
+- [x] CI: green on `macos-15` (PR 1, `test` job).
+
+## P1. Capture spike
+
+- [ ] Paul runs `uv run spikes/capture.py --seconds 30` with headphones on, a video playing, and speech.
+- [ ] Live: `report.json` shows `silent_fraction` under 0.5 on both channels, `system_captured_only_silence = false`, and both `first_sample_offset_s` values.
+- [ ] Live: a second run with the video on speakers gives `alignment.lag_start_ms` and `alignment.drift_ms`. Merge needs a correction if drift exceeds about 100 ms per hour. The cross-correlation was checked on synthetic audio: a 50 ms delay reads as 50.0 ms, and a 20 ms drift over 30 s reads as 13.3 ms between window centres 20 s apart, which is the expected value.
+- [ ] Record in decisions.md: macOS version, native rates, offset gap, the permission prompts seen.
+- [ ] If taps fail, try `audiotee`, then ScreenCaptureKit, and note why.
+
+## P2. ASR spike
+
+- [ ] Files: `spikes/transcribe.py` (PEP 723 script, both backends).
+- [ ] Input: a 5-minute P1 recording that includes a scripted line with "Kraken".
+- [ ] Live: a table per backend of wall time, word errors on the scripted line, whether "Kraken" appears before and after replacement, and timestamp spread.
+- [ ] Decision recorded in decisions.md D2.
+
+## P3. Domain types and session store
+
+- [ ] Files: `src/smolscribe/model.py`, `src/smolscribe/store/session.py`, tests.
+- [ ] Change: frozen dataclasses for `Event` (note, bookmark, speaker mark), `Utterance`, `Meta`. One parser per file format at the boundary (`events.jsonl`, `transcript.jsonl`, `meta.toml`). Append-and-flush event log.
+- [ ] Unit: round-trip each format. A truncated last line in `events.jsonl` (crash mid-write) is skipped, and all earlier lines load.
+- [ ] Unit: a session folder without `ended_at` is reported as unfinished (D6).
+
+## P4. Merge, dictionary, render, write
+
+- [ ] Files: `process/merge.py`, `asr/dictionary.py`, `render/render.py`, `render/templates/default.md.j2`, `writers/file.py`, tests with fixture sessions.
+- [ ] Unit: merge rule cases from handoff §7.4, including "before the transcript starts" and a note inside an utterance.
+- [ ] Unit: dictionary replacement is whole-word and case-insensitive, keeps `raw`, and warns on a single-word source.
+- [ ] Unit: golden test renders a fixture session to an exact Markdown file, with block-ID links (D8).
+- [ ] Unit: the writer never replaces an existing file (D5).
+- [ ] Live: open the golden note in Obsidian. The key point links jump to the callouts.
+
+## P5. `smolscribe record`
+
+- [ ] Files: `capture/base.py`, `capture/mic.py`, `capture/system_tap.py`, `capture/clock.py`, `platform.py`, `cli.py`.
+- [ ] Change: `smolscribe record` writes a session folder until Ctrl-C. Notes are typed on stdin and appended to `events.jsonl`.
+- [ ] Unit: the `AudioSource` contract test runs against a fake source in CI.
+- [ ] Live: record 2 minutes, then `kill -9` the process. The folder has playable WAVs up to the kill, and the events typed before the kill.
+
+## P6. `smolscribe process`
+
+- [ ] Files: `asr/base.py`, `asr/<backend>.py`, `process/pipeline.py`, `cli.py`.
+- [ ] Change: resample, transcribe each channel, apply the dictionary, write `transcript.jsonl`, render to the session folder.
+- [ ] Unit: the `Transcriber` contract test runs against a fake backend.
+- [ ] Live: process the P5 session twice. The second run gives the same `transcript.jsonl`.
+
+## Next step without Paul's Mac
+
+P3 and P4 need no audio hardware, so they can start while P1 waits. Begin with P3.
+
+## P7 to P15
+
+Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice.
