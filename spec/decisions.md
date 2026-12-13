@@ -1,0 +1,94 @@
+# Decisions and grounding
+
+This file amends [handoff.md](handoff.md). Where the two differ, this file wins. Each entry names the handoff section it changes.
+
+Status key: **Decided** (made here, reversible, Paul can overrule), **Open** (needs Paul), **Spike** (settled by running code on Paul's Mac).
+
+## Grounding results (checked 2026-12-13)
+
+| Claim in the handoff | Result | How it was checked |
+|---|---|---|
+| `smolscribe` may be taken on PyPI | Free. `pypi.org/pypi/smolscribe/json` and `pypi.org/simple/smolscribe/` both return 404. | `curl` |
+| Repo `phalt/smolscribe` | Exists, private, one commit (`README.md`). | `gh api repos/phalt/smolscribe` |
+| `smolscribe.dev` DNS | Nameservers are Cloudflare (`merlin`, `veronica`). No A record. DNS is delegated but points at no host. | `dns.google/resolve` |
+| `httpx2` | Real. Published by the pydantic org as the successor to `httpx` (2.18.1, 2026-12-07). The official `ollama` client depends on `httpx`, not `httpx2`. | PyPI JSON |
+| `webrtcvad` is the light VAD | `webrtcvad` has had no release since 2017. Use `webrtcvad-wheels` (2.0.14.post1, 2026-10-02) if we pick WebRTC VAD. | PyPI JSON |
+| `silero-vad` needs torch, so pick `webrtcvad` | `mlx-whisper` 0.4.3 already requires `torch`, `numba` and `scipy` with no extras flag. With `mlx-whisper`, Silero costs no extra install weight. | PyPI `requires_dist` |
+| `mlx-whisper` is the ASR | Last release 0.4.3 on 2025-08-29, about 16 months ago. `parakeet-mlx` 0.8.1 (2026-12-11, Apache-2.0) has no torch, gives sentence and word timestamps, chunks long audio, and has a word booster for biasing. | PyPI JSON, project page |
+| System audio needs ScreenCaptureKit and the Screen Recording permission | macOS 14.2 added Core Audio process taps. They capture the system output mix and need the System Audio Recording permission, not Screen Recording. `catap` 0.6.3 (MIT, 2026-12-10) wraps them in pure Python with PyObjC. `audiotee` (MIT) is a Swift CLI that streams tap audio as PCM to stdout. | `catap` source (sdist), `audiotee` README |
+| Screen Recording permission is stable | macOS 15 asks the user to re-approve Screen Recording apps every month (since 15.1). A ScreenCaptureKit helper inherits that prompt. | TidBITS, MacRumors |
+| Report links `[jump](#t-00-52)` | Obsidian does not resolve HTML-style anchors. It links to blocks with `^block-id` and `[[#^block-id]]`. | Obsidian syntax (from knowledge, check in build step 4) |
+
+Sources: [catap](https://pypi.org/project/catap/), [audiotee](https://github.com/makeusabrew/audiotee), [Core Audio taps](https://www.recall.ai/blog/core-audio-taps), [parakeet-mlx](https://pypi.org/project/parakeet-mlx/), [mlx-whisper turbo model](https://huggingface.co/mlx-community/whisper-large-v3-turbo), [Sequoia monthly prompt](https://tidbits.com/2024/08/19/apple-reduces-excessive-sequoia-permission-requests-shifts-to-monthly).
+
+## D1. System audio uses Core Audio taps, not a Swift helper (Spike)
+
+Amends §3, §4.1, §5, §6.2, §16, §18.3.
+
+The default system source is `coreaudio-tap`, through `catap`, in the Python process. If the spike fails, the fallback is `audiotee` as a subprocess, then ScreenCaptureKit, then BlackHole.
+
+This deletes the Swift package, the release binary, the SHA-256 download step, the Gatekeeper risk, and the `~/.local/share/smolscribe/bin/` folder. It also removes the monthly Screen Recording prompt. The cost is a macOS 14.2 floor.
+
+The spike is [`spikes/capture.py`](../spikes/capture.py). Paul runs it. It is done when `report.json` shows sound on both channels (`silent_fraction` well under 1.0 while audio plays) and gives both first-sample offsets.
+
+## D2. Pick the ASR backend by measurement (Spike)
+
+Amends §3, §9.
+
+Step 2 runs `mlx-whisper` (`whisper-large-v3-turbo`) and `parakeet-mlx` (`parakeet-tdt-0.6b-v3`) on the same step 1 recording. Compare word accuracy on a scripted passage that says "Kraken", wall time, and timestamp quality. Both stay behind `Transcriber`. Only the winner ships in v1.
+
+VAD follows the winner. With `mlx-whisper`, use Silero because torch is already installed. With `parakeet-mlx`, try no VAD first and add `webrtcvad-wheels` only if silence produces text.
+
+## D3. `Transcriber` takes dictionary terms, not a prompt string (Decided)
+
+Amends §9.1.
+
+Whisper biases with `initial_prompt`. Parakeet biases with a word booster. A `prompt: str` argument fits only Whisper. The protocol takes the terms, and each backend builds its own bias:
+
+```python
+class Transcriber(Protocol):
+    def transcribe(self, wav: Path, channel: Channel, terms: Sequence[str]) -> Iterator[Utterance]: ...
+```
+
+`Channel` is `Literal["mic", "system"]`, not a free `str`.
+
+## D4. Ship a headless CLI before the TUI (Decided)
+
+Amends §15.
+
+`smolscribe record` (Ctrl-C stops) and `smolscribe process <session>` come before any screen. Each pipeline stage is then provable from the command line and in CI, and the TUI becomes a front end on working stages. See [plan.md](plan.md).
+
+## D5. Never overwrite a file in the vault (Decided)
+
+Amends §12, §13.
+
+The writer refuses to replace an existing file. A re-render to a path that exists writes `<name> 2.md`. Paul may have edited the first note in Obsidian.
+
+## D6. An unfinished session is one with no `ended_at` (Decided)
+
+Amends §7.3, §13.
+
+`meta.toml` is written when consent is given, before audio starts. Stop adds `[session].ended_at`. On start, a session folder without `ended_at` is unfinished. Its WAV files are still valid up to the last flush, and `duration_s` is read from them.
+
+## D7. Timestamps use the local offset (Decided)
+
+Amends §7.3. `created`, `confirmed_at`, and `processed_at` carry the local UTC offset (`+00:00` in winter UK, `+01:00` in summer), not a fixed `+00:00`.
+
+## D8. Key point links use Obsidian block IDs (Decided)
+
+Amends §7.5. Each annotation callout ends with `^t-00-52`. The "Key points" list links with `[[#^t-00-52|00:52]]`.
+
+## D9. MIT licence, copyright "phalt" (Decided)
+
+Amends §17. Committed on the feature branch. The repo is private, so this is reversible until it goes public. Paul can change the copyright line to his full name.
+
+## D10. Capture keeps the source rate (Spike)
+
+Amends §6.1, §8. Write each WAV at the rate the source gives and resample to 16 kHz at process time. A forced 16 kHz capture would lose audio if a device rejects that rate. The spike reports both native rates. A 60-minute mono 48 kHz 16-bit file is about 330 MB, and retention deletes it after 7 days.
+
+## Open questions for Paul
+
+1. **v1 scope.** Defer the curl installer, the docs site, the mascot, the public library API, and the Settings, Dictionary and Prompts screens to after v1? With D1 there is no helper binary, so the installer only runs `uv tool install`. `smolscribe config` can open `$EDITOR` and validate the file on save.
+2. **The `p` key.** The handoff says "pause annotation (recording continues)". What should it do? An "off the record" pause that stops writing audio is the common meaning.
+3. **macOS version** on the target Mac. D1 needs 14.2 or later.
+4. **`ruff`.** Add it as a dev dependency for lint and format? It is not on the handoff list.
