@@ -102,6 +102,14 @@ Amends §3, §17. Dev dependencies: `ruff` (lint and format), `ty` (type checks)
 
 Amends §18.5. `mkdocs.yml` uses the material theme with dark mode as the default. Pages live in `docs/`. `make docs` runs `zensical build --clean --strict`, and `make check` includes it, so a broken link fails CI. `make deploy-docs` pushes `site/` to the `gh-pages` branch with `ghp-import`. Dev dependencies: `zensical` and `ghp-import`. The custom domain (`smolscribe.dev`, a `docs/CNAME` file, and a DNS record in Cloudflare) waits for P15. GitHub Pages on a private repo needs a paid GitHub plan, or the repo must be public first.
 
+## D15. A session folder is named by its start time only (Decided, 2026-12-13)
+
+Amends §5, §6.4, §7.3. The handoff names the folder `<YYYY-MM-DD_HHMM>_<slug>`, but the title comes from the wizard after the recording stops, and D6 creates the folder at consent. So the folder is `YYYY-MM-DD_HHMMSS` and is never renamed. Seconds stop two sessions from colliding in the same minute. The title and slug live in `meta.toml` and name the vault note.
+
+## D16. Develop on Python 3.12 (Decided, 2026-12-13)
+
+`.python-version` pins 3.12, the floor in `requires-python`, so CI and the Mac test the same version. The ASR stacks pull in `numba` and `torch`, which add support for new Python versions late. Raise the pin once the P2 winner installs on a newer version.
+
 ## Open questions for Paul
 
 1. **macOS version** on the target Mac. D1 needs 14.2 or later.

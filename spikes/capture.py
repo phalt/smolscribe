@@ -16,6 +16,15 @@ Throwaway. Run on the target Mac with headphones on and a video playing:
 It writes spikes/out/mic.wav, spikes/out/system.wav, and spikes/out/report.json.
 The report answers the step 1 questions: does each channel hold sound, what
 sample rate does each source give, and how far apart do the first samples land.
+
+To measure alignment and drift, run it a second time with the video playing
+through the speakers instead of headphones, so the mic also hears the call.
+The report's `alignment` block then gives the mic-to-system lag at the start
+and at the end of the recording. The difference between them is the drift.
+
+If system.wav is silent, grant the terminal app permission in System Settings,
+Privacy & Security, Screen & System Audio Recording, under "System Audio
+Recording Only". Some terminals do not show a prompt.
 """
 
 import argparse
@@ -31,6 +40,8 @@ import sounddevice as sd
 import soundfile as sf
 
 SILENCE_DBFS = -60.0
+ALIGN_RATE = 8000
+ALIGN_WINDOW_S = 10.0
 
 
 def record(out: Path, seconds: float) -> dict:
@@ -92,6 +103,38 @@ def describe(path: Path) -> dict:
     }
 
 
+def load_mono(path: Path, rate: int) -> np.ndarray:
+    data, source_rate = sf.read(path, dtype="float32", always_2d=True)
+    mono = data.mean(axis=1)
+    n = int(len(mono) * rate / source_rate)
+    return np.interp(np.linspace(0, len(mono) - 1, n), np.arange(len(mono)), mono)
+
+
+def lag_ms(mic: np.ndarray, system: np.ndarray, start: int, length: int) -> float:
+    """Milliseconds the mic trails the system channel in one window, by cross-correlation."""
+    a = mic[start : start + length]
+    b = system[start : start + length]
+    size = 1 << (2 * length - 1).bit_length()
+    corr = np.fft.irfft(np.fft.rfft(a, size) * np.conj(np.fft.rfft(b, size)), size)
+    shift = int(np.argmax(np.abs(corr)))
+    if shift > size // 2:
+        shift -= size
+    return round(1000 * shift / ALIGN_RATE, 1)
+
+
+def alignment(out: Path) -> dict:
+    mic = load_mono(out / "mic.wav", ALIGN_RATE)
+    system = load_mono(out / "system.wav", ALIGN_RATE)
+    total = min(len(mic), len(system))
+    window = int(ALIGN_WINDOW_S * ALIGN_RATE)
+    if total < 2 * window:
+        return {"skipped": f"needs at least {2 * ALIGN_WINDOW_S:.0f}s of audio"}
+    start = lag_ms(mic, system, 0, window)
+    end = lag_ms(mic, system, total - window, window)
+    span_s = (total - window) / ALIGN_RATE
+    return {"lag_start_ms": start, "lag_end_ms": end, "drift_ms": round(end - start, 1), "drift_span_s": span_s}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seconds", type=float, default=30.0)
@@ -100,10 +143,11 @@ def main() -> None:
     args.out.mkdir(parents=True, exist_ok=True)
 
     print(f"Recording {args.seconds:.0f}s. Talk, and play a video with headphones on.")
-    report = {"macos": platform.mac_ver()[0], "machine": platform.machine()}
+    report: dict[str, object] = {"macos": platform.mac_ver()[0], "machine": platform.machine()}
     report |= record(args.out, args.seconds)
     report["mic"] = describe(args.out / "mic.wav")
     report["system"] = describe(args.out / "system.wav")
+    report["alignment"] = alignment(args.out)
 
     text = json.dumps(report, indent=2, default=str)
     (args.out / "report.json").write_text(text + "\n")
