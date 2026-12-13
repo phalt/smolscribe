@@ -65,7 +65,7 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 - [x] Unit: dictionary replacement is whole-word and case-insensitive, keeps `raw`, keeps a hand edit, does not chain, prefers the longer phrase, and warns on a single-word source (`tests/asr/test_dictionary.py`).
 - [x] Unit: golden test renders the fixture session from its files to an exact Markdown file, with block-ID links (D8) (`tests/render/`).
 - [x] Unit: the writer never replaces an existing file (D5), and refuses a folder outside the vault (`tests/writers/`).
-- [ ] Live: open the golden note (`tests/render/golden/default.md`) in Obsidian. The key point links jump to the callouts.
+- [x] Live: open the golden note (`tests/render/golden/default.md`) in Obsidian. The key point links jump to the callouts. Paul approved the note in Obsidian on 2026-12-13, after PR 11 moved each block ID inside its callout. The first version showed the IDs as text.
 
 ## P5. `smolscribe record`
 
