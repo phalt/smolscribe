@@ -110,8 +110,13 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P8a. Live transcript spike
 
-- [ ] Files: `spikes/live.py` (PEP 723 script, parakeet-mlx only).
-- [ ] Change: record mic and system audio for 10 minutes and feed both into `transcribe_stream`, about one second at a time. Try one worker that feeds both streams inside one attention switch, then two model copies. Print each final line with its session time.
+- [x] Files: `spikes/live.py` (PEP 723 script, parakeet-mlx only, capture and engines), `spikes/live_core.py` (chunks, session times, lines, stats), `spikes/check_live.py` (checks the core with a fake stream, runs anywhere).
+- [x] Change: record mic and system audio and feed both into `transcribe_stream`, one second at a time. `--engine shared` is one worker thread with one model, switched to local attention once, that feeds both streams in turn. `--engine copies` is one worker thread and one model per channel. Print each final line with its session time, and append it to `live.jsonl`. `--replay <folder>` feeds a saved recording at real-time pace, to try other `--left`, `--right`, `--depth` and `--chunk` values without a call.
+- Checked in the parakeet-mlx 0.8.1 source, not on a Mac yet:
+  - Streaming token times count from the start of each `add_audio` call's buffer, not from the stream start. The spike maps them to session time itself.
+  - `get_logmel` gives n / 160 + 1 frames for n samples, so each call adds one extra frame (1% at 1 s chunks, 10% at 0.1 s chunks). Audio that is not a multiple of 160 samples is dropped. Use chunks of whole hops, and not too short.
+  - A token is final only after `right × depth` encoder frames (80 ms each) of later audio. The default `(256, 256)` gives about 20 s, so the spike defaults to `right = 16` (1.3 s).
+  - Local attention runs only as a Metal kernel, so the streaming path cannot run on Linux. MLX streams are thread-local, so each worker loads its model on its own thread.
 - [ ] Live: Paul runs it on the Mac during a real or test call. `report.json` gives, per channel, the delay from speech to final text, the real-time factor, peak memory, and the word difference from the batch transcript of the same audio.
 - [ ] Decision recorded in decisions.md D24: one model or two, `context_size`, `depth`, chunk size. If the delay is over about 5 s or the call stutters, stop and ask Paul.
 
