@@ -20,4 +20,4 @@ def main(
         typer.Option("--version", callback=_print_version, is_eager=True, help="Show the version and exit."),
     ] = False,
 ) -> None:
-    """Tiny TUI transcriber that writes template notes from speech."""
+    """Tiny TUI transcriber that writes templated notes from speech."""

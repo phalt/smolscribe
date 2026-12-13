@@ -1,6 +1,6 @@
 # smolscribe
 
-Tiny TUI transcriber that writes template notes from speech.
+Tiny TUI transcriber that writes templated notes from speech.
 
 Status: pre-alpha. Nothing records yet. See [spec/plan.md](spec/plan.md).
 

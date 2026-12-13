@@ -1,6 +1,6 @@
 # smolscribe
 
-Tiny TUI transcriber that writes template notes from speech. Personal tool for an Apple Silicon Mac.
+Tiny TUI transcriber that writes templated notes from speech. Personal tool for an Apple Silicon Mac.
 
 Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the original brief. Where they differ, `decisions.md` wins.
 

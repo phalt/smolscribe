@@ -1,7 +1,7 @@
 [project]
 name = "smolscribe"
 version = "0.1.0"
-description = "Tiny TUI transcriber that writes template notes from speech."
+description = "Tiny TUI transcriber that writes templated notes from speech."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

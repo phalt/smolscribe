@@ -78,9 +78,9 @@ Amends §7.3. `created`, `confirmed_at`, and `processed_at` carry the local UTC 
 
 Amends §7.5. Each annotation callout ends with `^t-00-52`. The "Key points" list links with `[[#^t-00-52|00:52]]`.
 
-## D9. MIT licence, copyright "phalt" (Decided)
+## D9. MIT licence (Decided by Paul)
 
-Amends §17. Committed on the feature branch. The repo is private, so this is reversible until it goes public. Paul can change the copyright line to his full name.
+Amends §17. Copyright "Paul Hallett", as Paul asked on PR 1.
 
 ## D10. Capture keeps the source rate (Spike)
 
@@ -90,8 +90,14 @@ Amends §6.1, §8. Write each WAV at the rate the source gives and resample to 1
 
 The installer, release workflow, library API, docs site, mascot, and the Settings, Dictionary and Prompts screens all stay in v1. They land after the core pipeline, as P12 to P15 in [plan.md](plan.md). If D1 holds, `install.sh` has no helper binary to fetch, and §18.3 drops out.
 
+## D12. `p` pauses the recording (Decided by Paul, 2026-12-13)
+
+Amends §7.1, §11.2. `p` is an "off the record" pause. Both sources stop writing audio, and `events.jsonl` gets `pause` start and end events. Session time keeps running, so `t` values after a pause still match wall time. The merge and render steps show the gap as a "Paused" marker.
+
+## D13. Lint, types and import contracts gate every change (Decided by Paul, 2026-12-13)
+
+Amends §3, §17. Dev dependencies: `ruff` (lint and format), `ty` (type checks), `import-linter` (architecture contracts in `pyproject.toml`). A `Makefile` follows the pattern in Paul's other repos. `make check` runs all of them and the tests, and CI runs `make check`. The rule "platform libraries only inside adapter modules" becomes an import-linter contract, not prose.
+
 ## Open questions for Paul
 
-1. **The `p` key.** The handoff says "pause annotation (recording continues)". What should it do? An "off the record" pause that stops writing audio is the common meaning.
-2. **macOS version** on the target Mac. D1 needs 14.2 or later.
-3. **`ruff`.** Add it as a dev dependency for lint and format? It is not on the handoff list.
+1. **macOS version** on the target Mac. D1 needs 14.2 or later.
