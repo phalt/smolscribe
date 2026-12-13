@@ -69,10 +69,13 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P5. `smolscribe record`
 
-- [ ] Files: `capture/base.py`, `capture/mic.py`, `capture/system_tap.py`, `capture/clock.py`, `platform.py`, `cli.py`.
-- [ ] Change: `smolscribe record` writes a session folder until Ctrl-C. Notes are typed on stdin and appended to `events.jsonl`.
-- [ ] Unit: the `AudioSource` contract test runs against a fake source in CI.
+- [x] Files: `capture/{base,clock,track,wav,pcm,recorder,mic,system_tap}.py`, `platform.py`, `cli.py`, `tests/capture/`, `docs/recording.md`. The handoff's `capture/session.py` is `recorder.py`, because `store/session.py` already owns the folder. Runtime dependencies `sounddevice` (handoff §3) and `catap` (D1, macOS only).
+- [x] Change: `smolscribe record` asks the two consent questions (§11.4), then writes a session folder until Ctrl-C. Notes are typed on stdin and appended to `events.jsonl`. `/p` pauses and resumes (D12, D19). Each track writes its WAV on its own thread and syncs the header each second (D20). Without system audio, the mic records alone and `meta.toml` gets `system_missing` (§13). Ten seconds of digital silence on the system track prints the permission hint.
+- [x] Unit: the `AudioSource` contract test runs against a fake source in CI (`tests/capture/test_contract.py`). With `SMOLSCRIBE_LIVE=1` it also runs against the real mic and tap.
+- [x] Unit: a child process records with fake sources and gets `SIGKILL`. Both WAVs play up to the last sync, the note typed before the kill is in `events.jsonl`, the offsets are in `meta.toml`, and the session is unfinished (`tests/capture/test_crash.py`).
+- [ ] Live: `SMOLSCRIBE_LIVE=1 uv run pytest tests/capture/test_contract.py` passes on the Mac.
 - [ ] Live: record 2 minutes, then `kill -9` the process. The folder has playable WAVs up to the kill, and the events typed before the kill.
+- [ ] Live: a Ctrl-C stop gives `ended_at`, `duration_s`, both offsets, and a pause that is silence in both WAVs.
 
 ## P6. `smolscribe process`
 

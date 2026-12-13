@@ -148,6 +148,14 @@ Amends §9.4, §11.1, §13. The spike showed the ASR models are large. Whisper l
 - Processing never starts a download. If the model is missing, processing stops and opens the model setup screen.
 - `smolscribe doctor` on the command line reports missing models and the command that fetches them.
 
+## D19. A pause writes silence, not a gap (Decided, 2026-12-13, Paul can overrule)
+
+Amends D12. During a pause, each track writes zeros in place of the audio it gets. The real audio is never written to disk, so the pause is still off the record. The WAV files stay aligned with the session clock, so the process stage needs no map from WAV time to session time, and every stage still runs again from the files alone. The cost is disk space for the paused time. Parakeet gave no text on silence in P2, so the zeros add no utterances.
+
+## D20. smolscribe writes its own WAV files (Decided, 2026-12-13)
+
+Amends §6.1, §6.2. catap writes its WAV to a temporary file and renames it at stop, and a normal WAV writer sets the sizes in the header only at close. After a `kill -9`, both leave a file that does not play. So catap runs in streaming mode (`on_buffer`), and `capture/wav.py` writes mono 16-bit PCM and puts the sizes into the header about once a second. A crash loses at most the last second. The tap gives float32. `capture/pcm.py` changes it to 16-bit with the standard library, so v1 needs no `numpy` to record. The headless `record` command takes `/p` on stdin to pause, so D12 and D19 can be checked before the TUI.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

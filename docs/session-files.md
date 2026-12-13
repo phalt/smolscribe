@@ -72,7 +72,7 @@ One JSON object per line. `t` is seconds from the start of the session.
 {"t": 330.9, "type": "pause", "action": "end"}
 ```
 
-`channel` is `mic` or `system`. A pause stops the audio, but the session clock continues, so `t` agrees with the wall clock.
+`channel` is `mic` or `system`. During a pause, smolscribe writes silence to the WAV files. The session clock continues, so `t` agrees with the wall clock. See [Record a session](recording.md#pause).
 
 smolscribe writes each event as one line and flushes it to disk before it continues. If smolscribe stops during a write, the last line can be incomplete. When smolscribe reads the log, it ignores an incomplete last line and loads all the lines before it. A broken line in a different position is an error.
 

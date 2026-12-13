@@ -1,0 +1,49 @@
+# Record a session
+
+`smolscribe record` records your microphone and the system audio into a new session folder. It runs in the terminal and has no screens. The TUI comes in a later version.
+
+## Before you record
+
+smolscribe v1 runs only on an Apple Silicon Mac with macOS 14.2 or later.
+
+Your terminal app needs two permissions. Set them in System Settings, Privacy & Security:
+
+- **Microphone**. macOS asks for this permission the first time you record.
+- **Screen & System Audio Recording**, under **System Audio Recording Only**. macOS does not always ask for this permission. Add your terminal app by hand, then quit the terminal and open it again.
+
+If the second permission is missing, macOS gives silence and no error. smolscribe tells you when the system audio is digital silence for 10 seconds, and again when you stop.
+
+## Start and stop
+
+```sh
+smolscribe record
+```
+
+smolscribe asks two consent questions. If you answer no to a question, smolscribe records nothing. Then smolscribe shows the session folder and starts to record.
+
+- To add a note, type the note and press Enter. smolscribe saves the note with the session time.
+- To pause, type `/p` and press Enter. Type `/p` again to resume.
+- To stop, press Ctrl-C.
+
+Use `--sessions` to save the session in a different folder. The default folder is `~/.local/share/smolscribe/sessions/`.
+
+## Pause
+
+A pause is off the record. While you pause, smolscribe writes silence to both WAV files and does not keep the audio. The session clock continues, so the times in the WAV files and in `events.jsonl` agree with the wall clock. `events.jsonl` gets a `pause` event with `action` `start`, and one with `action` `end`.
+
+## Audio files
+
+smolscribe writes `mic.wav` and `system.wav` at the rate that each source gives, as mono 16-bit audio. AirPods give 24 kHz. The built-in microphone and the system audio give 48 kHz. The process stage changes the rate to 16 kHz.
+
+The microphone hears sound about 77 ms after the system audio, because the speakers and the microphone add a delay. This delay does not move a note to a different place, so smolscribe does not correct it.
+
+## If smolscribe stops without Ctrl-C
+
+smolscribe writes the WAV sizes to disk each second, and writes each note to disk when you press Enter. If smolscribe stops without Ctrl-C, for example after a crash or `kill -9`, you keep the audio up to the last second and all the notes.
+
+`meta.toml` then has no `ended_at`, so smolscribe knows that the session is unfinished. See [Session files](session-files.md).
+
+## If a source does not start
+
+- If the system audio does not start, smolscribe records the microphone only. `meta.toml` gets `system_missing = true`.
+- If the microphone does not start, smolscribe stops and shows the error.
