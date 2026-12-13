@@ -23,15 +23,15 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P12 | TUI: settings, dictionary and prompts screens | P8, P10 | P11 |
 | P13 | Library API (`api.py`) | P6 | P7 to P12 |
 | P14 | `install.sh` and tag-based release workflow | P6 | P7 to P13 |
-| P15 | Docs site and mascot | P14 | none |
+| P15 | Docs pages, custom domain and mascot | P14 | none |
 
 All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P0. Scaffold
 
-- [x] Files: `pyproject.toml`, `uv.lock`, `LICENSE`, `src/smolscribe/{__init__,__main__,cli}.py`, `tests/test_cli.py`, `.github/workflows/ci.yml`, `spec/`, `spikes/capture.py`, `CLAUDE.md`.
+- [x] Files: `pyproject.toml`, `uv.lock`, `LICENSE`, `src/smolscribe/{__init__,__main__,cli}.py`, `tests/test_cli.py`, `Makefile`, `mkdocs.yml`, `docs/`, `CHANGELOG.md`, `.github/workflows/ci.yml`, `spec/`, `spikes/capture.py`, `CLAUDE.md`.
 - [x] Result: `uv run smolscribe --version` prints `smolscribe 0.1.0`.
-- [x] Unit: `uv run pytest` passes (1 test).
+- [x] `make check` passes: ruff, ty, import-linter (1 contract kept, and it fails on a probe `import sounddevice`), Zensical strict build (fails on a probe broken link), pytest (1 test).
 - [x] CI: green on `macos-15` (PR 1, `test` job).
 
 ## P1. Capture spike
