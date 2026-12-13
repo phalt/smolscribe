@@ -17,6 +17,12 @@ from smolscribe.store.session import Session
 
 SESSIONS = Path("~/.local/share/smolscribe/sessions").expanduser()
 PAUSE_COMMAND = "/p"
+BOOKMARK_COMMAND = "/b"
+SPEAKER_COMMAND = "/s"
+HELP = (
+    f"Type a note and press Enter. {BOOKMARK_COMMAND} <label> adds a bookmark. {SPEAKER_COMMAND} <name> sets who "
+    f"speaks on the call audio. {PAUSE_COMMAND} pauses and resumes. Ctrl-C stops."
+)
 POLL_S = 0.5
 
 app = typer.Typer(no_args_is_help=True)
@@ -65,7 +71,7 @@ def record(
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error
     typer.echo(f"Recording to {session.path}")
-    typer.echo(f"Type a note and press Enter. {PAUSE_COMMAND} pauses and resumes. Ctrl-C stops.")
+    typer.echo(HELP)
     try:
         run(recorder, _stdin_lines(), typer.echo)
     except KeyboardInterrupt:
@@ -93,10 +99,28 @@ def run(recorder: Recorder, lines: "queue.Queue[str]", echo: Callable[[str], obj
             else:
                 recorder.pause()
                 echo(f"Paused. The audio is off the record. Type {PAUSE_COMMAND} to resume.")
+        elif line.startswith("/"):
+            _command(recorder, line, echo)
         elif line:
             recorder.note(line)
         for warning in recorder.check():
             echo(f"Warning: {warning}")
+
+
+def _command(recorder: Recorder, line: str, echo: Callable[[str], object]) -> None:
+    command, _, text = line.partition(" ")
+    text = text.strip()
+    if command not in (BOOKMARK_COMMAND, SPEAKER_COMMAND):
+        echo(f"Unknown command {command}. {HELP}")
+    elif not text:
+        echo(
+            f"{command} needs text after it, for example: {BOOKMARK_COMMAND} Decision on pricing, {SPEAKER_COMMAND} Sam"
+        )
+    elif command == BOOKMARK_COMMAND:
+        recorder.bookmark(text)
+    else:
+        recorder.speaker(text)
+        echo(f"Speaker on the call audio: {text}")
 
 
 def _stdin_lines() -> "queue.Queue[str]":

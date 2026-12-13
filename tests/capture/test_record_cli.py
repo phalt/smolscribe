@@ -7,7 +7,7 @@ from typer.testing import CliRunner
 from smolscribe import cli, platform
 from smolscribe.capture.base import AudioSource
 from smolscribe.capture.recorder import NamedSource, Recorder
-from smolscribe.model import Note, Pause
+from smolscribe.model import Bookmark, Note, Pause, SpeakerMark
 from smolscribe.store.session import Session, list_sessions
 from tests.capture.fakes import FakeSource
 
@@ -39,6 +39,26 @@ def test_typed_lines_become_notes_and_slash_p_toggles_the_pause(session: Session
     assert events[0] == Note(t=events[0].t, text="first note")
     assert events[3] == Note(t=events[3].t, text="second note")
     assert said[0].startswith("Paused.") and said[1] == "Resumed."
+
+
+def test_slash_b_adds_a_bookmark_and_slash_s_a_speaker_mark_on_the_call_audio(session: Session):
+    recorder = Recorder(
+        session, {"mic": NamedSource("fake", FakeSource()), "system": NamedSource("fake", FakeSource())}
+    )
+    recorder.start()
+    said: list[str] = []
+    typed = Typed("/b  Decision on pricing \n", "/s Sam\n", "/b\n", "/x hello\n", "/s   \n")
+    with pytest.raises(KeyboardInterrupt):
+        cli.run(recorder, typed, said.append)
+    recorder.stop()
+
+    bookmark, mark = session.read_events()
+    assert bookmark == Bookmark(t=bookmark.t, label="Decision on pricing")
+    assert mark == SpeakerMark(t=mark.t, speaker="Sam", channel="system")
+    assert said[0] == "Speaker on the call audio: Sam"
+    assert said[1].startswith("/b needs text after it")
+    assert said[2].startswith("Unknown command /x.")
+    assert said[3].startswith("/s needs text after it")
 
 
 @pytest.fixture

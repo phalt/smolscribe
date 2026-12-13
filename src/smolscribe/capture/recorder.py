@@ -5,7 +5,7 @@ from datetime import datetime
 from smolscribe.capture.base import AudioSource, SourceInfo
 from smolscribe.capture.clock import SessionClock
 from smolscribe.capture.track import Track
-from smolscribe.model import Capture, Channel, Event, Note, Pause
+from smolscribe.model import Bookmark, Capture, Channel, Event, Note, Pause, SpeakerMark
 from smolscribe.store.session import EventLog, Session
 
 SILENCE_WARNING_S = 10.0
@@ -75,6 +75,12 @@ class Recorder:
 
     def note(self, text: str) -> None:
         self._append(Note(t=self._clock.now(), text=text))
+
+    def bookmark(self, label: str) -> None:
+        self._append(Bookmark(t=self._clock.now(), label=label))
+
+    def speaker(self, name: str, channel: Channel = "system") -> None:
+        self._append(SpeakerMark(t=self._clock.now(), speaker=name, channel=channel))
 
     def pause(self) -> None:
         if self.paused:

@@ -22,10 +22,22 @@ smolscribe record
 smolscribe asks two consent questions. If you answer no to a question, smolscribe records nothing. Then smolscribe shows the session folder and starts to record.
 
 - To add a note, type the note and press Enter. smolscribe saves the note with the session time.
+- To add a bookmark, type `/b` and a short label, for example `/b Decision on pricing`, and press Enter.
+- To say who speaks on the call audio from now on, type `/s` and a name, for example `/s Sam`, and press Enter.
 - To pause, type `/p` and press Enter. Type `/p` again to resume.
 - To stop, press Ctrl-C.
 
 Use `--sessions` to save the session in a different folder. The default folder is `~/.local/share/smolscribe/sessions/`.
+
+Each note, bookmark and speaker mark goes to `events.jsonl` with the time when you pressed Enter:
+
+```json
+{"t": 14.32, "type": "note", "text": "Check quarterly targets"}
+{"t": 52.1, "type": "bookmark", "label": "Decision on pricing"}
+{"t": 96.0, "type": "speaker_mark", "speaker": "Sam", "channel": "system"}
+```
+
+A speaker mark always applies to the call audio (`system`). The microphone is you.
 
 ## Pause
 
