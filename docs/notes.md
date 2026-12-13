@@ -78,13 +78,12 @@ We agreed to ship Kraken before Friday.
 
 > [!important] Bookmark at 00:15
 > Kraken deadline
-
-^t-00-15
+> ^t-00-15
 
 **Paul** `00:21`: Agreed.
 ```
 
-Each note and bookmark gets an Obsidian block ID, for example `^t-00-15`. The ID comes from the time. If two notes have the same second, the second note gets `-2` at the end of its ID. Each line in "Key points" is a link to its block. Click the time to go to the note in the transcript.
+Each note and bookmark gets an Obsidian block ID, for example `^t-00-15`. The ID is the last line of the callout, so Obsidian does not show it in reading view. The ID comes from the time. If two notes have the same second, the second note gets `-2` at the end of its ID. Each line in "Key points" is a link to its block. Click the time to go to the note in the transcript.
 
 The note has no "Summary" section if there is no summary. It has no "Key points" section if you did not add notes or bookmarks.
 

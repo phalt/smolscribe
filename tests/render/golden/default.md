@@ -24,8 +24,7 @@ We agreed to ship Kraken before Friday.
 
 > [!note] Note at 00:02
 > Sam joins late
-
-^t-00-02
+> ^t-00-02
 
 ## Transcript
 
@@ -33,13 +32,11 @@ We agreed to ship Kraken before Friday.
 
 > [!note] Note at 00:15
 > Check quarterly targets
-
-^t-00-15
+> ^t-00-15
 
 > [!important] Bookmark at 00:15
 > Kraken deadline
-
-^t-00-15-2
+> ^t-00-15-2
 
 **Paul** `00:21`: Agreed.
 
@@ -53,5 +50,4 @@ We agreed to ship Kraken before Friday.
 
 > [!important] Bookmark at 01:00:05
 > Decision on pricing
-
-^t-01-00-05
+> ^t-01-00-05
