@@ -1,0 +1,65 @@
+{#
+  Obsidian links to a callout only when the block ID is on its own line,
+  with a blank line before and after it (D8).
+#}
+{% macro block(b) %}
+{% if b.kind == "line" %}
+**{{ b.speaker }}** `{{ b.clock }}`: {{ b.text }}
+{% elif b.kind == "note" %}
+> [!note] Note at {{ b.clock }}
+{{ b.text | quote }}
+
+^{{ b.block_id }}
+{% elif b.kind == "bookmark" %}
+> [!important] Bookmark at {{ b.clock }}
+{{ b.text | quote }}
+
+^{{ b.block_id }}
+{% elif b.until %}
+*Paused from {{ b.clock }} to {{ b.until }}.*
+{% else %}
+*Paused from {{ b.clock }} to the end.*
+{% endif %}
+{% endmacro %}
+---
+title: {{ title | yaml }}
+date: {{ date }}
+time: "{{ time }}"
+{% if profile %}
+type: {{ profile | yaml }}
+{% endif %}
+{% if duration %}
+duration: "{{ duration }}"
+{% endif %}
+participants: [{{ participants | map("yaml") | join(", ") }}]
+consent: "confirmed {{ consent }}"
+source: smolscribe
+---
+{% if summary %}
+
+## Summary
+
+{{ summary }}
+{% endif %}
+{% if key_points %}
+
+## Key points
+
+{% for b in key_points %}
+- [[#^{{ b.block_id }}|{{ b.clock }}]] {{ "Bookmark" if b.kind == "bookmark" else "Note" }}: {{ b.text | replace("\n", " ") }}
+{% endfor %}
+{% endif %}
+{% if before %}
+
+## Before the transcript starts
+{% for b in before %}
+
+{{ block(b) }}
+{%- endfor %}
+{% endif %}
+
+## Transcript
+{% for b in body %}
+
+{{ block(b) }}
+{%- endfor %}
