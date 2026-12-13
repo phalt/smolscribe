@@ -44,7 +44,8 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P2. ASR spike
 
-- [ ] Files: `spikes/transcribe.py` (PEP 723 script, both backends).
+- [x] Files: `spikes/transcribe.py` (PEP 723 script, both backends, plain and biased). The non-ML flow was checked with a fake backend. The model calls follow the mlx-whisper 0.4.3 and parakeet-mlx 0.8.1 source, and have not run yet.
+- [ ] Paul runs `uv run spikes/transcribe.py <recording folder> --times-read 2` and pastes `asr/report.json`.
 - [ ] Input: a 5-minute recording from `uv run spikes/capture.py --seconds 300` with headphones on, during a real or test call. Paul reads this line into the mic at least twice: "For Kraken we need to ship the Kraken release before Friday." Copy `spikes/out/headphones/` aside, because the next run overwrites it.
 - [ ] Live: a table per backend of wall time, word errors on the scripted line, whether "Kraken" appears before and after replacement, and timestamp spread.
 - [ ] Decision recorded in decisions.md D2.
