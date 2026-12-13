@@ -15,9 +15,29 @@ smolscribe = "smolscribe.cli:app"
 
 [dependency-groups]
 dev = [
+    "import-linter>=2.17",
     "pytest>=9",
+    "ruff>=0.17.7",
+    "ty>=1.4.0",
 ]
 
 [build-system]
 requires = ["uv_build>=0.11.32,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["spec/handoff.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.importlinter]
+root_package = "smolscribe"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Platform libraries stay inside adapter modules"
+type = "forbidden"
+source_modules = ["smolscribe"]
+forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx_whisper", "parakeet_mlx"]
