@@ -110,6 +110,24 @@ Amends §5, §6.4, §7.3. The handoff names the folder `<YYYY-MM-DD_HHMM>_<slug>
 
 `.python-version` pins 3.12, the floor in `requires-python`, so CI and the Mac test the same version. The ASR stacks pull in `numba` and `torch`, which add support for new Python versions late. Raise the pin once the P2 winner installs on a newer version.
 
+## D17. TUI look and mascot follow the mascot spike (Decided by Paul, 2026-12-13)
+
+Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the reference for the first TUI screens (P7 onward) and for the mascot (P15).
+
+- **Recording screen layout:** a one-line header with the session title and a status on the right (`● REC 00:04:12`, `‖ PAUSED`, `transcribing 62%`, `summarising`, `✓ saved`). A live transcript below it, with session-clock stamps and the speaker per channel. A status bar with the mic and system level meters. A footer with the active keys.
+- **Colours:** dark theme, Tailwind 400 tones on `#08090b`, as on rundot.dev. Violet `#a78bfa` is the accent.
+- **Mascot:** "Mochi", a round kawaii pixel blob with feet, in violet. It is drawn in the terminal with Unicode half-blocks (`▀ ▄`) and Rich colours, not an image. It sits in the bottom-right corner and acts out the phase, like a Tamagotchi: listening while someone speaks, asleep when paused, writing while transcribing, thinking while summarising, cheering when the note is saved. A one-line text face (`(˘ᵕ˘)✎`) goes in the status bar.
+- **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
+- The mascot code stays in `spikes/` until P15. The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
+
+## P1 spike log
+
+Run 1, 2026-12-13, headphones (AirPods Pro), macOS 27.2.1, arm64:
+
+- Mic works. The AirPods mic gives 24 kHz mono, so D10 (keep the native rate) holds.
+- The system tap opened at 48 kHz mono float32, but every buffer was zero (`captured_only_silence = true`). This matches a missing System Audio Recording permission. Paul is granting it to the terminal app and re-running.
+- First buffers arrived 329 ms (mic) and 376 ms (system) after session start. Callback arrival is not capture time, so the speakers run measures real alignment.
+
 ## Open questions for Paul
 
-1. **macOS version** on the target Mac. D1 needs 14.2 or later.
+None.

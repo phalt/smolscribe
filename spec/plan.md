@@ -36,7 +36,7 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P1. Capture spike
 
-- [ ] Paul runs `uv run spikes/capture.py --seconds 30` with headphones on, a video playing, and speech.
+- [ ] Paul runs `uv run spikes/capture.py --seconds 30` with headphones on, then `--speakers` with headphones off, with a video playing and speech. Run 1 found silent system audio, see the P1 log in decisions.md.
 - [ ] Live: `report.json` shows `silent_fraction` under 0.5 on both channels, `system_captured_only_silence = false`, and both `first_sample_offset_s` values.
 - [ ] Live: a second run with the video on speakers gives `alignment.lag_start_ms` and `alignment.drift_ms`. Merge needs a correction if drift exceeds about 100 ms per hour. The cross-correlation was checked on synthetic audio: a 50 ms delay reads as 50.0 ms, and a 20 ms drift over 30 s reads as 13.3 ms between window centres 20 s apart, which is the expected value.
 - [ ] Record in decisions.md: macOS version, native rates, offset gap, the permission prompts seen.
@@ -86,4 +86,4 @@ P3 and P4 need no audio hardware, so they can start while P1 waits. Begin with P
 
 ## P7 to P15
 
-Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice.
+Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice. The look, layout and mascot follow D17 and `spikes/mascot.py`.
