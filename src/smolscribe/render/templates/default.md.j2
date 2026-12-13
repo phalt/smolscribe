@@ -1,6 +1,6 @@
 {#
-  Obsidian links to a callout only when the block ID is on its own line,
-  with a blank line before and after it (D8).
+  The block ID is the last line inside the callout (D8). On a line of its own
+  after the callout, Obsidian reading view shows the ID as text.
 #}
 {% macro block(b) %}
 {% if b.kind == "line" %}
@@ -8,13 +8,11 @@
 {% elif b.kind == "note" %}
 > [!note] Note at {{ b.clock }}
 {{ b.text | quote }}
-
-^{{ b.block_id }}
+> ^{{ b.block_id }}
 {% elif b.kind == "bookmark" %}
 > [!important] Bookmark at {{ b.clock }}
 {{ b.text | quote }}
-
-^{{ b.block_id }}
+> ^{{ b.block_id }}
 {% elif b.until %}
 *Paused from {{ b.clock }} to {{ b.until }}.*
 {% else %}
