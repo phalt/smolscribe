@@ -28,7 +28,7 @@ Deferred until Paul answers decisions.md open question 1: settings, dictionary a
 - [x] Files: `pyproject.toml`, `uv.lock`, `LICENSE`, `src/smolscribe/{__init__,__main__,cli}.py`, `tests/test_cli.py`, `.github/workflows/ci.yml`, `spec/`, `spikes/capture.py`, `CLAUDE.md`.
 - [x] Result: `uv run smolscribe --version` prints `smolscribe 0.1.0`.
 - [x] Unit: `uv run pytest` passes (1 test).
-- [ ] CI: green on `macos-15`.
+- [x] CI: green on `macos-15` (PR 1, `test` job).
 
 ## P1. Capture spike
 
