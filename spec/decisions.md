@@ -120,7 +120,7 @@ Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the referen
 - **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
 - The mascot code stays in `spikes/` until P15. The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
 
-## D17. The TUI downloads models on screen, never silently (Decided by Paul, 2026-12-13)
+## D18. The TUI downloads models on screen, never silently (Decided by Paul, 2026-12-13)
 
 Amends §9.4, §11.1, §13. The spike showed the ASR models are large. Whisper large-v3-turbo is 1.6 GB, and Parakeet adds more. They download from Hugging Face on first use, with no warning, in the middle of a run. smolscribe must not do that.
 
