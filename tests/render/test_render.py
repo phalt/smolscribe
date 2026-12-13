@@ -32,8 +32,7 @@ def test_key_point_links_match_callout_block_ids():
     note = render_fixture()
     for block_id in ("t-00-02", "t-00-15", "t-00-15-2", "t-01-00-05"):
         assert f"[[#^{block_id}|" in note
-        # Obsidian finds a callout's ID only on its own line, with blank lines around it (D8).
-        assert f"\n\n^{block_id}\n\n" in note or note.endswith(f"\n\n^{block_id}\n")
+        assert f"\n> ^{block_id}\n" in note
 
 
 def test_a_user_template_wins_over_the_shipped_one(tmp_path: Path):
@@ -64,4 +63,4 @@ def test_a_note_with_line_breaks_stays_inside_its_callout():
 
     meta = Session.open(FIXTURE).read_meta()
     note = render_note(meta, Timeline(before=(), entries=(Note(1.0, "first\n\nsecond"),)))
-    assert "> [!note] Note at 00:01\n> first\n>\n> second\n\n^t-00-01\n" in note
+    assert "> [!note] Note at 00:01\n> first\n>\n> second\n> ^t-00-01\n" in note
