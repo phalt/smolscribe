@@ -1,4 +1,4 @@
-.PHONY: help install test ty lint lint-imports format check clean
+.PHONY: help install test ty lint lint-imports docs docs-serve deploy-docs format check clean
 
 help:
 	@echo Developer commands for smolscribe
@@ -22,11 +22,20 @@ lint: ## Check lint and formatting without changing files
 lint-imports: ## Check the import contracts in pyproject.toml
 	uv run lint-imports
 
+docs: ## Build the documentation and fail on warnings
+	uv run zensical build --clean --strict
+
+docs-serve:  ## Run a local documentation server
+	uv run zensical serve
+
+deploy-docs: docs  ## Build and deploy the documentation
+	uv run ghp-import --no-jekyll --push --force --message "Deploy docs" site
+
 format: ## Format the code correctly
 	uv run ruff format .
 	uv run ruff check --fix .
 
-check: lint ty lint-imports test ## Run every check. CI runs this.
+check: lint ty lint-imports docs test ## Run every check. CI runs this.
 
 clean:  ## Clear tool caches
-	rm -rf .ty_cache .pytest_cache .ruff_cache
+	rm -rf .ty_cache .pytest_cache .ruff_cache site

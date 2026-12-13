@@ -7,8 +7,9 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 ## Commands
 
 - `make install` installs the project.
-- `make check` runs ruff, ty, import-linter and pytest. Run it before every commit. CI runs the same target, and `main` needs it green.
+- `make check` runs ruff, ty, import-linter, a strict Zensical docs build, and pytest. Run it before every commit. CI runs the same target, and `main` needs it green.
 - `make format` formats and fixes lint.
+- `make docs-serve` serves the docs locally. `make deploy-docs` pushes them to GitHub Pages with `ghp-import`.
 - `uv run spikes/<name>.py` runs a throwaway spike with its own inline dependencies.
 
 ## Rules
@@ -22,4 +23,5 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 - Verify every external API against current docs or source before you code against it.
 - Do not write Linux adapters in v1.
 - Never overwrite a file in the user's vault.
+- Docs are Zensical (`mkdocs.yml`, `docs/`), the same layout as Paul's rundot and zoetty repos. Keep `CHANGELOG.md` and `docs/CHANGELOG.md` the same. A feature PR updates the docs page for that feature.
 - Commits to `main` must be signed, and history stays linear.

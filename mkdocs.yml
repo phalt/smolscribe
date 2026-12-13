@@ -1,0 +1,33 @@
+site_name: smolscribe
+site_description: "Tiny TUI transcriber that writes templated notes from speech."
+site_url: https://smolscribe.dev/
+repo_url: https://github.com/phalt/smolscribe
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.footer
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+nav:
+  - Home: index.md
+  - Change log: CHANGELOG.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.inlinehilite
+  - pymdownx.highlight
+  - pymdownx.snippets
+  - pymdownx.superfences

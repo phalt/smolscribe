@@ -98,6 +98,10 @@ Amends §7.1, §11.2. `p` is an "off the record" pause. Both sources stop writin
 
 Amends §3, §17. Dev dependencies: `ruff` (lint and format), `ty` (type checks), `import-linter` (architecture contracts in `pyproject.toml`). A `Makefile` follows the pattern in Paul's other repos. `make check` runs all of them and the tests, and CI runs `make check`. The rule "platform libraries only inside adapter modules" becomes an import-linter contract, not prose.
 
+## D14. Docs use Zensical, like rundot and zoetty (Decided by Paul, 2026-12-13)
+
+Amends §18.5. `mkdocs.yml` uses the material theme with dark mode as the default. Pages live in `docs/`. `make docs` runs `zensical build --clean --strict`, and `make check` includes it, so a broken link fails CI. `make deploy-docs` pushes `site/` to the `gh-pages` branch with `ghp-import`. Dev dependencies: `zensical` and `ghp-import`. The custom domain (`smolscribe.dev`, a `docs/CNAME` file, and a DNS record in Cloudflare) waits for P15. GitHub Pages on a private repo needs a paid GitHub plan, or the repo must be public first.
+
 ## Open questions for Paul
 
 1. **macOS version** on the target Mac. D1 needs 14.2 or later.
