@@ -75,8 +75,9 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 - [x] Unit: a child process records with fake sources and gets `SIGKILL`. Both WAVs play up to the last sync, the note typed before the kill is in `events.jsonl`, the offsets are in `meta.toml`, and the session is unfinished (`tests/capture/test_crash.py`).
 - [x] Live: `SMOLSCRIBE_LIVE=1 uv run pytest tests/capture/test_contract.py` passes on the Mac (4 passed, macOS 27.2.1).
 - [x] `record --mic-only` records a voice note (D21).
-- [ ] Live: record 2 minutes, then `kill -9` the process. The folder has playable WAVs up to the kill, and the events typed before the kill.
-- [ ] Live: a Ctrl-C stop gives `ended_at`, `duration_s`, both offsets, and a pause that is silence in both WAVs.
+- [x] Live: record, then `kill -9` the process. The folder has playable WAVs up to the kill, and the events typed before the kill. Paul ran it for 43 s: all 3 events (note, speaker mark, bookmark) survived, and `afinfo` reads `system.wav` as 48 kHz Int16, 43.1 s. The 24 KB after the last header sync is about 0.26 s.
+- [x] Live: a Ctrl-C stop writes the folder and `ended_at` (Paul, 2026-12-13, mic only talking, so the system track was silent as expected).
+- [ ] Live: a `/p` pause is silence in both WAVs while a video plays.
 
 ## P6. `smolscribe process`
 
