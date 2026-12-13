@@ -18,8 +18,13 @@ Status key: **Decided** (made here, reversible, Paul can overrule), **Open** (ne
 | System audio needs ScreenCaptureKit and the Screen Recording permission | macOS 14.2 added Core Audio process taps. They capture the system output mix and need the System Audio Recording permission, not Screen Recording. `catap` 0.6.3 (MIT, 2026-12-10) wraps them in pure Python with PyObjC. `audiotee` (MIT) is a Swift CLI that streams tap audio as PCM to stdout. | `catap` source (sdist), `audiotee` README |
 | Screen Recording permission is stable | macOS 15 asks the user to re-approve Screen Recording apps every month (since 15.1). A ScreenCaptureKit helper inherits that prompt. | TidBITS, MacRumors |
 | Report links `[jump](#t-00-52)` | Obsidian does not resolve HTML-style anchors. It links to blocks with `^block-id` and `[[#^block-id]]`. | Obsidian syntax (from knowledge, check in build step 4) |
+| Ollama uses a large context by default (checked 2026-12-13, for P11) | No. Since 2026-02 the default `num_ctx` depends on detected GPU memory: 4096 tokens below 24 GiB, 32768 from 24 GiB, 262144 from 48 GiB. A prompt longer than the context is cut, and the reply does not say so. `/api/chat` takes `options.num_ctx` per request, streams NDJSON by default, and ends with `done: true` and token counts. | Ollama docs (`/api/chat`, context length), a write-up of the Ollama source (Particula) |
+| Textual is current at 8.x (for P8) | textual 8.2.8, 2026-06-30. In `App`, `ctrl+q` quits and `ctrl+c` only shows a quit hint. `run_worker(thread=True)` and `Worker.is_cancelled` exist. | PyPI JSON, `textual/app.py`, `textual/worker.py` in the 8.2.8 wheel |
+| A model download can show progress and be cancelled (for P9) | huggingface-hub is now 2.7.0. `snapshot_download` takes `tqdm_class` and `dry_run`. A dry run returns `file_size`, `is_cached` and `will_download` per file. There is no cancel argument, so a cancel must come from the progress class. parakeet-mlx 0.8.1 needs `huggingface-hub>=0.30.2`, so 2.x is allowed. | `_snapshot_download.py`, `file_download.py` in the 2.7.0 wheel, PyPI `requires_dist` |
+| The mic permission can be read without a new dependency (for P9) | No. The public check is `AVCaptureDevice.authorizationStatusForMediaType_`, which needs `pyobjc-framework-AVFoundation`. catap brings only `pyobjc-core`, `Cocoa` and `CoreAudio`. No public API reads the System Audio Recording permission. | catap `requires_dist`, `uv.lock` |
+| GitHub Pages works on a private repo (for P15) | Only with a paid plan. GitHub Free has Pages for public repos only. GitHub Pro has Pages for private repos, and the site itself is public. A private site needs an organisation on Enterprise Cloud. | GitHub docs, "About GitHub's plans" |
 
-Sources: [catap](https://pypi.org/project/catap/), [audiotee](https://github.com/makeusabrew/audiotee), [Core Audio taps](https://www.recall.ai/blog/core-audio-taps), [parakeet-mlx](https://pypi.org/project/parakeet-mlx/), [mlx-whisper turbo model](https://huggingface.co/mlx-community/whisper-large-v3-turbo), [Sequoia monthly prompt](https://tidbits.com/2024/08/19/apple-reduces-excessive-sequoia-permission-requests-shifts-to-monthly).
+Sources: [Ollama chat API](https://docs.ollama.com/api/chat), [Ollama context length](https://docs.ollama.com/context-length), [Ollama truncation write-up](https://particula.tech/blog/ollama-num-ctx-silent-prompt-truncation), [GitHub plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), [catap](https://pypi.org/project/catap/), [audiotee](https://github.com/makeusabrew/audiotee), [Core Audio taps](https://www.recall.ai/blog/core-audio-taps), [parakeet-mlx](https://pypi.org/project/parakeet-mlx/), [mlx-whisper turbo model](https://huggingface.co/mlx-community/whisper-large-v3-turbo), [Sequoia monthly prompt](https://tidbits.com/2024/08/19/apple-reduces-excessive-sequoia-permission-requests-shifts-to-monthly).
 
 ## D1. System audio uses Core Audio taps, not a Swift helper (Proven by P1, 2026-12-13)
 
@@ -118,6 +123,9 @@ Amends §3, §17. Dev dependencies: `ruff` (lint and format), `ty` (type checks)
 
 ## D14. Docs use Zensical, like rundot and zoetty (Decided by Paul, 2026-12-13)
 
+Update (Paul, 2026-12-13): the docs go on GitHub Pages from the private repo, with GitHub Pro. The site itself is public. Deploy does not wait for P15. Only the custom domain does.
+
+
 Amends §18.5. `mkdocs.yml` uses the material theme with dark mode as the default. Pages live in `docs/`. `make docs` runs `zensical build --clean --strict`, and `make check` includes it, so a broken link fails CI. `make deploy-docs` pushes `site/` to the `gh-pages` branch with `ghp-import`. Dev dependencies: `zensical` and `ghp-import`. The custom domain (`smolscribe.dev`, a `docs/CNAME` file, and a DNS record in Cloudflare) waits for P15. GitHub Pages on a private repo needs a paid GitHub plan, or the repo must be public first.
 
 ## D15. A session folder is named by its start time only (Decided, 2026-12-13)
@@ -160,6 +168,101 @@ Amends §6.1, §6.2. catap writes its WAV to a temporary file and renames it at 
 
 Amends §1, §6.2, §11.4. smolscribe also records solo voice notes. `smolscribe record --mic-only` starts no system tap, writes no `system.wav`, gives no silence warning, and asks no consent questions, because nobody else is on the recording. `meta.toml` has no `[consent]` table, and `[capture]` has no `system_source` with `system_missing = false`. That is how later stages tell a voice note from a meeting where the tap failed. The note has no `consent` line in its front matter. A profile cannot choose this, because the wizard picks the profile after stop. The TUI (P7) offers a voice note mode on its start screen.
 
+## D22. Config and the library API come before the TUI (Decided, 2026-12-13, Paul can overrule)
+
+Amends D11, §11, §15, plan.md P7 to P15.
+
+The handoff says the TUI talks only to `api.py` (§11), but the old plan built `api.py` after the TUI (old P13). Every TUI screen also needs config: the vault, the profiles, the model. So P7 is config, profiles, the user template folder and `api.py`, with no UI. The TUI steps follow. The old P7 is split: P8 is the recording path, which Paul uses most, and P9 is doctor and model setup. Scope is the same as D11.
+
+## D23. Config schema v1 (Decided, 2026-12-13, Paul can overrule)
+
+Amends §8. The handoff example is out of date: `screencapturekit`, `blackhole_device`, `sample_rate = 16000`, `mlx-whisper`, `vad` and the case flag no longer apply (D1, D2, D10, P4). The v1 file:
+
+```toml
+config_version = 1
+
+[general]
+user_name = "Paul"
+vault = "~/Vault"
+default_folder = "Meetings/Inbox"
+sessions_dir = "~/.local/share/smolscribe/sessions"
+audio_retention_days = 7
+ask_keep_audio = true
+require_consent = true
+
+[capture]
+mic_device = "default"
+warn_speakers = true
+
+[asr]
+backend = "parakeet-mlx"
+model = "mlx-community/parakeet-tdt-0.6b-v3"
+
+[dictionary]
+terms = ["Kraken"]
+replace = { "crack end" = "Kraken" }
+
+[llm]
+enabled = false
+base_url = "http://localhost:11434"
+model = ""                 # picked from Ollama's /api/tags in settings
+num_ctx = 32768
+prompt_file = "prompts/summary.md"
+send_dictionary = true
+
+[profiles.meeting]
+label = "Meeting"
+template = "default.md.j2"
+folder = "Meetings/Inbox"
+summary = true
+
+[profiles.voice_note]
+label = "Voice note"
+template = "default.md.j2"
+folder = "Voice notes"
+summary = false
+```
+
+- The parser follows the store parsers (`store/fields.py`): strict, with the file, the key and the reason in each error. pydantic is listed in the handoff but is not added. The strict parser already exists, and one way to validate is simpler than two. Add pydantic only if the settings screen needs errors that this parser cannot give.
+- The handoff's 1:1, standup and planning profiles are not shipped, because their templates do not exist. Paul's example note becomes the first custom template.
+- `llm.enabled` starts false, because no model name is safe to assume. P14 sets it from the models Ollama has.
+
+## D24. The recording screen shows a live transcript (Decided by Paul, 2026-12-13)
+
+Amends §1 (non-goals), §11.1, D17. Paul chose live text on the recording screen. This is new v1 scope.
+
+- **The live text is a preview.** The batch `process` stage still makes `transcript.jsonl`, with full attention, the dictionary and the chunk merge from P6. Live text uses local attention, so it can differ. The note always comes from the batch transcript.
+- **Live text is kept.** Each final live line is appended to `live.jsonl` in the session folder, flushed like `events.jsonl`. After a crash, the text up to the crash survives. No stage reads it, so every stage still re-runs from the audio.
+- **The engine.** parakeet-mlx 0.8.1 has `model.transcribe_stream(context_size, depth)`, which returns a `StreamingParakeet` with `add_audio(mx.array)` and a `result` of finalized and draft tokens (checked in the 0.8.1 wheel). No new dependency.
+- **Risk: one model, two channels.** `StreamingParakeet.__enter__` and `__exit__` change the attention of the shared model (`set_attention_model`). Two streams on one model in parallel would break each other. The spike must prove one of these: one worker that feeds both streams in turn, inside one attention switch; or two model copies (about twice the memory).
+- **Risk: load during a call.** The ASR runs on the GPU while the call app runs. The spike measures latency, memory and CPU and GPU load over 10 minutes.
+- **No model, no live text.** If the model is not cached, the recording screen shows the notes only, with a hint to open model setup. Recording never waits for a model.
+- Notes, bookmarks and speaker marks show inline in the live text at their session times.
+
+## D25. TUI keys and stop (Decided, 2026-12-13, Paul can overrule)
+
+Amends §11.2. Recording keys: `n` note, `b` bookmark, `s` speaker mark, `p` pause (D12), `space` stop, `?` help. Stop always asks "Stop recording?" first, because `space` is easy to hit. Textual quits on `ctrl+q` and shows a hint on `ctrl+c`. During a recording both open the same stop question, so the app never quits without writing `ended_at`. While the note input is open, all keys go to the input. Review keys stay as §11.3.
+
+## D26. The summary uses the standard library and an explicit context size (Decided, 2026-12-13, Paul can overrule)
+
+Amends §3, §10. The summariser calls Ollama's `/api/chat` with `urllib.request` and reads the NDJSON stream line by line. That drops `httpx2` and the `ollama` client, so P11 adds no dependency. Each request sets `options.num_ctx` from config, because Ollama's own default is 4096 tokens on smaller Macs and cuts a long prompt without an error (see Grounding). Before the call, smolscribe estimates the prompt size (characters / 4). If it is over about 80% of `num_ctx`, it stops and says so, and writes no summary. Summary by time chunks stays in v1.1 (§10). The model has no default name. The settings screen lists `/api/tags`.
+
+## D27. Where review edits live (Decided, 2026-12-13, Paul can overrule)
+
+Amends §7, §11.3.
+
+- Speaker labels and text edits go into `transcript.jsonl`, which already has `speaker`, `edited` and `raw`.
+- `events.jsonl` stays the live record and is never rewritten. When review moves or adds a note, it writes the full note list to `annotations.jsonl`. Merge reads `annotations.jsonl` when it exists, else `events.jsonl`.
+- A re-run of ASR (`r`) gives new utterances, so labels and edits cannot carry over. Review warns first, then renames the old file to `transcript.prev.jsonl` before it writes the new one.
+
+## D28. Retention deletes only processed audio (Decided, 2026-12-13, Paul can overrule)
+
+Amends §12. Retention runs when the TUI starts. It deletes `mic.wav` and `system.wav` only for a session that has `transcript.jsonl` and a `delete_after` date in the past. It never deletes audio of an unprocessed or unfinished session, and never deletes a text file. Each delete goes to the log. The sessions screen shows sizes and deletes audio only after a confirm.
+
+## D29. Permission checks without a new dependency (Decided, 2026-12-13, Paul can overrule)
+
+Amends §3, §11.1, §13. No public API reads the System Audio Recording permission, and the mic check needs `pyobjc-framework-AVFoundation` (see Grounding). Doctor opens the mic for one second. Exact zeros mean the permission is probably missing, and doctor shows the System Settings link. For system audio, doctor says it cannot check, and the recording screen keeps the P5 silence warning. Doctor warns, but does not block. If the mic check gives false results on the Mac, ask Paul to add `pyobjc-framework-AVFoundation`.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.
@@ -189,4 +292,4 @@ Conclusions:
 
 ## Open questions for Paul
 
-None.
+1. An example note for the first custom template (Paul said he will send one).

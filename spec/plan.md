@@ -15,15 +15,18 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P4 | Merge, dictionary, render, file writer | P3 | P1, P2 |
 | P5 | `smolscribe record` with mic and tap adapters | P1, P3 | P4 |
 | P6 | `smolscribe process` with the chosen transcriber | P2, P4, P5 | none |
-| P7 | TUI: doctor, model setup (D18), consent, recording | P5 | P6 |
-| P8 | TUI: wizard and write | P6, P7 | none |
-| P9 | TUI: review | P8 | P10 |
-| P10 | Summary through Ollama | P6 | P9 |
-| P11 | Retention and sessions screen | P8 | P10 |
-| P12 | TUI: settings, dictionary and prompts screens | P8, P10 | P11 |
-| P13 | Library API (`api.py`) | P6 | P7 to P12 |
-| P14 | `install.sh` and tag-based release workflow | P6 | P7 to P13 |
-| P15 | Docs pages, custom domain and mascot | P14 | none |
+| P7 | Config, profiles, user templates, library API (D22, D23) | P6 | P11 |
+| P8a | Live transcript spike (`spikes/live.py`, D24) | P6 | P7 |
+| P8 | TUI: start screen, consent, recording with live text (meeting and voice note) | P7, P8a | P11 |
+| P9 | TUI: doctor and model setup (D18, D29) | P8 | P11 |
+| P10 | TUI: wizard, processing, write | P9 | P11 |
+| P11 | Summary through Ollama, CLI first (D26) | P7 | P8 to P10 |
+| P12 | TUI: review (D27) | P10 | P13 |
+| P13 | Retention, unfinished sessions, sessions screen (D28) | P10 | P12 |
+| P14 | TUI: settings, dictionary and prompts screens | P10, P11 | P12, P13 |
+| P15 | Installer, release workflow, docs site, domain, mascot | P14 | none |
+
+The order changed on 2026-12-13 (D22). The old P13 (library API) moved into P7, because the handoff says the TUI talks only to the API (§11). The old P7 split into P8 and P9, so the recording screen lands first.
 
 All of handoff §18 and §20 is in v1 (decisions.md D11).
 
@@ -86,14 +89,87 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 - [ ] Unit: the `Transcriber` contract test runs against a fake backend.
 - [ ] Live: process the P5 session twice. The second run gives the same `transcript.jsonl`.
 
-## Next step without Paul's Mac
 
-P3 and P4 need no audio hardware, so they can start while P1 waits. Begin with P3.
+## Before P7 starts
 
-## P7 to P15
+These items block the TUI steps. Each one names where it is settled.
 
-Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice. The look, layout and mascot follow D17 and `spikes/mascot.py`.
+- Paul chose a live transcript on the recording screen (D24). The P8a spike proves it on the Mac before P8 builds it.
+- Paul chose GitHub Pages with GitHub Pro (D14). Paul turns on Pages for the `gh-pages` branch in the repo settings (the cloud session cannot read or change Pages settings). Then `make deploy-docs` works at any time.
+- Paul: an example note, for the first custom template. P7 builds the template folder and the profiles. The template itself is a small PR after P7, when the example arrives.
+- P6 must land first. P7 replaces any flags P6 adds for the vault or the model with config values.
 
-P7 note (Paul, 2026-12-13, D21): the TUI start screen offers a voice note mode next to the meeting mode. A voice note records the mic only, skips the consent screen, and shows only the mic level meter.
+## P7. Config, profiles, user templates, library API
 
-P11 note (Paul, PR 6 review): the sessions screen shows the audio size of each session and the total, and offers to delete the audio. One hour of 48 kHz mono 16-bit WAV is about 330 MiB, so a one-hour session with two such channels is about 660 MiB.
+- [ ] Files: `config.py` (schema and parser), `config/defaults.toml` in the package, `api.py`, `__init__.py` re-exports, `tests/test_config.py`, `tests/test_api.py`, `docs/config.md`.
+- [ ] Change: load `~/.config/smolscribe/config.toml` with the D23 schema. A missing file means the shipped defaults. A wrong type, a missing key or an unknown key fails with the file, the key and the reason, like the store parsers. Save with `tomlkit`, keep comments, and keep the last 5 backups (`config.toml.bak-YYYYMMDD-HHMMSS`). `record` and `process` read the vault, the sessions folder, the model and the dictionary from config.
+- [ ] Change: a template name in a profile is found in `~/.config/smolscribe/templates/` first, then in the package. A missing template fails at config load, not at render.
+- [ ] Change: `api.py` holds the handoff §18.1 surface: `Session` (create, open, list), `Transcriber`, `Utterance`, `render(session, profile)`, `config.load()`, `config.save()`. The TUI and the CLI call `api.py`. A new import-linter contract stops `smolscribe.tui` from importing `capture`, `asr`, `store` or `writers` directly.
+- [ ] Unit: config round trip keeps comments. A bad file gives a clear error. Backups rotate at 5. Profile lookup, template lookup order.
+- [ ] Unit: `import smolscribe` and render the fixture session to Markdown without Textual imported (§18.6).
+
+## P8a. Live transcript spike
+
+- [ ] Files: `spikes/live.py` (PEP 723 script, parakeet-mlx only).
+- [ ] Change: record mic and system audio for 10 minutes and feed both into `transcribe_stream`, about one second at a time. Try one worker that feeds both streams inside one attention switch, then two model copies. Print each final line with its session time.
+- [ ] Live: Paul runs it on the Mac during a real or test call. `report.json` gives, per channel, the delay from speech to final text, the real-time factor, peak memory, and the word difference from the batch transcript of the same audio.
+- [ ] Decision recorded in decisions.md D24: one model or two, `context_size`, `depth`, chunk size. If the delay is over about 5 s or the call stutters, stop and ask Paul.
+
+## P8. TUI: start screen, consent, recording
+
+- [ ] Files: `tui/app.py`, `tui/theme.py`, `tui/screens/{start,consent,recording}.py`, `tui/widgets/{meter,events}.py`, `tests/tui/`, `docs/recording.md` update. Runtime dependency `textual` (handoff §3). Checked: textual 8.2.8 (2026-06-30) is current, and the spike already uses `textual>=8.2`.
+- [ ] Change: bare `smolscribe` opens the TUI. The start screen offers a meeting and a voice note (D21). A meeting opens the consent screen (§11.4), and a voice note skips it. The recording screen follows D17 (header with status, level meters, footer keys) and D24 for its main panel: live text with the notes inline. A third thread worker runs the live ASR from the P8a design and appends to `live.jsonl`. Keys follow D25. The `Recorder` from P5 runs in a thread worker, and every key writes to `events.jsonl` before the screen updates.
+- [ ] Change: no mascot in the app yet (D17). The corner keeps a fixed space for it.
+- [ ] Unit: Textual `run_test()` pilot tests with the fake source: each key writes the right event, the stop confirm works, a voice note has no consent table and no system meter.
+- [ ] Unit: the live panel with a fake streaming transcriber. No model cached means notes only and a hint.
+- [ ] Live: a 2-minute meeting and a 1-minute voice note on Paul's Mac, with live text on both. Then `kill -9` the TUI during a recording, and `smolscribe process` still works on the folder.
+
+## P9. TUI: doctor and model setup
+
+- [ ] Files: `doctor.py` (checks, no UI), `tui/screens/{doctor,models}.py`, `cli.py` (`smolscribe doctor`), each adapter's `checks()` (§19.2), `docs/doctor.md`. Runtime dependency `huggingface-hub` (already approved for P6).
+- [ ] Change: checks for platform, macOS 14.2 or later, mic and system audio (D29), disk space, the ASR model in the cache, and Ollama when the summary is on. Each failed check shows its fix. `smolscribe doctor` prints the same list and exits non-zero on a blocking failure.
+- [ ] Change: the model setup screen (D18) lists the models with sizes from `snapshot_download(dry_run=True)` and shows a progress bar through `tqdm_class`. Checked in huggingface-hub 2.7.0: `snapshot_download` takes `tqdm_class` and `dry_run`, and a dry run returns `file_size` and `is_cached` per file. Cancel works by a progress class that raises when the worker is cancelled. Prove this on the Mac before building the screen.
+- [ ] Unit: each check with a fake adapter. The download screen with a fake downloader, including cancel.
+- [ ] Live: delete the cached model, then download it from the screen and cancel once halfway.
+
+## P10. TUI: wizard, processing, write
+
+- [ ] Files: `tui/screens/{wizard,processing}.py`, `tests/tui/`, `docs/notes.md` update.
+- [ ] Change: stop opens the wizard: profile (a voice note defaults to the `voice_note` profile), title, vault folder (fuzzy list of vault folders), keep audio (default from config), summary on or off. The wizard writes `meta.toml` first, so a quit here loses nothing. Processing runs P6's pipeline in a worker with progress per channel and can be cancelled. A missing model opens the model setup screen (D18). Write goes through the P4 writer (D5) and shows the path. A writer error keeps the note in the session folder and shows that path (§13).
+- [ ] Unit: pilot tests for each wizard field, cancel, and the missing-model jump.
+- [ ] Live: a real meeting, start to note in Obsidian, with a note and a bookmark at the right place.
+
+## P11. Summary through Ollama
+
+- [ ] Files: `summary/base.py` (`Summariser` protocol), `summary/ollama.py`, `prompts/summary.md` default, `cli.py` (`process --summary`), `docs/summary.md`. No new dependency (D26).
+- [ ] Change: send the merged transcript, the notes, the profile name and the dictionary terms to `/api/chat` with `stream: true` and an explicit `options.num_ctx`. Write `summary.md` to the session folder. A transcript that does not fit stops with a clear message and no summary (D26). Ollama down means no summary and a message, never a failed note (§13). The wizard toggle arrives with P10 or P14, whichever lands later.
+- [ ] Unit: a fake Ollama HTTP server: streamed reply, server down, model missing, transcript too long.
+- [ ] Live: summarise a 30-minute meeting on Paul's Mac. Record the model, `num_ctx`, wall time and memory use in decisions.md.
+
+## P12. TUI: review
+
+- [ ] Files: `tui/screens/review.py`, `store/annotations.py`, `tests/tui/`, `docs/review.md`.
+- [ ] Change: keys from §11.3. Speaker labels and text edits go to `transcript.jsonl` (`speaker`, `edited`, `raw` kept). Moved and added notes go to `annotations.jsonl` (D27). `r` re-runs ASR after a warning and keeps the old transcript as a backup (D27). `w` writes the note. Recent names come from past sessions' `meta.toml` and `transcript.jsonl`.
+- [ ] Unit: each edit round-trips through the files. Re-render after a label shows the name. Merge reads `annotations.jsonl` when it exists.
+- [ ] Live: label a real meeting and re-render it.
+
+## P13. Retention, unfinished sessions, sessions screen
+
+- [ ] Files: `store/retention.py`, `tui/screens/sessions.py`, `docs/sessions.md`.
+- [ ] Change: on TUI start, delete WAV files past `delete_after` under the D28 rules, and log each delete. Offer to process unfinished sessions (§13). The sessions screen lists sessions with audio size and the total (P11 note, PR 6), and can reopen review, re-render, or delete audio after a confirm.
+- [ ] Unit: retention never deletes a session without `transcript.jsonl`, never deletes a text file, and does nothing to a session with `keep_audio = true` and no date.
+
+## P14. TUI: settings, dictionary, prompts
+
+- [ ] Files: `tui/screens/{settings,dictionary,prompts}.py`, `docs/` updates.
+- [ ] Change: edit the D23 config sections and profiles, check them with the P7 parser before save, save with a backup. The dictionary screen tests a sentence live with `asr/dictionary.py` and warns on a single-word source. The prompts screen edits `prompts/summary.md` with a preview of the filled prompt. The LLM model is picked from Ollama's `/api/tags`.
+- [ ] Unit and live: §15 step 6, a config change takes effect on the next session without a restart.
+
+## P15. Installer, release, docs site, domain, mascot
+
+This can land as two PRs: release and installer first, then the site and mascot.
+
+- [ ] Files: `install.sh`, `.github/workflows/release.yml`, `docs/{index,install,quickstart,faq,api}.md`, `docs/assets/` mascot SVG and PNG, `docs/CNAME`.
+- [ ] Change: `install.sh` follows §18.2, and also refuses macOS before 14.2 (D1 floor). The release workflow builds on a `v*` tag and publishes with PyPI trusted publishing. Paul must add the pending publisher on pypi.org first. The installer test runs on a fresh `macos-15` runner.
+- [ ] Change: the mascot SVG and favicon come from the Mochi sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs are already on GitHub Pages (D14). P15 adds `docs/CNAME` and the Cloudflare DNS record for `smolscribe.dev`.
+- [ ] Live: §18.6 on a clean Mac user account.
