@@ -1,6 +1,7 @@
 import queue
 import sys
 import threading
+import time
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -9,10 +10,14 @@ from typing import Annotated
 import typer
 
 from smolscribe import __version__
+from smolscribe.asr.base import ModelMissingError, open_transcriber
+from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import open_source
 from smolscribe.capture.recorder import PERMISSION_HINT, NamedSource, Recorder, RecordError
 from smolscribe.model import Consent
-from smolscribe.platform import UnsupportedPlatformError, default_sources
+from smolscribe.platform import UnsupportedPlatformError, default_sources, default_transcriber
+from smolscribe.process.pipeline import NoAudioError, channel_wavs, transcribe_session
+from smolscribe.render.render import render_session
 from smolscribe.store.session import Session
 
 SESSIONS = Path("~/.local/share/smolscribe/sessions").expanduser()
@@ -24,6 +29,7 @@ HELP = (
     f"speaks on the call audio. {PAUSE_COMMAND} pauses and resumes. Ctrl-C stops."
 )
 POLL_S = 0.5
+DEFAULT_USER_NAME = "Me"
 
 app = typer.Typer(no_args_is_help=True)
 
@@ -90,6 +96,55 @@ def record(
     if recorder.system_heard_sound is False:
         typer.echo(f"Note: system.wav holds no sound. {PERMISSION_HINT}", err=True)
     typer.echo(f"Saved {session.path}")
+
+
+@app.command()
+def process(
+    session: Annotated[str, typer.Argument(help="A session folder, or a session id in --sessions.")],
+    sessions: Annotated[Path, typer.Option(help="The folder that holds the session folders.")] = SESSIONS,
+    user_name: Annotated[str, typer.Option(help="Your name in the transcript, for the mic channel.")] = (
+        DEFAULT_USER_NAME
+    ),
+    replace: Annotated[
+        list[str] | None,
+        typer.Option(help='A dictionary replacement, for example "crack end=Kraken". Use it again for more.'),
+    ] = None,
+) -> None:
+    """Transcribe a session, then write transcript.jsonl and note.md in the session folder."""
+    try:
+        folder = _session_folder(session, sessions)
+        dictionary = Dictionary(replace=_replacements(replace or []))
+        backend = default_transcriber()
+        for warning in dictionary.warnings():
+            typer.echo(f"Warning: {warning}", err=True)
+        if folder.is_unfinished():
+            typer.echo("Warning: the recording did not stop normally. smolscribe uses the audio up to the crash.")
+        typer.echo(f"Loading the {backend} model.")
+        transcriber = open_transcriber(backend)
+        typer.echo(f"Transcribing {', '.join(p.name for p in channel_wavs(folder).values())}.")
+        started = time.monotonic()
+        utterances = transcribe_session(folder, transcriber, dictionary, datetime.now().astimezone())
+    except (FileNotFoundError, ValueError, UnsupportedPlatformError, ModelMissingError, NoAudioError) as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(f"Wrote {len(utterances)} utterances to {folder.transcript_path} in {time.monotonic() - started:.0f} s.")
+    folder.write_note(render_session(folder, user_name=user_name))
+    typer.echo(f"Wrote {folder.note_path}")
+
+
+def _session_folder(session: str, sessions: Path) -> Session:
+    path = Path(session).expanduser()
+    return Session.open(path if path.is_dir() else sessions / session)
+
+
+def _replacements(pairs: list[str]) -> dict[str, str]:
+    replacements = {}
+    for pair in pairs:
+        source, sep, target = pair.partition("=")
+        if not sep or not source.strip() or not target.strip():
+            raise ValueError(f"--replace needs SOURCE=TARGET, got {pair!r}")
+        replacements[source.strip()] = target.strip()
+    return replacements
 
 
 def run(recorder: Recorder, lines: "queue.Queue[str]", echo: Callable[[str], object]) -> None:

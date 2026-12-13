@@ -84,10 +84,12 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P6. `smolscribe process`
 
-- [ ] Files: `asr/base.py`, `asr/<backend>.py`, `process/pipeline.py`, `cli.py`.
-- [ ] Change: resample, transcribe each channel, apply the dictionary, write `transcript.jsonl`, render to the session folder.
-- [ ] Unit: the `Transcriber` contract test runs against a fake backend.
+- [x] Files: `asr/{base,audio,parakeet}.py`, `process/pipeline.py`, `platform.py`, `cli.py`, `tests/asr/`, `tests/process/test_pipeline.py`, `tests/process/test_process_cli.py`, `docs/processing.md`. Runtime dependencies `parakeet-mlx` and `huggingface-hub` (macOS only) and `numpy` (D30).
+- [x] Change: resample, transcribe each channel, add the capture offsets, apply the dictionary, write `transcript.jsonl` and `[asr]`, render `note.md` to the session folder. A missing model stops with the download command (D18).
+- [x] Unit: the `Transcriber` contract test runs against a fake backend (`tests/asr/test_contract.py`). With `SMOLSCRIBE_LIVE=1` it also runs against parakeet-mlx.
+- [ ] Live: `SMOLSCRIBE_LIVE=1 uv run pytest tests/asr/test_contract.py` passes on the Mac.
 - [ ] Live: process the P5 session twice. The second run gives the same `transcript.jsonl`.
+- [ ] Live: a recording longer than 120 s has no lost or doubled words where the 120 s parts overlap.
 
 
 ## Before P7 starts

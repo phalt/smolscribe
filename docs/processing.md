@@ -1,0 +1,56 @@
+# Process a session
+
+`smolscribe process` changes the audio of a session into a transcript and a note. It runs on your Mac and sends nothing to the internet.
+
+## Before you process
+
+smolscribe uses the parakeet-mlx speech model `mlx-community/parakeet-tdt-0.6b-v3`. The model is about 2.5 GB. smolscribe does not download it during processing. Download it one time:
+
+```sh
+uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3 config.json model.safetensors
+```
+
+The model goes to the Hugging Face cache, `~/.cache/huggingface/hub/`. If the model is not there, `smolscribe process` stops and shows this command.
+
+## Run it
+
+Give the session folder, or the session id:
+
+```sh
+smolscribe process 2026-12-13_140005
+```
+
+smolscribe then does these steps:
+
+1. It reads `mic.wav` and `system.wav` and changes each one to 16 kHz.
+2. It transcribes each WAV file on its own. A voice note has no `system.wav`, so smolscribe transcribes only the microphone.
+3. It adds the start offset of each WAV file from `meta.toml`, so each utterance has a session time.
+4. It applies the dictionary to each utterance and keeps the original text in `raw`.
+5. It writes `transcript.jsonl`, and it adds the `[asr]` table to `meta.toml`.
+6. It puts your notes, bookmarks and pauses into the transcript, and writes `note.md` in the session folder.
+
+In the P2 tests on an Apple Silicon Mac, the model needed 0.01 to 0.07 seconds for each second of audio. So one hour of audio on one channel takes about 1 to 4 minutes.
+
+## Options
+
+- `--user-name` sets your name for the microphone channel. The default is `Me`. The call audio is `Them` until you add a speaker mark with `/s`.
+- `--replace` adds a dictionary replacement, for example `--replace "crack end=Kraken"`. Use it again for each replacement. A replacement matches whole words and ignores case. See [Notes](notes.md).
+- `--sessions` sets the folder that holds the session folders, if you use a session id.
+
+## Run it again
+
+You can process a session again at any time. smolscribe transcribes the audio again and replaces `transcript.jsonl` and `note.md`. The same audio and the same model give the same `transcript.jsonl`. If you changed `transcript.jsonl` by hand, a new run removes your changes.
+
+The note in the session folder is not the note in your vault. smolscribe never replaces a note in your vault.
+
+## Unfinished sessions
+
+If the recording stopped without Ctrl-C, `meta.toml` has no `ended_at`. smolscribe processes the audio up to the last second that was saved. It reads the session duration from the WAV files.
+
+## Long recordings
+
+smolscribe cuts the audio into parts of 120 seconds that overlap by 15 seconds. Where two parts overlap, smolscribe keeps one copy of each word. The parakeet-mlx command line uses the same method.
+
+## Silence
+
+A pause writes silence to the WAV files. The speech model writes no text for silence, so a pause adds no utterances. If you record a meeting with no call audio, `system.wav` holds only silence and gives no utterances.
