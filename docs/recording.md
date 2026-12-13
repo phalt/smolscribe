@@ -11,7 +11,7 @@ Your terminal app needs two permissions. Set them in System Settings, Privacy & 
 - **Microphone**. macOS asks for this permission the first time you record.
 - **Screen & System Audio Recording**, under **System Audio Recording Only**. macOS does not always ask for this permission. Add your terminal app by hand, then quit the terminal and open it again.
 
-If the second permission is missing, macOS gives silence and no error. smolscribe tells you when the system audio is digital silence for 10 seconds, and again when you stop.
+If the second permission is missing, macOS gives silence and no error. If the system audio has no sound for 10 seconds, smolscribe tells you, and it tells you again when you stop. This is correct when no call or video plays, for example when only you talk.
 
 ## Start and stop
 
@@ -38,6 +38,16 @@ Each note, bookmark and speaker mark goes to `events.jsonl` with the time when y
 ```
 
 A speaker mark always applies to the call audio (`system`). The microphone is you.
+
+## Voice notes
+
+To record only yourself, for example a voice note, use `--mic-only`:
+
+```sh
+smolscribe record --mic-only
+```
+
+smolscribe asks no consent questions, records only `mic.wav`, and does not check the system audio. `meta.toml` has no `[consent]` table.
 
 ## Pause
 

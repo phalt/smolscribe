@@ -55,10 +55,10 @@ def test_slash_b_adds_a_bookmark_and_slash_s_a_speaker_mark_on_the_call_audio(se
     bookmark, mark = session.read_events()
     assert bookmark == Bookmark(t=bookmark.t, label="Decision on pricing")
     assert mark == SpeakerMark(t=mark.t, speaker="Sam", channel="system")
-    assert said[0] == "Speaker on the call audio: Sam"
-    assert said[1].startswith("/b needs text after it")
-    assert said[2].startswith("Unknown command /x.")
-    assert said[3].startswith("/s needs text after it")
+    assert said[:2] == ["Bookmark: Decision on pricing", "Speaker on the call audio: Sam"]
+    assert said[2].startswith("/b needs text after it")
+    assert said[3].startswith("Unknown command /x.")
+    assert said[4].startswith("/s needs text after it")
 
 
 @pytest.fixture
@@ -80,10 +80,28 @@ def test_record_asks_for_consent_records_and_saves(tmp_path: Path, fake_mac: Non
     assert "consent to being recorded?" in result.output
     assert f"Recording to {session.path}" in result.output
     assert f"Saved {session.path}" in result.output
-    assert "digital silence" not in result.output
+    assert "holds no sound" not in result.output
     assert [e.text for e in session.read_events() if isinstance(e, Note)] == ["a note"]
     meta = session.read_meta()
+    assert meta.consent is not None
     assert not meta.unfinished and meta.consent.participants_consent and meta.consent.self_confirmed
+
+
+def test_mic_only_records_a_voice_note_with_no_questions(
+    tmp_path: Path, fake_mac: None, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(cli, "_stdin_lines", lambda: Typed("an idea\n"))
+    result = CliRunner().invoke(cli.app, ["record", "--mic-only", "--sessions", str(tmp_path)])
+
+    assert result.exit_code == 0, result.output
+    assert "consent" not in result.output
+    assert "holds no sound" not in result.output
+    [session] = list_sessions(tmp_path)
+    assert session.mic_wav.exists() and not session.system_wav.exists()
+    meta = session.read_meta()
+    assert meta.consent is None and not meta.unfinished
+    assert meta.capture is not None
+    assert (meta.capture.system_source, meta.capture.system_missing) == (None, False)
 
 
 @pytest.mark.parametrize("answers", ["n\n", "y\nn\n"])

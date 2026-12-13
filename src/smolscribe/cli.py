@@ -47,6 +47,9 @@ def main(
 @app.command()
 def record(
     sessions: Annotated[Path, typer.Option(help="The folder that holds the session folders.")] = SESSIONS,
+    mic_only: Annotated[
+        bool, typer.Option("--mic-only", help="A voice note: record only the microphone, with no consent questions.")
+    ] = False,
 ) -> None:
     """Record the microphone and the system audio until Ctrl-C.
 
@@ -57,11 +60,15 @@ def record(
     except UnsupportedPlatformError as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error
-    if not typer.confirm("Do all participants in this meeting consent to being recorded?"):
-        raise typer.Exit(1)
-    if not typer.confirm("Do you have the right to record this session, under your workplace policy and the law?"):
-        raise typer.Exit(1)
-    consent = Consent(confirmed_at=datetime.now().astimezone(), participants_consent=True, self_confirmed=True)
+    consent = None
+    if mic_only:
+        del names["system"]
+    else:
+        if not typer.confirm("Do all participants in this meeting consent to being recorded?"):
+            raise typer.Exit(1)
+        if not typer.confirm("Do you have the right to record this session, under your workplace policy and the law?"):
+            raise typer.Exit(1)
+        consent = Consent(confirmed_at=datetime.now().astimezone(), participants_consent=True, self_confirmed=True)
     session = Session.create(sessions, datetime.now().astimezone(), consent)
     recorder = Recorder(session, {channel: NamedSource(name, open_source(name)) for channel, name in names.items()})
     try:
@@ -81,7 +88,7 @@ def record(
     finally:
         recorder.stop()
     if recorder.system_heard_sound is False:
-        typer.echo(f"Warning: system.wav holds only digital silence. {PERMISSION_HINT}", err=True)
+        typer.echo(f"Note: system.wav holds no sound. {PERMISSION_HINT}", err=True)
     typer.echo(f"Saved {session.path}")
 
 
@@ -104,7 +111,7 @@ def run(recorder: Recorder, lines: "queue.Queue[str]", echo: Callable[[str], obj
         elif line:
             recorder.note(line)
         for warning in recorder.check():
-            echo(f"Warning: {warning}")
+            echo(f"\nWarning: {warning}")
 
 
 def _command(recorder: Recorder, line: str, echo: Callable[[str], object]) -> None:
@@ -118,6 +125,7 @@ def _command(recorder: Recorder, line: str, echo: Callable[[str], object]) -> No
         )
     elif command == BOOKMARK_COMMAND:
         recorder.bookmark(text)
+        echo(f"Bookmark: {text}")
     else:
         recorder.speaker(text)
         echo(f"Speaker on the call audio: {text}")

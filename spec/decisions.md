@@ -156,6 +156,10 @@ Amends D12. During a pause, each track writes zeros in place of the audio it get
 
 Amends §6.1, §6.2. catap writes its WAV to a temporary file and renames it at stop, and a normal WAV writer sets the sizes in the header only at close. After a `kill -9`, both leave a file that does not play. So catap runs in streaming mode (`on_buffer`), and `capture/wav.py` writes mono 16-bit PCM and puts the sizes into the header about once a second. A crash loses at most the last second. The tap gives float32. `capture/pcm.py` changes it to 16-bit with the standard library, so v1 needs no `numpy` to record. The headless `record` command takes `/p` on stdin to pause, so D12 and D19 can be checked before the TUI.
 
+## D21. Voice notes record the mic only, with no consent questions (Decided by Paul, 2026-12-13)
+
+Amends §1, §6.2, §11.4. smolscribe also records solo voice notes. `smolscribe record --mic-only` starts no system tap, writes no `system.wav`, gives no silence warning, and asks no consent questions, because nobody else is on the recording. `meta.toml` has no `[consent]` table, and `[capture]` has no `system_source` with `system_missing = false`. That is how later stages tell a voice note from a meeting where the tap failed. The note has no `consent` line in its front matter. A profile cannot choose this, because the wizard picks the profile after stop. The TUI (P7) offers a voice note mode on its start screen.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

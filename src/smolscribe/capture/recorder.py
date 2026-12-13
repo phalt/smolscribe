@@ -10,9 +10,9 @@ from smolscribe.store.session import EventLog, Session
 
 SILENCE_WARNING_S = 10.0
 PERMISSION_HINT = (
-    "If audio is playing, your terminal app needs the System Audio Recording permission: System Settings, "
-    "Privacy & Security, Screen & System Audio Recording, System Audio Recording Only. Then quit and reopen "
-    "the terminal."
+    "This is correct if no call or video is playing. If one is playing, your terminal app needs the System Audio "
+    "Recording permission: System Settings, Privacy & Security, Screen & System Audio Recording, System Audio "
+    "Recording Only. Then quit and reopen the terminal."
 )
 
 
@@ -108,7 +108,7 @@ class Recorder:
         if system.live_bytes < SILENCE_WARNING_S * self._infos["system"].sample_rate * 2:
             return []
         self._warned_silence = True
-        return [f"System audio has been digital silence for {SILENCE_WARNING_S:.0f} seconds. {PERMISSION_HINT}"]
+        return [f"No system audio for {SILENCE_WARNING_S:.0f} seconds. {PERMISSION_HINT}"]
 
     @property
     def system_heard_sound(self) -> bool | None:

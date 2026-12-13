@@ -36,7 +36,7 @@ class Session:
     path: Path
 
     @classmethod
-    def create(cls, root: Path, created: datetime, consent: Consent) -> Self:
+    def create(cls, root: Path, created: datetime, consent: Consent | None) -> Self:
         """Raises FileExistsError when a session already started in the same second."""
         if created.utcoffset() is None:
             raise ValueError("created must carry a UTC offset (D7)")

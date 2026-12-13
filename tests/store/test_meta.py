@@ -91,7 +91,7 @@ def toml_with(extra: str, session: str = "created = 2026-07-01T14:00:00+01:00") 
         (toml_with("", session="created = 2026-07-01T14:00:00Z\nsummary = true"), r"unknown keys: summary"),
         (toml_with("\n[asr]\nbackend = 'x'\n"), r"\[asr\]: 'model' is missing"),
         ("[session\n", r"meta.toml: not valid TOML"),
-        ('[session]\nid = "x"\ncreated = 2026-07-01T14:00:00Z\n', r"meta.toml: 'consent' is missing"),
+        ("[consent]\nconfirmed_at = 2026-07-01T14:00:00Z\n", r"meta.toml: 'session' is missing"),
     ],
 )
 def test_a_wrong_meta_fails_with_the_reason(content: str, message: str):
@@ -101,4 +101,12 @@ def test_a_wrong_meta_fails_with_the_reason(content: str, message: str):
 
 def test_utc_written_as_z_reads_back_with_a_zero_offset():
     meta = parse_meta(toml_with(""), "meta.toml")
+    assert meta.consent is not None
     assert meta.consent.confirmed_at == datetime(2026, 7, 1, 13, 59, 20, tzinfo=UTC)
+
+
+def test_a_solo_voice_note_has_no_consent_table(started):
+    meta = Meta(session=SessionInfo(id="2026-12-13_140005", created=started))
+    text = meta_to_toml(meta)
+    assert "[consent]" not in text
+    assert parse_meta(text, "meta.toml") == meta

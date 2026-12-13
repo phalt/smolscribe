@@ -73,7 +73,8 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 - [x] Change: `smolscribe record` asks the two consent questions (§11.4), then writes a session folder until Ctrl-C. Notes are typed on stdin and appended to `events.jsonl`. `/b <label>` adds a bookmark and `/s <name>` a speaker mark on the system channel (§11.2 `b` and `s`). `/p` pauses and resumes (D12, D19). Each track writes its WAV on its own thread and syncs the header each second (D20). Without system audio, the mic records alone and `meta.toml` gets `system_missing` (§13). Ten seconds of digital silence on the system track prints the permission hint.
 - [x] Unit: the `AudioSource` contract test runs against a fake source in CI (`tests/capture/test_contract.py`). With `SMOLSCRIBE_LIVE=1` it also runs against the real mic and tap.
 - [x] Unit: a child process records with fake sources and gets `SIGKILL`. Both WAVs play up to the last sync, the note typed before the kill is in `events.jsonl`, the offsets are in `meta.toml`, and the session is unfinished (`tests/capture/test_crash.py`).
-- [ ] Live: `SMOLSCRIBE_LIVE=1 uv run pytest tests/capture/test_contract.py` passes on the Mac.
+- [x] Live: `SMOLSCRIBE_LIVE=1 uv run pytest tests/capture/test_contract.py` passes on the Mac (4 passed, macOS 27.2.1).
+- [x] `record --mic-only` records a voice note (D21).
 - [ ] Live: record 2 minutes, then `kill -9` the process. The folder has playable WAVs up to the kill, and the events typed before the kill.
 - [ ] Live: a Ctrl-C stop gives `ended_at`, `duration_s`, both offsets, and a pause that is silence in both WAVs.
 
@@ -91,5 +92,7 @@ P3 and P4 need no audio hardware, so they can start while P1 waits. Begin with P
 ## P7 to P15
 
 Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice. The look, layout and mascot follow D17 and `spikes/mascot.py`.
+
+P7 note (Paul, 2026-12-13, D21): the TUI start screen offers a voice note mode next to the meeting mode. A voice note records the mic only, skips the consent screen, and shows only the mic level meter.
 
 P11 note (Paul, PR 6 review): the sessions screen shows the audio size of each session and the total, and offers to delete the audio. One hour of 48 kHz mono 16-bit WAV is about 330 MiB, so a one-hour session with two such channels is about 660 MiB.

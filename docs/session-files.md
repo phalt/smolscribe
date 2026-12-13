@@ -22,7 +22,7 @@ The audio files use the most space. Each WAV file stores 16-bit audio at the rat
 
 ## `meta.toml`
 
-smolscribe writes `meta.toml` when you give consent, before any audio. Later stages add their tables. TOML has no null, so smolscribe leaves out a field until it has a value.
+smolscribe writes `meta.toml` when you give consent, before any audio. A voice note (`record --mic-only`) asks no consent questions, so its `meta.toml` has no `[consent]` table. Later stages add their tables. TOML has no null, so smolscribe leaves out a field until it has a value.
 
 ```toml
 [session]

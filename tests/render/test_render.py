@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from smolscribe.model import Meta
 from smolscribe.process.merge import merge
 from smolscribe.render.render import clock, note_stem, render_note
 from smolscribe.store.session import Session
@@ -64,3 +65,14 @@ def test_a_note_with_line_breaks_stays_inside_its_callout():
     meta = Session.open(FIXTURE).read_meta()
     note = render_note(meta, Timeline(before=(), entries=(Note(1.0, "first\n\nsecond"),)))
     assert "> [!note] Note at 00:01\n> first\n>\n> second\n> ^t-00-01\n" in note
+
+
+def test_a_voice_note_has_no_consent_line():
+    session = Session.open(FIXTURE)
+    meta = session.read_meta()
+    solo = Meta(session=meta.session)
+    timeline = merge([u for u in session.read_transcript() if u.channel == "mic"], [], user_name="Paul")
+    note = render_note(solo, timeline)
+    assert "consent:" not in note
+    assert "**Paul**" in note
+    assert "**Them**" not in note
