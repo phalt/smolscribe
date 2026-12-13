@@ -1,8 +1,3 @@
-"""`meta.toml`: what the session is, when it ran, and what each stage did.
-
-Read with `tomllib`, write with `tomlkit`. TOML has no null, so a field that is None is left out of the file.
-"""
-
 import tomllib
 from collections.abc import Callable
 from typing import Any
@@ -50,6 +45,7 @@ def meta_to_toml(meta: Meta) -> str:
             "keep_audio": meta.retention.keep_audio,
             "delete_after": meta.retention.delete_after,
         }
+    # TOML has no null.
     without_nulls = {name: {k: v for k, v in table.items() if v is not None} for name, table in tables.items()}
     return tomlkit.dumps(without_nulls)
 

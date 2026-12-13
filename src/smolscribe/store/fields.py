@@ -1,10 +1,3 @@
-"""Typed field access for parsing JSON and TOML at the file boundary.
-
-Each parser wraps one decoded object in `Fields`, reads every key it knows with a typed getter, then calls
-`done()`, which rejects keys it did not read. A wrong type, a missing key or an unknown key raises `FormatError`
-with the file and line, so a bad file fails loudly instead of loading half right.
-"""
-
 import math
 from collections.abc import Mapping
 from datetime import date, datetime
@@ -12,8 +5,6 @@ from typing import cast
 
 
 class FormatError(ValueError):
-    """A session file does not match its format."""
-
     def __init__(self, where: str, message: str) -> None:
         super().__init__(f"{where}: {message}")
         self.where = where

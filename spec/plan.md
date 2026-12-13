@@ -87,3 +87,5 @@ P3 and P4 need no audio hardware, so they can start while P1 waits. Begin with P
 ## P7 to P15
 
 Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice. The look, layout and mascot follow D17 and `spikes/mascot.py`.
+
+P11 note (Paul, PR 6 review): the sessions screen shows the audio size of each session and the total, and offers to delete the audio. One hour of 48 kHz mono 16-bit WAV is about 330 MiB, so a one-hour session with two such channels is about 660 MiB.

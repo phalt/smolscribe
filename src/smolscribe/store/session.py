@@ -1,8 +1,4 @@
-"""The session folder: create, open and list sessions, and read and write their files.
-
-A folder is named by its start time to the second, `YYYY-MM-DD_HHMMSS`, and is never renamed (D15).
-`meta.toml` is written at consent, before any audio (D6).
-"""
+"""The folder name never changes (D15). `Session.create` writes `meta.toml` at consent, before any audio (D6)."""
 
 import os
 from collections.abc import Iterable
@@ -35,16 +31,13 @@ def is_session_id(name: str) -> bool:
 
 @dataclass(frozen=True)
 class Session:
-    """One session folder. Holds only the path. Every read goes to disk, so stages can re-run from files."""
+    """Every read goes to disk, so each stage can run again from the files."""
 
     path: Path
 
     @classmethod
     def create(cls, root: Path, created: datetime, consent: Consent) -> Self:
-        """Make the folder for a session that starts at `created` and write its first `meta.toml`.
-
-        Raises FileExistsError if a session already started in the same second.
-        """
+        """Raises FileExistsError when a session already started in the same second."""
         if created.utcoffset() is None:
             raise ValueError("created must carry a UTC offset (D7)")
         session = cls(root / session_id(created))
@@ -97,7 +90,6 @@ class Session:
         _write_atomic(self.meta_path, meta_to_toml(meta).encode())
 
     def is_unfinished(self) -> bool:
-        """True when `meta.toml` has no `ended_at`: the recorder stopped without a clean stop (D6)."""
         return self.read_meta().unfinished
 
     def event_log(self) -> "EventLog":
@@ -116,7 +108,6 @@ class Session:
 
 
 def list_sessions(root: Path) -> list[Session]:
-    """Every session folder under `root`, oldest first. Other folders and files are ignored."""
     if not root.is_dir():
         return []
     found = (p for p in root.iterdir() if p.is_dir() and is_session_id(p.name) and (p / "meta.toml").is_file())
@@ -124,10 +115,8 @@ def list_sessions(root: Path) -> list[Session]:
 
 
 class EventLog:
-    """Append-only writer for `events.jsonl`. Each event is one write, then flush and fsync.
-
-    The log is created new and fails if it exists. Appending to an old log could join a new event onto a line
-    that a crash cut short, and lose both.
+    """The log must be new. An append to an old log can join a new event to a line that a crash cut short.
+    Then both events are lost.
     """
 
     def __init__(self, path: Path) -> None:
@@ -151,7 +140,7 @@ class EventLog:
 
 
 def _write_atomic(path: Path, content: bytes) -> None:
-    """Write to a temp file next to `path`, then rename over it, so a crash never leaves half a file."""
+    """The rename is atomic, so a crash never leaves half a file."""
     temp = path.with_name(f".{path.name}.tmp")
     with temp.open("wb") as file:
         file.write(content)

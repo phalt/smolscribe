@@ -1,7 +1,4 @@
-"""`transcript.jsonl`: utterances after ASR, one JSON object per line.
-
-The process stage rewrites the whole file each run, so every line must parse.
-"""
+"""The process stage writes the whole file on each run, so every line must parse."""
 
 import json
 from collections.abc import Iterable

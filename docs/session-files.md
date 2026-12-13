@@ -1,8 +1,8 @@
 # Session files
 
-Every recording is a folder of plain text and audio files. The files are the source of truth: each stage reads them and writes its own output, so you can re-run any stage on an old session.
+smolscribe keeps each recording in a folder of plain text and audio files. These files are the source of truth. Each stage reads them and writes its own output, so you can run a stage again on an old session.
 
-Sessions live in `~/.local/share/smolscribe/sessions/`. A folder is named by the time the session started, to the second, for example `2026-12-13_140005`. The name never changes. The title you give the session after you stop is stored in `meta.toml`, and it names the note in your vault.
+Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each folder by the time the session started, to the second, for example `2026-12-13_140005`. The name never changes. You give the session a title after you stop. smolscribe stores the title in `meta.toml` and uses it to name the note in your vault.
 
 ```
 2026-12-13_140005/
@@ -14,11 +14,15 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. A folder is named by the
 └── summary.md          # optional summary, kept for re-renders
 ```
 
-smolscribe checks each file when it reads it. A wrong type, a missing field or an unknown field stops with the file name, the line and the reason.
+smolscribe checks each file when it reads it. If a field is missing, unknown, or has the wrong type, smolscribe stops and shows the file name, the line, and the reason.
+
+## Disk space
+
+The audio files use the most space. Each WAV file stores 16-bit audio at the rate of its source (decisions D10). One hour of mono audio at 48 kHz is approximately 330 MiB. One hour at 24 kHz, the AirPods microphone rate, is approximately 165 MiB. A one-hour session with both channels at 48 kHz uses approximately 660 MiB. The text files are small.
 
 ## `meta.toml`
 
-smolscribe writes `meta.toml` when you give consent, before any audio. Later stages add their tables. Fields with no value yet are left out, because TOML has no null.
+smolscribe writes `meta.toml` when you give consent, before any audio. Later stages add their tables. TOML has no null, so smolscribe leaves out a field until it has a value.
 
 ```toml
 [session]
@@ -52,9 +56,9 @@ keep_audio = false
 delete_after = 2026-12-20
 ```
 
-Every date and time carries your local UTC offset, for example `+01:00` in UK summer time.
+Each date and time includes your local UTC offset, for example `+01:00` in UK summer time.
 
-A session with no `ended_at` is **unfinished**. The recorder stopped without a clean stop, for example after a crash. Its audio and events are still valid up to the last write.
+A session with no `ended_at` is unfinished. This means that the recorder did not stop correctly, for example because the app crashed. The audio and the events are valid up to the last write.
 
 ## `events.jsonl`
 
@@ -68,16 +72,16 @@ One JSON object per line. `t` is seconds from the start of the session.
 {"t": 330.9, "type": "pause", "action": "end"}
 ```
 
-`channel` is `mic` or `system`. A pause stops the audio, but session time keeps running, so `t` still matches the wall clock.
+`channel` is `mic` or `system`. A pause stops the audio, but the session clock continues, so `t` agrees with the wall clock.
 
-smolscribe writes each event as one line and flushes it to disk at once. If the app dies while it writes, the last line can be cut short. When smolscribe reads the log, it skips a cut-short last line and keeps every line before it. A broken line anywhere else is an error.
+smolscribe writes each event as one line and flushes it to disk immediately. If the app stops during a write, the last line can be incomplete. When smolscribe reads the log, it ignores an incomplete last line and loads all the lines before it. A broken line in a different position is an error.
 
 ## `transcript.jsonl`
 
-One utterance per line, written by the process stage. Each run replaces the whole file.
+One utterance per line. The process stage writes this file, and each run replaces the full file.
 
 ```json
 {"id": "u0001", "start": 14.2, "end": 17.8, "channel": "system", "speaker": null, "text": "So for Kraken we need to…", "raw": "So for crack end we need to…", "edited": false}
 ```
 
-`raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand.
+`raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text manually.

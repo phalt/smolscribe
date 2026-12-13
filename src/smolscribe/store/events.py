@@ -1,8 +1,4 @@
-"""`events.jsonl`: the live event log, one JSON object per line.
-
-The recorder appends one line per event and flushes it, so a crash can cut the last line short.
-`parse_events` skips a cut-short last line and loads every line before it.
-"""
+"""The recorder appends and flushes one line per event, so a crash can cut the last line short."""
 
 import json
 
@@ -40,15 +36,13 @@ def event_from_json(data: object, where: str) -> Event:
 
 
 def encode_event(event: Event) -> bytes:
-    """One complete line, newline included, ready to append."""
     return json.dumps(event_to_json(event), ensure_ascii=False).encode() + b"\n"
 
 
 def parse_events(content: bytes, source: str) -> list[Event]:
-    """Parse a whole log. Blank lines are skipped. Only the last line may be cut short."""
     lines = content.split(b"\n")
-    # A complete log ends with a newline, so the last piece is empty. Anything else is a line the writer
-    # did not finish: keep it if it still decodes, else drop it.
+    # A complete log ends with a newline, so the last piece is empty. Any other last piece is a line that
+    # the writer did not finish. Keep it if it decodes. Drop it if it does not.
     last = lines.pop()
     events = [_parse_line(line, f"{source}:{number}") for number, line in enumerate(lines, start=1) if line.strip()]
     if last.strip():
