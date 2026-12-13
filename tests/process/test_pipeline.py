@@ -7,7 +7,7 @@ import pytest
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.wav import WavWriter
 from smolscribe.model import Capture, Consent
-from smolscribe.process.pipeline import NoAudioError, transcribe_session
+from smolscribe.process.pipeline import NoAudioError, keep_reviewed_transcript, transcribe_session
 from smolscribe.store.session import Session
 from tests.asr.fakes import FakeTranscriber, tone_pcm
 
@@ -108,3 +108,14 @@ def test_a_session_without_audio_fails(tmp_path: Path, started: datetime):
     with pytest.raises(NoAudioError, match="no mic.wav or system.wav"):
         transcribe_session(session, FakeTranscriber(), Dictionary(), NOW)
     assert not session.transcript_path.exists()
+
+
+def test_a_reviewed_transcript_moves_aside_before_a_new_run(meeting: Session):
+    utterances = transcribe_session(meeting, FakeTranscriber(), Dictionary(), NOW)
+    assert keep_reviewed_transcript(meeting) is None
+    meeting.write_transcript([replace(utterances[0], speaker="Sam"), *utterances[1:]])
+    reviewed = meeting.transcript_path.read_bytes()
+
+    assert keep_reviewed_transcript(meeting) == meeting.previous_transcript_path
+    assert meeting.previous_transcript_path.read_bytes() == reviewed
+    assert not meeting.transcript_path.exists()

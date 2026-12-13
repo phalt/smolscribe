@@ -70,6 +70,10 @@ class Session:
         return self.path / "transcript.jsonl"
 
     @property
+    def previous_transcript_path(self) -> Path:
+        return self.path / "transcript.prev.jsonl"
+
+    @property
     def summary_path(self) -> Path:
         return self.path / "summary.md"
 

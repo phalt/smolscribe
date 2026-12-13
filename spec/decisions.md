@@ -280,6 +280,7 @@ class Transcriber(Protocol):
 - The pipeline, not the backend, adds the capture offset, gives the ids, applies the dictionary, and sorts the two channels into one list. That logic is in one place and the fake backend tests it.
 - `terms` is out, because D2 uses greedy decoding with no booster. Add it back if a term gets missed. `channel` is out, because no backend uses it.
 - parakeet-mlx's own `transcribe(path)` reads audio with ffmpeg, and `from_pretrained` downloads a missing model. The adapter needs neither. It finds the model with `huggingface_hub.try_to_load_from_cache` (D18), and it copies the 120 s / 15 s chunk loop from parakeet-mlx 0.8.1 so that it can take samples.
+- A re-run moves a transcript that has labels or edits to `transcript.prev.jsonl` first, as the re-plan's D27 says for review.
 - Dependencies (Paul, 2026-12-13): `parakeet-mlx` and `huggingface-hub` with a darwin marker, `numpy` on all platforms. Both come with parakeet-mlx already.
 
 ## P1 spike log

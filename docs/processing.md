@@ -39,7 +39,7 @@ In the P2 tests on an Apple Silicon Mac, the model needed 0.01 to 0.07 seconds f
 
 ## Run it again
 
-You can process a session again at any time. smolscribe transcribes the audio again and replaces `transcript.jsonl` and `note.md`. The same audio and the same model give the same `transcript.jsonl`. If you changed `transcript.jsonl` by hand, a new run removes your changes.
+You can process a session again at any time. smolscribe transcribes the audio again and replaces `transcript.jsonl` and `note.md`. The same audio and the same model give the same `transcript.jsonl`. A new run cannot keep speaker labels or text edits, because the utterances are new. If `transcript.jsonl` has labels or edits, smolscribe moves it to `transcript.prev.jsonl` before it writes the new file, and tells you.
 
 The note in the session folder is not the note in your vault. smolscribe never replaces a note in your vault.
 

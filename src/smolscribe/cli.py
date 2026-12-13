@@ -16,7 +16,7 @@ from smolscribe.capture.base import open_source
 from smolscribe.capture.recorder import PERMISSION_HINT, NamedSource, Recorder, RecordError
 from smolscribe.model import Consent
 from smolscribe.platform import UnsupportedPlatformError, default_sources, default_transcriber
-from smolscribe.process.pipeline import NoAudioError, channel_wavs, transcribe_session
+from smolscribe.process.pipeline import NoAudioError, channel_wavs, keep_reviewed_transcript, transcribe_session
 from smolscribe.render.render import render_session
 from smolscribe.store.session import Session
 
@@ -122,6 +122,9 @@ def process(
         typer.echo(f"Loading the {backend} model.")
         transcriber = open_transcriber(backend)
         typer.echo(f"Transcribing {', '.join(p.name for p in channel_wavs(folder).values())}.")
+        kept = keep_reviewed_transcript(folder)
+        if kept is not None:
+            typer.echo(f"Warning: the transcript had review edits. smolscribe moved it to {kept}.", err=True)
         started = time.monotonic()
         utterances = transcribe_session(folder, transcriber, dictionary, datetime.now().astimezone())
     except (FileNotFoundError, ValueError, UnsupportedPlatformError, ModelMissingError, NoAudioError) as error:
