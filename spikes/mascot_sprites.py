@@ -220,9 +220,7 @@ def frames_for(name: str) -> dict[str, Grid]:
     base, top, right = _stage(body)
     eye = top + eye_rows(body)[0]
     bottom = len(base) - 1
-    paper = paste(
-        canvas(len(base[0]), len(base)), ["C" * (PAD_X + 2)], bottom, right - 2
-    )
+    paper = paste(canvas(len(base[0]), len(base)), ["C" * (PAD_X + 2)], bottom, right - 2)
     frames = {
         "idle": base,
         "blink": _stage(closed_eyes(body))[0],
@@ -239,18 +237,12 @@ def frames_for(name: str) -> dict[str, Grid]:
         ),
     }
     for n in range(1, 4):
-        frames[f"think{n}"] = dots(
-            base, "L", [(1, right - 3 + 2 * i) for i in range(n)]
-        )
+        frames[f"think{n}"] = dots(base, "L", [(1, right - 3 + 2 * i) for i in range(n)])
         inked = dots(paper, "L", [(bottom, right - 1 + i) for i in range(2 * n)])
         shift = n % 2
-        frames[f"write{n}"] = paste(
-            paste(inked, base, 0, 0), PENCIL, bottom - 5, right - 4 + shift
-        )
+        frames[f"write{n}"] = paste(paste(inked, base, 0, 0), PENCIL, bottom - 5, right - 4 + shift)
     if name == "inky":
-        frames["squash"] = (
-            base[: top + len(body) - 2] + INKY_WIGGLE + base[top + len(body) :]
-        )
+        frames["squash"] = base[: top + len(body) - 2] + INKY_WIGGLE + base[top + len(body) :]
     return frames
 
 
@@ -270,9 +262,7 @@ ACTIONS: dict[str, list[tuple[str, int]]] = {
     "done": [("cheer", 4), ("idle", 3), ("cheer", 4), ("squash", 3)],
 }
 
-SPRITES: dict[str, dict[str, Grid]] = {
-    name: frames_for(name) for name in BODIES if name != "mini"
-}
+SPRITES: dict[str, dict[str, Grid]] = {name: frames_for(name) for name in BODIES if name != "mini"}
 SPRITES["mini"] = {"idle": MINI, "blink": closed_eyes(MINI), "squash": squash(MINI)}
 
 # One-line text faces per frame, for a footer or status bar.

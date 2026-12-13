@@ -39,7 +39,7 @@ def render_halfblock(grid: Grid, pal: Palette) -> Text:
     rows = grid if len(grid) % 2 == 0 else [*grid, "." * len(grid[0])]
     text = Text()
     for y in range(0, len(rows), 2):
-        for top, bottom in zip(rows[y], rows[y + 1]):
+        for top, bottom in zip(rows[y], rows[y + 1], strict=True):
             fg, bg = pal.get(top), pal.get(bottom)
             if fg is None and bg is None:
                 text.append(" ")
@@ -57,9 +57,7 @@ def render_chunky(grid: Grid, pal: Palette) -> Text:
     text = Text()
     for row in grid:
         for ch in row:
-            text.append(
-                "  " if ch == "." else "██", Style(color=pal[ch]) if ch != "." else ""
-            )
+            text.append("  " if ch == "." else "██", Style(color=pal[ch]) if ch != "." else "")
         text.append("\n")
     text.rstrip()
     return text
@@ -75,19 +73,13 @@ def squeeze(grid: Grid) -> Grid:
     for y in range(0, len(grid), 2):
         a = grid[y]
         b = grid[y + 1] if y + 1 < len(grid) else "." * len(a)
-        out.append(
-            "".join(
-                "E" if "E" in (p, q) else (p if p != "." else q) for p, q in zip(a, b)
-            )
-        )
+        out.append("".join("E" if "E" in (p, q) else (p if p != "." else q) for p, q in zip(a, b, strict=True)))
     return out
 
 
 def render_quadrant(grid: Grid, pal: Palette) -> Text:
     """2x2 pixels per cell, one colour, like the Claude Code logo. Eyes become holes."""
-    return _render_cells(
-        squeeze(grid), pal, 2, 2, lambda bits: _QUADS[bits], ((1, 2), (4, 8)), "E"
-    )
+    return _render_cells(squeeze(grid), pal, 2, 2, lambda bits: _QUADS[bits], ((1, 2), (4, 8)), "E")
 
 
 _BRAILLE = ((0x01, 0x08), (0x02, 0x10), (0x04, 0x20), (0x40, 0x80))
@@ -95,9 +87,7 @@ _BRAILLE = ((0x01, 0x08), (0x02, 0x10), (0x04, 0x20), (0x40, 0x80))
 
 def render_braille(grid: Grid, pal: Palette) -> Text:
     """2x4 dots per cell, one colour. Fine detail, light look."""
-    return _render_cells(
-        grid, pal, 2, 4, lambda bits: chr(0x2800 + bits), _BRAILLE, "EH"
-    )
+    return _render_cells(grid, pal, 2, 4, lambda bits: chr(0x2800 + bits), _BRAILLE, "EH")
 
 
 def _render_cells(grid, pal, cw, ch, glyph, bitmap, holes) -> Text:
@@ -208,17 +198,11 @@ class MascotDemo(App):
 
     def _draw(self) -> None:
         frame = frame_at(self.pick("action"), self.tick)
-        art = render(
-            self.pick("sprite"), frame, self.pick("palette"), self.pick("renderer")
-        )
+        art = render(self.pick("sprite"), frame, self.pick("palette"), self.pick("renderer"))
         self.query_one("#stage", Static).update(art)
-        self.query_one("#label", Static).update(
-            "  ·  ".join(self.pick(k) for k in self.choice)
-        )
+        self.query_one("#label", Static).update("  ·  ".join(self.pick(k) for k in self.choice))
         face = render("mini", frame, self.pick("palette"), "text face")
-        corner = Text.assemble(
-            face, ("  ● REC 00:12:41   mic ▁▃▅▇▅▃   sys ▁▂▃▂▁", "#6b717c")
-        )
+        corner = Text.assemble(face, ("  ● REC 00:12:41   mic ▁▃▅▇▅▃   sys ▁▂▃▂▁", "#6b717c"))
         self.query_one("#corner", Static).update(corner)
 
 
