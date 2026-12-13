@@ -106,6 +106,9 @@ def main() -> None:
     parser.add_argument("recording", type=Path, help="Folder with mic.wav and system.wav from spikes/capture.py.")
     parser.add_argument("--times-read", type=int, default=2, help="How many times you read the Kraken line.")
     args = parser.parse_args()
+    missing = [name for name in ("mic.wav", "system.wav") if not (args.recording / name).is_file()]
+    if missing:
+        parser.error(f"{args.recording} has no {' or '.join(missing)}. Record first: uv run spikes/capture.py --seconds 300")
     out = args.recording / "asr"
     out.mkdir(exist_ok=True)
 
