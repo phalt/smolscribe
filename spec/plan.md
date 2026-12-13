@@ -85,4 +85,4 @@ P3 and P4 need no audio hardware, so they can start while P1 waits. Begin with P
 
 ## P7 to P15
 
-Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice.
+Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice. The look, layout and mascot follow D17 and `spikes/mascot.py`.
