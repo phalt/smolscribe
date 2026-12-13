@@ -108,7 +108,8 @@ def main() -> None:
     args = parser.parse_args()
     missing = [name for name in ("mic.wav", "system.wav") if not (args.recording / name).is_file()]
     if missing:
-        parser.error(f"{args.recording} has no {' or '.join(missing)}. Record first: uv run spikes/capture.py --seconds 300")
+        hint = "Record first: uv run spikes/capture.py --seconds 300"
+        parser.error(f"{args.recording} has no {' or '.join(missing)}. {hint}")
     out = args.recording / "asr"
     out.mkdir(exist_ok=True)
 
