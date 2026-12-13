@@ -110,6 +110,14 @@ Amends §5, §6.4, §7.3. The handoff names the folder `<YYYY-MM-DD_HHMM>_<slug>
 
 `.python-version` pins 3.12, the floor in `requires-python`, so CI and the Mac test the same version. The ASR stacks pull in `numba` and `torch`, which add support for new Python versions late. Raise the pin once the P2 winner installs on a newer version.
 
+## P1 spike log
+
+Run 1, 2026-12-13, headphones (AirPods Pro), macOS 27.2.1, arm64:
+
+- Mic works. The AirPods mic gives 24 kHz mono, so D10 (keep the native rate) holds.
+- The system tap opened at 48 kHz mono float32, but every buffer was zero (`captured_only_silence = true`). This matches a missing System Audio Recording permission. Paul is granting it to the terminal app and re-running.
+- First buffers arrived 329 ms (mic) and 376 ms (system) after session start. Callback arrival is not capture time, so the speakers run measures real alignment.
+
 ## Open questions for Paul
 
-1. **macOS version** on the target Mac. D1 needs 14.2 or later.
+None.
