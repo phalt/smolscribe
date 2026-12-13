@@ -7,7 +7,9 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
+    "catap>=0.6.3 ; sys_platform == 'darwin'",
     "jinja2>=3.1.6",
+    "sounddevice>=0.5.6",
     "tomlkit>=0.15.3",
     "typer>=0.29",
 ]
@@ -45,6 +47,10 @@ name = "Platform libraries stay inside adapter modules"
 type = "forbidden"
 source_modules = ["smolscribe"]
 forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx_whisper", "parakeet_mlx"]
+ignore_imports = [
+    "smolscribe.capture.mic -> sounddevice",
+    "smolscribe.capture.system_tap -> catap",
+]
 
 [[tool.importlinter.contracts]]
 name = "Each layer imports only the layers below it"
@@ -52,7 +58,11 @@ type = "layers"
 layers = [
     "smolscribe.cli",
     "smolscribe.render",
-    "smolscribe.process",
+    "smolscribe.process | smolscribe.capture",
     "smolscribe.asr | smolscribe.store | smolscribe.writers",
     "smolscribe.model",
 ]
+
+[tool.ty.analysis]
+# catap installs only on macOS. On Linux, ty cannot see it. On the Mac and in CI, ty checks it.
+allowed-unresolved-imports = ["catap"]

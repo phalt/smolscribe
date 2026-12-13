@@ -1,0 +1,100 @@
+import queue
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from smolscribe import cli, platform
+from smolscribe.capture.base import AudioSource
+from smolscribe.capture.recorder import NamedSource, Recorder
+from smolscribe.model import Bookmark, Note, Pause, SpeakerMark
+from smolscribe.store.session import Session, list_sessions
+from tests.capture.fakes import FakeSource
+
+
+class Typed(queue.Queue[str]):
+    def __init__(self, *lines: str) -> None:
+        super().__init__()
+        for line in lines:
+            self.put(line)
+
+    def get(self, block: bool = True, timeout: float | None = None) -> str:
+        if self.empty():
+            raise KeyboardInterrupt
+        return super().get(block, timeout)
+
+
+def test_typed_lines_become_notes_and_slash_p_toggles_the_pause(session: Session):
+    recorder = Recorder(
+        session, {"mic": NamedSource("fake", FakeSource()), "system": NamedSource("fake", FakeSource())}
+    )
+    recorder.start()
+    said: list[str] = []
+    with pytest.raises(KeyboardInterrupt):
+        cli.run(recorder, Typed("first note\n", "  \n", "/p\n", "/p\n", "  second note  \n"), said.append)
+    recorder.stop()
+
+    events = session.read_events()
+    assert [type(e) for e in events] == [Note, Pause, Pause, Note]
+    assert events[0] == Note(t=events[0].t, text="first note")
+    assert events[3] == Note(t=events[3].t, text="second note")
+    assert said[0].startswith("Paused.") and said[1] == "Resumed."
+
+
+def test_slash_b_adds_a_bookmark_and_slash_s_a_speaker_mark_on_the_call_audio(session: Session):
+    recorder = Recorder(
+        session, {"mic": NamedSource("fake", FakeSource()), "system": NamedSource("fake", FakeSource())}
+    )
+    recorder.start()
+    said: list[str] = []
+    typed = Typed("/b  Decision on pricing \n", "/s Sam\n", "/b\n", "/x hello\n", "/s   \n")
+    with pytest.raises(KeyboardInterrupt):
+        cli.run(recorder, typed, said.append)
+    recorder.stop()
+
+    bookmark, mark = session.read_events()
+    assert bookmark == Bookmark(t=bookmark.t, label="Decision on pricing")
+    assert mark == SpeakerMark(t=mark.t, speaker="Sam", channel="system")
+    assert said[0] == "Speaker on the call audio: Sam"
+    assert said[1].startswith("/b needs text after it")
+    assert said[2].startswith("Unknown command /x.")
+    assert said[3].startswith("/s needs text after it")
+
+
+@pytest.fixture
+def fake_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    sources: dict[str, AudioSource] = {
+        "sounddevice": FakeSource(24000, device="Fake mic"),
+        "coreaudio-tap": FakeSource(),
+    }
+    monkeypatch.setattr(cli, "default_sources", lambda: {"mic": "sounddevice", "system": "coreaudio-tap"})
+    monkeypatch.setattr(cli, "open_source", sources.__getitem__)
+
+
+def test_record_asks_for_consent_records_and_saves(tmp_path: Path, fake_mac: None, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(cli, "_stdin_lines", lambda: Typed("a note\n"))
+    result = CliRunner().invoke(cli.app, ["record", "--sessions", str(tmp_path)], input="y\ny\n")
+
+    assert result.exit_code == 0, result.output
+    [session] = list_sessions(tmp_path)
+    assert "consent to being recorded?" in result.output
+    assert f"Recording to {session.path}" in result.output
+    assert f"Saved {session.path}" in result.output
+    assert "digital silence" not in result.output
+    assert [e.text for e in session.read_events() if isinstance(e, Note)] == ["a note"]
+    meta = session.read_meta()
+    assert not meta.unfinished and meta.consent.participants_consent and meta.consent.self_confirmed
+
+
+@pytest.mark.parametrize("answers", ["n\n", "y\nn\n"])
+def test_without_consent_nothing_is_recorded(tmp_path: Path, fake_mac: None, answers: str):
+    result = CliRunner().invoke(cli.app, ["record", "--sessions", str(tmp_path)], input=answers)
+    assert result.exit_code == 1
+    assert list_sessions(tmp_path) == []
+
+
+def test_record_refuses_an_unsupported_machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
+    result = CliRunner().invoke(cli.app, ["record", "--sessions", str(tmp_path)])
+    assert result.exit_code == 1
+    assert "smolscribe v1 runs only on darwin-arm64" in result.output

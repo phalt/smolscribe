@@ -1,0 +1,48 @@
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Protocol
+
+FrameSink = Callable[[bytes], None]
+"""Takes mono 16-bit little-endian PCM. A source can call it from any thread, also before `start` returns."""
+
+
+@dataclass(frozen=True)
+class SourceInfo:
+    device: str
+    sample_rate: int
+
+
+class AudioSource(Protocol):
+    def start(self, sink: FrameSink) -> SourceInfo:
+        """Start the stream. Raises when the source cannot start."""
+        ...
+
+    def stop(self) -> None:
+        """Stop the stream. After this returns, the source does not call the sink again."""
+        ...
+
+
+def _sounddevice() -> AudioSource:
+    from smolscribe.capture.mic import SoundDeviceMic
+
+    return SoundDeviceMic()
+
+
+def _coreaudio_tap() -> AudioSource:
+    from smolscribe.capture.system_tap import CoreAudioTap
+
+    return CoreAudioTap()
+
+
+SOURCES: dict[str, Callable[[], AudioSource]] = {
+    "sounddevice": _sounddevice,
+    "coreaudio-tap": _coreaudio_tap,
+}
+
+
+def open_source(name: str) -> AudioSource:
+    try:
+        factory = SOURCES[name]
+    except KeyError:
+        raise ValueError(f"unknown audio source {name!r}, expected one of {', '.join(SOURCES)}") from None
+    return factory()

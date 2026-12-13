@@ -23,6 +23,7 @@ theme:
         name: Switch to dark mode
 nav:
   - Home: index.md
+  - Record a session: recording.md
   - Session files: session-files.md
   - Notes: notes.md
   - Change log: CHANGELOG.md
