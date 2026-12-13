@@ -20,8 +20,12 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P9 | TUI: review | P8 | P10 |
 | P10 | Summary through Ollama | P6 | P9 |
 | P11 | Retention and sessions screen | P8 | P10 |
+| P12 | TUI: settings, dictionary and prompts screens | P8, P10 | P11 |
+| P13 | Library API (`api.py`) | P6 | P7 to P12 |
+| P14 | `install.sh` and tag-based release workflow | P6 | P7 to P13 |
+| P15 | Docs site and mascot | P14 | none |
 
-Deferred until Paul answers decisions.md open question 1: settings, dictionary and prompts screens, `install.sh`, release workflow, docs site, mascot.
+All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P0. Scaffold
 
@@ -74,6 +78,6 @@ Deferred until Paul answers decisions.md open question 1: settings, dictionary a
 - [ ] Unit: the `Transcriber` contract test runs against a fake backend.
 - [ ] Live: process the P5 session twice. The second run gives the same `transcript.jsonl`.
 
-## P7 to P11
+## P7 to P15
 
 Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice.

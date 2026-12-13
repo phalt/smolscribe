@@ -86,9 +86,12 @@ Amends §17. Committed on the feature branch. The repo is private, so this is re
 
 Amends §6.1, §8. Write each WAV at the rate the source gives and resample to 16 kHz at process time. A forced 16 kHz capture would lose audio if a device rejects that rate. The spike reports both native rates. A 60-minute mono 48 kHz 16-bit file is about 330 MB, and retention deletes it after 7 days.
 
+## D11. v1 keeps the full handoff scope (Decided by Paul, 2026-12-13)
+
+The installer, release workflow, library API, docs site, mascot, and the Settings, Dictionary and Prompts screens all stay in v1. They land after the core pipeline, as P12 to P15 in [plan.md](plan.md). If D1 holds, `install.sh` has no helper binary to fetch, and §18.3 drops out.
+
 ## Open questions for Paul
 
-1. **v1 scope.** Defer the curl installer, the docs site, the mascot, the public library API, and the Settings, Dictionary and Prompts screens to after v1? With D1 there is no helper binary, so the installer only runs `uv tool install`. `smolscribe config` can open `$EDITOR` and validate the file on save.
-2. **The `p` key.** The handoff says "pause annotation (recording continues)". What should it do? An "off the record" pause that stops writing audio is the common meaning.
-3. **macOS version** on the target Mac. D1 needs 14.2 or later.
-4. **`ruff`.** Add it as a dev dependency for lint and format? It is not on the handoff list.
+1. **The `p` key.** The handoff says "pause annotation (recording continues)". What should it do? An "off the record" pause that stops writing audio is the common meaning.
+2. **macOS version** on the target Mac. D1 needs 14.2 or later.
+3. **`ruff`.** Add it as a dev dependency for lint and format? It is not on the handoff list.
