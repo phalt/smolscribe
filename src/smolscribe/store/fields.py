@@ -18,6 +18,10 @@ class Fields:
         self._where = where
         self._seen: set[str] = set()
 
+    @property
+    def where(self) -> str:
+        return self._where
+
     def _get(self, key: str) -> object:
         self._seen.add(key)
         return self._data.get(key)
@@ -62,6 +66,35 @@ class Fields:
         if value is None:
             raise self._error(key, "is missing")
         return value
+
+    def count(self, key: str, *, positive: bool = False) -> int:
+        value = self._get(key)
+        if value is None:
+            raise self._error(key, "is missing")
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise self._error(key, f"must be a whole number, got {type(value).__name__}")
+        if value < (1 if positive else 0):
+            raise self._error(key, f"must be {'more than 0' if positive else '0 or more'}, got {value}")
+        return value
+
+    def text_list(self, key: str) -> list[str]:
+        value = self._get(key)
+        if value is None:
+            raise self._error(key, "is missing")
+        if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+            raise self._error(key, "must be a list of strings")
+        return cast(list[str], value)
+
+    def text_map(self, key: str) -> dict[str, str]:
+        value = self._get(key)
+        if value is None:
+            raise self._error(key, "is missing")
+        if not isinstance(value, Mapping) or not all(isinstance(v, str) for v in value.values()):
+            raise self._error(key, "must be a table of strings")
+        return dict(cast(Mapping[str, str], value))
+
+    def tables(self) -> dict[str, "Fields"]:
+        return {key: self.table(key) for key in list(self._data)}
 
     def flag(self, key: str, default: bool | None = None) -> bool:
         value = self._get(key)

@@ -1,0 +1,139 @@
+# Configuration
+
+smolscribe reads its settings from `~/.config/smolscribe/config.toml`. If the file does not exist, smolscribe uses its default settings. This page tells you what each setting does, how to add a profile, and how smolscribe saves the file.
+
+## The config file
+
+This is the default file. To change a setting, copy this file to `~/.config/smolscribe/config.toml` and edit it.
+
+```toml
+config_version = 1
+
+[general]
+user_name = "Me"
+vault = "~/Vault"
+default_folder = "Meetings/Inbox"
+sessions_dir = "~/.local/share/smolscribe/sessions"
+audio_retention_days = 7
+ask_keep_audio = true
+require_consent = true
+
+[capture]
+mic_device = "default"
+warn_speakers = true
+
+[asr]
+backend = "parakeet-mlx"
+model = "mlx-community/parakeet-tdt-0.6b-v3"
+
+[dictionary]
+terms = []
+replace = {}
+
+[llm]
+enabled = false
+base_url = "http://localhost:11434"
+model = ""
+num_ctx = 32768
+prompt_file = "prompts/summary.md"
+send_dictionary = true
+
+[profiles.meeting]
+label = "Meeting"
+template = "default.md.j2"
+folder = "Meetings/Inbox"
+summary = true
+
+[profiles.voice_note]
+label = "Voice note"
+template = "default.md.j2"
+folder = "Voice notes"
+summary = false
+```
+
+The file must have each key in this example. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
+
+```text
+~/.config/smolscribe/config.toml [general]: 'user_name' must be a string, got int
+```
+
+## Settings
+
+| Setting | What it does |
+| --- | --- |
+| `general.user_name` | Your name in the transcript. smolscribe uses it for the microphone channel. |
+| `general.vault` | The folder of your Obsidian vault. |
+| `general.default_folder` | The vault folder for a note when you do not choose a folder. |
+| `general.sessions_dir` | The folder for the session folders. |
+| `general.audio_retention_days` | The number of days that smolscribe keeps the audio of a processed session. |
+| `general.ask_keep_audio` | If `true`, smolscribe asks if you want to keep the audio after each session. |
+| `general.require_consent` | If `true`, smolscribe asks the consent questions before a meeting records. |
+| `capture.mic_device` | The microphone. `default` is the macOS input device. |
+| `capture.warn_speakers` | If `true`, smolscribe shows a warning when you record a meeting through speakers. |
+| `asr.backend` | The speech model library. v1 has `parakeet-mlx` only. |
+| `asr.model` | The speech model on Hugging Face. |
+| `dictionary.terms` | Names that the speech model must expect. See [Dictionary](notes.md#dictionary). |
+| `dictionary.replace` | Phrases that smolscribe replaces in the transcript. See [Dictionary](notes.md#dictionary). |
+| `llm.enabled` | If `true`, smolscribe makes a summary with Ollama. `llm.model` must then have a model name. |
+| `llm.base_url` | The Ollama address. |
+| `llm.model` | The Ollama model for the summary. |
+| `llm.num_ctx` | The maximum prompt size in tokens. smolscribe sends this value with each request. |
+| `llm.prompt_file` | The summary prompt. A relative path starts in `~/.config/smolscribe/`. |
+| `llm.send_dictionary` | If `true`, the summary prompt includes the dictionary terms. |
+
+!!! note "Pre-alpha"
+    The commands use `general.sessions_dir`, `general.user_name`, the `[asr]` settings, the `[dictionary]` settings and the profiles now. The other settings are for the TUI. They have no effect until the TUI is available.
+
+smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
+
+## Profiles
+
+A profile is a type of session, for example a meeting or a voice note. Each profile has a table in `[profiles]`. The table name is the profile name.
+
+| Key | What it does |
+| --- | --- |
+| `label` | The name that smolscribe shows. |
+| `template` | The template file for the note. |
+| `folder` | The vault folder for the note. |
+| `summary` | If `true`, smolscribe makes a summary for this profile. |
+
+To add a profile, add a table. This example adds a standup profile with its own template:
+
+```toml
+[profiles.standup]
+label = "Standup"
+template = "standup.md.j2"
+folder = "Meetings/Standups"
+summary = false
+```
+
+Then put `standup.md.j2` in `~/.config/smolscribe/templates/`. smolscribe looks for a template in that folder first. If the template is not there, smolscribe uses the template that it includes. A template with the same name as an included template replaces the included template. For the values that a template can use, see [Templates](notes.md#templates).
+
+smolscribe checks each template when it loads the config. If a profile names a template that does not exist, smolscribe stops with an error before you record.
+
+## Saving
+
+A program can change the config with `smolscribe.config.save()`. The settings screen will use it too. When smolscribe saves the file:
+
+- It changes only the values that are different. Your comments stay in the file.
+- It checks the new file with the same rules as a load. If the check fails, smolscribe does not change the file.
+- It copies the old file to `config.toml.bak-YYYYMMDD-HHMMSS` first. smolscribe keeps the last 5 copies and deletes older copies.
+
+## Use smolscribe from Python
+
+You can use smolscribe as a Python library. These names are the public API:
+
+```python
+import smolscribe
+
+config = smolscribe.config.load()
+sessions = smolscribe.Session.list()
+note = smolscribe.render(sessions[-1], "meeting")
+```
+
+- `smolscribe.config.load()` and `smolscribe.config.save(config)` read and write the config file.
+- `smolscribe.Session` has `create`, `open` and `list`. `list` uses `general.sessions_dir` when you do not give a folder.
+- `smolscribe.render(session, profile)` returns the Markdown note for a session that has a transcript. It uses the template of the profile and your `user_name`.
+- `smolscribe.Utterance` is one line of the transcript.
+
+All other modules are internal. They can change in each version.

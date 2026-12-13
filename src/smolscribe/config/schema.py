@@ -1,0 +1,207 @@
+import tomllib
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from smolscribe.store.fields import Fields, FormatError
+
+CONFIG_VERSION = 1
+
+
+@dataclass(frozen=True)
+class General:
+    user_name: str
+    vault: str
+    default_folder: str
+    sessions_dir: str
+    audio_retention_days: int
+    ask_keep_audio: bool
+    require_consent: bool
+
+    @property
+    def vault_path(self) -> Path:
+        return Path(self.vault).expanduser()
+
+    @property
+    def sessions_path(self) -> Path:
+        return Path(self.sessions_dir).expanduser()
+
+
+@dataclass(frozen=True)
+class CaptureConfig:
+    mic_device: str
+    warn_speakers: bool
+
+
+@dataclass(frozen=True)
+class AsrConfig:
+    backend: str
+    model: str
+
+
+@dataclass(frozen=True)
+class DictionaryConfig:
+    terms: tuple[str, ...] = ()
+    replace: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class LlmConfig:
+    enabled: bool
+    base_url: str
+    model: str
+    num_ctx: int
+    prompt_file: str
+    send_dictionary: bool
+
+
+@dataclass(frozen=True)
+class Profile:
+    name: str
+    label: str
+    template: str
+    folder: str
+    summary: bool
+
+
+@dataclass(frozen=True)
+class Config:
+    general: General
+    capture: CaptureConfig
+    asr: AsrConfig
+    dictionary: DictionaryConfig
+    llm: LlmConfig
+    profiles: dict[str, Profile]
+
+    def profile(self, name: str) -> Profile:
+        try:
+            return self.profiles[name]
+        except KeyError:
+            raise KeyError(f"no profile {name!r}, expected one of {', '.join(self.profiles)}") from None
+
+
+def parse_config(content: str, source: str) -> Config:
+    try:
+        data = tomllib.loads(content)
+    except tomllib.TOMLDecodeError as error:
+        raise FormatError(source, f"not valid TOML: {error}") from error
+    root = Fields(data, source)
+    version = root.count("config_version")
+    if version != CONFIG_VERSION:
+        raise FormatError(source, f"'config_version' must be {CONFIG_VERSION}, got {version}")
+    config = Config(
+        general=_general(root.table("general")),
+        capture=_capture(root.table("capture")),
+        asr=_asr(root.table("asr")),
+        dictionary=_dictionary(root.table("dictionary")),
+        llm=_llm(root.table("llm")),
+        profiles=_profiles(root.table("profiles")),
+    )
+    root.done()
+    return config
+
+
+def config_to_data(config: Config) -> dict[str, object]:
+    g, c, a, d, llm = config.general, config.capture, config.asr, config.dictionary, config.llm
+    return {
+        "config_version": CONFIG_VERSION,
+        "general": {
+            "user_name": g.user_name,
+            "vault": g.vault,
+            "default_folder": g.default_folder,
+            "sessions_dir": g.sessions_dir,
+            "audio_retention_days": g.audio_retention_days,
+            "ask_keep_audio": g.ask_keep_audio,
+            "require_consent": g.require_consent,
+        },
+        "capture": {"mic_device": c.mic_device, "warn_speakers": c.warn_speakers},
+        "asr": {"backend": a.backend, "model": a.model},
+        "dictionary": {"terms": list(d.terms), "replace": dict(d.replace)},
+        "llm": {
+            "enabled": llm.enabled,
+            "base_url": llm.base_url,
+            "model": llm.model,
+            "num_ctx": llm.num_ctx,
+            "prompt_file": llm.prompt_file,
+            "send_dictionary": llm.send_dictionary,
+        },
+        "profiles": {
+            p.name: {"label": p.label, "template": p.template, "folder": p.folder, "summary": p.summary}
+            for p in config.profiles.values()
+        },
+    }
+
+
+def _general(f: Fields) -> General:
+    value = General(
+        user_name=_filled(f, "user_name"),
+        vault=_filled(f, "vault"),
+        default_folder=f.text("default_folder"),
+        sessions_dir=_filled(f, "sessions_dir"),
+        audio_retention_days=f.count("audio_retention_days"),
+        ask_keep_audio=f.flag("ask_keep_audio"),
+        require_consent=f.flag("require_consent"),
+    )
+    f.done()
+    return value
+
+
+def _capture(f: Fields) -> CaptureConfig:
+    value = CaptureConfig(mic_device=_filled(f, "mic_device"), warn_speakers=f.flag("warn_speakers"))
+    f.done()
+    return value
+
+
+def _asr(f: Fields) -> AsrConfig:
+    value = AsrConfig(backend=_filled(f, "backend"), model=_filled(f, "model"))
+    f.done()
+    return value
+
+
+def _dictionary(f: Fields) -> DictionaryConfig:
+    value = DictionaryConfig(terms=tuple(f.text_list("terms")), replace=f.text_map("replace"))
+    for source in value.replace:
+        if not source.strip():
+            raise FormatError(f.where, "'replace' has an empty source phrase")
+    f.done()
+    return value
+
+
+def _llm(f: Fields) -> LlmConfig:
+    value = LlmConfig(
+        enabled=f.flag("enabled"),
+        base_url=_filled(f, "base_url"),
+        model=f.text("model"),
+        num_ctx=f.count("num_ctx", positive=True),
+        prompt_file=_filled(f, "prompt_file"),
+        send_dictionary=f.flag("send_dictionary"),
+    )
+    f.done()
+    if value.enabled and not value.model:
+        raise FormatError(f.where, "'model' must name an Ollama model when 'enabled' is true")
+    return value
+
+
+def _profiles(f: Fields) -> dict[str, Profile]:
+    profiles = {name: _profile(name, table) for name, table in f.tables().items()}
+    if not profiles:
+        raise FormatError(f.where, "needs at least one profile")
+    return profiles
+
+
+def _profile(name: str, f: Fields) -> Profile:
+    value = Profile(
+        name=name,
+        label=_filled(f, "label"),
+        template=_filled(f, "template"),
+        folder=f.text("folder"),
+        summary=f.flag("summary"),
+    )
+    f.done()
+    return value
+
+
+def _filled(f: Fields, key: str) -> str:
+    value = f.text(key)
+    if not value.strip():
+        raise FormatError(f.where, f"{key!r} must not be empty")
+    return value

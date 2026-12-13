@@ -63,11 +63,18 @@ name = "Each layer imports only the layers below it"
 type = "layers"
 layers = [
     "smolscribe.cli",
+    "smolscribe.api",
     "smolscribe.render",
-    "smolscribe.process | smolscribe.capture",
+    "smolscribe.process | smolscribe.capture | smolscribe.config",
     "smolscribe.asr | smolscribe.store | smolscribe.writers",
     "smolscribe.model",
 ]
+
+[[tool.importlinter.contracts]]
+name = "The TUI uses the library API, not the internal modules"
+type = "forbidden"
+source_modules = ["smolscribe.tui"]
+forbidden_modules = ["smolscribe.capture", "smolscribe.asr", "smolscribe.store", "smolscribe.writers"]
 
 [tool.ty.analysis]
 # These install only on macOS. On Linux, ty cannot see them. On the Mac and in CI, ty checks them.

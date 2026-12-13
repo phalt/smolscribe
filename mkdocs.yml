@@ -27,6 +27,7 @@ nav:
   - Process a session: processing.md
   - Session files: session-files.md
   - Notes: notes.md
+  - Configuration: config.md
   - Change log: CHANGELOG.md
 
 markdown_extensions:

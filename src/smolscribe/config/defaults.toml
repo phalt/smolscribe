@@ -1,0 +1,43 @@
+# smolscribe config. The schema is in decisions.md D23 and on the Configuration docs page.
+config_version = 1
+
+[general]
+user_name = "Me"                   # your name in the transcript, for the mic channel
+vault = "~/Vault"                  # the Obsidian vault
+default_folder = "Meetings/Inbox"  # vault folder for a note when the profile gives none
+sessions_dir = "~/.local/share/smolscribe/sessions"
+audio_retention_days = 7
+ask_keep_audio = true
+require_consent = true
+
+[capture]
+mic_device = "default"
+warn_speakers = true
+
+[asr]
+backend = "parakeet-mlx"
+model = "mlx-community/parakeet-tdt-0.6b-v3"
+
+[dictionary]
+terms = []                         # names the transcriber should expect, for example ["Kraken"]
+replace = {}                       # misheard phrase = correct text, for example { "crack end" = "Kraken" }
+
+[llm]
+enabled = false
+base_url = "http://localhost:11434"
+model = ""                         # an Ollama model name
+num_ctx = 32768
+prompt_file = "prompts/summary.md" # relative to the config folder
+send_dictionary = true
+
+[profiles.meeting]
+label = "Meeting"
+template = "default.md.j2"         # found in the templates folder first, then in smolscribe
+folder = "Meetings/Inbox"
+summary = true
+
+[profiles.voice_note]
+label = "Voice note"
+template = "default.md.j2"
+folder = "Voice notes"
+summary = false
