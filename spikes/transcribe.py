@@ -78,7 +78,8 @@ def parakeet_runner(biased: bool) -> Callable[[np.ndarray], list[Segment]]:
         config = DecodingConfig(decoding=Greedy())
 
     def run(audio: np.ndarray) -> list[Segment]:
-        mel = get_logmel(mx.array(audio, dtype=mx.bfloat16), model.preprocessor_config)
+        # float32 like parakeet's own load_audio. get_logmel views the complex STFT in the input dtype.
+        mel = get_logmel(mx.array(audio, dtype=mx.float32), model.preprocessor_config)
         result = model.generate(mel, decoding_config=config)[0]
         return [(s.start, s.end, s.text.strip()) for s in result.sentences]
 
