@@ -7,6 +7,7 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
+    "tomlkit>=0.15.3",
     "typer>=0.29",
 ]
 
@@ -43,3 +44,8 @@ name = "Platform libraries stay inside adapter modules"
 type = "forbidden"
 source_modules = ["smolscribe"]
 forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx_whisper", "parakeet_mlx"]
+
+[[tool.importlinter.contracts]]
+name = "Domain types know nothing of storage, and storage knows nothing of the CLI"
+type = "layers"
+layers = ["smolscribe.cli", "smolscribe.store", "smolscribe.model"]

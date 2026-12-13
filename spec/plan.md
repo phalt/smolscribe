@@ -52,10 +52,11 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 ## P3. Domain types and session store
 
-- [ ] Files: `src/smolscribe/model.py`, `src/smolscribe/store/session.py`, tests.
-- [ ] Change: frozen dataclasses for `Event` (note, bookmark, speaker mark), `Utterance`, `Meta`. One parser per file format at the boundary (`events.jsonl`, `transcript.jsonl`, `meta.toml`). Append-and-flush event log.
-- [ ] Unit: round-trip each format. A truncated last line in `events.jsonl` (crash mid-write) is skipped, and all earlier lines load.
-- [ ] Unit: a session folder without `ended_at` is reported as unfinished (D6).
+- [x] Files: `src/smolscribe/model.py`, `src/smolscribe/store/{fields,events,transcript,meta,session}.py`, `tests/store/`, `docs/session-files.md`. One module per file format keeps each under 170 lines.
+- [x] Change: frozen dataclasses for `Event` (`Note`, `Bookmark`, `SpeakerMark`, `Pause`), `Utterance` and `Meta`. One parser per file format at the boundary (`events.jsonl`, `transcript.jsonl`, `meta.toml`). A wrong type, a missing key or an unknown key raises `FormatError` with the file and line. Append-and-flush event log (flush and fsync per event). `meta.toml` and `transcript.jsonl` are written atomically (temp file, then rename). Runtime dependency `tomlkit` (handoff §3) writes `meta.toml`.
+- [x] Unit: round-trip each format (`tests/store/test_events.py`, `test_transcript.py`, `test_meta.py`). An `events.jsonl` cut at every byte offset loads every complete event before the cut, including a cut inside a multibyte character. A broken line before the last fails with its line number.
+- [x] Unit: a session folder without `ended_at` is reported as unfinished (D6), and the folder is named `YYYY-MM-DD_HHMMSS` (D15) (`tests/store/test_session.py`).
+- [x] `make check` passes: 2 import contracts kept (the new layers contract `cli > store > model` fails on a probe `import smolscribe.store.session` in `model.py`), 59 tests.
 
 ## P4. Merge, dictionary, render, write
 
@@ -87,3 +88,5 @@ P3 and P4 need no audio hardware, so they can start while P1 waits. Begin with P
 ## P7 to P15
 
 Sections get written when P6 lands. The TUI design depends on what the CLI shows works in practice. The look, layout and mascot follow D17 and `spikes/mascot.py`.
+
+P11 note (Paul, PR 6 review): the sessions screen shows the audio size of each session and the total, and offers to delete the audio. One hour of 48 kHz mono 16-bit WAV is about 330 MiB, so a one-hour session with two such channels is about 660 MiB.

@@ -1,0 +1,149 @@
+"""The folder name never changes (D15). `Session.create` writes `meta.toml` at consent, before any audio (D6)."""
+
+import os
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import datetime
+from pathlib import Path
+from types import TracebackType
+from typing import Self
+
+from smolscribe.model import Consent, Event, Meta, SessionInfo, Utterance
+from smolscribe.store.events import encode_event, parse_events
+from smolscribe.store.meta import meta_to_toml, parse_meta
+from smolscribe.store.transcript import encode_transcript, parse_transcript
+
+SESSION_ID_FORMAT = "%Y-%m-%d_%H%M%S"
+
+
+def session_id(created: datetime) -> str:
+    return created.strftime(SESSION_ID_FORMAT)
+
+
+def is_session_id(name: str) -> bool:
+    try:
+        parsed = datetime.strptime(name, SESSION_ID_FORMAT)
+    except ValueError:
+        return False
+    # strptime accepts some short fields, such as "2026-1-5". Only the exact form is a session id.
+    return session_id(parsed) == name
+
+
+@dataclass(frozen=True)
+class Session:
+    """Every read goes to disk, so each stage can run again from the files."""
+
+    path: Path
+
+    @classmethod
+    def create(cls, root: Path, created: datetime, consent: Consent) -> Self:
+        """Raises FileExistsError when a session already started in the same second."""
+        if created.utcoffset() is None:
+            raise ValueError("created must carry a UTC offset (D7)")
+        session = cls(root / session_id(created))
+        root.mkdir(parents=True, exist_ok=True)
+        session.path.mkdir()
+        session.write_meta(Meta(session=SessionInfo(id=session.id, created=created), consent=consent))
+        return session
+
+    @classmethod
+    def open(cls, path: Path) -> Self:
+        session = cls(path)
+        if not session.meta_path.is_file():
+            raise FileNotFoundError(f"not a session folder, no meta.toml: {path}")
+        return session
+
+    @property
+    def id(self) -> str:
+        return self.path.name
+
+    @property
+    def meta_path(self) -> Path:
+        return self.path / "meta.toml"
+
+    @property
+    def events_path(self) -> Path:
+        return self.path / "events.jsonl"
+
+    @property
+    def transcript_path(self) -> Path:
+        return self.path / "transcript.jsonl"
+
+    @property
+    def summary_path(self) -> Path:
+        return self.path / "summary.md"
+
+    @property
+    def mic_wav(self) -> Path:
+        return self.path / "mic.wav"
+
+    @property
+    def system_wav(self) -> Path:
+        return self.path / "system.wav"
+
+    def read_meta(self) -> Meta:
+        return parse_meta(self.meta_path.read_text(encoding="utf-8"), str(self.meta_path))
+
+    def write_meta(self, meta: Meta) -> None:
+        if meta.session.id != self.id:
+            raise ValueError(f"meta id {meta.session.id!r} does not match folder {self.id!r} (D15)")
+        _write_atomic(self.meta_path, meta_to_toml(meta).encode())
+
+    def is_unfinished(self) -> bool:
+        return self.read_meta().unfinished
+
+    def event_log(self) -> "EventLog":
+        return EventLog(self.events_path)
+
+    def read_events(self) -> list[Event]:
+        if not self.events_path.exists():
+            return []
+        return parse_events(self.events_path.read_bytes(), str(self.events_path))
+
+    def read_transcript(self) -> list[Utterance]:
+        return parse_transcript(self.transcript_path.read_bytes(), str(self.transcript_path))
+
+    def write_transcript(self, utterances: Iterable[Utterance]) -> None:
+        _write_atomic(self.transcript_path, encode_transcript(utterances))
+
+
+def list_sessions(root: Path) -> list[Session]:
+    if not root.is_dir():
+        return []
+    found = (p for p in root.iterdir() if p.is_dir() and is_session_id(p.name) and (p / "meta.toml").is_file())
+    return [Session(p) for p in sorted(found)]
+
+
+class EventLog:
+    """The log must be new. An append to an old log can join a new event to a line that a crash cut short.
+    Then both events are lost.
+    """
+
+    def __init__(self, path: Path) -> None:
+        self._file = path.open("xb")
+
+    def append(self, event: Event) -> None:
+        self._file.write(encode_event(event))
+        self._file.flush()
+        os.fsync(self._file.fileno())
+
+    def close(self) -> None:
+        self._file.close()
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None
+    ) -> None:
+        self.close()
+
+
+def _write_atomic(path: Path, content: bytes) -> None:
+    """The rename is atomic, so a crash never leaves half a file."""
+    temp = path.with_name(f".{path.name}.tmp")
+    with temp.open("wb") as file:
+        file.write(content)
+        file.flush()
+        os.fsync(file.fileno())
+    os.replace(temp, path)

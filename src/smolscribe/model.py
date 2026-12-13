@@ -1,0 +1,113 @@
+from dataclasses import dataclass
+from datetime import date, datetime
+from typing import Literal
+
+Channel = Literal["mic", "system"]
+CHANNELS: tuple[Channel, ...] = ("mic", "system")
+
+PauseAction = Literal["start", "end"]
+PAUSE_ACTIONS: tuple[PauseAction, ...] = ("start", "end")
+
+
+@dataclass(frozen=True)
+class Note:
+    """`t` is seconds from session start."""
+
+    t: float
+    text: str
+
+
+@dataclass(frozen=True)
+class Bookmark:
+    t: float
+    label: str
+
+
+@dataclass(frozen=True)
+class SpeakerMark:
+    t: float
+    speaker: str
+    channel: Channel
+
+
+@dataclass(frozen=True)
+class Pause:
+    """An off-the-record pause (D12). The audio stops, but session time continues."""
+
+    t: float
+    action: PauseAction
+
+
+Event = Note | Bookmark | SpeakerMark | Pause
+
+
+@dataclass(frozen=True)
+class Utterance:
+    """`raw` is the text before dictionary replacement. `speaker` is None until review labels it."""
+
+    id: str
+    start: float
+    end: float
+    channel: Channel
+    text: str
+    raw: str
+    speaker: str | None = None
+    edited: bool = False
+
+
+@dataclass(frozen=True)
+class SessionInfo:
+    """`id` is the folder name and never changes (D15)."""
+
+    id: str
+    created: datetime
+    title: str | None = None
+    slug: str | None = None
+    profile: str | None = None
+    ended_at: datetime | None = None
+    duration_s: float | None = None
+
+
+@dataclass(frozen=True)
+class Consent:
+    confirmed_at: datetime
+    participants_consent: bool
+    self_confirmed: bool
+
+
+@dataclass(frozen=True)
+class Capture:
+    """Each offset is the time of the first sample of its stream, in seconds from session start."""
+
+    mic_device: str | None = None
+    system_source: str | None = None
+    mic_offset_s: float | None = None
+    system_offset_s: float | None = None
+    system_missing: bool = False
+
+
+@dataclass(frozen=True)
+class Asr:
+    backend: str
+    model: str
+    processed_at: datetime
+
+
+@dataclass(frozen=True)
+class Retention:
+    keep_audio: bool
+    delete_after: date | None = None
+
+
+@dataclass(frozen=True)
+class Meta:
+    session: SessionInfo
+    consent: Consent
+    capture: Capture | None = None
+    asr: Asr | None = None
+    retention: Retention | None = None
+
+    @property
+    def unfinished(self) -> bool:
+        """True when the recording did not reach stop (D6)."""
+        return self.session.ended_at is None
