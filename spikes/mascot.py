@@ -8,7 +8,8 @@
 
 Throwaway. Nothing here goes into the app. Run it in a truecolor terminal:
 
-    uv run spikes/mascot.py
+    uv run spikes/mascot.py             # simulated recording screen (g: gallery)
+    uv run spikes/mascot.py --gallery   # sprite gallery only
     uv run spikes/mascot.py --json   # dump sprites for the mockup page
 
 Sprites live in mascot_sprites.py as grids of palette letters. A renderer
@@ -27,6 +28,8 @@ from rich.style import Style
 from rich.text import Text
 from textual.app import App, ComposeResult
 from textual.containers import Center, Middle
+from textual.screen import Screen
+from textual.theme import Theme
 from textual.widgets import Footer, Static
 
 Palette = dict[str, str]
@@ -144,20 +147,19 @@ def frame_at(action: str, tick: int) -> str:
 # --- Textual demo -------------------------------------------------------------
 
 
-class MascotDemo(App):
+class GalleryScreen(Screen):
     CSS = """
-    Screen { background: #08090b; }
-    #stage { width: auto; height: auto; padding: 1 3; border: round #fbbf24; }
+    GalleryScreen { background: #08090b; }
+    #stage { width: auto; height: auto; padding: 1 3; border: round #a78bfa; }
     #label { width: auto; color: #a3a9b3; padding-top: 1; }
     Middle { height: 1fr; }
-    #corner { height: 1; padding: 0 2; }
     """
     BINDINGS: ClassVar = [
         ("m", "next('sprite')", "Mascot"),
         ("c", "next('palette')", "Colour"),
         ("r", "next('renderer')", "Render"),
         ("a", "next('action')", "Action"),
-        ("q", "quit", "Quit"),
+        ("t", "session", "Transcribe"),
     ]
 
     def __init__(self) -> None:
@@ -177,12 +179,16 @@ class MascotDemo(App):
                 yield Static(id="stage")
             with Center():
                 yield Static(id="label")
-        yield Static(id="corner")
         yield Footer()
 
     def on_mount(self) -> None:
         self.set_interval(0.1, self._advance)
         self._draw()
+
+    def action_session(self) -> None:
+        from mascot_session import SessionScreen
+
+        self.app.push_screen(SessionScreen())
 
     def pick(self, key: str) -> str:
         return self.choice[key][self.index[key]]
@@ -201,9 +207,30 @@ class MascotDemo(App):
         art = render(self.pick("sprite"), frame, self.pick("palette"), self.pick("renderer"))
         self.query_one("#stage", Static).update(art)
         self.query_one("#label", Static).update("  ·  ".join(self.pick(k) for k in self.choice))
-        face = render("mini", frame, self.pick("palette"), "text face")
-        corner = Text.assemble(face, ("  ● REC 00:12:41   mic ▁▃▅▇▅▃   sys ▁▂▃▂▁", "#6b717c"))
-        self.query_one("#corner", Static).update(corner)
+
+
+# Violet, as on zoetty: Tailwind violet-400 on the rundot near-black.
+THEME = Theme(
+    name="smolscribe-violet",
+    primary="#a78bfa",
+    accent="#a78bfa",
+    foreground="#eceef1",
+    background="#08090b",
+    surface="#0e1013",
+    panel="#121418",
+    dark=True,
+)
+
+
+class MascotDemo(App):
+    BINDINGS: ClassVar = [("q", "quit", "Quit")]
+
+    def on_mount(self) -> None:
+        self.register_theme(THEME)
+        self.theme = THEME.name
+        self.push_screen(GalleryScreen())
+        if "--gallery" not in sys.argv:
+            self.screen.action_session()
 
 
 def main() -> None:
