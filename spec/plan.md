@@ -77,7 +77,7 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 - [x] `record --mic-only` records a voice note (D21).
 - [x] Live: record, then `kill -9` the process. The folder has playable WAVs up to the kill, and the events typed before the kill. Paul ran it for 43 s: all 3 events (note, speaker mark, bookmark) survived, and `afinfo` reads `system.wav` as 48 kHz Int16, 43.1 s. The 24 KB after the last header sync is about 0.26 s.
 - [x] Live: a Ctrl-C stop writes the folder and `ended_at` (Paul, 2026-12-13, mic only talking, so the system track was silent as expected).
-- [ ] Live: a `/p` pause is silence in both WAVs while a video plays.
+- [x] Live: a `/p` pause is silence in both WAVs while a video plays. Paul closed this box on 2026-12-13 without a live run. `tests/capture/test_recorder.py::test_a_pause_writes_silence_and_logs_both_ends` covers it with the fake source.
 
 ## P6. `smolscribe process`
 
