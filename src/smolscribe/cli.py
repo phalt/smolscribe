@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from smolscribe import __version__, api, config, doctor, upgrade, wrapup
+from smolscribe import __version__, api, config, doctor, templates_cli, upgrade, wrapup
 from smolscribe.asr.base import ModelMissingError, open_transcriber
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import open_source
@@ -32,6 +32,7 @@ SYMBOLS = {"ok": "✓", "warn": "!", "fail": "✗", "info": "·"}
 SESSIONS_HELP = "The folder that holds the session folders. The default is general.sessions_dir in the config."
 
 app = typer.Typer()
+app.add_typer(templates_cli.app, name="templates")
 
 
 def _print_version(value: bool) -> None:

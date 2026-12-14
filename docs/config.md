@@ -17,6 +17,7 @@ sessions_dir = "~/.local/share/smolscribe/sessions"
 audio_retention_days = 7
 ask_keep_audio = true
 require_consent = true
+templates_dir = "templates"
 
 [capture]
 mic_device = "default"
@@ -60,7 +61,7 @@ summary = false
 write = "new"
 ```
 
-The file must have each key in this example. The exceptions are the `[live]` table and the `[ui]` table: a file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
+The file must have each key in this example. The exceptions are `general.templates_dir`, the `[live]` table and the `[ui]` table: a file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
 
 ```text
 ~/.config/smolscribe/config.toml [general]: 'user_name' must be a string, got int
@@ -97,7 +98,7 @@ folder = "Meetings/Standups"
 summary = false
 ```
 
-Then put `standup.md.j2` in `~/.config/smolscribe/templates/`. smolscribe looks for a template in that folder first. If the template is not there, smolscribe uses the template that it includes. A template with the same name as an included template replaces the included template. For the values that a template can use, see [Templates](notes.md#templates).
+Then put `standup.md.j2` in your templates folder, `general.templates_dir`. smolscribe looks for a template in that folder first. If the template is not there, smolscribe uses the template that it includes. A template with the same name as an included template replaces the included template. For the values that a template can use, see [Templates](notes.md#templates).
 
 ### One note for many sessions
 

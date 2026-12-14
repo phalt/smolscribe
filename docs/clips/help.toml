@@ -1,5 +1,5 @@
 title = "smolscribe"
-label = "smolscribe --version prints the version, and smolscribe --help lists the five commands"
+label = "smolscribe --version prints the version, and smolscribe --help lists the six commands"
 cols = 100
 rows = 26
 

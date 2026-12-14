@@ -435,3 +435,13 @@ Amends §18.2, D1.
 ## D41. Doctor reads the System Audio Recording permission (Decided, 2026-12-14, Paul can overrule)
 
 Amends D29, D35. Paul saw "Not checked" for system audio when the permission was on. No public API reads this permission, and a test recording cannot tell a missing permission from no sound (the tap gives zeros in both cases). The private `TCCAccessPreflight("kTCCServiceAudioCapture", NULL)` in `/System/Library/PrivateFrameworks/TCC.framework` reads it. insidegui/AudioCap uses it (`AudioRecordingPermission.swift`): 0 is allowed, 1 is denied, and other values mean not asked yet. `capture/system_tap.py` calls it with `ctypes`, so it adds no dependency. "Allowed" is ok. "Not allowed" warns. If the framework or the symbol is missing, the check says "Not checked", as before. TCC checks the responsible process, which is the terminal app. Not yet checked on Paul's Mac.
+
+## D42. Templates folder, seed and preview (Decided, 2026-12-14, Paul)
+
+Amends D22, D23 and §7.5. Paul asked to keep his templates in his Obsidian vault and to see a template with fake data.
+
+- **Folder.** `general.templates_dir`, default `"templates"`. A relative path starts in the config folder, the same rule as `llm.prompt_file`. A config without the key gets the default.
+- **`.md` templates (Paul chose, 2026-12-14).** A user template can end in `.md.j2` or `.md`. Obsidian edits only `.md` files without a plugin. A `.md` template in the vault shows in Obsidian search, and that is accepted.
+- **Seed.** `smolscribe templates seed FOLDER` and `s` on the Templates screen. It copies each shipped template without `.j2`, and the templates of the old folder with their names. It opens each file with mode "x", so a file that exists stays (D5). It sets `templates_dir` and moves each profile that uses a shipped template to the copy, then saves the config with a backup. A user template with a shipped name moves with its name and the profile keeps it.
+- **Preview.** A fixed sample session (three speakers, two notes, a bookmark, a pause, a summary, a note before the first words). `smolscribe templates preview [TEMPLATE] --out DIR [--append]` writes `<name> preview.md`, then `<name> preview 2.md` (FileWriter, D5). The Templates screen renders the preview live, shows a Jinja error with its line, `a` shows the append form, and `w` writes the preview to a vault folder.
+- **Modules.** `templates.py` (layer with `summary`) and `templates_cli.py` (layer with `wrapup`). The TUI reaches them through `Settings`.

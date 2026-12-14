@@ -9,6 +9,7 @@ from smolscribe.config import Config
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.review import Timeline
 from smolscribe.sessions import Expired, SessionRow
+from smolscribe.templates import Seeded
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
 Mode = Literal["meeting", "voice_note"]
@@ -210,7 +211,25 @@ class Editor(Protocol):
         """Checks and writes the config, with a backup. Raises FormatError."""
         ...
 
-    def templates(self) -> list[str]: ...
+    def templates(self, settings: Config) -> list[str]: ...
+
+    def template_list(self, settings: Config) -> list[tuple[str, bool]]:
+        """Each template name, and True for a template in the templates folder."""
+        ...
+
+    def render_template(self, settings: Config, name: str, *, append: bool) -> str:
+        """The template with a sample session. Raises ValueError with the template error."""
+        ...
+
+    def write_template(self, settings: Config, name: str, folder: str, *, append: bool) -> Path:
+        """Writes the sample note to a new file in the vault folder, and returns its path in the vault. Raises
+        ValueError or OSError.
+        """
+        ...
+
+    def seed_templates(self, folder: str) -> tuple[Seeded, Config]:
+        """Copies the templates into `folder`, and saves the config that uses it. Raises FormatError or OSError."""
+        ...
 
     def folders(self, settings: Config) -> list[str]:
         """The folders in the vault, relative to it."""

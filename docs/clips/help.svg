@@ -1,42 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="888" height="616" viewBox="0 0 888 616" role="img" aria-label="smolscribe --version prints the version, and smolscribe --help lists the five commands">
-<title>smolscribe --version prints the version, and smolscribe --help lists the five commands</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="616" viewBox="0 0 888 616" role="img" aria-label="smolscribe --version prints the version, and smolscribe --help lists the six commands">
+<title>smolscribe --version prints the version, and smolscribe --help lists the six commands</title>
 <style>
 text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre}
-.a{animation-duration:10.36s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.a{animation-duration:10.43s;animation-iteration-count:infinite;animation-timing-function:step-end}
 .blink{animation:zt-help-blink 1s step-end infinite}
 @keyframes zt-help-blink{50%{opacity:0}}
-@keyframes zt-help-l0{0%{opacity:0}3.861%,100%{opacity:1}}
-@keyframes zt-help-t0-2{0%,5.309%{transform:translateX(0);animation-timing-function:steps(20,end)}12.162%,100%{transform:translateX(168.0px)}}
-@keyframes zt-help-k0{0%{opacity:0}3.861%{opacity:1}17.027%,100%{opacity:0}}
-@keyframes zt-help-l1{0%{opacity:0}17.027%,100%{opacity:1}}
-@keyframes zt-help-l2{0%{opacity:0}26.393%,100%{opacity:1}}
-@keyframes zt-help-t2-2{0%,27.841%{transform:translateX(0);animation-timing-function:steps(17,end)}33.729%,100%{transform:translateX(142.8px)}}
-@keyframes zt-help-k2{0%{opacity:0}26.393%{opacity:1}38.523%,100%{opacity:0}}
-@keyframes zt-help-l3{0%{opacity:0}38.523%,100%{opacity:1}}
-@keyframes zt-help-l4{0%{opacity:0}39.199%,100%{opacity:1}}
-@keyframes zt-help-l5{0%{opacity:0}39.875%,100%{opacity:1}}
-@keyframes zt-help-l6{0%{opacity:0}40.550%,100%{opacity:1}}
-@keyframes zt-help-l7{0%{opacity:0}41.226%,100%{opacity:1}}
-@keyframes zt-help-l8{0%{opacity:0}41.902%,100%{opacity:1}}
-@keyframes zt-help-l9{0%{opacity:0}42.577%,100%{opacity:1}}
-@keyframes zt-help-l10{0%{opacity:0}43.253%,100%{opacity:1}}
-@keyframes zt-help-l11{0%{opacity:0}43.929%,100%{opacity:1}}
-@keyframes zt-help-l12{0%{opacity:0}44.604%,100%{opacity:1}}
-@keyframes zt-help-l13{0%{opacity:0}45.280%,100%{opacity:1}}
-@keyframes zt-help-l14{0%{opacity:0}45.956%,100%{opacity:1}}
-@keyframes zt-help-l15{0%{opacity:0}46.631%,100%{opacity:1}}
-@keyframes zt-help-l16{0%{opacity:0}47.307%,100%{opacity:1}}
-@keyframes zt-help-l17{0%{opacity:0}47.983%,100%{opacity:1}}
-@keyframes zt-help-l18{0%{opacity:0}48.658%,100%{opacity:1}}
-@keyframes zt-help-l19{0%{opacity:0}49.334%,100%{opacity:1}}
-@keyframes zt-help-l20{0%{opacity:0}50.010%,100%{opacity:1}}
-@keyframes zt-help-l21{0%{opacity:0}50.685%,100%{opacity:1}}
-@keyframes zt-help-l22{0%{opacity:0}51.361%,100%{opacity:1}}
-@keyframes zt-help-l23{0%{opacity:0}52.037%,100%{opacity:1}}
-@keyframes zt-help-l24{0%{opacity:0}61.400%,100%{opacity:1}}
-@keyframes zt-help-k24{0%{opacity:0}61.400%{opacity:1}100.000%,100%{opacity:0}}
+@keyframes zt-help-l0{0%{opacity:0}3.835%,100%{opacity:1}}
+@keyframes zt-help-t0-2{0%,5.273%{transform:translateX(0);animation-timing-function:steps(20,end)}12.081%,100%{transform:translateX(168.0px)}}
+@keyframes zt-help-k0{0%{opacity:0}3.835%{opacity:1}16.913%,100%{opacity:0}}
+@keyframes zt-help-l1{0%{opacity:0}16.913%,100%{opacity:1}}
+@keyframes zt-help-l2{0%{opacity:0}26.216%,100%{opacity:1}}
+@keyframes zt-help-t2-2{0%,27.654%{transform:translateX(0);animation-timing-function:steps(17,end)}33.502%,100%{transform:translateX(142.8px)}}
+@keyframes zt-help-k2{0%{opacity:0}26.216%{opacity:1}38.265%,100%{opacity:0}}
+@keyframes zt-help-l3{0%{opacity:0}38.265%,100%{opacity:1}}
+@keyframes zt-help-l4{0%{opacity:0}38.936%,100%{opacity:1}}
+@keyframes zt-help-l5{0%{opacity:0}39.607%,100%{opacity:1}}
+@keyframes zt-help-l6{0%{opacity:0}40.278%,100%{opacity:1}}
+@keyframes zt-help-l7{0%{opacity:0}40.949%,100%{opacity:1}}
+@keyframes zt-help-l8{0%{opacity:0}41.620%,100%{opacity:1}}
+@keyframes zt-help-l9{0%{opacity:0}42.291%,100%{opacity:1}}
+@keyframes zt-help-l10{0%{opacity:0}42.963%,100%{opacity:1}}
+@keyframes zt-help-l11{0%{opacity:0}43.634%,100%{opacity:1}}
+@keyframes zt-help-l12{0%{opacity:0}44.305%,100%{opacity:1}}
+@keyframes zt-help-l13{0%{opacity:0}44.976%,100%{opacity:1}}
+@keyframes zt-help-l14{0%{opacity:0}45.647%,100%{opacity:1}}
+@keyframes zt-help-l15{0%{opacity:0}46.318%,100%{opacity:1}}
+@keyframes zt-help-l16{0%{opacity:0}46.989%,100%{opacity:1}}
+@keyframes zt-help-l17{0%{opacity:0}47.661%,100%{opacity:1}}
+@keyframes zt-help-l18{0%{opacity:0}48.332%,100%{opacity:1}}
+@keyframes zt-help-l19{0%{opacity:0}49.003%,100%{opacity:1}}
+@keyframes zt-help-l20{0%{opacity:0}49.674%,100%{opacity:1}}
+@keyframes zt-help-l21{0%{opacity:0}50.345%,100%{opacity:1}}
+@keyframes zt-help-l22{0%{opacity:0}51.016%,100%{opacity:1}}
+@keyframes zt-help-l23{0%{opacity:0}51.687%,100%{opacity:1}}
+@keyframes zt-help-l24{0%{opacity:0}52.359%,100%{opacity:1}}
+@keyframes zt-help-l25{0%{opacity:0}61.659%,100%{opacity:1}}
+@keyframes zt-help-k25{0%{opacity:0}61.659%{opacity:1}100.000%,100%{opacity:0}}
 @keyframes zt-help-scroll{0%{transform:translateY(0)}100%{transform:translateY(-0px)}}
-@keyframes zt-help-fade{0%{opacity:1}94.208%{opacity:1;animation-timing-function:ease}100%{opacity:0}}
+@keyframes zt-help-fade{0%{opacity:1}94.247%{opacity:1;animation-timing-function:ease}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.a,.blink{animation:none!important}.cover,.caret{display:none}.scroll{transform:translateY(-0px)}}
 </style>
 <defs><clipPath id="zt-help-screen"><rect x="0" y="52" width="888" height="546"/></clipPath></defs>
@@ -93,10 +94,12 @@ text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liber
 </g>
 <g class="a" style="animation-name:zt-help-l22"><text x="24.0" y="529.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="133.2" y="529.8" textLength="126.0" lengthAdjust="spacingAndGlyphs">session folder.</text><text x="855.6" y="529.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
 </g>
-<g class="a" style="animation-name:zt-help-l23"><text x="24.0" y="550.8" textLength="840.0" lengthAdjust="spacingAndGlyphs" opacity=".55">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+<g class="a" style="animation-name:zt-help-l23"><text x="24.0" y="550.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="550.8" textLength="75.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">templates</text><text x="133.2" y="550.8" textLength="646.8" lengthAdjust="spacingAndGlyphs">Copy the note templates to a folder, and preview a template with sample data.</text><text x="855.6" y="550.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
 </g>
-<g class="a" style="animation-name:zt-help-l24"><text x="24.0" y="571.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text>
+<g class="a" style="animation-name:zt-help-l24"><text x="24.0" y="571.8" textLength="840.0" lengthAdjust="spacingAndGlyphs" opacity=".55">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
 </g>
-<g class="a caret" style="animation-name:zt-help-k24"><g><rect class="blink" x="40.8" y="558.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-help-l25"><text x="24.0" y="592.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text>
+</g>
+<g class="a caret" style="animation-name:zt-help-k25"><g><rect class="blink" x="40.8" y="579.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
 </g></g></g>
 </svg>
