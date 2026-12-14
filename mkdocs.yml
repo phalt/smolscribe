@@ -48,6 +48,8 @@ nav:
       - Doctor and models: doctor.md
   - Reference:
       - Commands: cli.md
+      - Config reference: config-reference.md
+      - Templates: templates.md
       - Session files: session-files.md
       - Privacy: privacy.md
   - Change log: CHANGELOG.md
