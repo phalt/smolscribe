@@ -21,7 +21,7 @@ class SavedScreen(Screen[None]):
     SavedScreen #card { width: 80; height: auto; border: round $primary; padding: 1 3; background: $background; }
     SavedScreen #card.failed { border: round $error; }
     """
-    BINDINGS: ClassVar[list[BindingType]] = [Binding("enter", "done", "New recording")]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("enter", "done", "Return")]
 
     def __init__(self, written: Written) -> None:
         super().__init__()
