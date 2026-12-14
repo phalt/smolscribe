@@ -13,18 +13,18 @@ from textual.widgets.option_list import Option
 
 from smolscribe.sessions import SessionRow
 from smolscribe.tui.screens.dialogs import keys
-from smolscribe.tui.theme import DIM, FOREGROUND, MUTED, REC, WARNING, clock
+from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 
 Action = Literal["process", "review"]
 STARTED, TITLE, LENGTH, STATE, AUDIO = 18, 24, 10, 15, 9
 
 STATES = {
-    "unfinished": ("Unfinished", REC),
-    "unprocessed": ("Not processed", WARNING),
-    "transcribed": ("Transcribed", MUTED),
-    "empty": ("No audio", DIM),
-    "broken": ("Unreadable", REC),
+    "unfinished": ("Unfinished", "rec"),
+    "unprocessed": ("Not processed", "warning"),
+    "transcribed": ("Transcribed", "muted"),
+    "empty": ("No audio", "dim"),
+    "broken": ("Unreadable", "rec"),
 }
 
 
@@ -81,7 +81,7 @@ class SessionsScreen(Screen[tuple[Action, Path] | None]):
         self.query_one("#none").display = not self.rows
         self.query_one("#head").display = options.display = bool(self.rows)
         total = sum(r.audio_size for r in self.rows)
-        self.query_one(TopBar).set_status(Text.assemble(("Audio ", DIM), (size(total), MUTED)))
+        self.query_one(TopBar).set_status(Text.assemble(("Audio ", colors.dim), (size(total), colors.muted)))
         self.refresh_bindings()
 
     @property
@@ -141,7 +141,9 @@ class ConfirmDelete(ModalScreen[bool]):
         with Vertical():
             yield Static("Delete audio?", classes="title")
             yield Static(
-                Text.assemble((title(self.row), FOREGROUND), ("   ", ""), (size(self.row.audio_size), MUTED)),
+                Text.assemble(
+                    (title(self.row), colors.foreground), ("   ", ""), (size(self.row.audio_size), colors.muted)
+                ),
                 classes="body",
             )
             yield Static(keys(("y", "delete"), ("n", "cancel")))
@@ -152,34 +154,34 @@ class ConfirmDelete(ModalScreen[bool]):
 
 def _head() -> Text:
     return Text.assemble(
-        ("  " + "Started".ljust(STARTED), DIM),
-        ("Title".ljust(TITLE), DIM),
-        ("Length".ljust(LENGTH), DIM),
-        ("State".ljust(STATE), DIM),
-        ("Audio".rjust(AUDIO), DIM),
-        ("   Delete", DIM),
+        ("  " + "Started".ljust(STARTED), colors.dim),
+        ("Title".ljust(TITLE), colors.dim),
+        ("Length".ljust(LENGTH), colors.dim),
+        ("State".ljust(STATE), colors.dim),
+        ("Audio".rjust(AUDIO), colors.dim),
+        ("   Delete", colors.dim),
     )
 
 
 def _row(row: SessionRow, today: date) -> Text:
-    label, colour = STATES[row.state]
+    label, tone = STATES[row.state]
     started = row.created.strftime("%a %d %b %H:%M") if row.created else row.path.name
     named = row.title is not None
     return Text.assemble(
         "  ",
-        (started.ljust(STARTED), FOREGROUND),
-        (_fit(title(row), TITLE), FOREGROUND if named else DIM),
-        ((clock(row.duration) if row.duration else "").ljust(LENGTH), MUTED),
-        (label.ljust(STATE), colour),
+        (started.ljust(STARTED), colors.foreground),
+        (_fit(title(row), TITLE), colors.foreground if named else colors.dim),
+        ((clock(row.duration) if row.duration else "").ljust(LENGTH), colors.muted),
+        (label.ljust(STATE), getattr(colors, tone)),
         _audio(row),
-        ("   " + _delete(row, today), MUTED),
+        ("   " + _delete(row, today), colors.muted),
     )
 
 
 def _audio(row: SessionRow) -> tuple[str, str]:
     if row.audio_deleted and not row.audio_size:
-        return "Deleted".rjust(AUDIO), DIM
-    return (size(row.audio_size) if row.audio_size else "").rjust(AUDIO), MUTED
+        return "Deleted".rjust(AUDIO), colors.dim
+    return (size(row.audio_size) if row.audio_size else "").rjust(AUDIO), colors.muted
 
 
 def _delete(row: SessionRow, today: date) -> str:

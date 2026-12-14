@@ -11,7 +11,7 @@ from textual.widgets import Footer, Input, Static
 
 from smolscribe.tui.backend import WrapUp
 from smolscribe.tui.screens.picker import Picker
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, clock
+from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.wrapup import Choices
 
@@ -31,8 +31,10 @@ class Row(Static, can_focus=True):
         self.label = label
 
     def show(self, value: str, *, empty: bool = False) -> None:
-        style = f"bold {ACCENT}" if self.has_focus else MUTED
-        self.update(Text.assemble((self.label.ljust(LABEL_WIDTH), style), (value, DIM if empty else FOREGROUND)))
+        style = f"bold {colors.accent}" if self.has_focus else colors.muted
+        self.update(
+            Text.assemble((self.label.ljust(LABEL_WIDTH), style), (value, colors.dim if empty else colors.foreground))
+        )
 
 
 class WizardScreen(Screen[Choices | None]):
@@ -65,11 +67,11 @@ class WizardScreen(Screen[Choices | None]):
         self.choices = wrap.defaults()
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe · Wrap up", Text(clock(self.wrap.duration), MUTED))
+        yield TopBar("smolscribe · Wrap up", Text(clock(self.wrap.duration), colors.muted))
         with Middle(), Center(), Vertical(id="card"):
             yield Row("profile", "Profile")
             with _TitleRow(id="title-row"):
-                yield Static(Text("Title".ljust(LABEL_WIDTH), MUTED), id="title-label")
+                yield Static(Text("Title".ljust(LABEL_WIDTH), colors.muted), id="title-label")
                 yield Input(self.choices.title, placeholder=self._profile.label, id="name")
             yield Row("note", "Note")
             yield Row("folder", "Folder")
@@ -99,12 +101,14 @@ class WizardScreen(Screen[Choices | None]):
         self.query_one("#audio", Row).show("Keep" if c.keep_audio else f"Delete in {days} days")
         self.query_one("#summary", Row).show("On" if c.summary else "Off")
         go = self.query_one("#go", Row)
-        style = f"bold {ACCENT}" if go.has_focus else ACCENT
+        style = f"bold {colors.accent}" if go.has_focus else colors.accent
         go.update(Text("▶ Process", style))
         title = self.query_one("#title-row")
         title.set_class(self.query_one("#name", Input).has_focus, "focused")
         label = self.query_one("#title-label", Static)
-        label.update(Text("Title".ljust(LABEL_WIDTH), f"bold {ACCENT}" if title.has_class("focused") else MUTED))
+        label.update(
+            Text("Title".ljust(LABEL_WIDTH), f"bold {colors.accent}" if title.has_class("focused") else colors.muted)
+        )
 
     def on_input_changed(self, event: Input.Changed) -> None:
         self._set(title=event.value.strip())

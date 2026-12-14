@@ -10,7 +10,7 @@ from textual.widgets.option_list import Option
 
 from smolscribe.tui.fuzzy import matches
 from smolscribe.tui.screens.dialogs import keys
-from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED
+from smolscribe.tui.theme import colors
 
 NEW = "\0new"
 
@@ -70,11 +70,11 @@ class Picker(ModalScreen[str | None]):
         options.clear_options()
         by_label = {self.labels.get(item, item): item for item in self.items}
         for label in matches(query, list(by_label)):
-            options.add_option(Option(Text(label, FOREGROUND), by_label[label]))
+            options.add_option(Option(Text(label, colors.foreground), by_label[label]))
         if self.new and query and query not in self.items:
-            options.add_option(Option(Text.assemble(("+ ", f"bold {ACCENT}"), (query, FOREGROUND)), NEW))
+            options.add_option(Option(Text.assemble(("+ ", f"bold {colors.accent}"), (query, colors.foreground)), NEW))
         if not options.option_count:
-            options.add_option(Option(Text("No match", MUTED), disabled=True))
+            options.add_option(Option(Text("No match", colors.muted), disabled=True))
         options.highlighted = 0 if options.option_count else None
 
     def action_move(self, step: int) -> None:

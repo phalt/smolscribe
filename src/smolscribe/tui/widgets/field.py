@@ -1,7 +1,7 @@
 from rich.text import Text
 from textual.widget import Widget
 
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED
+from smolscribe.tui.theme import colors
 
 LABEL_WIDTH = 20
 
@@ -25,6 +25,6 @@ class Field(Widget, can_focus=True):
         self.refresh()
 
     def render(self) -> Text:
-        style = f"bold {ACCENT}" if self.has_focus else MUTED
-        value = (self.value, DIM if self.empty else FOREGROUND)
+        style = f"bold {colors.accent}" if self.has_focus else colors.muted
+        value = (self.value, colors.dim if self.empty else colors.foreground)
         return Text.assemble((self.label.ljust(LABEL_WIDTH), style), value)

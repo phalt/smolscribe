@@ -118,6 +118,10 @@ class Recordings:
     def require_consent(self) -> bool:
         return self.settings.general.require_consent
 
+    @property
+    def theme(self) -> str:
+        return self.settings.ui.theme
+
     def live_status(self) -> EngineState:
         """Before a recording: is the model on disk?"""
         if self.open_live is not None or model_on_disk(self.settings.asr.model):

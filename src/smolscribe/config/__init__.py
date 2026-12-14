@@ -1,5 +1,6 @@
 from smolscribe.config.file import backups, default_dir, load, save, template_exists, template_names, templates_dir
 from smolscribe.config.schema import (
+    THEMES,
     AsrConfig,
     CaptureConfig,
     Config,
@@ -8,6 +9,7 @@ from smolscribe.config.schema import (
     LiveConfig,
     LlmConfig,
     Profile,
+    UiConfig,
     WriteMode,
     parse_config,
 )
@@ -22,7 +24,9 @@ __all__ = [
     "General",
     "LiveConfig",
     "LlmConfig",
+    "THEMES",
     "Profile",
+    "UiConfig",
     "WriteMode",
     "backups",
     "default_dir",
