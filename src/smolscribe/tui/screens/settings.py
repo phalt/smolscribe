@@ -1,5 +1,6 @@
 import re
 from dataclasses import replace
+from pathlib import Path
 from typing import ClassVar
 
 from rich.text import Text
@@ -14,6 +15,7 @@ from textual.widgets.option_list import Option
 
 from smolscribe.config import Config, DictionaryConfig, FormatError, Profile
 from smolscribe.tui.backend import Editor, Models
+from smolscribe.tui.paths import PathSuggester
 from smolscribe.tui.screens.dialogs import Confirm, TextPrompt
 from smolscribe.tui.screens.dictionary import DictionaryScreen
 from smolscribe.tui.screens.models import ModelsScreen
@@ -28,7 +30,7 @@ from smolscribe.tui.screens.settings_fields import (
     value_at,
     with_value,
 )
-from smolscribe.tui.screens.templates import TemplatesScreen, with_templates
+from smolscribe.tui.screens.templates import TemplatesScreen, seed, with_templates
 from smolscribe.tui.theme import THEMES, colors, use_theme
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.field import Field
@@ -138,9 +140,11 @@ class SettingsScreen(Screen[None]):
                 d = self.draft.dictionary
                 return str(len(d.terms) if field.label == "Terms" else len(d.replace)), False
             case "prompt":
-                return str(self.editor.prompt_file(self.draft)), False
+                return home_relative(self.editor.prompt_file(self.draft)), False
             case "templates":
                 return str(len(self.editor.template_list(self.draft))), False
+            case "seed":
+                return "Copy into Folder", False
         return shown(field.kind, self._get(field.key))
 
     def action_move(self, step: int) -> None:
@@ -187,6 +191,11 @@ class SettingsScreen(Screen[None]):
                 self._set(key, "new" if value == "append" else "append")
             case "text":
                 self._ask(key, label, str(value), str)
+            case "path" | "file":
+                suggester = PathSuggester(self.editor.config_folder(), files=focused.kind == "file")
+                self._ask(key, label, str(value), str, suggester)
+            case "seed":
+                self._seed()
             case "days" | "count":
                 self._ask(key, label, str(value), int)
             case "seconds":
@@ -223,7 +232,7 @@ class SettingsScreen(Screen[None]):
             use_theme(self.app, name)
             self._set("ui.theme", name)
 
-    def _ask(self, key: str, label: str, value: str, convert: type) -> None:
+    def _ask(self, key: str, label: str, value: str, convert: type, suggester: PathSuggester | None = None) -> None:
         def done(text: str | None) -> None:
             if text is None:
                 return
@@ -232,7 +241,7 @@ class SettingsScreen(Screen[None]):
             except ValueError:
                 self.notify(f"{label}: not a number", severity="error")
 
-        self.app.push_screen(TextPrompt(label, "", value=value), done)
+        self.app.push_screen(TextPrompt(label, "", value=value, suggester=suggester), done)
 
     @work(thread=True, exclusive=True)
     def _pick_ollama(self, key: str) -> None:
@@ -253,6 +262,15 @@ class SettingsScreen(Screen[None]):
         current = self.models.current
         self.saved = replace(self.saved, asr=replace(self.saved.asr, model=current))
         self._set("asr.model", current)
+
+    def _seed(self) -> None:
+        folder = self.draft.general.templates_dir
+
+        def done(yes: bool | None) -> None:
+            if yes:
+                self._seeded(seed(self, self.editor, folder))
+
+        self.app.push_screen(Confirm(f"Seed {folder}?", "", "seed", "cancel"), done)
 
     def _seeded(self, saved: Config | None) -> None:
         if saved is not None:
@@ -322,3 +340,8 @@ class SettingsScreen(Screen[None]):
             self.dismiss(None)
             return
         self.app.push_screen(Confirm("Discard changes?", "", "discard", "keep editing"), self._discard)
+
+
+def home_relative(path: Path) -> str:
+    home = Path.home()
+    return f"~/{path.relative_to(home).as_posix()}" if path.is_relative_to(home) else str(path)

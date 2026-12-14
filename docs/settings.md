@@ -22,6 +22,7 @@ The sections are on the left. The values of the selected section are on the righ
 
 - An on or off value changes to the other value.
 - A text or a number opens an input at the bottom of the screen. Press `Enter` to keep the new value.
+- A path opens the same input. Press `Tab` to complete the name of a folder on your Mac. Press `Tab` again to go into the folder. A relative path starts in `~/.config/smolscribe/`.
 - A vault folder or a template opens a list. Type to filter the list. For a folder, you can also type a new folder name.
 - The theme opens a list of themes. See [Themes](themes.md).
 - The speech model opens the Models screen. See [Doctor and models](doctor.md).
@@ -72,7 +73,15 @@ Each profile shows its label and its name in the config. In this section, these 
 
 ![The Templates section](screens/70-settings-templates.svg)
 
-**Folder** is your templates folder, `general.templates_dir`. To open the Templates screen, select **Templates** and press `Enter`.
+**Folder** is your templates folder, `general.templates_dir`. Press `Tab` to complete a folder name.
+
+![Tab completes a folder](screens/77-settings-path.svg)
+
+**Seed** copies the included templates into **Folder**, after a question. A file that is in the folder already stays as it is. smolscribe then saves the folder in the config, and changes each profile that uses an included template to the copy. See [Where templates live](templates.md#where-templates-live).
+
+![The seed question](screens/76-settings-seed.svg)
+
+To open the Templates screen, select **Templates** and press `Enter`.
 
 ![The Templates screen](screens/71-templates.svg)
 
@@ -84,7 +93,7 @@ The left side lists the templates. An included template that you did not copy ha
 | --- | --- |
 | `a` | Shows the template as a profile with `write = "append"` uses it: two sample sessions in one note. Press `a` again to go back. |
 | `w` | Writes the preview to a new note in a vault folder that you pick. smolscribe never replaces a file. |
-| `s` | Copies the included templates into a folder that you type, and uses that folder. See [Where templates live](templates.md#where-templates-live). |
+| `s` | Copies the included templates into a folder that you type, and uses that folder. The input shows **Folder**, or `Templates` in your vault if you did not set **Folder**. See [Where templates live](templates.md#where-templates-live). |
 | `Esc` | Goes back to the settings. |
 
 After `s`, the settings show the new folder and the new profile templates. smolscribe has saved them.

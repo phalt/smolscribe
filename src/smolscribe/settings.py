@@ -37,6 +37,9 @@ class Settings:
     def templates(self, settings: config.Config) -> list[str]:
         return config.template_names(config.templates_dir(settings.general, self.config_dir))
 
+    def config_folder(self) -> Path:
+        return self.config_dir or config.default_dir()
+
     def template_list(self, settings: config.Config) -> list[tuple[str, bool]]:
         return note_templates.template_list(settings, self.config_dir)
 
@@ -49,7 +52,8 @@ class Settings:
         return path.relative_to(settings.general.vault_path)
 
     def seed_templates(self, folder: str) -> tuple[note_templates.Seeded, config.Config]:
-        seeded = note_templates.seed(Path(folder), self.config_dir)
+        path = Path(folder).expanduser()
+        seeded = note_templates.seed(path if path.is_absolute() else self.config_folder() / path, self.config_dir)
         return seeded, self.load()
 
     def folders(self, settings: config.Config) -> list[str]:

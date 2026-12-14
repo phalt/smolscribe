@@ -12,6 +12,7 @@ from textual.widgets.option_list import Option
 
 from smolscribe.config import Config, FormatError
 from smolscribe.tui.backend import Editor
+from smolscribe.tui.paths import PathSuggester
 from smolscribe.tui.screens.dialogs import TextPrompt
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.theme import colors
@@ -123,23 +124,22 @@ class TemplatesScreen(Screen[Config | None]):
         self.app.call_from_thread(self.notify, f"Wrote {path}")
 
     def action_seed(self) -> None:
-        vault = self.settings.general.vault.rstrip("/")
-        prompt = TextPrompt("Seed templates", "Folder", value=f"{vault}/Templates")
+        general = self.settings.general
+        folder = general.templates_dir
+        if folder == "templates":
+            folder = f"{general.vault.rstrip('/')}/Templates"
+        suggester = PathSuggester(self.editor.config_folder())
+        prompt = TextPrompt("Seed templates", "Folder", value=folder, suggester=suggester)
         self.app.push_screen(prompt, self._seed)
 
     def _seed(self, folder: str | None) -> None:
-        if not folder:
-            return
-        try:
-            seeded, saved = self.editor.seed_templates(folder)
-        except (FormatError, OSError) as error:
-            self.notify(str(error), severity="error", timeout=20)
+        saved = seed(self, self.editor, folder) if folder else None
+        if saved is None:
             return
         self.seeded = saved
         self.settings = with_templates(self.settings, saved)
         self.query_one(TopBar).set_status(Text(saved.general.templates_dir, colors.dim))
         self._fill(keep=self.template)
-        self.notify(f"Copied {len(seeded.copied)}  Kept {len(seeded.skipped)}")
 
     def action_back(self) -> None:
         self.dismiss(self.seeded)
@@ -152,3 +152,14 @@ def with_templates(draft: Config, saved: Config) -> Config:
         for name, p in draft.profiles.items()
     }
     return replace(draft, general=general, profiles=profiles)
+
+
+def seed(screen: Screen, editor: Editor, folder: str) -> Config | None:
+    """Seeds `folder` and tells the result. Returns the saved config, or None after an error."""
+    try:
+        seeded, saved = editor.seed_templates(folder)
+    except (FormatError, OSError) as error:
+        screen.notify(str(error), severity="error", timeout=20)
+        return None
+    screen.notify(f"Copied {len(seeded.copied)}  Kept {len(seeded.skipped)}")
+    return saved

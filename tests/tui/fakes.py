@@ -221,6 +221,7 @@ class FakeEditor:
     session: tuple[str, str] | None = None
     reject: str | None = None
     template_dir: Path | None = None
+    config_dir: Path = Path("/no-config")
     written: list[tuple[str, str, bool]] = field(default_factory=list)
     seeded: list[str] = field(default_factory=list)
 
@@ -235,6 +236,9 @@ class FakeEditor:
 
     def templates(self, settings: config.Config) -> list[str]:
         return ["default.md.j2", "one-on-one.md.j2"]
+
+    def config_folder(self) -> Path:
+        return self.config_dir
 
     def template_list(self, settings: config.Config) -> list[tuple[str, bool]]:
         own = sorted(p.name for p in self.template_dir.iterdir()) if self.template_dir else []

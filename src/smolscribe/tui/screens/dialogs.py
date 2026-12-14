@@ -6,7 +6,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Vertical
 from textual.screen import ModalScreen
-from textual.suggester import SuggestFromList
+from textual.suggester import Suggester, SuggestFromList
 from textual.widgets import Input, Static
 
 from smolscribe.tui.theme import colors
@@ -34,16 +34,27 @@ class TextPrompt(ModalScreen[str | None]):
         Binding("tab", "complete", "Complete", show=False, priority=True),
     ]
 
-    def __init__(self, label: str, placeholder: str, suggestions: list[str] | None = None, *, value: str = "") -> None:
+    def __init__(
+        self,
+        label: str,
+        placeholder: str,
+        suggestions: list[str] | None = None,
+        *,
+        value: str = "",
+        suggester: Suggester | None = None,
+    ) -> None:
         super().__init__()
         self.label = label
         self.placeholder = placeholder
         self.suggestions = suggestions or []
         self.value = value
+        self.suggester = suggester
 
     def compose(self) -> ComposeResult:
-        suggester = SuggestFromList(self.suggestions, case_sensitive=False) if self.suggestions else None
-        hints = [("Tab", "complete")] if self.suggestions else []
+        suggester = self.suggester
+        if suggester is None and self.suggestions:
+            suggester = SuggestFromList(self.suggestions, case_sensitive=False)
+        hints = [("Tab", "complete")] if suggester else []
         with Vertical():
             yield Static(self.label, classes="label")
             yield Input(self.value, placeholder=self.placeholder, suggester=suggester)
