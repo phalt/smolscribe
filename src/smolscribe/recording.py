@@ -13,7 +13,7 @@ from smolscribe.capture.base import open_source
 from smolscribe.capture.recorder import NamedSource, Recorder, RecordError
 from smolscribe.model import Bookmark, Channel, Consent, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.platform import default_sources
-from smolscribe.process.live import ChannelFeed, EngineState, LiveEngine
+from smolscribe.process.live import NO_MODEL, ChannelFeed, EngineState, LiveEngine
 from smolscribe.store.session import Session
 
 Sources = Callable[[bool], Mapping[Channel, NamedSource]]
@@ -104,10 +104,13 @@ class Recordings:
 
     def live_status(self) -> EngineState:
         """Before a recording: is the model on disk?"""
-        model = self.settings.asr.model
-        if self.open_live is not None or model_on_disk(model):
-            return EngineState("on", f"{model.rsplit('/', 1)[-1]} is on this Mac.")
-        return EngineState("off", "The model is not on this Mac. Notes still work. The note is made after you stop.")
+        if self.open_live is not None or model_on_disk(self.settings.asr.model):
+            return EngineState("on", self._model_label)
+        return EngineState("off", NO_MODEL)
+
+    @property
+    def _model_label(self) -> str:
+        return self.settings.asr.model.rsplit("/", 1)[-1]
 
     def start(self, mode: str, consent: Consent | None) -> tuple[LiveRecording, list[str]]:
         """`mode` is "meeting" or "voice_note". Raises RecordError when the mic does not start. Then the session
@@ -119,7 +122,12 @@ class Recordings:
         recorder = Recorder(session, sources, feeds)
         live = self.settings.live
         engine = LiveEngine(
-            feeds, self.open_live or self._open_model, session.live_log, chunk_s=live.chunk_s, window_s=live.window_s
+            feeds,
+            self.open_live or self._open_model,
+            session.live_log,
+            chunk_s=live.chunk_s,
+            window_s=live.window_s,
+            label=self._model_label,
         )
         warnings = recorder.start()
         engine.start()

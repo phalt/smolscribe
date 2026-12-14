@@ -8,7 +8,7 @@ from textual.containers import Center, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED
+from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED
 from smolscribe.tui.widgets.bar import TopBar
 
 
@@ -28,15 +28,9 @@ class SavedScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         yield TopBar("smolscribe", Text("✓ saved", ACCENT))
         with Middle(), Center(), Vertical(id="card"):
-            yield Static(Text("✓ Recording saved", f"bold {ACCENT}"))
-            yield Static(Text.assemble(("\nSession folder\n", MUTED), (_short(self.path), FOREGROUND)))
-            yield Static(
-                Text.assemble(
-                    ("\nTo make the note, run this in a terminal:\n", MUTED),
-                    (f"smolscribe process {self.path.name}", f"bold {FOREGROUND}"),
-                )
-            )
-            yield Static(Text("\nThe app makes the note itself in a later version.", DIM))
+            yield Static(Text("✓ Saved", f"bold {ACCENT}"))
+            yield Static(Text(f"\n{_short(self.path)}", FOREGROUND))
+            yield Static(Text(f"\nsmolscribe process {self.path.name}", MUTED))
         yield Footer()
 
     def action_done(self) -> None:

@@ -55,11 +55,11 @@ class Timeline(VerticalScroll):
                 row = Row(t, Text("★ mark", style=f"bold {BOOKMARK}"), Text(label, style=BOOKMARK))
             case SpeakerMark(t=t, speaker=speaker):
                 bisect.insort(self._marks, event, key=lambda mark: mark.t)
-                row = Row(t, Text("◆ voice", style=f"bold {SPEAKER}"), Text(f"{speaker} speaks on the call", SPEAKER))
+                row = Row(t, Text("◆ voice", style=f"bold {SPEAKER}"), Text(speaker, SPEAKER))
             case Pause(t=t, action="start"):
-                row = Row(t, Text("‖ pause", style=DIM), Text("Paused. This part is off the record.", DIM))
+                row = Row(t, Text("‖ pause", style=DIM), Text("Paused", DIM))
             case Pause(t=t):
-                row = Row(t, Text("▶ resume", style=DIM), Text("Recording again.", DIM))
+                row = Row(t, Text("▶ resume", style=DIM), Text("Resumed", DIM))
         self._insert(row)
 
     def set_drafts(self, drafts: dict[Channel, str]) -> None:

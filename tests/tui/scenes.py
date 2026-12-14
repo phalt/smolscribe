@@ -7,10 +7,7 @@ from smolscribe.tui.backend import LiveStatus
 from tests.tui.fakes import FakeBackend, FakeRecording
 
 ROOT = Path("~/.local/share/smolscribe/sessions").expanduser()
-NO_MODEL = LiveStatus(
-    "off",
-    "The model is not on this Mac. Notes still work. The note is made after you stop.",
-)
+NO_MODEL = LiveStatus("off", "No model installed")
 
 MEETING = [
     LiveLine("system", 3.2, 6.1, "Morning. Shall we start with the release?"),

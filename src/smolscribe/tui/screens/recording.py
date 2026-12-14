@@ -12,7 +12,8 @@ from textual.widgets import Footer, Static
 from smolscribe.model import Event
 from smolscribe.tui.backend import Recording, Status
 from smolscribe.tui.screens.dialogs import ConfirmStop, Help, TextPrompt
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, REC, WARNING, clock
+from smolscribe.tui.screens.start import live_hint
+from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED, REC, clock
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
@@ -104,26 +105,20 @@ class RecordingScreen(Screen[Path]):
         parts: list[Text | tuple[str, str]] = []
         for meter in self._meters.values():
             parts += [meter.render(), ("   ", "")]
-        if live.state == "on":
-            parts.append(("live text on", DIM))
-        elif live.state == "loading":
-            parts.append(("live text: loading the model", DIM))
-        else:
-            parts += [("live text off: ", WARNING), (live.message, MUTED)]
-        return Text.assemble(*parts)
+        return Text.assemble(*parts, live_hint(live))
 
     def _record(self, event: Event) -> None:
         self.timeline.add_event(event)
 
     def action_note(self) -> None:
-        self.app.push_screen(TextPrompt("Note", "What happened?"), self._save_note)
+        self.app.push_screen(TextPrompt("Note", ""), self._save_note)
 
     def _save_note(self, text: str | None) -> None:
         if text:
             self._record(self.recording.note(text))
 
     def action_bookmark(self) -> None:
-        self.app.push_screen(TextPrompt("Bookmark", "A short label, for example: Decision on pricing"), self._save_mark)
+        self.app.push_screen(TextPrompt("Bookmark", "Label"), self._save_mark)
 
     def _save_mark(self, label: str | None) -> None:
         if label:
@@ -131,9 +126,9 @@ class RecordingScreen(Screen[Path]):
 
     def action_speaker(self) -> None:
         if self.recording.voice_note:
-            self.notify("A voice note has no call audio, so it has no speakers to mark.", timeout=5)
+            self.notify("A voice note has no other speakers.", timeout=5)
             return
-        self.app.push_screen(TextPrompt("Who speaks on the call now?", "A name, for example: Sam"), self._save_speaker)
+        self.app.push_screen(TextPrompt("Who is speaking right now?", "Name"), self._save_speaker)
 
     def _save_speaker(self, name: str | None) -> None:
         if name:

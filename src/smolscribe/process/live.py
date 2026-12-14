@@ -20,6 +20,7 @@ from smolscribe.store.session import LiveLog
 IDLE_S = 0.05
 LiveState = Literal["loading", "on", "off", "failed"]
 LEVEL_FLOOR_DB = -60.0
+NO_MODEL = "No model installed"
 
 
 class ChannelFeed:
@@ -103,10 +104,12 @@ class LiveEngine:
         *,
         chunk_s: float,
         window_s: float,
+        label: str = "",
     ) -> None:
         self.feeds = feeds
         self.chunk_s = chunk_s
         self.window_s = window_s
+        self.label = label
         self.state = EngineState("loading")
         self._open = open_backend
         self._open_log = open_log
@@ -141,16 +144,16 @@ class LiveEngine:
         try:
             backend = self._open()
         except ModelMissingError:
-            self.state = EngineState("off", "The model is not on this Mac. Notes still work.")
+            self.state = EngineState("off", NO_MODEL)
             return
         except Exception as error:
-            self.state = EngineState("failed", f"The model did not load: {error}")
+            self.state = EngineState("failed", f"Model failed: {error}")
             return
         try:
             self._log = self._open_log()
             for feed in self.feeds.values():
                 feed.keep = True
-            self.state = EngineState("on")
+            self.state = EngineState("on", self.label)
             self._loop(backend, self._log)
         except Exception as error:
             self.state = EngineState("failed", f"Live text stopped: {error}")

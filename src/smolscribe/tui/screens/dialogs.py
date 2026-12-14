@@ -8,7 +8,14 @@ from textual.containers import Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Input, Static
 
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED
+from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED
+
+
+def keys(*pairs: tuple[str, str]) -> Text:
+    parts: list[tuple[str, str]] = []
+    for key, action in pairs:
+        parts += [(f"{key}: ", f"bold {ACCENT}"), (f"{action}   ", MUTED)]
+    return Text.assemble(*parts)
 
 
 class TextPrompt(ModalScreen[str | None]):
@@ -32,7 +39,7 @@ class TextPrompt(ModalScreen[str | None]):
         with Vertical():
             yield Static(self.label, classes="label")
             yield Input(placeholder=self.placeholder)
-            yield Static("Enter saves it with the session time. Esc cancels.", classes="hint")
+            yield Static(keys(("Enter", "save"), ("Esc", "cancel")), classes="hint")
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
         self.dismiss(event.value.strip() or None)
@@ -58,8 +65,8 @@ class ConfirmStop(ModalScreen[bool]):
     def compose(self) -> ComposeResult:
         with Vertical():
             yield Static("Stop recording?", classes="title")
-            yield Static("smolscribe saves the audio and your notes, then closes the session.", classes="body")
-            yield Static(Text.assemble(("y", f"bold {ACCENT}"), "  Stop      ", ("n", f"bold {ACCENT}"), "  Keep"))
+            yield Static("Save the audio and notes.", classes="body")
+            yield Static(keys(("y", "stop"), ("n", "keep recording")))
 
     def action_answer(self, stop: bool) -> None:
         self.dismiss(stop)
@@ -68,8 +75,8 @@ class ConfirmStop(ModalScreen[bool]):
 KEYS = [
     ("n", "Add a note at the session time"),
     ("b", "Add a bookmark with a short label"),
-    ("s", "Say who speaks on the call audio from now on"),
-    ("p", "Pause or resume. A pause is off the record"),
+    ("s", "Update who is speaking right now"),
+    ("p", "Pause or resume"),
     ("space", "Stop the recording (asks first)"),
     ("ctrl+q", "Stop the recording (asks first)"),
     ("?", "Show this help"),
@@ -95,4 +102,4 @@ class Help(ModalScreen[None]):
             yield Static(
                 Text("Live text is a preview. The note uses a full transcript after you stop.", MUTED), classes="hint"
             )
-            yield Static(Text("Esc closes this help.", DIM), classes="hint")
+            yield Static(keys(("Esc", "close")), classes="hint")

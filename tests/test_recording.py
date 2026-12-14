@@ -86,4 +86,4 @@ def test_the_status_before_a_recording_says_when_the_model_is_missing(tmp_path: 
     backend = api.Recordings(config.load())
     status = backend.live_status()
     assert status.state == "off"
-    assert "not on this Mac" in status.message
+    assert status.message == "No model installed"

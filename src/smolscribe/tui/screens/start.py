@@ -14,8 +14,8 @@ from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, WARNING
 from smolscribe.tui.widgets.bar import TopBar
 
 
-def _option(key: str, title: str, lines: str) -> Text:
-    return Text.assemble((f"{key}  ", f"bold {ACCENT}"), (title, f"bold {FOREGROUND}"), (f"\n   {lines}", MUTED))
+def _option(key: str, title: str) -> Text:
+    return Text.assemble((f"{key}  ", f"bold {ACCENT}"), (title, f"bold {FOREGROUND}"))
 
 
 class StartScreen(Screen[Mode]):
@@ -49,9 +49,9 @@ class StartScreen(Screen[Mode]):
             with Vertical(id="card"):
                 yield Static("What do you want to record?", id="ask")
                 yield OptionList(
-                    Option(_option("m", "Meeting", "Your mic and the call audio. Asks for consent."), "meeting"),
+                    Option(_option("m", "Meeting"), "meeting"),
                     None,
-                    Option(_option("v", "Voice note", "Only your mic. No consent questions."), "voice_note"),
+                    Option(_option("v", "Voice note"), "voice_note"),
                 )
             yield Static(live_hint(self.live), id="live")
         yield Footer()
@@ -64,6 +64,11 @@ class StartScreen(Screen[Mode]):
 
 
 def live_hint(live: Status) -> Text:
-    if live.state == "on":
-        return Text.assemble(("● ", ACCENT), ("Live text is on. ", FOREGROUND), (live.message, DIM))
-    return Text.assemble(("○ ", WARNING), ("Live text is off. ", FOREGROUND), (live.message, MUTED))
+    """A model icon and the model name, or why there is no live text."""
+    match live.state:
+        case "on":
+            return Text.assemble(("◆ ", ACCENT), (live.message, MUTED))
+        case "loading":
+            return Text.assemble(("◇ ", ACCENT), ("Loading model", MUTED))
+        case _:
+            return Text.assemble(("○ ", WARNING), (live.message, WARNING))

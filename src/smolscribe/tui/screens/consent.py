@@ -9,7 +9,8 @@ from textual.screen import Screen
 from textual.widgets import Footer, Static
 
 from smolscribe.model import Consent
-from smolscribe.tui.theme import ACCENT, DIM
+from smolscribe.tui.screens.dialogs import keys
+from smolscribe.tui.theme import DIM
 from smolscribe.tui.widgets.bar import TopBar
 
 QUESTIONS = (
@@ -26,8 +27,6 @@ class ConsentScreen(Screen[Consent | None]):
     ConsentScreen #card { width: 64; height: auto; border: round $primary; padding: 1 3; background: $background; }
     ConsentScreen #step { color: $text-muted; }
     ConsentScreen #question { text-style: bold; padding: 1 0; }
-    ConsentScreen #answers { padding-bottom: 1; }
-    ConsentScreen #why { color: $text-muted; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("y", "answer(True)", "Yes"),
@@ -43,10 +42,7 @@ class ConsentScreen(Screen[Consent | None]):
         with Middle(), Center(), Vertical(id="card"):
             yield Static(id="step")
             yield Static(id="question")
-            yield Static(
-                Text.assemble(("y", f"bold {ACCENT}"), "  Yes      ", ("n", f"bold {ACCENT}"), "  No"), id="answers"
-            )
-            yield Static("If you answer no, smolscribe records nothing.", id="why")
+            yield Static(keys(("y", "yes"), ("n", "no")), id="answers")
         yield Footer()
 
     def on_mount(self) -> None:

@@ -11,7 +11,7 @@ from smolscribe.tui.backend import LiveStatus, Mode
 class FakeRecording:
     path: Path
     voice_note: bool
-    live: LiveStatus = field(default_factory=lambda: LiveStatus("on"))
+    live: LiveStatus = field(default_factory=lambda: LiveStatus("on", "parakeet-tdt-0.6b-v3"))
     paused: bool = False
     now: float = 0.0
     events: list[Event] = field(default_factory=list)
@@ -75,7 +75,7 @@ class FakeBackend:
     root: Path
     user_name: str = "Paul"
     require_consent: bool = True
-    live: LiveStatus = field(default_factory=lambda: LiveStatus("on", "parakeet-tdt-0.6b-v3 is on this Mac."))
+    live: LiveStatus = field(default_factory=lambda: LiveStatus("on", "parakeet-tdt-0.6b-v3"))
     start_error: str | None = None
     start_warnings: list[str] = field(default_factory=list)
     started: list[tuple[Mode, Consent | None]] = field(default_factory=list)
@@ -88,6 +88,6 @@ class FakeBackend:
         if self.start_error:
             raise RuntimeError(self.start_error)
         self.started.append((mode, consent))
-        live = self.live if self.live.state != "on" else LiveStatus("on")
+        live = self.live
         self.recording = FakeRecording(self.root / "2026-12-14_093000", mode == "voice_note", live)
         return self.recording, self.start_warnings

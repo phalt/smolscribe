@@ -198,13 +198,13 @@ def test_live_lines_and_drafts_show_in_the_timeline(backend: FakeBackend):
 
 
 def test_no_model_shows_a_hint_and_notes_still_work(tmp_path: Path):
-    off = LiveStatus("off", "The model is not on this Mac. Notes still work.")
+    off = LiveStatus("off", "No model installed")
     backend = FakeBackend(tmp_path, live=off)
 
     async def steps(pilot, app):
-        assert "Live text is off" in str(app.screen.query_one("#live", Static).render())
+        assert "No model installed" in str(app.screen.query_one("#live", Static).render())
         await pilot.press("v")
-        assert "live text off" in bar_text(app)
+        assert "No model installed" in bar_text(app)
         await pilot.press("n", *"ok", "enter")
 
     run(backend, steps)

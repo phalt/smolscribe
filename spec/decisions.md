@@ -300,7 +300,7 @@ Amends D5, D23. Paul wants one note per person for repeated 1:1s, as well as one
 - In a running note, each block ID starts with the session id, for example `^2026-12-13-140005-t-00-15`, so IDs stay unique in one note. New notes keep the D8 IDs.
 - D5 still holds. The writer opens the note in append mode and adds bytes only at the end. It reads only the last byte, to start the entry on a new line. A write of the same session twice adds it twice.
 
-## D33. Live text details for P8 (Decided, 2026-12-14; the silent skip by Paul)
+## D34. Live text details for P8 (Decided, 2026-12-14; the silent skip by Paul)
 
 Amends D24.
 
