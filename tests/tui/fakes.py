@@ -216,6 +216,7 @@ class FakeEditor:
     saved: list[config.Config] = field(default_factory=list)
     ollama: list[str] | None = field(default_factory=lambda: ["llama3.2:3b", "qwen2.5:14b", "qwen3:8b"])
     vault_folders: list[str] = field(default_factory=list)
+    mic_devices: list[str] = field(default_factory=lambda: ["MacBook Pro Microphone", "Paul's AirPods Pro"])
     prompt_text: str = "Summarise the session."
     saved_prompts: list[str] = field(default_factory=list)
     session: tuple[str, str] | None = None
@@ -262,6 +263,9 @@ class FakeEditor:
 
     def folders(self, settings: config.Config) -> list[str]:
         return self.vault_folders
+
+    def mics(self) -> list[str]:
+        return ["default", *self.mic_devices]
 
     def ollama_models(self, settings: config.Config) -> list[str]:
         if self.ollama is None:

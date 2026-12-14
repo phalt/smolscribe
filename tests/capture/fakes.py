@@ -11,11 +11,20 @@ BLOCK_S = 0.01
 class FakeSource:
     """Like a real source, it can call the sink before `start` returns."""
 
-    def __init__(self, rate: int = 16000, *, zeros: bool = False, fail: bool = False, device: str = "Fake") -> None:
+    def __init__(
+        self,
+        rate: int = 16000,
+        *,
+        zeros: bool = False,
+        fail: bool = False,
+        device: str = "Fake",
+        warning: str | None = None,
+    ) -> None:
         self.rate = rate
         self.zeros = zeros
         self.fail = fail
         self.device = device
+        self.warning = warning
         self._stopped = threading.Event()
         self._thread: threading.Thread | None = None
         self._sample = 0
@@ -26,7 +35,7 @@ class FakeSource:
         sink(self._block())
         self._thread = threading.Thread(target=self._run, args=(sink,), daemon=True)
         self._thread.start()
-        return SourceInfo(device=self.device, sample_rate=self.rate)
+        return SourceInfo(device=self.device, sample_rate=self.rate, warning=self.warning)
 
     def stop(self) -> None:
         self._stopped.set()

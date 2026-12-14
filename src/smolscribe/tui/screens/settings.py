@@ -204,6 +204,9 @@ class SettingsScreen(Screen[None]):
                 folders = self.editor.folders(self.draft)
                 picker = Picker(label, folders, str(value), new=True)
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))
+            case "mic":
+                picker = Picker(label, self.editor.mics(), str(value), labels={"default": "Default"})
+                self.app.push_screen(picker, lambda picked: self._picked(key, picked))
             case "theme":
                 labels = {name: palette.label for name, palette in THEMES.items()}
                 picker = Picker(label, list(THEMES), str(value), labels=labels)

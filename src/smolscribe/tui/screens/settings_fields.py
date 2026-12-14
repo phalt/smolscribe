@@ -27,7 +27,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("ui.theme", "Theme", "theme"),
     ],
     "capture": [
-        ("capture.mic_device", "Mic", "text"),
+        ("capture.mic_device", "Mic", "mic"),
         ("capture.warn_speakers", "Speaker warning", "flag"),
     ],
     "asr": [
@@ -69,7 +69,7 @@ HELP = {
     "general.ask_keep_audio": "On: after each session, smolscribe asks if it must keep the audio.",
     "general.require_consent": "On: smolscribe asks the consent questions before a meeting records.",
     "ui.theme": "The colours of the app. The change shows at once.",
-    "capture.mic_device": "The microphone. default is the macOS input device.",
+    "capture.mic_device": "The microphone. Default is the macOS input device.",
     "capture.warn_speakers": "On: a warning shows when a meeting records through speakers, not headphones.",
     "asr.model": "The speech model that makes the transcript. Enter opens the Models screen.",
     "live.chunk_s": "Seconds between two live text passes. Less shows text sooner and uses more GPU.",
@@ -137,6 +137,8 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return ("Append" if value == "append" else "New note"), False
         case "folder":
             return str(value) or "/", False
+        case "mic":
+            return ("Default" if value == "default" else str(value)), False
         case "theme":
             return THEMES[str(value)].label, False
     return str(value), not value

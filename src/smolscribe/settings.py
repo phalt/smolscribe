@@ -9,6 +9,7 @@ from pathlib import Path
 from smolscribe import config
 from smolscribe import templates as note_templates
 from smolscribe.asr.dictionary import Dictionary
+from smolscribe.capture.base import DEFAULT_DEVICE, input_devices
 from smolscribe.store.session import list_sessions
 from smolscribe.summary.base import SummaryError
 from smolscribe.summary.ollama import list_models
@@ -22,6 +23,7 @@ class Settings:
     on_change: Callable[[config.Config], None] | None = None
     config_dir: Path | None = None
     models: Callable[[str], list[str]] = list_models
+    inputs: Callable[[], list[str]] = input_devices
 
     def load(self) -> config.Config:
         settings = config.load(self.config_dir)
@@ -58,6 +60,13 @@ class Settings:
 
     def folders(self, settings: config.Config) -> list[str]:
         return vault_folders(settings.general.vault_path)
+
+    def mics(self) -> list[str]:
+        try:
+            found = self.inputs()
+        except (OSError, ValueError):
+            found = []
+        return [DEFAULT_DEVICE, *found]
 
     def ollama_models(self, settings: config.Config) -> list[str]:
         try:

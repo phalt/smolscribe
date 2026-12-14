@@ -9,7 +9,7 @@ from smolscribe import config, doctor
 from smolscribe.asr.base import open_transcriber
 from smolscribe.asr.cache import model_on_disk
 from smolscribe.asr.live import LiveTranscriber
-from smolscribe.capture.base import open_source
+from smolscribe.capture.base import SPEAKERS_WARNING, open_source, speakers_on
 from smolscribe.capture.recorder import NamedSource, Recorder, RecordError
 from smolscribe.model import Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.modelsetup import ModelSetup
@@ -91,13 +91,14 @@ class LiveRecording:
 
 @dataclass
 class Recordings:
-    """Starts recordings with the config. This is the TUI's backend. Tests give their own `sources` and
-    `open_live`.
+    """Starts recordings with the config. This is the TUI's backend. Tests give their own `sources`,
+    `open_live` and `speakers_on`.
     """
 
     settings: config.Config = field(default_factory=config.load)
     sources: Sources | None = None
     open_live: OpenLive | None = None
+    speakers_on: Callable[[], bool] | None = None
     models: ModelSetup = field(init=False)
 
     def __post_init__(self) -> None:
@@ -136,7 +137,9 @@ class Recordings:
         """`mode` is "meeting" or "voice_note". Raises RecordError when the mic does not start. Then the session
         folder stays, with no audio.
         """
-        sources = (self.sources or _platform_sources)(mode == "voice_note")
+        voice_note = mode == "voice_note"
+        capture = self.settings.capture
+        sources = self.sources(voice_note) if self.sources else _platform_sources(voice_note, capture.mic_device)
         session = Session.create(self.settings.general.sessions_path, datetime.now().astimezone(), consent)
         feeds = {channel: ChannelFeed() for channel in sources}
         recorder = Recorder(session, sources, feeds)
@@ -150,6 +153,8 @@ class Recordings:
             label=self._model_label,
         )
         warnings = recorder.start()
+        if not voice_note and capture.warn_speakers and (self.speakers_on or speakers_on)():
+            warnings.insert(0, SPEAKERS_WARNING)
         engine.start()
         return LiveRecording(session, recorder, feeds, engine), warnings
 
@@ -183,8 +188,8 @@ def session_speakers(session: Session) -> list[str]:
     return found
 
 
-def _platform_sources(voice_note: bool) -> dict[Channel, NamedSource]:
+def _platform_sources(voice_note: bool, mic_device: str) -> dict[Channel, NamedSource]:
     names = default_sources()
     if voice_note:
         del names["system"]
-    return {channel: NamedSource(name, open_source(name)) for channel, name in names.items()}
+    return {channel: NamedSource(name, open_source(name, mic_device)) for channel, name in names.items()}

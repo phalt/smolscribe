@@ -80,8 +80,8 @@ def test_the_mac_runs_each_adapter_check(monkeypatch: pytest.MonkeyPatch):
         doctor,
         "CHECKS",
         {
-            "sounddevice": lambda: [Check("Microphone", "warn", "Silent")],
-            "coreaudio-tap": lambda: [Check("System audio", "info", "Not checked")],
+            "sounddevice": lambda device: [Check("Microphone", "warn", f"Silent {device}")],
+            "coreaudio-tap": lambda device: [Check("System audio", "info", "Not checked")],
         },
     )
     monkeypatch.setattr(doctor.cache, "model_on_disk", lambda model: False)
@@ -95,6 +95,7 @@ def test_the_mac_runs_each_adapter_check(monkeypatch: pytest.MonkeyPatch):
         ("ASR model", "fail"),
         ("Ollama", "info"),
     ]
+    assert checks[2].value == "Silent default"
     assert checks[5].fix.startswith("uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3")
     assert doctor.blocking(checks)
 
