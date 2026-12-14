@@ -38,6 +38,8 @@ class StartScreen(Screen[Mode]):
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("m", "pick('meeting')", "Meeting"),
         Binding("v", "pick('voice_note')", "Voice note"),
+        Binding("d", "app.doctor", "Doctor"),
+        Binding("s", "app.models", "Models"),
     ]
 
     def __init__(self, live: Status) -> None:
@@ -56,6 +58,10 @@ class StartScreen(Screen[Mode]):
                 )
             yield Static(live_hint(self.live), id="live")
         yield Footer()
+
+    def set_live(self, live: Status) -> None:
+        self.live = live
+        self.query_one("#live", Static).update(live_hint(live))
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         self.action_pick(event.option.id or "meeting")

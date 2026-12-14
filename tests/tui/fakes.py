@@ -1,9 +1,13 @@
 """A backend for the screens with no audio and no model. The time is set by the test."""
 
-from dataclasses import dataclass, field
+import threading
+from collections.abc import Iterator
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from smolscribe.model import Bookmark, Channel, Consent, Event, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.asr.catalog import MODELS
+from smolscribe.asr.download import Progress
+from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, Event, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.tui.backend import LiveStatus, Mode
 
 
@@ -71,6 +75,69 @@ class FakeRecording:
 
 
 @dataclass
+class FakeDownload:
+    """Gives `steps` of bytes, then waits for `cancel` when `hold` is set. `error` fails it after the steps."""
+
+    total: int
+    steps: list[int] = field(default_factory=list)
+    hold: bool = False
+    error: str | None = None
+    cancelled: threading.Event = field(default_factory=threading.Event)
+    shown: threading.Event = field(default_factory=threading.Event)
+
+    def progress(self) -> Iterator[Progress]:
+        yield Progress(0, self.total)
+        for done in self.steps:
+            yield Progress(done, self.total)
+        self.shown.set()
+        if self.hold:
+            self.cancelled.wait(5)
+        if self.error and not self.cancelled.is_set():
+            raise RuntimeError(self.error)
+
+    def cancel(self) -> None:
+        self.cancelled.set()
+
+
+@dataclass
+class FakeModels:
+    current: str = MODELS[0].repo
+    installed: set[str] = field(default_factory=lambda: {MODELS[0].repo})
+    next_download: FakeDownload | None = None
+    downloads: list[str] = field(default_factory=list)
+
+    def ready(self) -> bool:
+        return self.current in self.installed
+
+    def options(self) -> list[AsrModel]:
+        return [replace(m, installed=m.repo in self.installed) for m in MODELS]
+
+    def use(self, repo: str) -> None:
+        self.current = repo
+
+    def download(self, repo: str) -> FakeDownload:
+        self.downloads.append(repo)
+        size = next(m.size for m in MODELS if m.repo == repo)
+        download = self.next_download or FakeDownload(size, [size])
+        if not (download.hold or download.error):
+            self.installed.add(repo)
+        return download
+
+
+OK_CHECKS = [
+    Check("Platform", "ok", "darwin-arm64"),
+    Check("macOS", "ok", "27.2.1"),
+    Check("Microphone", "ok", "MacBook Pro Microphone"),
+    Check(
+        "System audio", "info", "Not checked", "System Settings > Privacy & Security > Screen & System Audio Recording"
+    ),
+    Check("Disk", "ok", "212 GB free"),
+    Check("ASR model", "ok", "parakeet-tdt-0.6b-v3"),
+    Check("Ollama", "info", "Off"),
+]
+
+
+@dataclass
 class FakeBackend:
     root: Path
     user_name: str = "Paul"
@@ -80,6 +147,11 @@ class FakeBackend:
     start_warnings: list[str] = field(default_factory=list)
     started: list[tuple[Mode, Consent | None]] = field(default_factory=list)
     recording: FakeRecording | None = None
+    models: FakeModels = field(default_factory=FakeModels)
+    checks: list[Check] = field(default_factory=lambda: list(OK_CHECKS))
+
+    def doctor(self) -> list[Check]:
+        return self.checks
 
     def live_status(self) -> LiveStatus:
         return self.live

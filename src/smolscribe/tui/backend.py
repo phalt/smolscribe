@@ -1,10 +1,11 @@
 """What the screens need from the library. `api.Recordings` is the real one, and the tests give a fake."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
-from smolscribe.model import Bookmark, Channel, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
 
 Mode = Literal["meeting", "voice_note"]
 LiveState = Literal["loading", "on", "off", "failed"]
@@ -69,6 +70,45 @@ class Recording(Protocol):
     def stop(self) -> None: ...
 
 
+class Progress(Protocol):
+    @property
+    def done(self) -> int: ...
+
+    @property
+    def total(self) -> int:
+        """Bytes to download. 0 until the download knows."""
+        ...
+
+
+class Download(Protocol):
+    def progress(self) -> Iterator[Progress]:
+        """Runs on a worker thread. Ends when the model is on disk or after `cancel`. Raises RuntimeError on a
+        failure.
+        """
+        ...
+
+    def cancel(self) -> None: ...
+
+
+class Models(Protocol):
+    @property
+    def current(self) -> str:
+        """The model in the config."""
+        ...
+
+    def ready(self) -> bool:
+        """The model in the config is on disk."""
+        ...
+
+    def options(self) -> list[AsrModel]: ...
+
+    def use(self, repo: str) -> None:
+        """Saves the model to the config."""
+        ...
+
+    def download(self, repo: str) -> Download: ...
+
+
 class Backend(Protocol):
     @property
     def user_name(self) -> str: ...
@@ -82,4 +122,11 @@ class Backend(Protocol):
 
     def start(self, mode: Mode, consent: Consent | None) -> tuple[Recording, list[str]]:
         """Returns the recording and its warnings. Raises RuntimeError when the mic does not start."""
+        ...
+
+    @property
+    def models(self) -> Models: ...
+
+    def doctor(self) -> list[Check]:
+        """Slow: it records the mic for one second. Call it on a worker thread."""
         ...

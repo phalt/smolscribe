@@ -8,6 +8,8 @@ from smolscribe.model import Consent
 from smolscribe.tui.backend import Backend, Mode
 from smolscribe.tui.screens.consent import ConsentScreen
 from smolscribe.tui.screens.dialogs import ConfirmStop
+from smolscribe.tui.screens.doctor import DoctorScreen
+from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.start import StartScreen
@@ -62,6 +64,16 @@ class SmolscribeApp(App[None]):
             self.show_start()
         else:
             self.push_screen(SavedScreen(path), lambda _: self.show_start())
+
+    def action_doctor(self) -> None:
+        self.push_screen(DoctorScreen(self.backend.doctor, self.backend.models), self._refresh_start)
+
+    def action_models(self) -> None:
+        self.push_screen(ModelsScreen(self.backend.models), self._refresh_start)
+
+    def _refresh_start(self, _: object) -> None:
+        if isinstance(self.screen, StartScreen):
+            self.screen.set_live(self.backend.live_status())
 
     async def action_quit(self) -> None:
         """During a recording, quit asks the stop question, so the app never quits without `ended_at` (D25)."""
