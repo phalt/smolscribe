@@ -1,0 +1,168 @@
+"""Runs the real `smolscribe` command, with the real backend and a real home folder, in a pseudo-terminal.
+
+The other TUI tests use a fake backend and short default values, and they read widget state. These tests read
+the screen, so a row that should show a value and shows none fails. See tests/e2e/README.md.
+"""
+
+import importlib
+import inspect
+import os
+import pkgutil
+import subprocess
+from pathlib import Path
+
+import pytest
+import typer
+from textual.screen import Screen
+from typer.core import TyperGroup
+
+from smolscribe import wrapup
+from smolscribe.cli import app as cli_app
+from smolscribe.tui import screens
+from smolscribe.tui.screens.settings_fields import FIELDS, SECTIONS
+from smolscribe.tui.screens.start import StartScreen
+from tests.e2e.conftest import MINE
+from tests.e2e.journey import Step, intended, row_problems
+from tests.e2e.terminal import Terminal, command
+
+CHECKOUT = Path(__file__).parents[2]
+SIZES = [(80, 24), (100, 30), (160, 45)]
+HOME_SIZES = [("clean", (100, 30))] + [("lived-in", size) for size in SIZES]
+if os.environ.get(MINE):
+    HOME_SIZES += [("mine", size) for size in SIZES]
+START = "What do you want to record?"
+SETTINGS = "smolscribe · Settings"
+
+
+def to_section(key: str) -> tuple[str, ...]:
+    return ("c", *["down"] * list(SECTIONS).index(key))
+
+
+def to_row(section: str, key: str) -> tuple[str, ...]:
+    """Keys from the start screen to the row for `key` in a settings section."""
+    keys = [path for path, _, _ in FIELDS[section] if path is not None]
+    return (*to_section(section), "right", *["down"] * keys.index(key))
+
+
+SETTINGS_STEPS = [Step(("c",), "Settings › General", SETTINGS)] + [
+    Step(("down",), f"Settings › {label}", label) for label in list(SECTIONS.values())[1:]
+]
+
+# Each screen in smolscribe.tui.screens, and the steps that reach it from the start screen with the lived-in home.
+# A screen that needs audio or a model cannot run here. It names why instead, and the verify-smolscribe skill
+# drives it on the Mac.
+SCREENS: dict[str, list[Step] | str] = {
+    "StartScreen": [Step((), "Start", START)],
+    "ConsentScreen": [Step(("m",), "Consent", "smolscribe · Meeting")],
+    "DoctorScreen": [Step(("d",), "Doctor", "smolscribe · Doctor")],
+    "ModelsScreen": [Step(("s",), "Models", "smolscribe · Models")],
+    "SessionsScreen": [Step(("l",), "Sessions", "smolscribe · Sessions")],
+    "SettingsScreen": SETTINGS_STEPS,
+    "TextPrompt": [Step((*to_row("general", "general.user_name"), "enter"), "Settings › Name", "Esc: cancel")],
+    "Picker": [Step((*to_row("general", "ui.theme"), "enter"), "Settings › Theme", "Tokyo Night")],
+    "Confirm": [Step((*to_section("profiles"), "right", "x"), "Delete profile", "Delete profile")],
+    "TemplatesScreen": [Step((*to_row("templates", "templates"), "enter"), "Templates", "smolscribe · Templates")],
+    "DictionaryScreen": [Step((*to_section("dictionary"), "right", "enter"), "Dictionary", "smolscribe · Dictionary")],
+    "PromptScreen": [Step((*to_section("prompt"), "right", "enter"), "Prompt", "smolscribe · Prompt")],
+    "RecordingScreen": "needs a microphone",
+    "Help": "opens from the recording and review screens, which need audio",
+    "ProcessingScreen": "needs a speech model",
+    "WizardScreen": "opens after a recording",
+    "SavedScreen": "opens after a recording",
+    "ReviewScreen": "needs a processed session with audio",
+    "MoveNote": "opens from the review screen",
+    "ConfirmDelete": "needs a session with audio",
+    "ConfirmStop": "opens from the recording screen",
+}
+JOURNEYS = [name for name, steps in SCREENS.items() if isinstance(steps, list) and name != "SettingsScreen"]
+
+
+def screen_classes() -> set[str]:
+    found = set()
+    for info in pkgutil.iter_modules(screens.__path__):
+        module = importlib.import_module(f"{screens.__name__}.{info.name}")
+        for name, cls in inspect.getmembers(module, inspect.isclass):
+            if issubclass(cls, Screen) and cls.__module__ == module.__name__:
+                found.add(name)
+    return found
+
+
+def drive(home: Path, size: tuple[int, int], steps: list[Step]) -> tuple[list[str], list[str]]:
+    """Runs the steps in process and in the terminal. Gives the screen class after each step, and the problems."""
+    plan = intended(size, steps)
+    problems: list[str] = []
+    with Terminal(home, size) as term:
+        term.wait_for(START)
+        for step, (_, rows) in zip(steps, plan, strict=True):
+            term.press(*step.keys)
+            term.wait_for(step.wait)
+            term.settle()
+            problems += row_problems(term.lines(), rows)
+        if problems:
+            problems.append(f"Last screen:\n{term.text()}")
+    return [name for name, _ in plan], problems
+
+
+def test_every_screen_has_a_journey() -> None:
+    """A new screen needs a journey here, or a reason that it cannot run without audio."""
+    assert screen_classes() == set(SCREENS)
+
+
+@pytest.mark.parametrize(
+    ("user_home", "size"), HOME_SIZES, indirect=["user_home"], ids=[f"{h}-{w}x{r}" for h, (w, r) in HOME_SIZES]
+)
+def test_settings_shows_every_section_and_value(user_home: Path, size: tuple[int, int]) -> None:
+    visited, problems = drive(user_home, size, SETTINGS_STEPS)
+    assert set(visited) == {"SettingsScreen"}
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+@pytest.mark.parametrize("screen", JOURNEYS)
+def test_screen_shows_every_value(user_home: Path, screen: str) -> None:
+    steps = SCREENS[screen]
+    assert isinstance(steps, list)
+    visited, problems = drive(user_home, (100, 30), steps)
+    assert visited[-1] == screen
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_start_screen_shows_every_key(user_home: Path) -> None:
+    with Terminal(user_home, (80, 24)) as term:
+        term.wait_for(START)
+        for binding in StartScreen.BINDINGS:
+            description = getattr(binding, "description", "")
+            assert description in term.text(), f"{description!r} is not on the start screen:\n{term.text()}"
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_templates_screen_lists_every_template(user_home: Path) -> None:
+    editor = wrapup.Backend().editor
+    names = [name for name, _ in editor.template_list(editor.load())]
+    assert "one-on-one.md.j2" in names
+    steps = SCREENS["TemplatesScreen"]
+    assert isinstance(steps, list)
+    with Terminal(user_home, (100, 30)) as term:
+        term.wait_for(START)
+        for step in steps:
+            term.press(*step.keys)
+            term.wait_for(step.wait)
+        for name in names:
+            assert name in term.text(), f"template {name!r} is not on the screen:\n{term.text()}"
+
+
+def test_help_lists_every_command() -> None:
+    out = subprocess.run([command(), "--help"], capture_output=True, text=True, check=True, env={"COLUMNS": "200"})
+    group = typer.main.get_command(cli_app)
+    assert isinstance(group, TyperGroup)
+    for name in group.commands:
+        assert name in out.stdout, f"{name!r} is not in `smolscribe --help`:\n{out.stdout}"
+
+
+def test_command_runs_this_checkout() -> None:
+    """`uv run smolscribe` must import the code in this checkout, not an older copy."""
+    python = command().read_text().splitlines()[0].removeprefix("#!")
+    code = "import smolscribe; print(smolscribe.__file__)"
+    out = subprocess.run([python, "-c", code], capture_output=True, text=True, check=True, cwd="/")
+    assert Path(out.stdout.strip()).resolve().is_relative_to(CHECKOUT / "src"), out.stdout

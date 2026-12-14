@@ -1,0 +1,22 @@
+# smolscribe verification map
+
+Read this before you drive the app. Each file is a recipe for one feature.
+
+## Baseline
+
+- Home `lived-in`, size 100x30, unless a recipe says otherwise.
+- The app opens on the start screen: `What do you want to record?`.
+- Every recipe starts from the start screen.
+
+## Features
+
+- [settings.md](settings.md): Settings screen, each section and row.
+- [templates.md](templates.md): Settings › Templates, the templates list and preview.
+- [sessions.md](sessions.md): the sessions list.
+- [recording.md](recording.md): meeting and voice note recording. Mac only.
+
+## Proof
+
+- Save the screen before and after each key (the drive helper does this).
+- A row with a value must show the value, or the start of it with `…`.
+- Report a recipe you cannot run, with the key you pressed and the screen you got.
