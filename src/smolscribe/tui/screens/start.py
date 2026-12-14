@@ -40,6 +40,7 @@ class StartScreen(Screen[Mode]):
         Binding("v", "pick('voice_note')", "Voice note"),
         Binding("d", "app.doctor", "Doctor"),
         Binding("s", "app.models", "Models"),
+        Binding("c", "app.settings", "Settings"),
     ]
 
     def __init__(self, live: Status) -> None:

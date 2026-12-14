@@ -393,3 +393,16 @@ Conclusions:
 ## Open questions for Paul
 
 1. An example note for the first custom template (Paul said he will send one).
+
+## D39. Settings, dictionary and prompt screens for P14 (Decided, 2026-12-14, Paul can overrule)
+
+Amends §11.1, D23, D24.
+
+- **Open.** `c` on the start screen. The screen reads `config.toml` again, so a change by hand shows too. A file with an error shows the error and the screen does not open.
+- **Edit, then save.** Changes stay in a copy until `^s`. The top bar shows "Unsaved". Save uses `config.save` (P7): it parses the new text with the strict parser, keeps the comments with tomlkit, and makes a backup. A rejected save shows the parser error and keeps the changes. `Esc` with changes asks "Discard changes?".
+- **No restart.** The backend replaces its config after each save, also the copy in the model setup, so the next recording and wrap-up use it.
+- **Fields.** `asr.backend` does not show, because v1 has one backend. The model row opens the Models screen (P9). `[live]` shows as Chunk and Window under Transcription (D24).
+- **Ollama model.** A picker over `/api/tags` (`summary/ollama.list_models`, the urllib adapter). You can type a name, also when Ollama is down. Picking a model sets `llm.enabled = true` (D23).
+- **Profiles.** `a` adds a profile from a label, with the name as a snake_case slug, `default.md.j2`, the default folder, no summary and `write = "new"`. `x` deletes one after a question. One profile must stay.
+- **Dictionary.** A replacement is typed as `heard = correct`, the same form as `process --replace`. The test line uses `Dictionary.spans`, so a replaced part shows in the accent colour. A one-word source gets "⚠ one word" (§9.3). `Esc` keeps the changes in the settings copy. `^s` saves at once.
+- **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.

@@ -1,4 +1,4 @@
-from smolscribe.config.file import backups, default_dir, load, save, template_exists, templates_dir
+from smolscribe.config.file import backups, default_dir, load, save, template_exists, template_names, templates_dir
 from smolscribe.config.schema import (
     AsrConfig,
     CaptureConfig,
@@ -30,5 +30,6 @@ __all__ = [
     "parse_config",
     "save",
     "template_exists",
+    "template_names",
     "templates_dir",
 ]

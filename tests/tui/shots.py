@@ -237,6 +237,57 @@ async def models_cancelled(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def _settings(pilot: Pilot, app: SmolscribeApp) -> None:
+    scenes.settings(cast(FakeBackend, app.backend).editor)
+    await pilot.press("c")
+    await pilot.pause(0.2)
+
+
+async def settings(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("enter", "down")
+
+
+async def settings_live(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "enter", "down", "enter", "backspace", *"1.5", "enter", "down")
+    await pilot.pause(0.2)
+
+
+async def settings_ollama(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "down", "enter", "down", "enter")
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
+async def settings_profiles(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "down", "down", "enter", *["down"] * 6)
+
+
+async def dictionary(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 5, "enter", "enter")
+    await pilot.pause(0.2)
+    await pilot.press("tab", "tab", *"we need to ship crack end before pria gets back", "shift+tab", "down")
+    await pilot.pause(0.2)
+
+
+async def dictionary_edit(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 5, "enter", "enter")
+    await pilot.pause(0.2)
+    await pilot.press("tab", "a")
+
+
+async def prompt(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 6, "enter", "enter")
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
 SHOTS: list[tuple[str, Steps, dict]] = [
     ("01-start", start, {}),
     ("02-start-no-model", start, {"live": scenes.NO_MODEL}),
@@ -272,6 +323,13 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("33-review-move", review_move, {}),
     ("34-review-rerun", review_rerun, {}),
     ("35-review-help", review_help, {}),
+    ("50-settings", settings, {}),
+    ("51-settings-live", settings_live, {}),
+    ("52-settings-ollama", settings_ollama, {}),
+    ("53-settings-profiles", settings_profiles, {}),
+    ("54-dictionary", dictionary, {}),
+    ("55-dictionary-edit", dictionary_edit, {}),
+    ("56-prompt", prompt, {}),
 ]
 
 

@@ -14,6 +14,7 @@ class FakeOllama:
     status: int = 200
     requests: list[dict[str, Any]] = field(default_factory=list)
     url: str = ""
+    tags: dict[str, Any] = field(default_factory=dict)
 
 
 def reply(*parts: str, done_reason: str = "stop", prompt_tokens: int = 120, output_tokens: int = 30) -> list[dict]:
@@ -42,6 +43,13 @@ def fake_ollama(fake: FakeOllama) -> Generator[FakeOllama]:
             for line in fake.lines:
                 self.wfile.write(json.dumps(line).encode() + b"\n")
                 self.wfile.flush()
+
+        def do_GET(self) -> None:
+            fake.requests.append({"path": self.path})
+            self.send_response(fake.status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps(fake.tags).encode())
 
         def log_message(self, format: str, *args: object) -> None:
             pass
