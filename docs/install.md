@@ -71,11 +71,17 @@ uv tool install --python 3.12 smolscribe
 
 ### Update
 
-Run the installer again. It upgrades smolscribe to the newest version. With uv, run:
+Run this command:
 
 ```sh
-uv tool upgrade smolscribe
+smolscribe upgrade
 ```
+
+It runs `uv tool upgrade smolscribe`. You can also run the installer again. Both keep your config and your sessions.
+
+If you installed a specific version, `smolscribe upgrade` keeps that version. To get the newest version, run the installer again with no version.
+
+smolscribe does not look for new versions by itself. It sends nothing to the internet unless you tell it to.
 
 ## Give your terminal the permissions
 

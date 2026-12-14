@@ -28,3 +28,4 @@ jobs:
         env:
           SMOLSCRIBE_SOURCE: ${{ github.workspace }}
       - run: ~/.local/bin/smolscribe --version
+      - run: ~/.local/bin/smolscribe upgrade

@@ -418,3 +418,4 @@ Amends §18.2, D1.
 - **Permissions.** The next steps name Microphone and System Audio Recording, not Screen Recording (D1).
 - **Root.** The installer stops when it runs as root.
 - **Hosting.** `make deploy-docs` copies `install.sh` to the docs site root, so `https://docs.smolscribe.dev/install.sh` is the repo file. That works while the repo is private, because the Pages site is public. `https://smolscribe.dev/install.sh` is a Cloudflare redirect rule to that URL, so there is one copy of the script. `curl -L` follows the redirect. `raw.githubusercontent.com` works only after the repo is public.
+- **Upgrade** (Paul, 2026-12-14). `smolscribe upgrade` runs `uv tool upgrade smolscribe`. It works only when `uv-receipt.toml` is in `sys.prefix`, which `uv tool install` writes. smolscribe makes no automatic version check, because that is a network call on each launch (privacy page). A pinned install stays pinned, and uv says so.
