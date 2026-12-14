@@ -1,6 +1,6 @@
 # Configuration
 
-smolscribe reads its settings from `~/.config/smolscribe/config.toml`. If the file does not exist, smolscribe uses its default settings. This page tells you what each setting does, how to add a profile, and how smolscribe saves the file. To change the settings in the app, see [Settings in the app](settings.md).
+smolscribe reads its settings from `~/.config/smolscribe/config.toml`. If the file does not exist, smolscribe uses its default settings. This page shows the default file and tells you how to add a profile and how smolscribe saves the file. For each key, see the [Config reference](config-reference.md). To change the settings in the app, see [Settings in the app](settings.md).
 
 ## The config file
 
@@ -68,33 +68,10 @@ The file must have each key in this example. The exceptions are the `[live]` tab
 
 ## Settings
 
-| Setting | What it does |
-| --- | --- |
-| `general.user_name` | Your name in the transcript. smolscribe uses it for the microphone channel. |
-| `general.vault` | The folder of your Obsidian vault. |
-| `general.default_folder` | The vault folder for a note when you do not choose a folder. |
-| `general.sessions_dir` | The folder for the session folders. |
-| `general.audio_retention_days` | The number of days that smolscribe keeps the audio of a processed session. |
-| `general.ask_keep_audio` | If `true`, smolscribe asks if you want to keep the audio after each session. |
-| `general.require_consent` | If `true`, smolscribe asks the consent questions before a meeting records. |
-| `capture.mic_device` | The microphone. `default` is the macOS input device. |
-| `capture.warn_speakers` | If `true`, smolscribe shows a warning when you record a meeting through speakers. |
-| `asr.backend` | The speech model library. v1 has `parakeet-mlx` only. Other values are an error. |
-| `asr.model` | The speech model on Hugging Face. |
-| `dictionary.terms` | Names that the speech model must expect. See [Dictionary](notes.md#dictionary). |
-| `dictionary.replace` | Phrases that smolscribe replaces in the transcript. See [Dictionary](notes.md#dictionary). |
-| `llm.enabled` | If `true`, smolscribe makes a summary with Ollama. `llm.model` must then have a model name. See [Summarise a session](summary.md). |
-| `llm.base_url` | The Ollama address. |
-| `llm.model` | The Ollama model for the summary. |
-| `llm.num_ctx` | The maximum prompt size in tokens. smolscribe sends this value with each request. |
-| `llm.prompt_file` | The summary prompt. A relative path starts in `~/.config/smolscribe/`. |
-| `llm.send_dictionary` | If `true`, the summary prompt includes the dictionary terms. |
-| `live.chunk_s` | The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. |
-| `live.window_s` | The seconds of audio that each live pass hears. It must be at least 3 times `live.chunk_s`. |
-| `ui.theme` | The colours of the app: `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte`, `rose-pine`, `tokyo-night` or `classic`. See [Themes](settings.md#themes). |
+The [Config reference](config-reference.md) gives the type, the default value and the Settings screen row of each key.
 
 !!! note "Pre-alpha"
-    `smolscribe record`, `smolscribe process`, `smolscribe summarise` and the app use the `[general]` settings, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings, the `[ui]` settings, the `[llm]` settings and the profiles now. The app does not delete old audio yet. The other settings have no effect yet.
+    The `[capture]` settings have no effect yet. smolscribe always records the macOS input device.
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 
@@ -145,7 +122,7 @@ smolscribe checks each template when it loads the config. If a profile names a t
 
 ## Saving
 
-A program can change the config with `smolscribe.config.save()`. The settings screen will use it too. When smolscribe saves the file:
+A program can change the config with `smolscribe.config.save()`. The [Settings screen](settings.md) uses it too. When smolscribe saves the file:
 
 - It changes only the values that are different. Your comments stay in the file.
 - It checks the new file with the same rules as a load. If the check fails, smolscribe does not change the file.

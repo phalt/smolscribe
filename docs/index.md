@@ -1,6 +1,17 @@
+<div class="ss-hero" markdown>
+
+![](assets/mochi-write.svg){ .ss-mochi }
+
 # smolscribe
 
 Tiny TUI transcriber that writes templated notes from speech.
+{ .ss-lede }
+
+[Install](install.md){ .md-button .md-button--primary }
+[Quick start](quickstart.md){ .md-button }
+[Config reference](config-reference.md){ .md-button }
+
+</div>
 
 smolscribe records both sides of a meeting on an Apple Silicon Mac: your microphone and the call audio. You add notes while it records. After the meeting, it transcribes the audio on your Mac, puts your notes at the correct points in the transcript, and writes a Markdown note into your Obsidian vault from a template.
 
@@ -24,12 +35,12 @@ All the work happens on your Mac. smolscribe sends no audio and no text to a clo
 1. [Install](install.md) smolscribe.
 2. Follow the [Quick start](quickstart.md) to record your first meeting.
 3. Read [Configuration](config.md) to set your vault, your name and your profiles.
+4. Pick the colours of the app on the [Themes](themes.md) page.
 
 !!! warning "Pre-alpha"
     smolscribe is not released yet. These parts are not complete:
 
-    - The sessions screen, and automatic deletion of old audio. smolscribe keeps all audio until you delete it.
-    - The settings, dictionary and prompts screens. Edit `config.toml` for now.
     - The installer and the PyPI package.
+    - The `[capture]` settings. smolscribe always records the macOS input device.
 
     Follow progress in the [build plan](https://github.com/phalt/smolscribe/blob/main/spec/plan.md).
