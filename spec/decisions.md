@@ -352,6 +352,16 @@ Amends §11.1, §12, D22.
 - **Missing model.** The app does not start processing without the model. It opens the Models screen (D35). When you leave that screen with a model on disk, processing starts with the new config.
 - **Layers.** `smolscribe.wrapup` sits between `cli` and `api`. It holds the wizard types and the TUI backend (`api.Recordings` plus `wrap_up`). The TUI imports `api`, `model` and `wrapup` only.
 
+## D37. Review between transcription and write (Decided, 2026-12-14, Paul can overrule)
+
+Amends §11.1, §11.3, D27, D36.
+
+- **Flow.** `ctrl+s` in the wizard transcribes, then opens the review screen. `w` writes the note (and runs the summary, when the wizard turns it on). `Esc` in review is "later", the same as the wizard. Review always opens, so a session with no changes costs one key press. `WrapUp.process` is now `transcribe`, `review` and `write`.
+- **Labels.** `l` labels one utterance. `L` labels the run: the utterances on the same channel next to the cursor with the same speaker as it. Utterances on the other channel do not end a run. Names for Tab come from this session (labels, then marks, then the user name), then from past sessions. `recent_speakers` now also reads review labels from `transcript.jsonl`.
+- **Notes.** `a` adds a note with the start time of the utterance. `m` moves a note or bookmark to after another utterance, and the note gets that utterance's start time (0.0 before the first utterance). Both write the full list of notes and bookmarks to `annotations.jsonl` (D27). `Session.read_timeline_events` gives speaker marks and pauses from `events.jsonl` and notes from `annotations.jsonl` when it exists. The render and the summary prompt read it. No note delete or note text edit in v1.
+- **Re-run copies.** `keep_reviewed_transcript` copies the reviewed transcript to `transcript.prev.jsonl` instead of moving it. So a cancelled re-run keeps `transcript.jsonl`, and review can open again. This also applies to `smolscribe process`.
+- **Layers.** `smolscribe.review` sits beside `smolscribe.api`. The TUI imports `api`, `model`, `review` and `wrapup`.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

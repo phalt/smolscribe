@@ -37,7 +37,7 @@ def build_prompt(
     session: Session, *, instructions: str, user_name: str, profile_label: str, terms: Iterable[str] = ()
 ) -> Prompt:
     meta = session.read_meta()
-    timeline = merge(session.read_transcript(), session.read_events(), user_name=user_name)
+    timeline = merge(session.read_transcript(), session.read_timeline_events(), user_name=user_name)
     header = [f"Session type: {profile_label}", f"Title: {meta.session.title or meta.session.id}"]
     spelled = list(dict.fromkeys(t for t in terms if t.strip()))
     if spelled:

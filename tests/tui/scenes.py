@@ -1,8 +1,10 @@
 """Screens filled with sample data, for screenshots and for `python -m tests.tui.demo`."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 
-from smolscribe.model import Check, LiveLine
+from smolscribe.model import Bookmark, Channel, Check, LiveLine, Note, SpeakerMark, Utterance
+from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus
 from tests.tui.fakes import OK_CHECKS, FakeBackend, FakeRecording
 
@@ -85,3 +87,42 @@ PEOPLE_NOTES = ["Sam 1-1", "Priya 1-1", "Alex 1-1"]
 def wrap_up(wrap) -> None:
     wrap.vault_folders = list(VAULT_FOLDERS)
     wrap.vault_notes = {"People": list(PEOPLE_NOTES)}
+
+
+CREATED = datetime(2026, 12, 14, 9, 30, tzinfo=UTC)
+TRANSCRIPT: list[tuple[Channel, float, str]] = [
+    ("system", 3.2, "Morning. Shall we start with the release?"),
+    ("mic", 7.0, "Yes. The export fix is merged, it just needs a review."),
+    ("system", 12.3, "I can take that after lunch."),
+    ("mic", 15.1, "Great. And the Safari bug?"),
+    ("system", 24.0, "Still on it. It's the blob URL thing again."),
+    ("system", 27.9, "Safari revokes the URL before the download starts."),
+    ("mic", 28.4, "OK. Let's ship the rest on Thursday and leave Safari for next week."),
+    ("system", 35.0, "Works for me. I'll write it up in the channel."),
+    ("system", 41.2, "Can I add one thing about the crack end migration?"),
+    ("mic", 44.8, "Sure, go ahead."),
+    ("system", 46.1, "The backfill finished last night. Error rate is flat."),
+    ("system", 51.7, "So we can turn off the old reader on Monday."),
+    ("mic", 56.3, "Nice. Who tells support?"),
+    ("system", 58.9, "I will. I'll send them the date today."),
+    ("mic", 63.0, "Good. Anything else?"),
+    ("system", 65.4, "Not from me."),
+    ("system", 67.2, "Nothing here either."),
+    ("mic", 69.8, "Then that's it. Thanks, both."),
+]
+
+
+def transcript(wrap, root: Path) -> None:
+    session = Session.create(root, CREATED, None)
+    utterances = [
+        Utterance(f"u{n:04d}", start, start + 2.5, channel, text, text)
+        for n, (channel, start, text) in enumerate(TRANSCRIPT, start=1)
+    ]
+    session.write_transcript(utterances)
+    with session.event_log() as log:
+        log.append(Note(16.2, "Ask Sam for the review"))
+        log.append(SpeakerMark(21.0, "Sam", "system"))
+        log.append(Bookmark(34.5, "Ship on Thursday"))
+        log.append(SpeakerMark(41.0, "Priya", "system"))
+        log.append(SpeakerMark(58.5, "Sam", "system"))
+    wrap.review_path = session.path

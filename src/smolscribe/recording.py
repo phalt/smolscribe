@@ -156,18 +156,26 @@ class Recordings:
 
 
 def recent_speakers(root: Path, limit: int = 50) -> list[str]:
+    """Names from speaker marks and review labels in the sessions under `root`, newest session first."""
     names: dict[str, str] = {}
     for session in reversed(list_sessions(root)):
-        try:
-            events = session.read_events()
-        except (OSError, FormatError):
-            continue
-        for event in reversed(events):
-            if isinstance(event, SpeakerMark):
-                names.setdefault(event.speaker.casefold(), event.speaker)
+        for name in session_speakers(session):
+            names.setdefault(name.casefold(), name)
         if len(names) >= limit:
             break
     return list(names.values())[:limit]
+
+
+def session_speakers(session: Session) -> list[str]:
+    """Review labels, then speaker marks, each latest first. A file that does not parse gives no names."""
+    found: list[str] = []
+    try:
+        if session.transcript_path.is_file():
+            found += [u.speaker for u in reversed(session.read_transcript()) if u.speaker is not None]
+        found += [e.speaker for e in reversed(session.read_events()) if isinstance(e, SpeakerMark)]
+    except (OSError, FormatError):
+        pass
+    return found
 
 
 def _platform_sources(voice_note: bool) -> dict[Channel, NamedSource]:

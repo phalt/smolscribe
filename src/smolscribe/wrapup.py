@@ -14,6 +14,7 @@ from smolscribe.asr.cache import model_on_disk
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.model import Channel, Retention
 from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
+from smolscribe.review import Review
 
 Step = Literal["mic", "system", "summary", "write"]
 MAX_FOLDERS = 2000
@@ -151,9 +152,10 @@ class WrapUp:
             retention = Retention(False, self._today() + timedelta(days=self.retention_days))
         self.session.write_meta(replace(meta, session=info, retention=retention))
 
-    def process(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
-        """Transcribes, then writes the note. Raises Cancelled when `progress` raises it, before any vault
-        write.
+    def transcribe(self, choices: Choices, progress: Callable[[Step, float], None]) -> None:
+        """Saves the choices, then writes `transcript.jsonl`. A reviewed transcript is copied to
+        `transcript.prev.jsonl` first (D27). Raises Cancelled when `progress` raises it, before the transcript
+        changes.
         """
         self.save(choices)
         settings = self.settings
@@ -162,7 +164,14 @@ class WrapUp:
         dictionary = Dictionary(settings.dictionary.terms, settings.dictionary.replace)
         keep_reviewed_transcript(self.session)
         transcribe_session(self.session, transcriber, dictionary, datetime.now().astimezone(), progress)
+
+    def review(self) -> Review:
+        return Review(self.session, self.settings.general.user_name)
+
+    def write(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+        """Writes the note from the files in the session folder."""
         progress("write", 0.0)
+        settings = self.settings
         profile = settings.profile(choices.profile)
         if profile.folder != choices.folder:
             profile = replace(profile, folder=choices.folder)

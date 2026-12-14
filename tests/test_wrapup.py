@@ -1,4 +1,5 @@
 import os
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -7,7 +8,7 @@ import pytest
 
 from smolscribe import api, config
 from smolscribe.config.file import defaults_text
-from smolscribe.wrapup import Cancelled, Choices, WrapUp, slug
+from smolscribe.wrapup import Cancelled, Choices, Step, WrapUp, Written, slug
 from tests.asr.fakes import FakeTranscriber
 from tests.process.test_pipeline import meeting  # noqa: F401  (fixture)
 
@@ -75,9 +76,14 @@ def test_folders_skip_hidden_ones_and_notes_are_newest_first(wrap: WrapUp, setti
     assert wrap.notes("Missing") == []
 
 
+def process(wrap: WrapUp, chosen: Choices, progress: Callable[[Step, float], None]) -> Written:
+    wrap.transcribe(chosen, progress)
+    return wrap.write(chosen, progress)
+
+
 def test_process_reports_each_channel_and_writes_a_new_note(wrap: WrapUp, settings: config.Config):
     seen: list[tuple[str, float]] = []
-    written = wrap.process(choices(folder="Meetings/Planning"), lambda step, f: seen.append((step, f)))
+    written = process(wrap, choices(folder="Meetings/Planning"), lambda step, f: seen.append((step, f)))
     assert written.path == settings.general.vault_path / "Meetings/Planning" / "2026-12-13 Release sync!.md"
     assert written.path.read_text(encoding="utf-8").startswith("---")
     assert seen == [("mic", 0.0), ("mic", 1.0), ("system", 0.0), ("system", 1.0), ("write", 0.0), ("write", 1.0)]
@@ -85,9 +91,9 @@ def test_process_reports_each_channel_and_writes_a_new_note(wrap: WrapUp, settin
 
 
 def test_process_appends_to_a_running_note(wrap: WrapUp, settings: config.Config):
-    written = wrap.process(choices(profile="one_on_one", folder="People", note="Sam 1-1"), lambda *_: None)
+    written = process(wrap, choices(profile="one_on_one", folder="People", note="Sam 1-1"), lambda *_: None)
     assert written.path == settings.general.vault_path / "People" / "Sam 1-1.md"
-    again = wrap.process(choices(profile="one_on_one", folder="People", note="Sam 1-1"), lambda *_: None)
+    again = process(wrap, choices(profile="one_on_one", folder="People", note="Sam 1-1"), lambda *_: None)
     assert again.path == written.path
     assert written.path.read_text(encoding="utf-8").count("## 2026-12-13") == 2
 
@@ -98,7 +104,7 @@ def test_cancel_stops_before_the_transcript_and_the_vault(wrap: WrapUp, settings
             raise Cancelled
 
     with pytest.raises(Cancelled):
-        wrap.process(choices(), progress)
+        process(wrap, choices(), progress)
     assert not wrap.session.transcript_path.exists()
     assert not settings.general.vault_path.exists()
 
@@ -106,9 +112,24 @@ def test_cancel_stops_before_the_transcript_and_the_vault(wrap: WrapUp, settings
 def test_a_writer_error_keeps_the_note_in_the_session_folder(wrap: WrapUp, settings: config.Config):
     settings.general.vault_path.parent.mkdir(parents=True, exist_ok=True)
     settings.general.vault_path.write_text("not a folder", encoding="utf-8")
-    written = wrap.process(choices(), lambda *_: None)
+    written = process(wrap, choices(), lambda *_: None)
     assert written.path is None and written.error
     assert written.fallback == wrap.session.note_path and written.fallback.read_text(encoding="utf-8")
+
+
+def test_a_cancelled_rerun_keeps_the_reviewed_transcript(wrap: WrapUp):
+    process(wrap, choices(), lambda *_: None)
+    wrap.review().label(["u0001"], "Sam")
+    reviewed = wrap.session.transcript_path.read_bytes()
+
+    def progress(step: str, fraction: float) -> None:
+        if step == "system":
+            raise Cancelled
+
+    with pytest.raises(Cancelled):
+        wrap.transcribe(choices(), progress)
+    assert wrap.session.transcript_path.read_bytes() == reviewed
+    assert wrap.session.previous_transcript_path.read_bytes() == reviewed
 
 
 def test_slug():

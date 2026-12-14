@@ -11,7 +11,9 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 ├── system.wav          # the call audio
 ├── events.jsonl        # notes, bookmarks, speaker marks and pauses, written live
 ├── live.jsonl          # live text preview from the app, written live
-├── transcript.jsonl    # utterances, written by the process stage
+├── transcript.jsonl    # utterances, written by the process stage, changed by review
+├── transcript.prev.jsonl  # the reviewed transcript before the last process run
+├── annotations.jsonl   # notes and bookmarks, written by review
 ├── summary.md          # optional summary, kept for re-renders
 └── note.md             # the rendered note, written by the process stage
 ```
@@ -97,3 +99,18 @@ One utterance per line. The process stage writes this file, and each run replace
 ```
 
 `start` and `end` are seconds from the start of the session, the same clock as `events.jsonl`. `raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand.
+
+If `transcript.jsonl` has labels or edits, a new process run first copies it to `transcript.prev.jsonl`. The new run has new utterances, so it cannot keep the labels and edits. The copy keeps them for you. Each copy replaces the copy before it.
+
+## `annotations.jsonl`
+
+The review screen writes this file when you add or move a note. It holds all the notes and bookmarks of the session, in the same format as `events.jsonl`. Speaker marks and pauses stay in `events.jsonl` only.
+
+```json
+{"t": 27.9, "type": "note", "text": "Ask Sam for the review"}
+{"t": 34.5, "type": "bookmark", "label": "Ship on Thursday"}
+```
+
+When this file exists, the note and the summary use its notes and bookmarks, and ignore the notes and bookmarks in `events.jsonl`. smolscribe never changes `events.jsonl` after the recording. To go back to the notes from the recording, delete `annotations.jsonl`.
+
+smolscribe writes the full file on each change, so every line must be complete.

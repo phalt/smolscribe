@@ -80,7 +80,7 @@ def render_session(
     template_dirs: Sequence[Path] = (),
     running_note: RunningNote | None = None,
 ) -> str:
-    timeline = merge(session.read_transcript(), session.read_events(), user_name=user_name)
+    timeline = merge(session.read_transcript(), session.read_timeline_events(), user_name=user_name)
     return render_note(
         session.read_meta(),
         timeline,
