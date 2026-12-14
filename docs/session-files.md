@@ -11,7 +11,8 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 ├── system.wav          # the call audio
 ├── events.jsonl        # notes, bookmarks, speaker marks and pauses, written live
 ├── transcript.jsonl    # utterances, written by the process stage
-└── summary.md          # optional summary, kept for re-renders
+├── summary.md          # optional summary, kept for re-renders
+└── note.md             # the rendered note, written by the process stage
 ```
 
 smolscribe checks each file when it reads it. If a field is missing, unknown, or has the wrong type, smolscribe stops and shows the file name, the line, and the reason.
@@ -48,7 +49,7 @@ system_missing = false
 
 [asr]
 backend = "parakeet-mlx"
-model = "parakeet-tdt-0.6b-v3"
+model = "mlx-community/parakeet-tdt-0.6b-v3"
 processed_at = 2026-12-13T15:10:00+00:00
 
 [retention]
@@ -84,4 +85,4 @@ One utterance per line. The process stage writes this file, and each run replace
 {"id": "u0001", "start": 14.2, "end": 17.8, "channel": "system", "speaker": null, "text": "So for Kraken we need to…", "raw": "So for crack end we need to…", "edited": false}
 ```
 
-`raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand.
+`start` and `end` are seconds from the start of the session, the same clock as `events.jsonl`. `raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand.

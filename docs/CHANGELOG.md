@@ -7,3 +7,4 @@
 - Notes: dictionary replacement, notes and bookmarks placed in the transcript, a Markdown note from a Jinja template with Obsidian block links, and a vault writer that never replaces a file. The Notes docs page describes each step.
 - `smolscribe record`: records the microphone and the system audio into a session folder until Ctrl-C. Type a note and press Enter to save it. `/b <label>` adds a bookmark, `/s <name>` sets the speaker on the call audio, and `/p` pauses. The Record a session docs page tells you how.
 - `smolscribe record --mic-only`: records a voice note from the microphone only, with no consent questions.
+- `smolscribe process`: transcribes each channel of a session with parakeet-mlx, applies the dictionary, and writes `transcript.jsonl` and `note.md` in the session folder. It never downloads the model. The Process a session docs page tells you how.

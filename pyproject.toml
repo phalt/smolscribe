@@ -8,7 +8,10 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "catap>=0.6.3 ; sys_platform == 'darwin'",
+    "huggingface-hub>=0.30.2 ; sys_platform == 'darwin'",
     "jinja2>=3.1.6",
+    "numpy>=2.2.5",
+    "parakeet-mlx>=0.8.1 ; sys_platform == 'darwin'",
     "sounddevice>=0.5.6",
     "tomlkit>=0.15.3",
     "typer>=0.29",
@@ -46,10 +49,13 @@ include_external_packages = true
 name = "Platform libraries stay inside adapter modules"
 type = "forbidden"
 source_modules = ["smolscribe"]
-forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx_whisper", "parakeet_mlx"]
+forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "huggingface_hub"]
 ignore_imports = [
     "smolscribe.capture.mic -> sounddevice",
     "smolscribe.capture.system_tap -> catap",
+    "smolscribe.asr.parakeet -> mlx",
+    "smolscribe.asr.parakeet -> parakeet_mlx",
+    "smolscribe.asr.parakeet -> huggingface_hub",
 ]
 
 [[tool.importlinter.contracts]]
@@ -64,5 +70,5 @@ layers = [
 ]
 
 [tool.ty.analysis]
-# catap installs only on macOS. On Linux, ty cannot see it. On the Mac and in CI, ty checks it.
-allowed-unresolved-imports = ["catap"]
+# These install only on macOS. On Linux, ty cannot see them. On the Mac and in CI, ty checks them.
+allowed-unresolved-imports = ["catap", "mlx.**", "parakeet_mlx.**", "huggingface_hub"]

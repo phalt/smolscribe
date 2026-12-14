@@ -265,6 +265,26 @@ Amends §12. Retention runs when the TUI starts. It deletes `mic.wav` and `syste
 ## D29. Permission checks without a new dependency (Decided, 2026-12-13, Paul can overrule)
 
 Amends §3, §11.1, §13. No public API reads the System Audio Recording permission, and the mic check needs `pyobjc-framework-AVFoundation` (see Grounding). Doctor opens the mic for one second. Exact zeros mean the permission is probably missing, and doctor shows the System Settings link. For system audio, doctor says it cannot check, and the recording screen keeps the P5 silence warning. Doctor warns, but does not block. If the mic check gives false results on the Mac, ask Paul to add `pyobjc-framework-AVFoundation`.
+## D30. `Transcriber` takes 16 kHz samples and returns segments (Decided, 2026-12-13, Paul can overrule)
+
+Amends D3, §9.1. The P6 signature is:
+
+```python
+class Transcriber(Protocol):
+    backend: str
+    model: str
+
+    def transcribe(self, audio: Audio) -> list[Segment]: ...
+```
+
+`Audio` is mono float32 at 16 kHz. `Segment` has `start`, `end` and `text`, in seconds from the first sample.
+
+- The pipeline reads each WAV and resamples it (D10) in `asr/audio.py`, with numpy. So resampling has tests that run without MLX, and a later backend gets 16 kHz audio for free.
+- The pipeline, not the backend, adds the capture offset, gives the ids, applies the dictionary, and sorts the two channels into one list. That logic is in one place and the fake backend tests it.
+- `terms` is out, because D2 uses greedy decoding with no booster. Add it back if a term gets missed. `channel` is out, because no backend uses it.
+- parakeet-mlx's own `transcribe(path)` reads audio with ffmpeg, and `from_pretrained` downloads a missing model. The adapter needs neither. It finds the model with `huggingface_hub.try_to_load_from_cache` (D18), and it copies the 120 s / 15 s chunk loop from parakeet-mlx 0.8.1 so that it can take samples.
+- A re-run moves a transcript that has labels or edits to `transcript.prev.jsonl` first, as the re-plan's D27 says for review.
+- Dependencies (Paul, 2026-12-13): `parakeet-mlx` and `huggingface-hub` with a darwin marker, `numpy` on all platforms. Both come with parakeet-mlx already.
 
 ## P1 spike log
 

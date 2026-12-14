@@ -9,7 +9,8 @@ from typing import Literal
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader, StrictUndefined
 
 from smolscribe.model import Bookmark, Meta, Note
-from smolscribe.process.merge import Annotation, Line, Paused, Timeline
+from smolscribe.process.merge import Annotation, Line, Paused, Timeline, merge
+from smolscribe.store.session import Session
 
 DEFAULT_TEMPLATE = "default.md.j2"
 
@@ -61,6 +62,11 @@ def render_note(
         "body": body,
     }
     return _environment(template_dirs).get_template(template).render(context)
+
+
+def render_session(session: Session, *, user_name: str) -> str:
+    timeline = merge(session.read_transcript(), session.read_events(), user_name=user_name)
+    return render_note(session.read_meta(), timeline, session.read_summary())
 
 
 def note_stem(meta: Meta) -> str:

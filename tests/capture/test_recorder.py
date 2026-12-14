@@ -12,6 +12,7 @@ from smolscribe.store.session import Session
 from tests.capture.fakes import FakeSource
 
 SWITCH_SLACK_S = 0.05
+SLOW_STOP_S = 1.5
 
 
 def frames(path: Path) -> tuple[int, bytes]:
@@ -37,16 +38,17 @@ def test_a_recording_writes_both_wavs_the_events_and_the_end_time(session: Sessi
     recorder.check()
     recorder.stop()
 
+    # Upper bounds leave room for a slow CI runner: PR 15 saw a 0.727 s stop after a 0.5 s sleep.
     mic_rate, mic = frames(session.mic_wav)
     system_rate, system = frames(session.system_wav)
     assert (mic_rate, system_rate) == (24000, 48000)
-    assert 0.4 < len(mic) / 2 / mic_rate < 0.7
-    assert 0.4 < len(system) / 2 / system_rate < 0.7
+    assert 0.4 < len(mic) / 2 / mic_rate < SLOW_STOP_S
+    assert 0.4 < len(system) / 2 / system_rate < SLOW_STOP_S
     [note] = session.read_events()
     assert isinstance(note, Note) and note.text == "Check quarterly targets"
     meta = session.read_meta()
     assert not meta.unfinished
-    assert meta.session.duration_s is not None and 0.4 < meta.session.duration_s < 0.7
+    assert meta.session.duration_s is not None and 0.4 < meta.session.duration_s < SLOW_STOP_S
     assert meta.capture is not None
     assert (meta.capture.mic_device, meta.capture.system_source) == ("Fake mic", "fake-tap")
     assert meta.capture.mic_offset_s is not None and meta.capture.mic_offset_s < 0.1
