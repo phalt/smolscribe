@@ -144,7 +144,7 @@ Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the referen
 - **Colours:** themes (Paul, 2026-12-14). `ui.theme` picks one of 7 built-in palettes in `tui/theme.py`: Catppuccin Mocha (default), Macchiato, Frappé, Latte, Rosé Pine, Tokyo Night, and "classic" (the first look: Tailwind 400 tones on `#08090b`, violet `#a78bfa`). Each theme uses a soft purple from its own palette as the accent. Screens read colours from the active palette when they draw, and the Settings screen applies a theme at once. Textual's own Catppuccin themes are not used, because their main colours are Pink and Peach. No user theme files.
 - **Mascot:** "Mochi", a round kawaii pixel blob with feet, in violet. It is drawn in the terminal with Unicode half-blocks (`▀ ▄`) and Rich colours, not an image. It sits in the bottom-right corner and acts out the phase, like a Tamagotchi: listening while someone speaks, asleep when paused, writing while transcribing, thinking while summarising, cheering when the note is saved. A one-line text face (`(˘ᵕ˘)✎`) goes in the status bar.
 - **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
-- The mascot code stays in `spikes/` until P15. The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
+- The mascot code stays in `spikes/` until P15 (now in `tui/widgets/mochi.py`, see D40). The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
 
 ## D18. The TUI downloads models on screen, never silently (Decided by Paul, 2026-12-13)
 
@@ -418,6 +418,17 @@ Amends §11.1, D23, D24.
 - **Dictionary.** A replacement is typed as `heard = correct`, the same form as `process --replace`. The test line uses `Dictionary.spans`, so a replaced part shows in the accent colour. A one-word source gets "⚠ one word" (§9.3). `Esc` keeps the changes in the settings copy. `^s` saves at once.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
 - **Help line (Paul, 2026-12-14).** Under the values, a grey line says what the selected value does. Paul asked for it, so it is an exception to the rule of no explanations on a screen.
+
+## D40. Mochi in the app (Decided by Paul, 2026-12-14)
+
+Amends D17. P15 split (Paul, 2026-12-14): this part puts Mochi in the TUI. The installer, release and docs logo are separate work.
+
+- **Code.** `tui/widgets/mochi.py` holds the Mochi body, the frames and the actions from `spikes/mascot_sprites.py`, with only the half-block renderer. The other spike bodies (Inky, Pip, mini) and palettes are not ported.
+- **Colour (Paul, 2026-12-14).** Mochi is always Catppuccin Mocha Mauve `#cba6f7`, in every theme. The other sprite colours also come from the Mocha palette: highlight and shade = Mauve mixed with white or near-black, blush = Red, pencil and sparkle = Yellow, pencil tip = Green, marks = Lavender.
+- **Where.** Bottom-right corner of the recording, processing and written screens. Not on the "Not written" screen, and not on the start, wizard, review or settings screens.
+- **Actions.** Recording: `listening` while a channel level is above 0.35 (about -39 dBFS), held for 4 ticks (1 s) so short gaps do not flicker, else `idle`. Paused: `sleeping`. Processing: `writing`, and `thinking` while the summary step runs. Written: `done`.
+- **Face.** The recording status bar starts with a one-line face for the action, for example `(˘ᵕ˘)♪`.
+- **Frames.** 10 frames a second with `set_interval`. Screenshots set `mochi.FRAME_S` very high, so each shot shows the first frame of the action and the docs check stays stable.
 
 ## D41. Doctor reads the System Audio Recording permission (Decided, 2026-12-14, Paul can overrule)
 
