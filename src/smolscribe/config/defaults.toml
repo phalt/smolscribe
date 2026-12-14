@@ -9,6 +9,7 @@ sessions_dir = "~/.local/share/smolscribe/sessions"
 audio_retention_days = 7
 ask_keep_audio = true
 require_consent = true
+templates_dir = "templates"        # note templates; a relative path starts in the config folder
 
 [capture]
 mic_device = "default"

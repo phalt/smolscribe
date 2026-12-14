@@ -88,7 +88,7 @@ The note has no "Summary" section if there is no summary. It has no "Key points"
 
 ## Templates
 
-Templates are [Jinja](https://jinja.palletsprojects.com/) files. smolscribe includes `default.md.j2`. Each profile in the config names its template. To change the note, put a template with the same name in `~/.config/smolscribe/templates/`. smolscribe uses your template, not the included template. To add a template, see [Profiles](config.md#profiles). For each value that a template gets, see the [Templates](templates.md) reference.
+Templates are [Jinja](https://jinja.palletsprojects.com/) files. smolscribe includes `default.md.j2`. Each profile in the config names its template. To change the note, put a template with the same name in your templates folder. To keep your templates in your Obsidian vault, see [Where templates live](templates.md#where-templates-live). smolscribe uses your template, not the included template. To add a template, see [Profiles](config.md#profiles). For each value that a template gets, see the [Templates](templates.md) reference.
 
 A template can add each session to one note. In that case, the template gets `running_note`. `running_note.name` is the note name. `running_note.appending` is `false` when the session creates the note, and `true` when the note exists. For a new note per session, `running_note` is empty. See [One note for many sessions](config.md#one-note-for-many-sessions).
 

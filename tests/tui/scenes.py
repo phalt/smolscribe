@@ -186,7 +186,7 @@ def settings(editor) -> None:
     }
     editor.settings = replace(
         s,
-        general=replace(s.general, user_name="Paul"),
+        general=replace(s.general, user_name="Paul", templates_dir="~/Vault/Templates"),
         dictionary=replace(
             s.dictionary,
             terms=("Kraken", "Priya", "Samson"),
@@ -195,6 +195,37 @@ def settings(editor) -> None:
         llm=replace(s.llm, enabled=True, model="qwen2.5:14b"),
         profiles=profiles,
     )
+    editor.template_dir = _template_dir()
     editor.vault_folders = list(VAULT_FOLDERS)
     editor.prompt_text = Path(__file__).parents[2].joinpath("src/smolscribe/summary/prompts/summary.md").read_text()
     editor.session = ("Release sync", PREVIEW)
+
+
+ONE_ON_ONE = """\
+{% if not running_note %}
+---
+title: {{ title | yaml }}
+date: {{ date }}
+---
+{% else %}
+## {{ date }} {{ title }}
+{% endif %}
+
+### Actions
+
+{% for b in key_points %}
+- [ ] {{ b.text }} ([[#^{{ b.block_id }}|{{ b.clock }}]])
+{% endfor %}
+"""
+
+
+def _template_dir() -> Path:
+    import tempfile
+
+    from smolscribe.config import SHIPPED_TEMPLATES
+
+    folder = Path(tempfile.mkdtemp(prefix="smolscribe-templates-"))
+    (folder / "default.md").write_bytes(SHIPPED_TEMPLATES.joinpath("default.md.j2").read_bytes())
+    (folder / "one-on-one.md.j2").write_text(ONE_ON_ONE, encoding="utf-8")
+    (folder / "standup.md").write_text("## {{ title }}\n\n{% for b in body %}\n- {{ b.text }\n{% endfor %}\n")
+    return folder

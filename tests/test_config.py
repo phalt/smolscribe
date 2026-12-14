@@ -148,8 +148,8 @@ def test_a_user_template_is_found_before_the_shipped_ones(tmp_path: Path):
     (tmp_path / "templates").mkdir()
     (tmp_path / "templates" / "standup.md.j2").write_text("{{ title }}\n", encoding="utf-8")
     assert config.load(tmp_path).profile("meeting").template == "standup.md.j2"
-    assert config.template_exists("default.md.j2", tmp_path)
-    assert not config.template_exists("planning.md.j2", tmp_path)
+    assert config.template_exists("default.md.j2", tmp_path / "templates")
+    assert not config.template_exists("planning.md.j2", tmp_path / "templates")
 
 
 def test_write_defaults_to_new_and_can_be_append(tmp_path: Path):

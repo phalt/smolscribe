@@ -33,6 +33,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 | `audio_retention_days` | whole number, 0 or more | `7` | General > Delete audio after | The number of days that smolscribe keeps the audio of a processed session. See [Audio retention](sessions.md#audio-retention). |
 | `ask_keep_audio` | `true` or `false` | `true` | General > Ask to keep audio | If `true`, the wrap-up screen asks if you want to keep the audio. |
 | `require_consent` | `true` or `false` | `true` | General > Ask for consent | If `true`, smolscribe asks the consent questions before a meeting records. |
+| `templates_dir` | path, not empty | `"templates"` | Templates > Folder | The folder for your note templates. A relative path starts in `~/.config/smolscribe/`. A file without this key gets the default. See [Where templates live](templates.md#where-templates-live). |
 
 ## `[capture]`
 
@@ -107,7 +108,7 @@ Each profile is a table in `[profiles]`. `NAME` is the profile name, for example
 | Key | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `label` | text, not empty | - | The name that smolscribe shows. |
-| `template` | text, not empty | `"default.md.j2"` | The template file for the note. smolscribe looks in `~/.config/smolscribe/templates/` first. See [Templates](notes.md#templates). |
+| `template` | text, not empty | `"default.md.j2"` | The template file for the note. smolscribe looks in `general.templates_dir` first. See [Templates](templates.md). |
 | `folder` | text | - | The vault folder for the note. If it is empty, smolscribe uses `general.default_folder`. |
 | `summary` | `true` or `false` | - | If `true` and `llm.enabled` is `true`, smolscribe makes a summary for this profile. |
 | `write` | `"new"` or `"append"` | `"new"` | `new` writes a new note for each session. `append` adds each session to the end of one note. See [One note for many sessions](config.md#one-note-for-many-sessions). |
@@ -119,5 +120,5 @@ Edit a profile in the Profiles section of the Settings screen. See [Profiles](se
 | Path | What it holds |
 | --- | --- |
 | `~/.config/smolscribe/config.toml.bak-YYYYMMDD-HHMMSS` | A backup that smolscribe makes before each save. smolscribe keeps the last 5. |
-| `~/.config/smolscribe/templates/` | Your note templates. |
+| `~/.config/smolscribe/templates/` | Your note templates, if you did not change `general.templates_dir`. |
 | `~/.config/smolscribe/prompts/summary.md` | Your summary prompt, if you changed it. |

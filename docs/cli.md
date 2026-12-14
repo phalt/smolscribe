@@ -68,12 +68,29 @@ Writes a summary of a processed session with Ollama, then writes `summary.md` an
 
 Checks the Mac, the permissions, the disk, the speech model and Ollama. Exits with code 1 when a check fails. See [Doctor and models](doctor.md).
 
+## `smolscribe templates`
+
+![smolscribe templates seed and preview](clips/templates.svg)
+
+### `smolscribe templates seed FOLDER`
+
+Copies the included templates into `FOLDER`, and sets `general.templates_dir` to `FOLDER`. Each copy loses its `.j2`, so `default.md.j2` becomes `default.md`, and Obsidian opens it as a note. smolscribe also copies your templates from the old templates folder. A file that is in `FOLDER` already stays as it is. A profile that uses an included template changes to the copy.
+
+### `smolscribe templates preview [TEMPLATE]`
+
+Writes a note from `TEMPLATE` with a sample session, so you can see the result before you record. The sample session has three speakers, notes, a bookmark, a pause and a summary. The default `TEMPLATE` is the template of the first profile. smolscribe never replaces a file: the second preview of `default.md` is `default preview 2.md`.
+
+| Option | What it does |
+| --- | --- |
+| `--out PATH` | The folder for the preview note. The default is the current folder. |
+| `--append` | Writes two sample sessions into one note, as a profile with `write = "append"` does. |
+
 ## Files
 
 | Path | What it holds |
 | --- | --- |
 | `~/.config/smolscribe/config.toml` | The [config](config.md). See the [Config reference](config-reference.md). |
-| `~/.config/smolscribe/templates/` | Your note templates. |
+| `~/.config/smolscribe/templates/` | Your note templates, if you did not change `general.templates_dir`. |
 | `~/.config/smolscribe/prompts/summary.md` | Your summary prompt. |
 | `~/.local/share/smolscribe/sessions/` | The [session folders](session-files.md). |
 | `~/.cache/huggingface/hub/` | The speech model. |

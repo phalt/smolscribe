@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="490" viewBox="0 0 888 490" role="img" aria-label="smolscribe templates seed copies the templates into the vault, and smolscribe templates preview writes a sample note">
+<title>smolscribe templates seed copies the templates into the vault, and smolscribe templates preview writes a sample note</title>
+<style>
+text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre}
+.a{animation-duration:14.97s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.blink{animation:zt-templates-blink 1s step-end infinite}
+@keyframes zt-templates-blink{50%{opacity:0}}
+@keyframes zt-templates-l0{0%{opacity:0}2.672%,100%{opacity:1}}
+@keyframes zt-templates-t0-2{0%,3.674%{transform:translateX(0);animation-timing-function:steps(43,end)}13.961%,100%{transform:translateX(361.2px)}}
+@keyframes zt-templates-k0{0%{opacity:0}2.672%{opacity:1}17.275%,100%{opacity:0}}
+@keyframes zt-templates-l1{0%{opacity:0}17.275%,100%{opacity:1}}
+@keyframes zt-templates-l2{0%{opacity:0}17.742%,100%{opacity:1}}
+@keyframes zt-templates-l3{0%{opacity:0}18.210%,100%{opacity:1}}
+@keyframes zt-templates-l4{0%{opacity:0}18.677%,100%{opacity:1}}
+@keyframes zt-templates-l5{0%{opacity:0}25.155%,100%{opacity:1}}
+@keyframes zt-templates-t5-2{0%,26.157%{transform:translateX(0);animation-timing-function:steps(51,end)}38.315%,100%{transform:translateX(428.4px)}}
+@keyframes zt-templates-k5{0%{opacity:0}25.155%{opacity:1}41.663%,100%{opacity:0}}
+@keyframes zt-templates-l6{0%{opacity:0}41.663%,100%{opacity:1}}
+@keyframes zt-templates-l7{0%{opacity:0}48.144%,100%{opacity:1}}
+@keyframes zt-templates-t7-2{0%,49.146%{transform:translateX(0);animation-timing-function:steps(60,end)}63.441%,100%{transform:translateX(504.0px)}}
+@keyframes zt-templates-k7{0%{opacity:0}48.144%{opacity:1}66.800%,100%{opacity:0}}
+@keyframes zt-templates-l8{0%{opacity:0}66.800%,100%{opacity:1}}
+@keyframes zt-templates-l9{0%{opacity:0}73.280%,100%{opacity:1}}
+@keyframes zt-templates-k9{0%{opacity:0}73.280%{opacity:1}100.000%,100%{opacity:0}}
+@keyframes zt-templates-scroll{0%{transform:translateY(0)}100%{transform:translateY(-0px)}}
+@keyframes zt-templates-fade{0%{opacity:1}95.992%{opacity:1;animation-timing-function:ease}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.blink{animation:none!important}.cover,.caret{display:none}.scroll{transform:translateY(-0px)}}
+</style>
+<defs><clipPath id="zt-templates-screen"><rect x="0" y="52" width="888" height="420"/></clipPath></defs>
+<rect width="888" height="490" rx="10" fill="#1c1c1c"/>
+<path d="M0 10a10 10 0 0 1 10-10h868a10 10 0 0 1 10 10v24h-888z" fill="#2a2a2a"/><circle cx="18" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="36" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="54" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><text x="444.0" y="22.0" text-anchor="middle" opacity=".5" fill="#d0d0d0" style="font-size:13px">smolscribe templates</text>
+<g clip-path="url(#zt-templates-screen)" fill="#d0d0d0"><g class="a" style="animation-name:zt-templates-fade"><g class="a scroll" style="animation-name:zt-templates-scroll">
+<g class="a" style="animation-name:zt-templates-l0"><text x="24.0" y="67.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="67.8" textLength="361.2" lengthAdjust="spacingAndGlyphs">smolscribe templates seed ~/Vault/Templates</text>
+<g class="a cover" style="animation-name:zt-templates-t0-2"><rect x="40.8" y="52.0" width="369.6" height="21" fill="#1c1c1c"/></g>
+</g>
+<g class="a caret" style="animation-name:zt-templates-k0"><g class="a" style="animation-name:zt-templates-t0-2"><rect class="blink" x="40.8" y="54.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-templates-l1"><text x="24.0" y="88.8" textLength="159.6" lengthAdjust="spacingAndGlyphs">Copied   default.md</text>
+</g>
+<g class="a" style="animation-name:zt-templates-l2"><text x="24.0" y="109.8" textLength="252.0" lengthAdjust="spacingAndGlyphs">Profile  meeting uses the copy</text>
+</g>
+<g class="a" style="animation-name:zt-templates-l3"><text x="24.0" y="130.8" textLength="277.2" lengthAdjust="spacingAndGlyphs">Profile  voice_note uses the copy</text>
+</g>
+<g class="a" style="animation-name:zt-templates-l4"><text x="24.0" y="151.8" textLength="294.0" lengthAdjust="spacingAndGlyphs">Templates folder: ~/Vault/Templates</text>
+</g>
+<g class="a" style="animation-name:zt-templates-l5"><text x="24.0" y="172.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="172.8" textLength="428.4" lengthAdjust="spacingAndGlyphs">smolscribe templates preview --out ~/Vault/Previews</text>
+<g class="a cover" style="animation-name:zt-templates-t5-2"><rect x="40.8" y="157.0" width="436.8" height="21" fill="#1c1c1c"/></g>
+</g>
+<g class="a caret" style="animation-name:zt-templates-k5"><g class="a" style="animation-name:zt-templates-t5-2"><rect class="blink" x="40.8" y="159.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-templates-l6"><text x="24.0" y="193.8" textLength="344.4" lengthAdjust="spacingAndGlyphs">Wrote ~/Vault/Previews/default preview.md</text>
+</g>
+<g class="a" style="animation-name:zt-templates-l7"><text x="24.0" y="214.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="214.8" textLength="504.0" lengthAdjust="spacingAndGlyphs">smolscribe templates preview --out ~/Vault/Previews --append</text>
+<g class="a cover" style="animation-name:zt-templates-t7-2"><rect x="40.8" y="199.0" width="512.4" height="21" fill="#1c1c1c"/></g>
+</g>
+<g class="a caret" style="animation-name:zt-templates-k7"><g class="a" style="animation-name:zt-templates-t7-2"><rect class="blink" x="40.8" y="201.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-templates-l8"><text x="24.0" y="235.8" textLength="361.2" lengthAdjust="spacingAndGlyphs">Wrote ~/Vault/Previews/default preview 2.md</text>
+</g>
+<g class="a" style="animation-name:zt-templates-l9"><text x="24.0" y="256.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text>
+</g>
+<g class="a caret" style="animation-name:zt-templates-k9"><g><rect class="blink" x="40.8" y="243.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+</g></g></g>
+</svg>
