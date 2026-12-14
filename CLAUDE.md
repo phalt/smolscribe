@@ -7,8 +7,9 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 ## Commands
 
 - `make install` installs the project.
-- `make check` runs ruff, ty, import-linter, a strict Zensical docs build, and pytest. Run it before every commit. CI runs the same target, and `main` needs it green.
+- `make check` runs ruff, ty, import-linter, a strict Zensical docs build, and pytest (with the real-app tests in `tests/e2e/`). Run it before every commit. CI runs the same target, and `main` needs it green.
 - `make format` formats and fixes lint.
+- `make e2e` runs the real app in a terminal with lived-in home folders. `make e2e-mine` also uses a copy of your own config.
 - `make docs-media` makes the docs screenshots (`docs/screens/`, from `tests/tui/shots.py`) and the zoetty CLI clips (`docs/clips/`) again. `make check` fails when one is out of date.
 - `make docs-serve` serves the docs locally. `make deploy-docs` pushes them to GitHub Pages with `ghp-import`.
 - `PUBLISHING.md` is the release runbook and `SETUP.md` is the one-time setup runbook (domains, Pages, PyPI, Mac permissions). Run them with `rundot`. `make release` builds and publishes to PyPI. Use it only from `PUBLISHING.md`.
@@ -29,3 +30,15 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 - UI text is terse. A screen shows labels, values and key hints only: no subtitles, no explanations, no reassurance. Write "No model installed", not "The model is not on this Mac. Notes still work." Write "Paused", not "Paused. This part is off the record." Key hints use the form `Enter: save  Esc: cancel`. Explanations go in the docs or the `?` help screen. Every TUI screen change gets screenshots of the real screens for Paul to approve before it merges. Add a new screen to `SHOTS` in `tests/tui/shots.py`, run `make docs-media`, and commit `docs/screens/`. Show new CLI output with a zoetty clip in `docs/clips/`, not a hand-written code block.
 - Write every docs page in Simple Technical English (ASD-STE100): short sentences, active voice, one meaning per word, no em dashes. Before you commit a new or changed docs page, apply the pstack `unslop` rules to it (`/unslop`) and run the pstack `comment-sicko` agent on the PR's changed files. Say in the PR body that both passes ran. A docs change without both passes is not done.
 - Commits to `main` must be signed, and history stays linear.
+
+## Testing rules
+
+Fake-backend tests and screenshots do not prove that a feature works for Paul. PR 36 passed every check, but its settings row was blank with Paul's real config. These rules stop that.
+
+- Every user-visible change gets a test that reads the screen of the real app. `tests/e2e/` starts the real `smolscribe` command in a pseudo-terminal, with the real backend and a real home folder. Read `tests/e2e/README.md`.
+- A new screen goes in `SCREENS` in `tests/e2e/test_real_app.py`, with the keys that reach it from the start screen. If it needs audio or a model, write the reason there. `test_every_screen_has_a_journey` fails when a screen is missing.
+- A new config key or settings row gets a realistic value in `tests/e2e/homes/lived-in/`: real-length paths in the home folder, nested vault folders, long names. Default values are short, and short values hide layout bugs.
+- Test at more than one terminal size. The real-app tests use 80×24, 100×30 and 160×45.
+- For a bug that Paul sees on his Mac, first copy his state (config, files) into a home in `tests/e2e/homes/` and make a test fail. Then fix the bug.
+- Before you say that a TUI feature is done, run `make e2e` and drive the feature with the `verify-smolscribe` skill. Put the screen text from that run in the PR body.
+- A screen that needs audio or a model (recording, processing, wrap-up, review) cannot run in CI. Say in the PR which steps Paul must run on his Mac, with `make e2e-mine` and the skill's Mac steps.

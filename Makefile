@@ -1,9 +1,9 @@
-.PHONY: help install test ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check release clean
+.PHONY: help install test e2e e2e-mine ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check release clean
 
 help:
 	@echo Developer commands for smolscribe
 	@echo
-	@grep -E '^[ .a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[ .a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 	@echo
 
 install:  ## Install requirements ready for development
@@ -11,6 +11,12 @@ install:  ## Install requirements ready for development
 
 test:  ## Run tests
 	uv run pytest -vvv -x
+
+e2e:  ## Run the real app in a terminal with lived-in home folders
+	uv run pytest -q tests/e2e
+
+e2e-mine:  ## Run the real-app tests with a copy of your own config. Your files do not change.
+	SMOLSCRIBE_E2E_CONFIG=~/.config/smolscribe uv run pytest -q tests/e2e -k mine
 
 ty: ## Run the type checker
 	uv run ty check src tests
