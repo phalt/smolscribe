@@ -24,6 +24,7 @@ from smolscribe.tui.widgets import smol
 from smolscribe.wrapup import Written
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend, FakeDownload, FakeWrapUp
+from tests.tui.svg import glyphs_to_shapes
 
 SIZE = (100, 30)
 Steps = Callable[[Pilot, SmolscribeApp], Awaitable[None]]
@@ -477,7 +478,7 @@ async def shoot(out: Path) -> None:
             for field in [*app.screen.query(Input), *app.screen.query(TextArea)]:
                 field.cursor_blink = False
             await pilot.pause(0.3)
-            (out / f"{name}.svg").write_text(app.export_screenshot(title=name), encoding="utf-8")
+            (out / f"{name}.svg").write_text(glyphs_to_shapes(app.export_screenshot(title=name)), encoding="utf-8")
             wrap = cast(FakeBackend, app.backend).wrap
             if wrap is not None and wrap.gate is not None:
                 wrap.gate.set()

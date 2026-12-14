@@ -4,21 +4,19 @@ This page records a short meeting and writes its note into your vault. First, [i
 
 ## 1. Set your name and your vault
 
-Copy the default config from [Configuration](config.md#the-config-file) to `~/.config/smolscribe/config.toml`. Then set these two values:
-
-```toml
-[general]
-user_name = "Alex"
-vault = "~/Documents/Obsidian/Work"
-```
-
-## 2. Start a meeting
+Start smolscribe:
 
 ```sh
 smolscribe
 ```
 
 ![The start screen](screens/01-start.svg)
+
+Press `c` to open the settings. In **General**, set **Name** and **Vault**. Press `^s` to save. Then press `Esc` to go back to the start screen. See [Settings in the app](settings.md).
+
+![The Settings screen](screens/50-settings.svg)
+
+## 2. Start a meeting
 
 Press `m` for a meeting. Answer the two consent questions with `y`. If you answer `n`, smolscribe records nothing.
 
