@@ -40,6 +40,7 @@ smolscribe reads your name, the dictionary, the model and the sessions folder fr
 - `--user-name` sets your name for the microphone channel. The default is `general.user_name`. The call audio is `Them` until you add a speaker mark with `/s`.
 - `--replace` adds a dictionary replacement to the replacements in the config, for example `--replace "crack end=Kraken"`. Use it again for each replacement. A replacement matches whole words and ignores case. See [Notes](notes.md).
 - `--sessions` sets the folder that holds the session folders, if you use a session id. The default is `general.sessions_dir`.
+- `--summary` and `--no-summary` turn the Ollama summary on or off. The default comes from `llm.enabled` and the profile. See [Summarise a session](summary.md).
 
 The note uses the template of a profile. A session with consent uses the `meeting` profile. A voice note uses the `voice_note` profile. See [Profiles](config.md#profiles).
 

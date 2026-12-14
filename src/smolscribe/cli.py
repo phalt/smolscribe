@@ -18,6 +18,7 @@ from smolscribe.capture.recorder import PERMISSION_HINT, NamedSource, Recorder, 
 from smolscribe.model import Consent
 from smolscribe.platform import UnsupportedPlatformError, default_sources, require_supported
 from smolscribe.process.pipeline import NoAudioError, channel_wavs, keep_reviewed_transcript, transcribe_session
+from smolscribe.summary.base import SummaryError
 
 PAUSE_COMMAND = "/p"
 BOOKMARK_COMMAND = "/b"
@@ -123,6 +124,14 @@ def process(
             help='A dictionary replacement, for example "crack end=Kraken", added to the config. Use it again for more.'
         ),
     ] = None,
+    summary: Annotated[
+        bool | None,
+        typer.Option(
+            "--summary/--no-summary",
+            help="Make a summary with Ollama. The default is on when llm.enabled and the profile's summary are true.",
+            show_default=False,
+        ),
+    ] = None,
 ) -> None:
     """Transcribe a session, then write transcript.jsonl and note.md in the session folder."""
     try:
@@ -150,6 +159,13 @@ def process(
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error
     typer.echo(f"Wrote {len(utterances)} utterances to {folder.transcript_path} in {time.monotonic() - started:.0f} s.")
+    profile = settings.profile(api.default_profile(folder, settings))
+    wants_summary = settings.llm.enabled and profile.summary if summary is None else summary
+    if wants_summary:
+        try:
+            _summarise(folder, settings)
+        except SummaryError as error:
+            typer.echo(f"Warning: no new summary. {error}", err=True)
     folder.write_note(api.render(folder, settings=settings))
     typer.echo(f"Wrote {folder.note_path}")
 
@@ -169,6 +185,47 @@ def doctor_command() -> None:
             typer.echo(f"  {'':<{width}}  {check.fix}")
     if doctor.blocking(checks):
         raise typer.Exit(1)
+
+
+@app.command()
+def summarise(
+    session: Annotated[str, typer.Argument(help="A session folder, or a session id in the sessions folder.")],
+    sessions: Annotated[Path | None, typer.Option(help=SESSIONS_HELP, show_default=False)] = None,
+    model: Annotated[
+        str | None, typer.Option(help="The Ollama model. The default is llm.model.", show_default=False)
+    ] = None,
+    num_ctx: Annotated[
+        int | None,
+        typer.Option(min=1, help="The context size in tokens. The default is llm.num_ctx.", show_default=False),
+    ] = None,
+) -> None:
+    """Summarise a processed session with Ollama, then write summary.md and note.md in the session folder."""
+    try:
+        settings = config.load()
+        folder = _session_folder(session, sessions or settings.general.sessions_path)
+        if not folder.transcript_path.is_file():
+            raise FileNotFoundError(f"{folder.path} has no transcript.jsonl. Run smolscribe process first.")
+        llm = replace_fields(
+            settings.llm,
+            model=settings.llm.model if model is None else model,
+            num_ctx=settings.llm.num_ctx if num_ctx is None else num_ctx,
+        )
+        _summarise(folder, replace_fields(settings, llm=llm))
+    except (FileNotFoundError, ValueError, SummaryError) as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    folder.write_note(api.render(folder, settings=settings))
+    typer.echo(f"Wrote {folder.note_path}")
+
+
+def _summarise(folder: api.Session, settings: config.Config) -> None:
+    if settings.llm.model:
+        typer.echo(f"Summarising with {settings.llm.model}, num_ctx {settings.llm.num_ctx}.")
+    started = time.monotonic()
+    result = api.summarise(folder, settings=settings, on_text=lambda text: typer.echo(text, nl=False))
+    typer.echo()
+    tokens = "" if result.prompt_tokens is None else f" The prompt was {result.prompt_tokens} tokens."
+    typer.echo(f"Wrote {folder.summary_path} in {time.monotonic() - started:.0f} s.{tokens}")
 
 
 def _session_folder(session: str, sessions: Path) -> api.Session:
