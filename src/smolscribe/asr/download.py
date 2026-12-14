@@ -20,6 +20,8 @@ from typing import IO
 from smolscribe.asr.cache import MODEL_FILES
 
 REPORT_EVERY_S = 0.2
+BYTES_RECEIVED = "Downloading"
+BYTES_WRITTEN = "Reconstructing"
 
 
 @dataclass(frozen=True)
@@ -114,23 +116,29 @@ def main(repo: str, out: IO[str] = sys.stdout) -> None:
     _report(out, total=sum(info.file_size or 0 for info in plan if info.will_download))
 
     sink = open(os.devnull, "w")  # noqa: SIM115 (the bars write to it until the child exits)
+    seen = {BYTES_RECEIVED: 0, BYTES_WRITTEN: 0}
+    sent = [0.0]
 
     class Bytes(tqdm):
-        """snapshot_download makes three bars from `tqdm_class`. The "Reconstructing" bar counts the bytes written."""
+        """snapshot_download makes three bars from `tqdm_class`: bytes received, bytes written, and files. Xet writes
+        in large blocks, so the written bar can stay at 0 for most of a small model on a slow link (D35).
+        """
 
         def __init__(self, *args, **kwargs) -> None:
             # snapshot_download disables the bar when stderr is not a terminal, and a disabled bar counts nothing.
             kwargs["disable"] = False
             kwargs["file"] = sink
-            self._sent = 0.0
             super().__init__(*args, **kwargs)
 
         def update(self, n: float | None = 1) -> bool | None:
             shown = super().update(n)
-            now = time.monotonic()
-            if str(getattr(self, "desc", "")).startswith("Reconstruct") and now - self._sent >= REPORT_EVERY_S:
-                self._sent = now
-                _report(out, done=int(self.n))
+            kind = str(getattr(self, "desc", "")).split(" ", 1)[0]
+            if kind in seen:
+                seen[kind] = int(self.n)
+                now = time.monotonic()
+                if now - sent[0] >= REPORT_EVERY_S:
+                    sent[0] = now
+                    _report(out, done=max(seen.values()))
             return shown
 
     path = snapshot_download(repo, allow_patterns=files, tqdm_class=Bytes)
