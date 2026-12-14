@@ -1,15 +1,17 @@
 """Screens filled with sample data, for screenshots and for `python -m tests.tui.demo`."""
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from smolscribe.model import Bookmark, Channel, Check, LiveLine, Note, SpeakerMark, Utterance
+from smolscribe.sessions import SessionRow, State
 from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus
 from tests.tui.fakes import OK_CHECKS, FakeBackend, FakeRecording
 
 ROOT = Path("~/.local/share/smolscribe/sessions").expanduser()
 NO_MODEL = LiveStatus("off", "No model installed")
+
 
 MEETING = [
     LiveLine("system", 3.2, 6.1, "Morning. Shall we start with the release?"),
@@ -126,3 +128,31 @@ def transcript(wrap, root: Path) -> None:
         log.append(SpeakerMark(41.0, "Priya", "system"))
         log.append(SpeakerMark(58.5, "Sam", "system"))
     wrap.review_path = session.path
+
+
+def _at(day: int, hour: int, minute: int) -> datetime:
+    return datetime(2026, 12, day, hour, minute, tzinfo=UTC)
+
+
+def _row(stamp: datetime, state: State, **fields) -> SessionRow:
+    return SessionRow(ROOT / stamp.strftime("%Y-%m-%d_%H%M%S"), state, created=stamp, **fields)
+
+
+SESSIONS = [
+    _row(
+        _at(14, 9, 30),
+        "transcribed",
+        title="Release sync",
+        duration=2530.0,
+        audio_size=486_000_000,
+        delete_after=date(2026, 12, 21),
+    ),
+    _row(_at(14, 8, 58), "empty", duration=0.0),
+    _row(_at(13, 16, 5), "unprocessed", voice_note=True, duration=192.0, audio_size=18_400_000),
+    _row(_at(13, 11, 0), "unfinished", title="Kraken planning", audio_size=311_000_000),
+    _row(_at(12, 14, 0), "transcribed", title="Sam 1:1", duration=1745.0, audio_size=335_000_000, keep_audio=True),
+    _row(_at(11, 10, 2), "transcribed", title="Onboarding idea", voice_note=True, duration=410.0, audio_deleted=True),
+    _row(
+        _at(8, 9, 30), "transcribed", title="Design review with the platform team", duration=3320.0, audio_deleted=True
+    ),
+]

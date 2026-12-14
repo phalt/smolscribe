@@ -10,6 +10,7 @@ from typing import cast
 
 from textual.pilot import Pilot
 
+from smolscribe.sessions import Expired
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.wrapup import Written
@@ -237,6 +238,26 @@ async def models_cancelled(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def sessions(pilot, app) -> None:
+    await pilot.press("l")
+    await pilot.pause(0.2)
+
+
+async def sessions_unprocessed(pilot, app) -> None:
+    await sessions(pilot, app)
+    await pilot.press("down", "down")
+
+
+async def sessions_delete(pilot, app) -> None:
+    await sessions(pilot, app)
+    await pilot.press("x")
+
+
+async def sessions_deleted(pilot, app) -> None:
+    await sessions_delete(pilot, app)
+    await pilot.press("y")
+
+
 SHOTS: list[tuple[str, Steps, dict]] = [
     ("01-start", start, {}),
     ("02-start-no-model", start, {"live": scenes.NO_MODEL}),
@@ -272,14 +293,26 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("33-review-move", review_move, {}),
     ("34-review-rerun", review_rerun, {}),
     ("35-review-help", review_help, {}),
+    ("36-start-unprocessed", start, {"rows": scenes.SESSIONS, "expired": Expired(2, 905_000_000)}),
+    ("37-sessions", sessions, {"rows": scenes.SESSIONS}),
+    ("38-sessions-unprocessed", sessions_unprocessed, {"rows": scenes.SESSIONS}),
+    ("39-sessions-delete", sessions_delete, {"rows": scenes.SESSIONS}),
+    ("40-sessions-deleted", sessions_deleted, {"rows": scenes.SESSIONS}),
+    ("41-sessions-none", sessions, {}),
 ]
+
+# Textual run_test hides toasts by default. These shots show them.
+TOASTS = {"36-start-unprocessed", "40-sessions-deleted"}
 
 
 async def shoot(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
+    wanted = sys.argv[2:]
     for name, steps, options in SHOTS:
+        if wanted and not any(name.startswith(w) for w in wanted):
+            continue
         app = SmolscribeApp(scenes.backend(**options))
-        async with app.run_test(size=SIZE) as pilot:
+        async with app.run_test(size=SIZE, notifications=name in TOASTS) as pilot:
             await pilot.pause()
             await steps(pilot, app)
             await pilot.pause(0.3)

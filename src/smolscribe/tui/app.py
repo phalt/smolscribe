@@ -15,6 +15,7 @@ from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.review import ReviewScreen
 from smolscribe.tui.screens.saved import SavedScreen
+from smolscribe.tui.screens.sessions import Action, SessionsScreen, size
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
 from smolscribe.tui.theme import THEME
@@ -36,10 +37,15 @@ class SmolscribeApp(App[None]):
         self.theme = THEME.name
 
     def on_mount(self) -> None:
+        expired = self.backend.expire_audio()
         self.show_start()
+        if expired.sessions:
+            message = f"Audio deleted: {expired.sessions} sessions, {size(expired.freed)}"
+            self.call_after_refresh(self.notify, message, timeout=8)
 
     def show_start(self) -> None:
-        self.push_screen(StartScreen(self.backend.live_status()), self._picked)
+        unprocessed = sum(row.can_process for row in self.backend.sessions())
+        self.push_screen(StartScreen(self.backend.live_status(), unprocessed), self._picked)
 
     def _picked(self, mode: Mode | None) -> None:
         if mode == "meeting" and self.backend.require_consent:
@@ -115,6 +121,44 @@ class SmolscribeApp(App[None]):
 
     def action_doctor(self) -> None:
         self.push_screen(DoctorScreen(self.backend.doctor, self.backend.models), self._refresh_start)
+
+    def action_sessions(self) -> None:
+        self.push_screen(SessionsScreen(self.backend.sessions, self.backend.delete_audio), self._opened)
+
+    def _opened(self, picked: tuple[Action, Path] | None) -> None:
+        """The flow pushes a new start screen at its end, so the old one goes now."""
+        if picked is None:
+            return
+        action, path = picked
+        if isinstance(self.screen, StartScreen):
+            self.pop_screen()
+        wrap = self.backend.wrap_up(path)
+        if action == "process":
+            self.wrap_up(wrap)
+        else:
+            self._reopen(wrap)
+
+    def _reopen(self, wrap: WrapUp) -> None:
+        """`w` opens the wizard because `meta.toml` stores no folder or running note."""
+        defaults = wrap.defaults()
+        screen = ReviewScreen(wrap.review(), defaults.title or wrap.path.name)
+        self.push_screen(screen, lambda done: self._reopened(wrap, done))
+
+    def _reopened(self, wrap: WrapUp, done: str | None) -> None:
+        if done == "write":
+            self.push_screen(WizardScreen(wrap), lambda choices: self._rewrite(wrap, choices))
+        elif done == "rerun":
+            self._transcribe(wrap, wrap.defaults(), lambda: self._reopen(wrap))
+        else:
+            self.show_start()
+
+    def _rewrite(self, wrap: WrapUp, choices: Choices | None) -> None:
+        if choices is None:
+            self._reopen(wrap)
+            return
+        wrap.save(choices)
+        screen = ProcessingScreen(wrap, choices, "write")
+        self.push_screen(screen, lambda written: self._written(wrap, choices, written))
 
     def action_models(self) -> None:
         self.push_screen(ModelsScreen(self.backend.models), self._refresh_start)

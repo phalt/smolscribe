@@ -34,17 +34,20 @@ class StartScreen(Screen[Mode]):
     StartScreen OptionList:focus > .option-list--option-highlighted { background: $panel; text-style: none; }
     StartScreen OptionList > .option-list--separator { color: $background; }
     StartScreen #live { width: 64; padding: 1 3 0 3; }
+    StartScreen #todo { width: 64; padding: 0 3; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("m", "pick('meeting')", "Meeting"),
         Binding("v", "pick('voice_note')", "Voice note"),
         Binding("d", "app.doctor", "Doctor"),
         Binding("s", "app.models", "Models"),
+        Binding("l", "app.sessions", "Sessions"),
     ]
 
-    def __init__(self, live: Status) -> None:
+    def __init__(self, live: Status, unprocessed: int = 0) -> None:
         super().__init__()
         self.live = live
+        self.unprocessed = unprocessed
 
     def compose(self) -> ComposeResult:
         yield TopBar("smolscribe", Text(f"v{__version__}", DIM))
@@ -57,7 +60,11 @@ class StartScreen(Screen[Mode]):
                     Option(_option("v", "Voice note"), "voice_note"),
                 )
             yield Static(live_hint(self.live), id="live")
+            yield Static(Text.assemble(("○ ", WARNING), (f"{self.unprocessed} not processed", WARNING)), id="todo")
         yield Footer()
+
+    def on_mount(self) -> None:
+        self.query_one("#todo").display = self.unprocessed > 0
 
     def set_live(self, live: Status) -> None:
         self.live = live
