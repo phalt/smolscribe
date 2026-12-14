@@ -14,7 +14,6 @@ CONFIG_NAME = "config.toml"
 BACKUP_PREFIX = f"{CONFIG_NAME}.bak-"
 BACKUPS_KEPT = 5
 SHIPPED_TEMPLATES = resources.files("smolscribe.render").joinpath("templates")
-# `.md` lets Obsidian open a template in the vault as a note.
 TEMPLATE_SUFFIXES = (".j2", ".md")
 INLINE = {("dictionary", "replace")}
 
@@ -24,7 +23,6 @@ def default_dir() -> Path:
 
 
 def templates_dir(general: General, config_dir: Path | None = None) -> Path:
-    """`general.templates_dir`. A relative path starts in the config folder."""
     path = Path(general.templates_dir).expanduser()
     return path if path.is_absolute() else (config_dir or default_dir()) / path
 

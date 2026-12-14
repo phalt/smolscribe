@@ -281,5 +281,4 @@ def _filled(f: Fields, key: str) -> str:
 
 
 def _opt_filled(f: Fields, key: str, default: str) -> str:
-    """A config file from before the key existed gets the default."""
     return default if f.opt_text(key) is None else _filled(f, key)

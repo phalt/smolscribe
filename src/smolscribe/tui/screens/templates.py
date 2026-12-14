@@ -146,7 +146,6 @@ class TemplatesScreen(Screen[Config | None]):
 
 
 def with_templates(draft: Config, saved: Config) -> Config:
-    """`draft` with the templates folder and the profile templates of `saved`. Other edits stay."""
     general = replace(draft.general, templates_dir=saved.general.templates_dir)
     profiles = {
         name: replace(p, template=saved.profiles[name].template) if name in saved.profiles else p

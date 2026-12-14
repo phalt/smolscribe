@@ -211,9 +211,7 @@ class Editor(Protocol):
         """Checks and writes the config, with a backup. Raises FormatError."""
         ...
 
-    def templates(self, settings: Config) -> list[str]:
-        """The template names: the templates folder of `settings`, then the shipped templates."""
-        ...
+    def templates(self, settings: Config) -> list[str]: ...
 
     def template_list(self, settings: Config) -> list[tuple[str, bool]]:
         """Each template name, and True for a template in the templates folder."""
@@ -224,7 +222,9 @@ class Editor(Protocol):
         ...
 
     def write_template(self, settings: Config, name: str, folder: str, *, append: bool) -> Path:
-        """Writes the sample note to a new file in the vault folder, and returns its path in the vault."""
+        """Writes the sample note to a new file in the vault folder, and returns its path in the vault. Raises
+        ValueError or OSError.
+        """
         ...
 
     def seed_templates(self, folder: str) -> tuple[Seeded, Config]:

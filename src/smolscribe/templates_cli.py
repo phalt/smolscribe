@@ -1,5 +1,3 @@
-"""`smolscribe templates`: seed the shipped templates into a folder, and preview a template with sample data."""
-
 from pathlib import Path
 from typing import Annotated
 

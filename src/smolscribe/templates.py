@@ -1,5 +1,3 @@
-"""Seeds the shipped templates into a folder, and renders a template with sample data to preview it."""
-
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -40,13 +38,12 @@ def seed(folder: Path, config_dir: Path | None = None) -> Seeded:
     folder.mkdir(parents=True, exist_ok=True)
     old = config.templates_dir(settings.general, config_dir)
     own = [] if old.resolve() == folder.resolve() else config.user_templates(old)
-    # A user template with a shipped name replaces that shipped template, so it moves with its name.
-    names = {
+    unreplaced_shipped = {
         t.name: t.name.removesuffix(".j2")
         for t in config.SHIPPED_TEMPLATES.iterdir()
         if t.name.endswith(".j2") and t.name not in {p.name for p in own}
     }
-    copies = [(config.SHIPPED_TEMPLATES.joinpath(n), names[n]) for n in sorted(names)]
+    copies = [(config.SHIPPED_TEMPLATES.joinpath(n), unreplaced_shipped[n]) for n in sorted(unreplaced_shipped)]
     copies += [(path, path.name) for path in own]
     copied: list[str] = []
     skipped: list[str] = []
@@ -59,7 +56,7 @@ def seed(folder: Path, config_dir: Path | None = None) -> Seeded:
             skipped.append(name)
 
     profiles = {
-        key: replace(p, template=names[p.template]) if p.template in names else p
+        key: replace(p, template=unreplaced_shipped[p.template]) if p.template in unreplaced_shipped else p
         for key, p in settings.profiles.items()
     }
     moved = [key for key in profiles if profiles[key] != settings.profiles[key]]
@@ -121,13 +118,11 @@ def render_preview(
 
 
 def template_list(settings: config.Config, config_dir: Path | None = None) -> list[tuple[str, bool]]:
-    """Each template name, and True for a template in the templates folder."""
     own = {p.name for p in config.user_templates(config.templates_dir(settings.general, config_dir))}
     return [(name, name in own) for name in config.template_names(config.templates_dir(settings.general, config_dir))]
 
 
 def sample(user_name: str) -> tuple[Meta, Timeline]:
-    """A short meeting with three speakers, notes, bookmarks, a pause and a note before the first words."""
     meta = Meta(
         session=SessionInfo(
             id="2026-12-14_100000",
@@ -164,6 +159,5 @@ def _later(meta: Meta, *, days: int) -> Meta:
 
 
 def home_relative(path: Path) -> str:
-    """`~/Vault/Templates` reads better in the config than `/Users/paul/Vault/Templates`."""
     home = Path.home()
     return f"~/{path.relative_to(home).as_posix()}" if path.is_relative_to(home) else str(path)
