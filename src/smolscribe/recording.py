@@ -5,13 +5,14 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
-from smolscribe import config
+from smolscribe import config, doctor
 from smolscribe.asr.base import open_transcriber
 from smolscribe.asr.cache import model_on_disk
 from smolscribe.asr.live import LiveTranscriber
 from smolscribe.capture.base import open_source
 from smolscribe.capture.recorder import NamedSource, Recorder, RecordError
-from smolscribe.model import Bookmark, Channel, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.model import Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.modelsetup import ModelSetup
 from smolscribe.platform import default_sources
 from smolscribe.process.live import NO_MODEL, ChannelFeed, EngineState, LiveEngine
 from smolscribe.store.session import Session
@@ -93,6 +94,16 @@ class Recordings:
     settings: config.Config = field(default_factory=config.load)
     sources: Sources | None = None
     open_live: OpenLive | None = None
+    models: ModelSetup = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.models = ModelSetup(self.settings, on_change=self._use_settings)
+
+    def _use_settings(self, settings: config.Config) -> None:
+        self.settings = settings
+
+    def doctor(self) -> list[Check]:
+        return doctor.run(self.settings)
 
     @property
     def user_name(self) -> str:

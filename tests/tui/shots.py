@@ -13,7 +13,7 @@ from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.wrapup import Written
 from tests.tui import scenes
-from tests.tui.fakes import FakeBackend, FakeWrapUp
+from tests.tui.fakes import FakeBackend, FakeDownload, FakeWrapUp
 
 SIZE = (100, 30)
 Steps = Callable[[Pilot, SmolscribeApp], Awaitable[None]]
@@ -149,6 +149,27 @@ async def not_written(pilot, app) -> None:
     await pilot.pause(0.5)
 
 
+async def doctor(pilot, app) -> None:
+    await pilot.press("d")
+    await pilot.pause()
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
+async def models(pilot, app) -> None:
+    await pilot.press("s")
+
+
+async def models_downloading(pilot, app) -> None:
+    backend = cast(FakeBackend, app.backend)
+    total = 2_471_596_080
+    download = FakeDownload(total, [int(total * 0.47)], hold=True)
+    backend.models.next_download = download
+    await pilot.press("s", "down", "enter")
+    download.shown.wait(2)
+    await pilot.pause(0.3)
+
+
 SHOTS: list[tuple[str, Steps, dict]] = [
     ("01-start", start, {}),
     ("02-start-no-model", start, {"live": scenes.NO_MODEL}),
@@ -161,15 +182,19 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("09-help", help_keys, {}),
     ("10-voice-note", voice_note, {}),
     ("11-meeting-no-model", meeting, {"live": scenes.NO_MODEL}),
-    ("13-wizard", wizard, {}),
-    ("14-wizard-folder", wizard_folder, {}),
-    ("15-wizard-append", wizard_append, {}),
-    ("16-wizard-note", wizard_note, {}),
-    ("17-wizard-voice-note", wizard_voice, {}),
-    ("18-processing", processing, {}),
-    ("19-written", written, {}),
-    ("20-written-no-summary", written_no_summary, {}),
-    ("21-not-written", not_written, {}),
+    ("13-doctor", doctor, {}),
+    ("14-doctor-problems", doctor, {"checks": scenes.PROBLEMS}),
+    ("15-models", models, {}),
+    ("16-models-downloading", models_downloading, {}),
+    ("17-wizard", wizard, {}),
+    ("18-wizard-folder", wizard_folder, {}),
+    ("19-wizard-append", wizard_append, {}),
+    ("20-wizard-note", wizard_note, {}),
+    ("21-wizard-voice-note", wizard_voice, {}),
+    ("22-processing", processing, {}),
+    ("23-written", written, {}),
+    ("24-written-no-summary", written_no_summary, {}),
+    ("25-not-written", not_written, {}),
 ]
 
 
@@ -185,6 +210,9 @@ async def shoot(out: Path) -> None:
             wrap = cast(FakeBackend, app.backend).wrap
             if wrap is not None and wrap.gate is not None:
                 wrap.gate.set()
+            download = cast(FakeBackend, app.backend).models.next_download
+            if download is not None:
+                download.cancel()
         print(out / f"{name}.svg")
 
 

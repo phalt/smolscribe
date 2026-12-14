@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from smolscribe import __version__, api, config, wrapup
+from smolscribe import __version__, api, config, doctor, wrapup
 from smolscribe.asr.base import ModelMissingError, open_transcriber
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import open_source
@@ -27,6 +27,7 @@ HELP = (
     f"speaks on the call audio. {PAUSE_COMMAND} pauses and resumes. Ctrl-C stops."
 )
 POLL_S = 0.5
+SYMBOLS = {"ok": "✓", "warn": "!", "fail": "✗", "info": "·"}
 SESSIONS_HELP = "The folder that holds the session folders. The default is general.sessions_dir in the config."
 
 app = typer.Typer()
@@ -151,6 +152,23 @@ def process(
     typer.echo(f"Wrote {len(utterances)} utterances to {folder.transcript_path} in {time.monotonic() - started:.0f} s.")
     folder.write_note(api.render(folder, settings=settings))
     typer.echo(f"Wrote {folder.note_path}")
+
+
+@app.command(name="doctor")
+def doctor_command() -> None:
+    """Check the Mac, the permissions, the disk, the ASR model and Ollama. Exits with 1 when a check blocks."""
+    try:
+        checks = doctor.run(config.load())
+    except config.FormatError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    width = max(len(check.name) for check in checks)
+    for check in checks:
+        typer.echo(f"{SYMBOLS[check.status]} {check.name:<{width}}  {check.value}")
+        if check.fix and check.status != "ok":
+            typer.echo(f"  {'':<{width}}  {check.fix}")
+    if doctor.blocking(checks):
+        raise typer.Exit(1)
 
 
 def _session_folder(session: str, sessions: Path) -> api.Session:

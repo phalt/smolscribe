@@ -8,6 +8,8 @@ from smolscribe.model import Consent
 from smolscribe.tui.backend import Backend, Mode, WrapUp
 from smolscribe.tui.screens.consent import ConsentScreen
 from smolscribe.tui.screens.dialogs import ConfirmStop
+from smolscribe.tui.screens.doctor import DoctorScreen
+from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.saved import SavedScreen
@@ -73,16 +75,32 @@ class SmolscribeApp(App[None]):
         if choices is None:
             self.show_start()
         elif not wrap.model_ready():
-            self.notify("No model installed", severity="error", timeout=12)
-            self.wrap_up(wrap)
+            self.push_screen(ModelsScreen(self.backend.models), lambda ready: self._model_set(wrap, choices, ready))
         else:
             self.push_screen(ProcessingScreen(wrap, choices), lambda written: self._processed(wrap, written))
+
+    def _model_set(self, wrap: WrapUp, choices: Choices, ready: bool | None) -> None:
+        """The models screen can change `asr.model`, so the wrap-up starts again with the new config."""
+        if ready:
+            self._chosen(self.backend.wrap_up(wrap.path), choices)
+        else:
+            self.wrap_up(wrap)
 
     def _processed(self, wrap: WrapUp, written: Written | None) -> None:
         if written is None:
             self.wrap_up(wrap)
         else:
             self.push_screen(SavedScreen(written), lambda _: self.show_start())
+
+    def action_doctor(self) -> None:
+        self.push_screen(DoctorScreen(self.backend.doctor, self.backend.models), self._refresh_start)
+
+    def action_models(self) -> None:
+        self.push_screen(ModelsScreen(self.backend.models), self._refresh_start)
+
+    def _refresh_start(self, _: object) -> None:
+        if isinstance(self.screen, StartScreen):
+            self.screen.set_live(self.backend.live_status())
 
     async def action_quit(self) -> None:
         """During a recording, quit asks the stop question, so the app never quits without `ended_at` (D25)."""

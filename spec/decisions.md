@@ -311,6 +311,17 @@ Amends D24.
 - **Resampling.** Each chunk goes through `asr/audio.py` `to_16k`, as in batch.
 - **Model check.** `asr/cache.py` finds the model in the Hugging Face cache without MLX, for the start screen. `huggingface_hub` moves to this adapter in the import contract.
 
+## D35. Doctor and model setup details for P9 (Decided, 2026-12-14, Paul can overrule)
+
+Amends D18, D29, D31.
+
+- **Static sizes.** The model list and its sizes are part of smolscribe (`asr/catalog.py`), from a dry run on 2026-12-14. The Models screen does not ask the Hub when it opens, so it sends nothing until the user starts a download. The list has four parakeet models: `tdt-0.6b-v3` (default, 25 languages, 2.5 GB), `tdt-0.6b-v2` (English, 2.5 GB), `tdt-1.1b` (English, 4.3 GB) and `tdt_ctc-110m` (English, 0.5 GB). Only v3 is tested on the Mac. A model in the config that is not in the list shows at the end.
+- **Child process.** `python -m smolscribe.asr.download REPO` runs `snapshot_download` with `allow_patterns` set to `config.json` and `model.safetensors`, first with `dry_run=True` for the total of the files to download, then with a `tqdm_class`. The child writes JSON lines to stdout. Checked in huggingface-hub 2.7.0 and with real downloads in the container: `snapshot_download` makes three bars from `tqdm_class`, and the "Reconstructing" bar counts the bytes written to disk. It turns the bar off when stderr is not a terminal, so the child forces `disable=False`.
+- **Cancel stops the child.** A progress class that raises does not stop the other download threads. The app stops the child process instead. huggingface-hub 2.7.0 writes each file to `blobs/<etag>.<random>.incomplete` and never resumes it, so the app deletes the `.incomplete` files that the child made. A cancelled download starts again from zero. The `huggingface-hub` floor moves to 2.7.0.
+- **Model choice.** Enter on a model that is on disk saves it to `asr.model`. Enter on a missing model downloads it, then saves it. The screen returns True when the model in the config is on disk (P10 uses this).
+- **Checks.** Each capture adapter has `checks()` (§19.2): the mic records one second (D29), and the tap says "Not checked". `asr/cache.py` checks the model. Ollama is checked only when `llm.enabled` is true, and it only warns. Disk warns under 1 GB free. Only a "fail" makes `smolscribe doctor` exit with 1: wrong platform, macOS before 14.2, or no model.
+- **Keys.** `d` opens Doctor and `s` opens Models on the start screen. `m` opens Models from Doctor. In the app, the model fix is "m: Models". `smolscribe doctor` prints the `hf download` command.
+
 ## D36. The wrap-up screen after stop (Decided, 2026-12-14, Paul can overrule)
 
 Amends §11.1, §12, D22.
@@ -320,7 +331,7 @@ Amends §11.1, §12, D22.
 - **Summary.** The row shows only when the summary is ready (P11). Until P11 is merged, it is hidden.
 - **Folder.** The folder from the wizard replaces the profile folder for this write only. The config does not change. The list skips hidden folders such as `.obsidian` and `.trash`, and stops at 2000 folders.
 - **Progress and cancel.** `Transcriber.transcribe` takes an optional `progress` callback (D30). parakeet calls it before the first 120 s chunk and after each chunk. Cancel raises from the callback, so it takes effect at the next chunk or channel. `transcript.jsonl` and the vault do not change on cancel.
-- **Missing model.** The app does not start processing without the model. It opens the P9 model setup screen when that exists.
+- **Missing model.** The app does not start processing without the model. It opens the Models screen (D35). When you leave that screen with a model on disk, processing starts with the new config.
 - **Layers.** `smolscribe.wrapup` sits between `cli` and `api`. It holds the wizard types and the TUI backend (`api.Recordings` plus `wrap_up`). The TUI imports `api`, `model` and `wrapup` only.
 
 ## P1 spike log

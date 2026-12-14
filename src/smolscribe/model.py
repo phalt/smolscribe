@@ -121,3 +121,30 @@ class Meta:
     def unfinished(self) -> bool:
         """True when the recording did not reach stop (D6)."""
         return self.session.ended_at is None
+
+
+CheckStatus = Literal["ok", "warn", "fail", "info"]
+
+
+@dataclass(frozen=True)
+class Check:
+    """One `doctor` line. Only "fail" blocks. `fix` is the step that makes the check pass."""
+
+    name: str
+    status: CheckStatus
+    value: str
+    fix: str = ""
+
+
+@dataclass(frozen=True)
+class AsrModel:
+    """A model that the model setup screen offers (D18). `size` is the download in bytes."""
+
+    repo: str
+    size: int
+    languages: str
+    installed: bool = False
+
+    @property
+    def name(self) -> str:
+        return self.repo.rsplit("/", 1)[-1]

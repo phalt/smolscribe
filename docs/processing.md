@@ -10,7 +10,7 @@ smolscribe uses the parakeet-mlx speech model `mlx-community/parakeet-tdt-0.6b-v
 uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3 config.json model.safetensors
 ```
 
-The model goes to the Hugging Face cache, `~/.cache/huggingface/hub/`. If the model is not there, `smolscribe process` stops and shows this command. To use a different model, set `asr.model` in the [config](config.md).
+You can also download it on the Models screen in the app (see [Doctor and models](doctor.md)). The model goes to the Hugging Face cache, `~/.cache/huggingface/hub/`. If the model is not there, `smolscribe process` stops and shows this command. To use a different model, set `asr.model` in the [config](config.md).
 
 smolscribe sets `HF_HUB_OFFLINE=1` before it loads the model, so it does not connect to Hugging Face while it records or processes. If you set `HF_HUB_OFFLINE` in your shell, smolscribe uses your value. The download command above connects to Hugging Face, so it can show a warning about unauthenticated requests. You can ignore this warning. A Hugging Face token only gives higher download limits.
 

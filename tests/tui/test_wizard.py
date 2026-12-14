@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from textual.widgets import Static
 
+from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.saved import SavedScreen
@@ -160,17 +161,38 @@ def test_cancel_returns_to_the_wizard(backend: FakeBackend):
         wrap.gate.set()
 
 
-def test_a_missing_model_does_not_process(backend: FakeBackend):
+def test_a_missing_model_opens_the_models_screen_and_esc_goes_back(backend: FakeBackend):
+    wrap_of(backend).model = False
+    backend.models.installed = set()
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("ctrl+s")
+        await pilot.pause(0.2)
+        assert isinstance(app.screen, ModelsScreen)
+        await pilot.press("escape")
+        await pilot.pause(0.2)
+        assert isinstance(app.screen, WizardScreen)
+
+    run(backend, steps)
+    assert wrap_of(backend).processed == []
+
+
+def test_processing_starts_once_the_models_screen_has_a_model(backend: FakeBackend):
     wrap_of(backend).model = False
 
     async def steps(pilot, app):
         await to_wizard(pilot)
         await pilot.press("ctrl+s")
         await pilot.pause(0.2)
-        assert isinstance(app.screen, WizardScreen)
+        assert isinstance(app.screen, ModelsScreen)
+        wrap_of(backend).model = True
+        await pilot.press("escape")
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, SavedScreen)
 
     run(backend, steps)
-    assert wrap_of(backend).processed == []
+    assert len(wrap_of(backend).processed) == 1
 
 
 def test_a_writer_error_shows_the_note_in_the_session_folder(backend: FakeBackend):

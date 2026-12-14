@@ -6,6 +6,9 @@ import catap
 
 from smolscribe.capture.base import FrameSink, SourceInfo
 from smolscribe.capture.pcm import float32_to_int16
+from smolscribe.model import Check
+
+TAP_FIX = "System Settings > Privacy & Security > Screen & System Audio Recording"
 
 DEVICE = "Core Audio tap (system output mix)"
 _SUPPORTED = {(32, "float"), (16, "signed_integer")}
@@ -34,3 +37,8 @@ class CoreAudioTap:
         if self._session is not None:
             self._session.stop()
             self._session = None
+
+
+def checks() -> list[Check]:
+    """No public API reads the System Audio Recording permission (D29)."""
+    return [Check("System audio", "info", "Not checked", TAP_FIX)]

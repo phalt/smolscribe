@@ -130,4 +130,4 @@ Then the processing screen shows a bar for each channel. `Esc` stops processing 
 
 When the note is in the vault, the app shows its path. If smolscribe cannot write to the vault, the app shows the error and keeps the note as `note.md` in the session folder.
 
-The app does not download the speech model. If the model is not on your Mac, the app does not start processing. See [Process a session](processing.md).
+If the speech model is not on your Mac, the Models screen opens before processing. Download a model there, then press `Esc` to continue. See [Doctor and models](doctor.md).

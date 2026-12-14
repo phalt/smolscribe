@@ -8,7 +8,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "catap>=0.6.3 ; sys_platform == 'darwin'",
-    "huggingface-hub>=0.30.2 ; sys_platform == 'darwin'",
+    "huggingface-hub>=2.7.0 ; sys_platform == 'darwin'",
     "jinja2>=3.1.6",
     "numpy>=2.2.5",
     "parakeet-mlx>=0.8.1 ; sys_platform == 'darwin'",
@@ -57,6 +57,7 @@ ignore_imports = [
     "smolscribe.asr.parakeet -> mlx",
     "smolscribe.asr.parakeet -> parakeet_mlx",
     "smolscribe.asr.cache -> huggingface_hub",
+    "smolscribe.asr.download -> huggingface_hub",
 ]
 
 [[tool.importlinter.contracts]]
@@ -67,6 +68,7 @@ layers = [
     "smolscribe.wrapup",
     "smolscribe.api",
     "smolscribe.recording | smolscribe.render",
+    "smolscribe.doctor | smolscribe.modelsetup",
     "smolscribe.process | smolscribe.capture | smolscribe.config",
     "smolscribe.asr | smolscribe.store | smolscribe.writers",
     "smolscribe.model",
@@ -82,4 +84,4 @@ allow_indirect_imports = true
 
 [tool.ty.analysis]
 # These install only on macOS. On Linux, ty cannot see them. On the Mac and in CI, ty checks them.
-allowed-unresolved-imports = ["catap", "mlx.**", "parakeet_mlx.**", "huggingface_hub"]
+allowed-unresolved-imports = ["catap", "mlx.**", "parakeet_mlx.**", "huggingface_hub", "huggingface_hub.**"]

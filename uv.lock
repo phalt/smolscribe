@@ -1105,7 +1105,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "catap", marker = "sys_platform == 'darwin'", specifier = ">=0.6.3" },
-    { name = "huggingface-hub", marker = "sys_platform == 'darwin'", specifier = ">=0.30.2" },
+    { name = "huggingface-hub", marker = "sys_platform == 'darwin'", specifier = ">=2.7.0" },
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "numpy", specifier = ">=2.2.5" },
     { name = "parakeet-mlx", marker = "sys_platform == 'darwin'", specifier = ">=0.8.1" },

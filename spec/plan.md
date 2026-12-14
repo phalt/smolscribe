@@ -143,17 +143,17 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P9. TUI: doctor and model setup
 
-- [ ] Files: `doctor.py` (checks, no UI), `tui/screens/{doctor,models}.py`, `cli.py` (`smolscribe doctor`), each adapter's `checks()` (§19.2), `docs/doctor.md`. Runtime dependency `huggingface-hub` (already approved for P6).
-- [ ] Change: checks for platform, macOS 14.2 or later, mic and system audio (D29), disk space, the ASR model in the cache, and Ollama when the summary is on. Each failed check shows its fix. `smolscribe doctor` prints the same list and exits non-zero on a blocking failure.
-- [ ] Change: the model setup screen (D18) lists the models with sizes from `snapshot_download(dry_run=True)` and shows a progress bar through `tqdm_class`. Checked in huggingface-hub 2.7.0: `snapshot_download` takes `tqdm_class` and `dry_run`, and a dry run returns `file_size` and `is_cached` per file. Cancel works by a progress class that raises when the worker is cancelled. Prove this on the Mac before building the screen.
-- [ ] Unit: each check with a fake adapter. The download screen with a fake downloader, including cancel.
-- [ ] Live: delete the cached model, then download it from the screen and cancel once halfway.
+- [x] Files: `doctor.py` (checks, no UI), `modelsetup.py`, `asr/{catalog,download}.py`, `tui/screens/{doctor,models}.py`, `cli.py` (`smolscribe doctor`), each capture adapter's `checks()` (§19.2), `docs/doctor.md`. Runtime dependency `huggingface-hub` (already approved for P6), floor raised to 2.7.0 (D35).
+- [x] Change: checks for platform, macOS 14.2 or later, mic and system audio (D29), disk space, the ASR model in the cache, and Ollama when the summary is on. Each failed check shows its fix. `smolscribe doctor` prints the same list and exits non-zero on a blocking failure.
+- [x] Change: the model setup screen (D18, D35) lists the models with sizes and shows a progress bar. The download runs in a child process with offline mode off (D31). Checked in huggingface-hub 2.7.0 and with real downloads in the container: `snapshot_download` takes `tqdm_class` and `dry_run`, and a dry run returns `file_size` and `will_download` per file. Cancel stops the child and deletes its `.incomplete` files (D35), checked on a real download of `parakeet-tdt_ctc-110m`.
+- [x] Unit: each check with a fake adapter (`tests/test_doctor.py`, `tests/capture/test_checks.py`). The download with a fake child, including cancel (`tests/asr/test_download.py`). The screens with a fake downloader, including cancel and a failure (`tests/tui/test_setup.py`).
+- [ ] Live: `smolscribe doctor` on the Mac. Then download `parakeet-tdt_ctc-110m` (0.5 GB) from the screen, cancel once halfway, download it again, and switch back to v3.
 
 ## P10. TUI: wizard, processing, write
 
 - [x] Files: `wrapup.py`, `tui/fuzzy.py`, `tui/screens/{wizard,picker,processing,saved}.py`, `tests/test_wrapup.py`, `tests/tui/`, `docs/notes.md` update.
 - [ ] Change: stop opens the wizard: profile (a voice note defaults to the `voice_note` profile), title, the note for an `append` profile (D32: a list of the notes in its folder, or a new name), vault folder (fuzzy list of vault folders), keep audio (default from config), summary on or off. The wizard writes `meta.toml` first, so a quit here loses nothing. Processing runs P6's pipeline in a worker with progress per channel and can be cancelled. A missing model opens the model setup screen (D18). Write goes through the P4 writer (D5) and shows the path. A writer error keeps the note in the session folder and shows that path (§13). See D36.
-- [ ] Mockups: screens 13 to 21 of `python -m tests.tui.shots`, sent to Paul 2026-12-14. Waiting for approval.
+- [x] Mockups: screens 17 to 25 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
 - [x] Unit: pilot tests for each wizard field, cancel, and the missing-model jump.
 - [ ] Live: a real meeting, start to note in Obsidian, with a note and a bookmark at the right place.
 
