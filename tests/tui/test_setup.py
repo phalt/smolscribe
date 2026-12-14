@@ -80,7 +80,8 @@ def test_enter_on_a_missing_model_downloads_it_then_uses_it(backend: FakeBackend
         await finish(pilot, app)
         assert backend.models.downloads == [V2]
         assert backend.models.current == V2
-        assert not app.screen.query_one("#download").has_class("on")
+        assert app.screen.query_one("#download").has_class("ended")
+        assert "✓ Downloaded parakeet-tdt-0.6b-v2" in text(app.screen.query_one("#label", Static))
         backend.live = LiveStatus("on", "parakeet-tdt-0.6b-v2")
         await pilot.press("escape")
         assert isinstance(app.screen, StartScreen)
@@ -105,7 +106,8 @@ def test_escape_cancels_a_download_and_keeps_the_old_model(backend: FakeBackend)
         await finish(pilot, app)
         assert download.cancelled.is_set()
         assert backend.models.current == V3
-        assert not app.screen.query_one("#download").has_class("on")
+        assert app.screen.query_one("#download").has_class("ended")
+        assert "Cancelled parakeet-tdt-0.6b-v2" in text(app.screen.query_one("#label", Static))
         assert isinstance(app.screen, ModelsScreen)
 
     run(backend, steps)

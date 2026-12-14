@@ -35,6 +35,7 @@ class ModelsScreen(Screen[bool]):
     ModelsScreen OptionList:focus > .option-list--option-highlighted { background: $panel; text-style: none; }
     ModelsScreen #download { height: auto; padding: 1 2 0 2; display: none; }
     ModelsScreen #download.on { display: block; }
+    ModelsScreen #download.ended ProgressBar, ModelsScreen #download.ended #bytes { display: none; }
     ModelsScreen ProgressBar { width: 1fr; height: 1; margin: 1 0 0 0; }
     ModelsScreen ProgressBar > Horizontal { width: 1fr; }
     ModelsScreen Bar { width: 1fr; }
@@ -100,7 +101,7 @@ class ModelsScreen(Screen[bool]):
         self.query_one("#label", Static).update(Text.assemble(("Downloading ", MUTED), (model.name, FOREGROUND)))
         self.query_one(ProgressBar).update(total=model.size or None, progress=0)
         self.query_one("#bytes", Static).update(_bytes(0, model.size))
-        self.query_one("#download").add_class("on")
+        self.query_one("#download").set_classes("on")
         self.refresh_bindings()
         self._run(self.download)
 
@@ -124,12 +125,15 @@ class ModelsScreen(Screen[bool]):
         self.refresh_bindings()
         if model is None:
             return
+        self.query_one("#download").add_class("ended")
+        label = self.query_one("#label", Static)
         if error is not None:
-            self.query_one("#label", Static).update(Text.assemble(("Download failed ", REC), (model.name, FOREGROUND)))
+            label.update(Text.assemble(("Download failed ", REC), (model.name, FOREGROUND)))
             self.notify(error, severity="error", timeout=20)
-            return
-        self.query_one("#download").remove_class("on")
-        if not self.cancelled:
+        elif self.cancelled:
+            label.update(Text.assemble(("Cancelled ", MUTED), (model.name, FOREGROUND)))
+        else:
+            label.update(Text.assemble(("✓ Downloaded ", ACCENT), (model.name, FOREGROUND)))
             self._use(model)
 
     def action_back(self) -> None:
