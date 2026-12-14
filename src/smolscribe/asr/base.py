@@ -11,6 +11,9 @@ SAMPLE_RATE = 16_000
 Audio = npt.NDArray[np.float32]
 """Mono samples at `SAMPLE_RATE`, from -1.0 to 1.0."""
 
+Progress = Callable[[float], None]
+"""Gets the done fraction, from 0.0 to 1.0. It can raise to stop the work."""
+
 
 @dataclass(frozen=True)
 class Segment:
@@ -29,7 +32,7 @@ class Transcriber(Protocol):
     backend: str
     model: str
 
-    def transcribe(self, audio: Audio) -> list[Segment]: ...
+    def transcribe(self, audio: Audio, progress: Progress | None = None) -> list[Segment]: ...
 
 
 def _parakeet(model: str | None) -> Transcriber:

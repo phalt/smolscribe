@@ -69,6 +69,7 @@ name = "Each layer imports only the layers below it"
 type = "layers"
 layers = [
     "smolscribe.cli",
+    "smolscribe.wrapup",
     "smolscribe.api",
     "smolscribe.summary",
     "smolscribe.recording | smolscribe.render",

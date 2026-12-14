@@ -1,7 +1,7 @@
 """A backend for the screens with no audio and no model. The time is set by the test."""
 
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -9,6 +9,13 @@ from smolscribe.asr.catalog import MODELS
 from smolscribe.asr.download import Progress
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, Event, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.tui.backend import LiveStatus, Mode
+from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
+
+PROFILES = [
+    ProfileChoice("meeting", "Meeting", "Meetings/Inbox", append=False, summary=True),
+    ProfileChoice("one_on_one", "1:1", "People", append=True, summary=False),
+    ProfileChoice("voice_note", "Voice note", "Voice notes", append=False, summary=False),
+]
 
 
 @dataclass
@@ -77,6 +84,61 @@ class FakeRecording:
 
     def stop(self) -> None:
         self.stopped = True
+
+
+@dataclass
+class FakeWrapUp:
+    """`script` is the progress that `process` reports. With `gate`, it then waits until the gate opens."""
+
+    path: Path
+    voice_note: bool = False
+    duration: float = 252.0
+    profiles: list[ProfileChoice] = field(default_factory=lambda: list(PROFILES))
+    ask_keep_audio: bool = True
+    retention_days: int = 7
+    summary_ready: bool = True
+    vault_folders: list[str] = field(default_factory=list)
+    vault_notes: dict[str, list[str]] = field(default_factory=dict)
+    model: bool = True
+    saved: list[Choices] = field(default_factory=list)
+    processed: list[Choices] = field(default_factory=list)
+    script: list[tuple[Step, float]] | None = None
+    gate: threading.Event | None = None
+    result: Written | None = None
+
+    @property
+    def channels(self) -> list[Channel]:
+        return ["mic"] if self.voice_note else ["mic", "system"]
+
+    def defaults(self) -> Choices:
+        name = "voice_note" if self.voice_note else "meeting"
+        profile = next(p for p in self.profiles if p.name == name)
+        return Choices(name, "", profile.folder, None, keep_audio=False, summary=profile.summary and self.summary_ready)
+
+    def folders(self) -> list[str]:
+        return self.vault_folders
+
+    def notes(self, folder: str) -> list[str]:
+        return self.vault_notes.get(folder, [])
+
+    def model_ready(self) -> bool:
+        return self.model
+
+    def save(self, choices: Choices) -> None:
+        self.saved.append(choices)
+
+    def process(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+        self.processed.append(choices)
+        steps: list[Step] = [*self.channels]
+        if choices.summary:
+            steps.append("summary")
+        steps.append("write")
+        script = self.script if self.script is not None else [(step, 1.0) for step in steps]
+        for step, fraction in script:
+            progress(step, fraction)
+        while self.gate is not None and not self.gate.wait(0.05):
+            progress(*script[-1])  # Each report can raise Cancelled.
+        return self.result or Written(Path("~/Vault").expanduser() / choices.folder / f"2026-12-14 {choices.title}.md")
 
 
 @dataclass
@@ -152,6 +214,7 @@ class FakeBackend:
     start_warnings: list[str] = field(default_factory=list)
     started: list[tuple[Mode, Consent | None]] = field(default_factory=list)
     recording: FakeRecording | None = None
+    wrap: FakeWrapUp | None = None
     models: FakeModels = field(default_factory=FakeModels)
     checks: list[Check] = field(default_factory=lambda: list(OK_CHECKS))
 
@@ -168,3 +231,8 @@ class FakeBackend:
         live = self.live
         self.recording = FakeRecording(self.root / "2026-12-14_093000", mode == "voice_note", live)
         return self.recording, self.start_warnings
+
+    def wrap_up(self, path: Path) -> FakeWrapUp:
+        if self.wrap is None:
+            self.wrap = FakeWrapUp(path, voice_note=self.recording is not None and self.recording.voice_note)
+        return self.wrap

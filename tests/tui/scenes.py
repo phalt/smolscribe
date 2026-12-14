@@ -67,3 +67,21 @@ PROBLEMS = [
 
 def backend(**kwargs) -> FakeBackend:
     return FakeBackend(ROOT, **kwargs)
+
+
+VAULT_FOLDERS = [
+    "Meetings",
+    "Meetings/Inbox",
+    "Meetings/Planning",
+    "Meetings/Retros",
+    "People",
+    "Projects/Kraken",
+    "Projects/Safari export",
+    "Voice notes",
+]
+PEOPLE_NOTES = ["Sam 1-1", "Priya 1-1", "Alex 1-1"]
+
+
+def wrap_up(wrap) -> None:
+    wrap.vault_folders = list(VAULT_FOLDERS)
+    wrap.vault_notes = {"People": list(PEOPLE_NOTES)}
