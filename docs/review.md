@@ -2,6 +2,8 @@
 
 After the app transcribes a session, the review screen opens. It shows each line of the transcript with its time and its speaker, and your notes, bookmarks and pauses between the lines. Use it to label the speakers, correct the text and move your notes. Then press `w` to write the note.
 
+![The review screen](screens/29-review.svg)
+
 Each change goes to the session folder immediately. If you quit the app, you keep your changes.
 
 ## Keys

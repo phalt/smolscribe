@@ -1,0 +1,15 @@
+name: docs
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  docs-changed:
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-docs') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: scripts/check-docs-changed.sh origin/${{ github.base_ref }}
