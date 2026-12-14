@@ -55,6 +55,15 @@ def test_another_http_error_shows_the_ollama_message():
         OllamaSummariser(fake.url, "m", 4096).summarise(PROMPT)
 
 
+def test_a_prompt_over_the_context_asks_for_a_larger_num_ctx():
+    message = "the prompt is longer than the context length currently available to the model; shorten the prompt"
+    with (
+        fake_ollama(FakeOllama([{"error": message}], status=400)) as fake,
+        pytest.raises(SummaryError, match=r"HTTP 400: the prompt is longer .*\. Set a larger llm.num_ctx\.$"),
+    ):
+        OllamaSummariser(fake.url, "m", 512).summarise(PROMPT)
+
+
 def test_an_error_line_in_the_stream_stops_the_summary():
     lines = [{"message": {"content": "half"}, "done": False}, {"error": "the model failed to generate a response"}]
     with (

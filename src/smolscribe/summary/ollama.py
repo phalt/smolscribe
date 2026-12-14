@@ -92,4 +92,7 @@ class OllamaSummariser:
         message = body.get("error", "") if isinstance(body, dict) else ""
         if error.code == 404:
             return f"Ollama does not have the model {self.model}. Download it with: ollama pull {self.model}"
-        return f"Ollama answered HTTP {error.code}: {message or error.reason}"
+        text = f"Ollama answered HTTP {error.code}: {message or error.reason}"
+        if "context length" in message:
+            text += ". Set a larger llm.num_ctx."
+        return text
