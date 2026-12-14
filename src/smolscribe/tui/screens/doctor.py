@@ -13,11 +13,11 @@ from textual.widgets import Footer, Static
 from smolscribe.model import Check
 from smolscribe.tui.backend import Models
 from smolscribe.tui.screens.models import ModelsScreen
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, REC, WARNING
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
 TUI_FIXES = {"ASR model": "m: Models"}
-SYMBOLS = {"ok": ("✓", ACCENT), "warn": ("!", WARNING), "fail": ("✗", REC), "info": ("·", MUTED)}
+SYMBOLS = {"ok": ("✓", "accent"), "warn": ("!", "warning"), "fail": ("✗", "rec"), "info": ("·", "muted")}
 
 
 class DoctorScreen(Screen[None]):
@@ -41,7 +41,7 @@ class DoctorScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         yield TopBar("smolscribe · Doctor")
         with Middle(), Center(), Vertical(id="card"):
-            yield Static(Text("Checking", MUTED), id="checks")
+            yield Static(Text("Checking", colors.muted), id="checks")
         yield Footer()
 
     def on_mount(self) -> None:
@@ -51,7 +51,7 @@ class DoctorScreen(Screen[None]):
         if self._checking:
             return
         self._checking = True
-        self.query_one("#checks", Static).update(Text("Checking", MUTED))
+        self.query_one("#checks", Static).update(Text("Checking", colors.muted))
         self._check()
 
     @work(thread=True)
@@ -77,9 +77,14 @@ def table(checks: list[Check]) -> Table:
     grid.add_column(no_wrap=True)
     grid.add_column()
     for check in checks:
-        symbol, colour = SYMBOLS[check.status]
-        grid.add_row(Text(symbol, f"bold {colour}"), Text(check.name, f"bold {FOREGROUND}"), Text(check.value, MUTED))
+        symbol, name = SYMBOLS[check.status]
+        colour = getattr(colors, name)
+        grid.add_row(
+            Text(symbol, f"bold {colour}"),
+            Text(check.name, f"bold {colors.foreground}"),
+            Text(check.value, colors.muted),
+        )
         fix = TUI_FIXES.get(check.name, check.fix)
         if fix and check.status != "ok":
-            grid.add_row("", "", Text(fix, DIM))
+            grid.add_row("", "", Text(fix, colors.dim))
     return grid

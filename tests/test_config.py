@@ -174,3 +174,16 @@ def test_a_live_window_shorter_than_three_chunks_fails():
     text = defaults_text().replace("window_s = 12.0", "window_s = 5.0")
     with pytest.raises(config.FormatError, match="window_s"):
         config.parse_config(text, "bad.toml")
+
+
+def test_a_config_without_a_ui_table_gets_the_default_theme():
+    start = defaults_text().index("[ui]")
+    end = defaults_text().index("[profiles.meeting]")
+    text = defaults_text()[:start] + defaults_text()[end:]
+    assert config.parse_config(text, "old.toml").ui.theme == "catppuccin-mocha"
+
+
+def test_an_unknown_theme_fails():
+    text = defaults_text().replace('theme = "catppuccin-mocha"', 'theme = "neon"')
+    with pytest.raises(config.FormatError, match="theme"):
+        config.parse_config(text, "bad.toml")

@@ -14,7 +14,7 @@ from smolscribe.model import Bookmark, Note
 from smolscribe.review import Line, Paused, Timeline
 from smolscribe.tui.backend import Review
 from smolscribe.tui.screens.dialogs import Confirm, Help, TextPrompt
-from smolscribe.tui.theme import ACCENT, BOOKMARK, DIM, FOREGROUND, MUTED, SPEAKER, clock
+from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import SYSTEM_SPEAKER
 
@@ -76,7 +76,7 @@ class ReviewScreen(Screen[Done | None]):
         self.entries: list[Entry] = []
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe · Review", Text(self.title_text, MUTED))
+        yield TopBar("smolscribe · Review", Text(self.title_text, colors.muted))
         yield OptionList()
         yield Footer()
 
@@ -179,7 +179,7 @@ class ReviewScreen(Screen[Done | None]):
         lines = [e for e in self.entries if isinstance(e, Line)]
         self.moving = Moving(entry, -1 if line is None else lines.index(line))
         self.add_class("moving")
-        self.query_one(TopBar).set_status(Text("Moving note", ACCENT))
+        self.query_one(TopBar).set_status(Text("Moving note", colors.accent))
         self.reload()
         self.app.push_screen(MoveNote(self.move_by), self._dropped)
 
@@ -188,7 +188,7 @@ class ReviewScreen(Screen[Done | None]):
         assert moving is not None
         self.moving = None
         self.remove_class("moving")
-        self.query_one(TopBar).set_status(Text(self.title_text, MUTED))
+        self.query_one(TopBar).set_status(Text(self.title_text, colors.muted))
         if drop:
             lines = [e for e in self.entries if isinstance(e, Line)]
             after = None if moving.after < 0 else lines[moving.after].utterance.id
@@ -268,20 +268,24 @@ def _row(entry: Entry, width: int) -> Table:
     table.add_column(ratio=1)
     match entry:
         case Line(utterance=u, speaker=speaker):
-            text = Text(u.text, FOREGROUND)
+            text = Text(u.text, colors.foreground)
             if u.edited:
-                text.append("  edited", DIM)
-            table.add_row(Text(clock(u.start), DIM), Text(speaker, f"bold {_colour(entry)}"), text)
+                text.append("  edited", colors.dim)
+            table.add_row(Text(clock(u.start), colors.dim), Text(speaker, f"bold {_colour(entry)}"), text)
         case Note(t=t, text=text):
-            table.add_row(Text(clock(t), DIM), Text("✎ note", f"bold {ACCENT}"), Text(text, ACCENT))
+            table.add_row(
+                Text(clock(t), colors.dim), Text("✎ note", f"bold {colors.accent}"), Text(text, colors.accent)
+            )
         case Bookmark(t=t, label=label):
-            table.add_row(Text(clock(t), DIM), Text("★ mark", f"bold {BOOKMARK}"), Text(label, BOOKMARK))
+            table.add_row(
+                Text(clock(t), colors.dim), Text("★ mark", f"bold {colors.bookmark}"), Text(label, colors.bookmark)
+            )
         case Paused(start=start):
-            table.add_row(Text(clock(start), DIM), Text("‖ pause", DIM), Text("Paused", DIM))
+            table.add_row(Text(clock(start), colors.dim), Text("‖ pause", colors.dim), Text("Paused", colors.dim))
     return table
 
 
 def _colour(line: Line) -> str:
     if line.utterance.channel == "mic":
-        return ACCENT
-    return MUTED if line.speaker == SYSTEM_SPEAKER else SPEAKER
+        return colors.accent
+    return colors.muted if line.speaker == SYSTEM_SPEAKER else colors.speaker

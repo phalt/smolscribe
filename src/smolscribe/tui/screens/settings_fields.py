@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from smolscribe.config import Config
+from smolscribe.tui.theme import THEMES
 
 SECTIONS = {
     "general": "General",
@@ -22,6 +23,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("general.audio_retention_days", "Delete audio after", "days"),
         ("general.ask_keep_audio", "Ask to keep audio", "flag"),
         ("general.require_consent", "Ask for consent", "flag"),
+        ("ui.theme", "Theme", "theme"),
     ],
     "capture": [
         ("capture.mic_device", "Mic", "text"),
@@ -60,6 +62,7 @@ HELP = {
     "general.audio_retention_days": "smolscribe deletes the audio of a processed session after this number of days.",
     "general.ask_keep_audio": "On: after each session, smolscribe asks if it must keep the audio.",
     "general.require_consent": "On: smolscribe asks the consent questions before a meeting records.",
+    "ui.theme": "The colours of the app. The change shows at once.",
     "capture.mic_device": "The microphone. default is the macOS input device.",
     "capture.warn_speakers": "On: a warning shows when a meeting records through speakers, not headphones.",
     "asr.model": "The speech model that makes the transcript. Enter opens the Models screen.",
@@ -124,4 +127,6 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return ("Append" if value == "append" else "New note"), False
         case "folder":
             return str(value) or "/", False
+        case "theme":
+            return THEMES[str(value)].label, False
     return str(value), not value

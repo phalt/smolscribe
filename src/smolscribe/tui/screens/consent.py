@@ -10,7 +10,7 @@ from textual.widgets import Footer, Static
 
 from smolscribe.model import Consent
 from smolscribe.tui.screens.dialogs import keys
-from smolscribe.tui.theme import DIM
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
 QUESTIONS = (
@@ -38,7 +38,7 @@ class ConsentScreen(Screen[Consent | None]):
         self.step = 0
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe · Meeting", Text("consent", DIM))
+        yield TopBar("smolscribe · Meeting", Text("consent", colors.dim))
         with Middle(), Center(), Vertical(id="card"):
             yield Static(id="step")
             yield Static(id="question")
