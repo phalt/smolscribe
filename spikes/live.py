@@ -127,14 +127,15 @@ def load_mono(path: Path) -> tuple[np.ndarray, int]:
     return data.mean(axis=1), rate
 
 
-def replay(folder: Path, feeds: dict[str, Feed], clock: Callable[[], float], stop: threading.Event) -> None:
-    """Push the recording into the feeds in 0.1 s blocks at real-time pace."""
+def replay(folder: Path, feeds: dict[str, Feed], clock: Callable[[], float], stop: threading.Event, fast: bool) -> None:
+    """Push the recording into the feeds in 0.1 s blocks, at real-time pace unless fast."""
     audio = {name: load_mono(folder / f"{name}.wav") for name in CHANNELS}
     started = clock()
     for k in range(int(10 * max(len(a) / rate for a, rate in audio.values()))):
         if stop.is_set():
             return
-        time.sleep(max(0.0, started + k / 10 - clock()))
+        if not fast:
+            time.sleep(max(0.0, started + k / 10 - clock()))
         for name, (samples, rate) in audio.items():
             block = samples[k * rate // 10 : (k + 1) * rate // 10]
             if len(block):
@@ -207,15 +208,22 @@ def main() -> None:
     parser.add_argument("--right", type=int, default=16, help="Right attention context, in encoder frames.")
     parser.add_argument("--depth", type=int, default=1)
     parser.add_argument("--replay", type=Path, help="Folder with mic.wav and system.wav from an earlier run.")
+    parser.add_argument(
+        "--fast", action="store_true", help="Replay with no pacing. Word errors stay valid, delays do not."
+    )
     parser.add_argument("--no-batch", action="store_true", help="Skip the batch transcript comparison.")
     args = parser.parse_args()
     if round(args.chunk * RATE) % HOP:
         parser.error(f"--chunk must be a multiple of {HOP / RATE} s, or add_audio drops the rest")
-    name = f"{args.engine}-replay" if args.replay else args.engine
+    if args.fast and not args.replay:
+        parser.error("--fast needs --replay")
+    settings = f"c{args.chunk:g}-l{args.left}-r{args.right}-d{args.depth}"
+    name = f"{args.engine}-replay-{settings}" if args.replay else args.engine
     out = Path(__file__).parent / "out" / "live" / name
     out.mkdir(parents=True, exist_ok=True)
     wavs = args.replay or out
 
+    idle_gpu = [gpu for gpu in (gpu_percent() for _ in range(3)) if gpu is not None]
     origin = time.monotonic()
 
     def clock() -> float:
@@ -239,12 +247,13 @@ def main() -> None:
     report |= {"chunk_s": args.chunk, "replay": str(args.replay) if args.replay else None}
     report |= {"macos": platform.mac_ver()[0], "machine": platform.machine(), "mlx": version("mlx")}
     report["model_load_s"] = round(clock(), 1)
+    report["fast"] = args.fast
 
     usage: dict[str, list[float]] = {"process_cpu_pct": [], "system_cpu_pct": [], "rss_mb": [], "gpu_pct": []}
     sampler = threading.Thread(target=sample_usage, args=(stop, usage), daemon=True)
     sources = LiveSources(feeds, out, clock)
     if args.replay:
-        threading.Thread(target=replay, args=(args.replay, feeds, clock, stop), daemon=True).start()
+        threading.Thread(target=replay, args=(args.replay, feeds, clock, stop, args.fast), daemon=True).start()
     elif not errors:
         sources.start()
         print(f"Recording {args.minutes:g} min. Talk, and let the others in the call talk. Ctrl-C stops early.")
@@ -263,7 +272,8 @@ def main() -> None:
     import mlx.core as mx
 
     report["usage"] = {key: spread(values) for key, values in usage.items()} | {
-        "mlx_peak_mb": round(mx.get_peak_memory() / 2**20)
+        "mlx_peak_mb": round(mx.get_peak_memory() / 2**20),
+        "idle_gpu_pct": spread(idle_gpu),
     }
     report |= sources.info
     report["channels"] = {}
@@ -283,6 +293,15 @@ def main() -> None:
     (out / "report.json").write_text(text + "\n")
     print(text)
     print(f"\nFiles are in {out}. Paste report.json, and say if the call stuttered.")
+    for channel, entry in report["channels"].items():
+        delay = entry.get("final_delay_s", {})
+        print(
+            f"SUMMARY {args.engine} {settings} {channel}: wer={entry.get('wer_live_vs_batch')} "
+            f"p50={delay.get('p50')} p90={delay.get('p90')} rtf={entry.get('rtf')}"
+        )
+    if report.get("system_captured_only_silence"):
+        print("Note: the tap gave only zeros. That is normal if nothing played. Else check the terminal's")
+        print("System Audio Recording permission in System Settings, Privacy & Security.")
     slow = [c for c, e in report["channels"].items() if e.get("final_delay_s", {}).get("p90", 0) > DELAY_LIMIT_S]
     if slow:
         print(f"WARNING: the p90 delay is over {DELAY_LIMIT_S:g} s on {', '.join(slow)}.")

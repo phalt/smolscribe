@@ -116,6 +116,7 @@ These items block the TUI steps. Each one names where it is settled.
   - Streaming token times count from the start of each `add_audio` call's buffer, not from the stream start. The spike maps them to session time itself.
   - `get_logmel` gives n / 160 + 1 frames for n samples, so each call adds one extra frame (1% at 1 s chunks, 10% at 0.1 s chunks). Audio that is not a multiple of 160 samples is dropped. Use chunks of whole hops, and not too short.
   - A token is final only after `right × depth` encoder frames (80 ms each) of later audio. The default `(256, 256)` gives about 20 s, so the spike defaults to `right = 16` (1.3 s).
+  - `get_logmel` normalizes each mel band over its own input (`per_feature`). In streaming, that input is one `add_audio` chunk, so each 1 s chunk is normalized on its own. Batch normalizes over 120 s. This is a likely cause of live word errors. Longer chunks should help, at the cost of delay.
   - Local attention runs only as a Metal kernel, so the streaming path cannot run on Linux. MLX streams are thread-local, so each worker loads its model on its own thread.
 - [ ] Live: Paul runs it on the Mac during a real or test call. `report.json` gives, per channel, the delay from speech to final text, the real-time factor, peak memory, and the word difference from the batch transcript of the same audio.
 - [ ] Decision recorded in decisions.md D24: one model or two, `context_size`, `depth`, chunk size. If the delay is over about 5 s or the call stutters, stop and ask Paul.
