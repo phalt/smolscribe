@@ -6,7 +6,7 @@ from rich.text import Text
 from textual import work
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
-from textual.containers import Center, Horizontal, Middle, VerticalScroll
+from textual.containers import Center, Horizontal, Middle, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widget import Widget
 from textual.widgets import Footer, OptionList, Static
@@ -19,7 +19,15 @@ from smolscribe.tui.screens.dictionary import DictionaryScreen
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.screens.prompts import PromptScreen
-from smolscribe.tui.screens.settings_fields import FIELDS, PROFILE_FIELDS, SECTIONS, shown, value_at, with_value
+from smolscribe.tui.screens.settings_fields import (
+    FIELDS,
+    PROFILE_FIELDS,
+    SECTIONS,
+    help_for,
+    shown,
+    value_at,
+    with_value,
+)
 from smolscribe.tui.theme import DIM, WARNING
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.field import Field
@@ -37,9 +45,9 @@ class SettingsScreen(Screen[None]):
     SettingsScreen OptionList > .option-list--option { padding: 0 1; background: $background; }
     SettingsScreen OptionList > .option-list--option-highlighted { background: $background; text-style: bold; }
     SettingsScreen OptionList:focus > .option-list--option-highlighted { background: $panel; text-style: bold; }
-    SettingsScreen #fields {
-        width: 1fr; height: 1fr;
-    }
+    SettingsScreen #right { width: 1fr; height: 1fr; }
+    SettingsScreen #fields { height: auto; max-height: 15; }
+    SettingsScreen #help { padding: 1 1 0 1; color: $text-muted; }
     SettingsScreen .heading { padding: 1 1 0 1; color: $text-muted; }
     SettingsScreen .heading.first { padding: 0 1; }
     """
@@ -68,8 +76,14 @@ class SettingsScreen(Screen[None]):
         yield TopBar("smolscribe · Settings")
         with Middle(), Center(), Horizontal(id="card"):
             yield OptionList(*(Option(label, key) for key, label in SECTIONS.items()))
-            yield VerticalScroll(id="fields", can_focus=False, classes="thin-scroll")
+            with Vertical(id="right"):
+                yield VerticalScroll(id="fields", can_focus=False, classes="thin-scroll")
+                yield Static(id="help")
         yield Footer()
+
+    def on_descendant_focus(self) -> None:
+        focused = self.focused
+        self.query_one("#help", Static).update(help_for(focused.key) if isinstance(focused, Field) else "")
 
     def on_mount(self) -> None:
         self.query_one(OptionList).focus()
