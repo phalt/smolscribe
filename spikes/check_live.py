@@ -11,7 +11,20 @@ from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 
 import numpy as np
-from live_core import HOP, RATE, Channel, Feed, FrameMap, LineBuilder, Output, spread, word_error_rate, words, worker
+from live_core import (
+    HOP,
+    RATE,
+    Agreement,
+    Channel,
+    Feed,
+    FrameMap,
+    LineBuilder,
+    Output,
+    spread,
+    word_error_rate,
+    words,
+    worker,
+)
 
 KEEP = 16  # mel frames the fake keeps between calls, like the drop region of StreamingParakeet
 
@@ -54,6 +67,14 @@ def test_frame_map() -> None:
     assert frames.seconds(151) == 1.5
 
 
+def test_channel_uses_absolute_times_as_they_are() -> None:
+    stream = SimpleNamespace(absolute=True, mel_buffer=None, finalized_tokens=[])
+    stream.add_audio = lambda audio: stream.finalized_tokens.append(Token(" Hi.", 0.5, 0.7))
+    channel = Channel("mic", stream, 0, origin=2.0, to_array=lambda a: a)
+    lines = channel.feed(np.zeros(RATE, dtype=np.float32), lambda: 3.0)
+    assert (lines[0].start, lines[0].end, lines[0].text) == (2.5, 2.7, "Hi.")
+
+
 def test_channel_session_times() -> None:
     # Call 0 finalizes a word at 0.5 s. Call 1 finalizes one at 0.25 s into its own audio, which is 1.25 s.
     stream = FakeStream({0: [(50, " hello")], 1: [(25, " world.")]})
@@ -84,6 +105,18 @@ def test_words_and_wer() -> None:
     assert spread([float(i) for i in range(1, 11)]) == {"n": 10, "p50": 5.5, "p90": 10.0, "max": 10.0}
 
 
+def test_agreement_keeps_what_two_passes_agree_on() -> None:
+    agreement = Agreement()
+    assert agreement.update([(0.0, 0.3, " Hello"), (0.4, 0.6, " wor")]) == []
+    final = agreement.update([(0.0, 0.3, " Hello"), (0.4, 0.7, " world"), (0.8, 1.0, " and")])
+    assert final == [(0.0, 0.3, " Hello")]
+    # The window moved on. The pass repeats " Hello" with a new time, and then agrees on " world".
+    final = agreement.update([(0.05, 0.3, " Hello"), (0.4, 0.7, " world"), (0.8, 1.0, " again")])
+    assert final == [(0.4, 0.7, " world")]
+    assert agreement.update([(0.8, 1.0, " again"), (1.1, 1.3, " now")]) == [(0.8, 1.0, " again")]
+    assert agreement.flush() == [(1.1, 1.3, " now")]
+
+
 def test_feed_chunks_and_resamples() -> None:
     feed = Feed(chunk_s=1.0)
     assert feed.take() is None
@@ -94,6 +127,11 @@ def test_feed_chunks_and_resamples() -> None:
     chunk = feed.take()
     assert chunk is not None and chunk.shape == (RATE,) and chunk.dtype == np.float32
     assert feed.max_backlog_s == 1.25
+    feed.push(np.ones(12000, dtype=np.float32), 48000, now=3.0)
+    assert feed.take() is None
+    rest = feed.take(last=True)  # 0.5 s of sound and 0.5 s of silence
+    assert rest is not None and rest.shape == (RATE,) and rest[RATE // 8] == 1.0 and rest[-1] == 0.0
+    assert feed.take(last=True) is None
 
 
 def test_worker_feeds_both_channels_on_one_model() -> None:

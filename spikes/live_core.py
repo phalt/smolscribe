@@ -113,6 +113,44 @@ def resample(samples: np.ndarray, rate: int, size: int) -> np.ndarray:
     return np.interp(positions, np.arange(len(samples)), samples).astype(np.float32)
 
 
+class Agreement:
+    """LocalAgreement-2 for passes over a sliding window: a token is final when two passes in a row agree on it.
+
+    Each pass gives tokens in stream seconds. Tokens before the last final token are left out, and so is a
+    repeat of the last few final tokens, because a pass can give them again with a slightly different time.
+    """
+
+    def __init__(self) -> None:
+        self.final_until = 0.0
+        self._tail: list[str] = []
+        self._pending: list[Token] = []
+
+    def update(self, hypothesis: list[Token]) -> list[Token]:
+        fresh = [token for token in hypothesis if token[0] >= self.final_until - 0.2]
+        for k in range(min(5, len(self._tail), len(fresh)), 0, -1):
+            if [token[2] for token in fresh[:k]] == self._tail[-k:]:
+                fresh = fresh[k:]
+                break
+        agreed = 0
+        for old, new in zip(self._pending, fresh, strict=False):
+            if old[2] != new[2]:
+                break
+            agreed += 1
+        final, self._pending = fresh[:agreed], fresh[agreed:]
+        return self._finalize(final)
+
+    def flush(self) -> list[Token]:
+        """At the end, the last pass is all there is."""
+        final, self._pending = self._pending, []
+        return self._finalize(final)
+
+    def _finalize(self, final: list[Token]) -> list[Token]:
+        if final:
+            self.final_until = final[-1][1]
+            self._tail = (self._tail + [token[2] for token in final])[-5:]
+        return final
+
+
 class Feed:
     """Native-rate float32 samples from one source, taken in fixed chunks and resampled to 16 kHz."""
 
@@ -133,12 +171,16 @@ class Feed:
             self._size += len(samples)
             self.max_backlog_s = max(self.max_backlog_s, self._size / rate)
 
-    def take(self) -> np.ndarray | None:
+    def take(self, last: bool = False) -> np.ndarray | None:
+        """One chunk, or None if a whole chunk is not there yet. With last, the rest is padded with silence."""
         with self._lock:
             need = round(self.rate * self.chunk_s)
-            if not self.rate or self._size < need:
+            if not self.rate or not self._size or (self._size < need and not last):
                 return None
             joined = np.concatenate(self._parts)
+            if len(joined) < need:
+                joined = np.concatenate([joined, np.zeros(need - len(joined), dtype=np.float32)])
+                self._size = need
             self._parts = deque([joined[need:]])
             self._size -= need
         return resample(joined[:need], self.rate, round(RATE * self.chunk_s))
@@ -172,11 +214,18 @@ class Channel:
             self.compute_s += time.perf_counter() - started
             self.audio_s += len(audio) / RATE
         self.frames.add(len(audio), self.frames_per_chunk)
-        now = clock()
+        return self._collect(known, base, clock(), measure)
+
+    def _collect(self, known: int, base: int, now: float, measure: bool) -> list[Line]:
+        stream = self.stream
         tokens = []
+        absolute = getattr(stream, "absolute", False)  # token times already count from the stream start
         for token in stream.finalized_tokens[known:]:
-            start = self.origin + self.frames.seconds(base + token.start * RATE / HOP)
-            end = self.origin + self.frames.seconds(base + token.end * RATE / HOP)
+            if absolute:
+                start, end = self.origin + token.start, self.origin + token.end
+            else:
+                start = self.origin + self.frames.seconds(base + token.start * RATE / HOP)
+                end = self.origin + self.frames.seconds(base + token.end * RATE / HOP)
             if measure:
                 self.delays.append(now - end)
             tokens.append((start, end, token.text))
@@ -187,6 +236,10 @@ class Channel:
         lines: list[Line] = []
         for _ in range(int(drop_s / chunk_s) + 2):
             lines += self.feed(np.zeros(round(RATE * chunk_s), dtype=np.float32), clock, measure=False)
+        if hasattr(self.stream, "flush"):
+            known = len(self.stream.finalized_tokens)
+            self.stream.flush()
+            lines += self._collect(known, 0, clock(), measure=False)
         return lines + self.lines.flush(clock())
 
     def report(self) -> dict:
@@ -235,6 +288,10 @@ def worker(names, feeds, open_stream, args, clock, ready, stop, output, results,
                 fed = True
             if not fed:
                 if stop.is_set():
+                    for name in channels:
+                        rest = feeds[name].take(last=True)
+                        if rest is not None:
+                            output.write(channels[name].feed(rest, clock))
                     break
                 time.sleep(0.02)
         drop_s = args.right * args.depth * 8 * HOP / RATE

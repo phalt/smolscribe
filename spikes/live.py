@@ -38,11 +38,12 @@ import time
 from collections.abc import Callable
 from importlib.metadata import version
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import psutil
 import soundfile as sf
-from live_core import HOP, RATE, Feed, Output, resample, spread, word_error_rate, words, worker
+from live_core import HOP, RATE, Agreement, Feed, Output, resample, spread, word_error_rate, words, worker
 
 MODEL = "mlx-community/parakeet-tdt-0.6b-v3"
 # Load the cached model with no network call. huggingface_hub reads this when parakeet_mlx first imports it.
@@ -118,6 +119,49 @@ def parakeet_streams(names, args):
         mx.clear_cache()
 
     return streams.__getitem__, frames_per_chunk, lambda a: mx.array(a, dtype=mx.float32), close
+
+
+class WindowStream:
+    """Transcribes the last --window seconds again at each chunk, with full attention, and keeps the tokens
+    that two passes in a row agree on. It needs no attention switch, so the model stays as batch uses it.
+    """
+
+    absolute = True
+    mel_buffer = None
+
+    def __init__(self, transcribe: Callable[[np.ndarray], list], window_s: float) -> None:
+        self.transcribe, self.size = transcribe, round(window_s * RATE)
+        self.audio = np.zeros(0, dtype=np.float32)
+        self.total = 0
+        self.agreement = Agreement()
+        self.finalized_tokens: list[SimpleNamespace] = []
+
+    def add_audio(self, audio: np.ndarray) -> None:
+        self.audio = np.concatenate([self.audio, audio])[-self.size :]
+        self.total += len(audio)
+        offset = (self.total - len(self.audio)) / RATE
+        passed = [(offset + t.start, offset + t.end, t.text) for t in self.transcribe(self.audio)]
+        self._keep(self.agreement.update(passed))
+
+    def flush(self) -> None:
+        self._keep(self.agreement.flush())
+
+    def _keep(self, tokens: list) -> None:
+        self.finalized_tokens += [SimpleNamespace(start=start, end=end, text=text) for start, end, text in tokens]
+
+
+def window_streams(names, args):
+    import mlx.core as mx
+    from parakeet_mlx import from_pretrained
+    from parakeet_mlx.audio import get_logmel
+
+    model = from_pretrained(MODEL)
+
+    def transcribe(audio: np.ndarray) -> list:
+        return model.generate(get_logmel(mx.array(audio, dtype=mx.float32), model.preprocessor_config))[0].tokens
+
+    streams = {n: WindowStream(transcribe, args.window) for n in names}
+    return streams.__getitem__, round(args.chunk * RATE) // HOP, lambda a: a, mx.clear_cache
 
 
 class LiveSources:
@@ -250,13 +294,15 @@ def batch_text(path: Path) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--engine", choices=["shared", "copies"], required=True)
+    parser.add_argument("--engine", choices=["shared", "copies", "window"], required=True)
     parser.add_argument("--minutes", type=float, default=10.0)
     parser.add_argument("--chunk", type=float, default=1.0, help="Seconds of audio per add_audio call.")
     parser.add_argument("--left", type=int, default=256, help="Left attention context, in encoder frames (80 ms).")
     parser.add_argument("--right", type=int, default=16, help="Right attention context, in encoder frames.")
     parser.add_argument("--depth", type=int, default=1)
     parser.add_argument("--norm-window", type=float, default=0.0, help="Normalize the mel over this many seconds.")
+    parser.add_argument("--window", type=float, default=12.0, help="Seconds that --engine window transcribes again.")
+    parser.add_argument("--reference", type=Path, help="Text file of what was said on the mic, for a true WER.")
     parser.add_argument("--replay", type=Path, help="Folder with mic.wav and system.wav from an earlier run.")
     parser.add_argument(
         "--fast", action="store_true", help="Replay with no pacing. Word errors stay valid, delays do not."
@@ -265,9 +311,11 @@ def main() -> None:
     args = parser.parse_args()
     if round(args.chunk * RATE) % HOP:
         parser.error(f"--chunk must be a multiple of {HOP / RATE} s, or add_audio drops the rest")
+    if args.engine == "window" and args.window < 3 * args.chunk:
+        parser.error("--window must be at least 3 chunks, so two passes see each word")
     if args.fast and not args.replay:
         parser.error("--fast needs --replay")
-    settings = f"c{args.chunk:g}-l{args.left}-r{args.right}-d{args.depth}-n{args.norm_window:g}"
+    settings = f"c{args.chunk:g}-l{args.left}-r{args.right}-d{args.depth}-n{args.norm_window:g}-w{args.window:g}"
     name = f"{args.engine}-replay-{settings}" if args.replay else args.engine
     out = Path(__file__).parent / "out" / "live" / name
     out.mkdir(parents=True, exist_ok=True)
@@ -282,12 +330,13 @@ def main() -> None:
     feeds = {channel: Feed(args.chunk) for channel in CHANNELS}
     output = Output(out / "live.jsonl")
     stop, results, errors = threading.Event(), {}, []
-    groups = [CHANNELS] if args.engine == "shared" else [(channel,) for channel in CHANNELS]
+    groups = [(channel,) for channel in CHANNELS] if args.engine == "copies" else [CHANNELS]
+    open_stream = window_streams if args.engine == "window" else parakeet_streams
     threads, readies = [], []
     print(f"Loading {len(groups)} model(s)...")
     for group in groups:
         ready = threading.Event()
-        worker_args = (group, feeds, parakeet_streams, args, clock, ready, stop, output, results, errors)
+        worker_args = (group, feeds, open_stream, args, clock, ready, stop, output, results, errors)
         threads.append(threading.Thread(target=worker, args=worker_args, daemon=True))
         readies.append(ready)
         threads[-1].start()
@@ -297,6 +346,7 @@ def main() -> None:
     report |= {
         "chunk_s": args.chunk,
         "norm_window_s": args.norm_window,
+        "window_s": args.window,
         "replay": str(args.replay) if args.replay else None,
     }
     report |= {"macos": platform.mac_ver()[0], "machine": platform.machine(), "mlx": version("mlx")}
@@ -344,6 +394,10 @@ def main() -> None:
             (out / f"batch-{channel}.txt").write_text(batch + "\n")
             entry["batch_words"] = len(words(batch))
             entry["wer_live_vs_batch"] = word_error_rate(words(batch), words(live))
+            if channel == "mic" and args.reference:
+                truth = words(args.reference.read_text())
+                entry["wer_live_vs_reference"] = word_error_rate(truth, words(live))
+                entry["wer_batch_vs_reference"] = word_error_rate(truth, words(batch))
         report["channels"][channel] = entry
     report["errors"] = errors
 
@@ -355,7 +409,8 @@ def main() -> None:
         delay = entry.get("final_delay_s", {})
         print(
             f"SUMMARY {args.engine} {settings} {channel}: wer={entry.get('wer_live_vs_batch')} "
-            f"p50={delay.get('p50')} p90={delay.get('p90')} rtf={entry.get('rtf')}"
+            f"p50={delay.get('p50')} p90={delay.get('p90')} rtf={entry.get('rtf')} "
+            f"ref_live={entry.get('wer_live_vs_reference')} ref_batch={entry.get('wer_batch_vs_reference')}"
         )
     if report.get("system_captured_only_silence"):
         print("Note: the tap gave only zeros. That is normal if nothing played. Else check the terminal's")
