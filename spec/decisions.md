@@ -425,7 +425,7 @@ Amends D17. P15 split (Paul, 2026-12-14): this part puts Mochi in the TUI. The i
 
 - **Code.** `tui/widgets/mochi.py` holds the Mochi body, the frames and the actions from `spikes/mascot_sprites.py`, with only the half-block renderer. The other spike bodies (Inky, Pip, mini) and palettes are not ported.
 - **Colour (Paul, 2026-12-14).** Mochi is always Catppuccin Mocha Mauve `#cba6f7`, in every theme. The other sprite colours also come from the Mocha palette: highlight and shade = Mauve mixed with white or near-black, blush = Red, pencil and sparkle = Yellow, pencil tip = Green, marks = Lavender.
-- **Where.** Bottom-right corner of the recording, processing and written screens. Not on the "Not written" screen, and not on the start, wizard, review or settings screens.
+- **Where.** Bottom-right corner of the start, recording, processing and written screens. The start screen shows `idle` (Paul, 2026-12-14). Not on the "Not written" screen, and not on the wizard, review or settings screens.
 - **Actions.** Recording: `listening` while a channel level is above 0.35 (about -39 dBFS), held for 4 ticks (1 s) so short gaps do not flicker, else `idle`. Paused: `sleeping`. Processing: `writing`, and `thinking` while the summary step runs. Written: `done`.
 - **Face.** The recording status bar starts with a one-line face for the action, for example `(˘ᵕ˘)♪`.
 - **Frames.** 10 frames a second with `set_interval`. Screenshots set `mochi.FRAME_S` very high, so each shot shows the first frame of the action and the docs check stays stable.
