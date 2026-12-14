@@ -18,9 +18,9 @@ SECTIONS = {
 FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
     "general": [
         ("general.user_name", "Name", "text"),
-        ("general.vault", "Vault", "text"),
+        ("general.vault", "Vault", "path"),
         ("general.default_folder", "Default folder", "folder"),
-        ("general.sessions_dir", "Sessions", "text"),
+        ("general.sessions_dir", "Sessions", "path"),
         ("general.audio_retention_days", "Delete audio after", "days"),
         ("general.ask_keep_audio", "Ask to keep audio", "flag"),
         ("general.require_consent", "Ask for consent", "flag"),
@@ -41,10 +41,14 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("llm.model", "Model", "ollama"),
         ("llm.base_url", "Ollama URL", "text"),
         ("llm.num_ctx", "Context", "count"),
-        ("llm.prompt_file", "Prompt file", "text"),
+        ("llm.prompt_file", "Prompt file", "file"),
         ("llm.send_dictionary", "Send dictionary", "flag"),
     ],
-    "templates": [("general.templates_dir", "Folder", "text"), ("templates", "Templates", "templates")],
+    "templates": [
+        ("general.templates_dir", "Folder", "path"),
+        ("templates.seed", "Seed", "seed"),
+        ("templates", "Templates", "templates"),
+    ],
     "dictionary": [("dictionary", "Terms", "dictionary"), ("dictionary", "Replacements", "dictionary")],
     "prompt": [("prompt", "Prompt file", "prompt")],
 }
@@ -77,7 +81,8 @@ HELP = {
     "llm.prompt_file": "The summary prompt. A relative path starts in ~/.config/smolscribe.",
     "llm.send_dictionary": "On: the summary prompt includes the dictionary terms, so names are spelled correctly.",
     "general.templates_dir": "The folder for your note templates. A relative path starts in ~/.config/smolscribe.",
-    "templates": "Enter shows each template with a sample session. Seed copies the templates to a folder.",
+    "templates.seed": "Enter copies the included templates into Folder, then uses Folder. A file there stays as it is.",
+    "templates": "Enter shows each template with a sample session.",
     "dictionary": "Names that the speech model must expect, and phrases that smolscribe replaces.",
     "prompt": "The instructions that smolscribe sends to Ollama for the summary.",
     "label": "The name that smolscribe shows for this profile.",
@@ -100,7 +105,8 @@ def value_at(settings: Config, path: str) -> object:
     if "." not in path:
         return None
     section, attr = path.split(".")
-    return getattr(getattr(settings, section), attr)
+    table = getattr(settings, section, None)
+    return None if table is None else getattr(table, attr)
 
 
 def with_value(settings: Config, path: str, value: object, **more: object) -> Config:
