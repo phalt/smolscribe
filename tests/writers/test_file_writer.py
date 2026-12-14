@@ -53,3 +53,33 @@ def test_names_lose_characters_that_obsidian_does_not_allow(stem: str, safe: str
 def test_a_name_with_no_usable_characters_is_an_error():
     with pytest.raises(ValueError, match="no usable characters"):
         safe_stem(":/?")
+
+
+def entry(appending: bool) -> str:
+    return "\n## Next\n" if appending else "---\ntitle: Sam\n---\n\n## First\n"
+
+
+def test_append_creates_the_note_with_the_header(tmp_path: Path):
+    path = FileWriter(tmp_path).append("1-1s", "Sam", entry)
+    assert path == tmp_path / "1-1s" / "Sam.md"
+    assert path.read_text(encoding="utf-8") == "---\ntitle: Sam\n---\n\n## First\n"
+
+
+def test_append_adds_only_at_the_end_and_keeps_edits(tmp_path: Path):
+    writer = FileWriter(tmp_path)
+    path = writer.append("", "Sam", entry)
+    path.write_text(path.read_text(encoding="utf-8") + "my edit in Obsidian\n", encoding="utf-8")
+    before = path.read_bytes()
+    assert writer.append("", "Sam", entry) == path
+    assert path.read_bytes() == before + b"\n## Next\n"
+
+
+def test_append_starts_a_new_line_when_the_note_does_not_end_with_one(tmp_path: Path):
+    (tmp_path / "Sam.md").write_text("no newline", encoding="utf-8")
+    FileWriter(tmp_path).append("", "Sam", entry)
+    assert (tmp_path / "Sam.md").read_text(encoding="utf-8") == "no newline\n\n## Next\n"
+
+
+def test_append_outside_the_vault_is_an_error(tmp_path: Path):
+    with pytest.raises(ValueError, match="inside the vault"):
+        FileWriter(tmp_path / "vault").append("../outside", "Sam", entry)

@@ -19,6 +19,8 @@
 *Paused from {{ b.clock }} to the end.*
 {% endif %}
 {% endmacro %}
+{% set h = "###" if running_note else "##" %}
+{% if not running_note %}
 ---
 title: {{ title | yaml }}
 date: {{ date }}
@@ -35,15 +37,32 @@ consent: "confirmed {{ consent }}"
 {% endif %}
 source: smolscribe
 ---
+{% elif not running_note.appending %}
+---
+title: {{ running_note.name | yaml }}
+{% if profile %}
+type: {{ profile | yaml }}
+{% endif %}
+source: smolscribe
+---
+{% endif %}
+{% if running_note %}
+
+## {{ date }} {{ time }} {{ title }}
+{% if duration or participants %}
+
+{% if duration %}*{{ duration }}*{% endif %}{% if duration and participants %} · {% endif %}{{ participants | join(", ") }}
+{% endif %}
+{% endif %}
 {% if summary %}
 
-## Summary
+{{ h }} Summary
 
 {{ summary }}
 {% endif %}
 {% if key_points %}
 
-## Key points
+{{ h }} Key points
 
 {% for b in key_points %}
 - [[#^{{ b.block_id }}|{{ b.clock }}]] {{ "Bookmark" if b.kind == "bookmark" else "Note" }}: {{ b.text | replace("\n", " ") }}
@@ -51,14 +70,14 @@ source: smolscribe
 {% endif %}
 {% if before %}
 
-## Before the transcript starts
+{{ h }} Before the transcript starts
 {% for b in before %}
 
 {{ block(b) }}
 {%- endfor %}
 {% endif %}
 
-## Transcript
+{{ h }} Transcript
 {% for b in body %}
 
 {{ block(b) }}

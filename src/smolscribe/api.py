@@ -7,10 +7,11 @@ from typing import Self
 from smolscribe import config
 from smolscribe.asr.base import Transcriber
 from smolscribe.model import Utterance
-from smolscribe.render.render import render_session
+from smolscribe.render.render import RunningNote, note_stem, render_session
 from smolscribe.store import session as store
+from smolscribe.writers.file import FileWriter
 
-__all__ = ["Session", "Transcriber", "Utterance", "config", "render"]
+__all__ = ["Session", "Transcriber", "Utterance", "config", "render", "write"]
 
 
 class Session(store.Session):
@@ -36,11 +37,53 @@ def render(
     """
     settings = settings or config.load(config_dir)
     chosen = settings.profile(profile or default_profile(session, settings))
+    return _render(session, chosen, settings, config_dir)
+
+
+def write(
+    session: store.Session,
+    profile: str | None = None,
+    *,
+    name: str | None = None,
+    settings: config.Config | None = None,
+    config_dir: Path | None = None,
+) -> Path:
+    """Writes the note into the vault and returns its path. It never changes a file that exists (D5).
+
+    A `new` profile writes a new note. `name` defaults to the date and the title, and an existing name gets
+    ` 2`, ` 3` and so on. An `append` profile adds the session at the end of the note `name`, and creates the
+    note if it does not exist.
+    """
+    settings = settings or config.load(config_dir)
+    chosen = settings.profile(profile or default_profile(session, settings))
+    writer = FileWriter(settings.general.vault_path)
+    folder = chosen.folder or settings.general.default_folder
+    if chosen.write == "new":
+        return writer.write(
+            folder, name or note_stem(session.read_meta()), _render(session, chosen, settings, config_dir)
+        )
+    if not name:
+        raise ValueError(f"the {chosen.name!r} profile adds each session to one note, so it needs a note name")
+    return writer.append(
+        folder,
+        name,
+        lambda appending: _render(session, chosen, settings, config_dir, RunningNote(name, appending)),
+    )
+
+
+def _render(
+    session: store.Session,
+    profile: config.Profile,
+    settings: config.Config,
+    config_dir: Path | None,
+    running_note: RunningNote | None = None,
+) -> str:
     return render_session(
         session,
         user_name=settings.general.user_name,
-        template=chosen.template,
+        template=profile.template,
         template_dirs=[config.templates_dir(config_dir)],
+        running_note=running_note,
     )
 
 

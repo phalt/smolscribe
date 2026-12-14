@@ -110,7 +110,7 @@ These items block the TUI steps. Each one names where it is settled.
 - [x] Unit: config round trip keeps comments. A bad file gives a clear error. Backups rotate at 5. Profile lookup, template lookup order.
 - [x] Unit: `import smolscribe` and render the fixture session to Markdown without Textual imported (§18.6).
 - [x] Change (Paul, 2026-12-14): the ASR adapter loads with `HF_HUB_OFFLINE=1` unless the shell sets it, so no session contacts the Hub. Checked in huggingface-hub 2.7.0: `constants.HF_HUB_OFFLINE` is read from the environment at import. Downloads stay a separate step (P9 runs them in a child process with offline mode off).
-- [ ] Next PR (Paul, 2026-12-13): a profile can append each session to one note, for example one 1:1 note per person. Recorded as a decision in that PR.
+- [x] Follow-up PR (Paul, 2026-12-13): a profile can append each session to one note, for example one 1:1 note per person (D32).
 
 ## P8a. Live transcript spike
 
@@ -150,7 +150,7 @@ These items block the TUI steps. Each one names where it is settled.
 ## P10. TUI: wizard, processing, write
 
 - [ ] Files: `tui/screens/{wizard,processing}.py`, `tests/tui/`, `docs/notes.md` update.
-- [ ] Change: stop opens the wizard: profile (a voice note defaults to the `voice_note` profile), title, vault folder (fuzzy list of vault folders), keep audio (default from config), summary on or off. The wizard writes `meta.toml` first, so a quit here loses nothing. Processing runs P6's pipeline in a worker with progress per channel and can be cancelled. A missing model opens the model setup screen (D18). Write goes through the P4 writer (D5) and shows the path. A writer error keeps the note in the session folder and shows that path (§13).
+- [ ] Change: stop opens the wizard: profile (a voice note defaults to the `voice_note` profile), title, the note for an `append` profile (D32: a list of the notes in its folder, or a new name), vault folder (fuzzy list of vault folders), keep audio (default from config), summary on or off. The wizard writes `meta.toml` first, so a quit here loses nothing. Processing runs P6's pipeline in a worker with progress per channel and can be cancelled. A missing model opens the model setup screen (D18). Write goes through the P4 writer (D5) and shows the path. A writer error keeps the note in the session folder and shows that path (§13).
 - [ ] Unit: pilot tests for each wizard field, cancel, and the missing-model jump.
 - [ ] Live: a real meeting, start to note in Obsidian, with a note and a bookmark at the right place.
 
