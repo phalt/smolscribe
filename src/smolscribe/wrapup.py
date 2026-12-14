@@ -65,11 +65,13 @@ class WrapUp:
         settings: config.Config,
         *,
         transcriber: Callable[[], api.Transcriber] | None = None,
+        summariser: api.Summariser | None = None,
         today: Callable[[], date] = date.today,
     ) -> None:
         self.session = session
         self.settings = settings
         self._transcriber = transcriber
+        self._summariser = summariser
         self._today = today
 
     @property
@@ -102,7 +104,8 @@ class WrapUp:
 
     @property
     def summary_ready(self) -> bool:
-        return False
+        llm = self.settings.llm
+        return self._summariser is not None or (llm.enabled and bool(llm.model))
 
     def defaults(self) -> Choices:
         meta = self.session.read_meta()
@@ -162,6 +165,7 @@ class WrapUp:
         dictionary = Dictionary(settings.dictionary.terms, settings.dictionary.replace)
         keep_reviewed_transcript(self.session)
         transcribe_session(self.session, transcriber, dictionary, datetime.now().astimezone(), progress)
+        summary_error = self._summary_error(choices, progress) if choices.summary else None
         progress("write", 0.0)
         profile = settings.profile(choices.profile)
         if profile.folder != choices.folder:
@@ -171,9 +175,25 @@ class WrapUp:
             path = api.write(self.session, profile.name, name=choices.note, settings=settings)
         except (OSError, ValueError) as error:
             self.session.write_note(api.render(self.session, profile.name, settings=settings))
-            return Written(None, fallback=self.session.note_path, error=str(error))
+            return Written(None, fallback=self.session.note_path, error=str(error), summary_error=summary_error)
         progress("write", 1.0)
-        return Written(path)
+        return Written(path, summary_error=summary_error)
+
+    def _summary_error(self, choices: Choices, progress: Callable[[Step, float], None]) -> str | None:
+        progress("summary", 0.0)
+        try:
+            api.summarise(
+                self.session,
+                choices.profile,
+                settings=self.settings,
+                summariser=self._summariser,
+                on_text=lambda _: progress("summary", 0.5),
+            )
+        except api.SummaryError as error:
+            progress("summary", 1.0)
+            return str(error)
+        progress("summary", 1.0)
+        return None
 
 
 class Backend(api.Recordings):

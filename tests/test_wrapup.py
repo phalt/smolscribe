@@ -113,3 +113,40 @@ def test_a_writer_error_keeps_the_note_in_the_session_folder(wrap: WrapUp, setti
 
 def test_slug():
     assert slug("  Release sync! 2  ") == "release-sync-2"
+
+
+class FakeSummariser:
+    model = "fake"
+    num_ctx = 32768
+
+    def __init__(self, error: str | None = None) -> None:
+        self.error = error
+
+    def summarise(self, prompt, on_text=None) -> api.Summary:
+        if on_text is not None:
+            on_text("We agreed")
+        if self.error:
+            raise api.SummaryError(self.error)
+        return api.Summary("We agreed to ship on Thursday.")
+
+
+def test_the_summary_row_needs_an_ollama_model(wrap: WrapUp, settings: config.Config):
+    assert not wrap.summary_ready
+    llm = replace(settings.llm, enabled=True, model="qwen2.5:14b")
+    assert WrapUp(wrap.session, replace(settings, llm=llm)).summary_ready
+
+
+def test_process_adds_the_summary_to_the_note(meeting: api.Session, settings: config.Config):  # noqa: F811
+    wrap = WrapUp(meeting, settings, transcriber=FakeTranscriber, summariser=FakeSummariser())
+    seen: list[tuple[str, float]] = []
+    written = wrap.process(choices(summary=True), lambda step, f: seen.append((step, f)))
+    assert written.path is not None and written.summary_error is None
+    assert "We agreed to ship on Thursday." in written.path.read_text(encoding="utf-8")
+    assert [s for s in seen if s[0] == "summary"] == [("summary", 0.0), ("summary", 0.5), ("summary", 1.0)]
+
+
+def test_a_failed_summary_still_writes_the_note(meeting: api.Session, settings: config.Config):  # noqa: F811
+    wrap = WrapUp(meeting, settings, transcriber=FakeTranscriber, summariser=FakeSummariser("Ollama is not running"))
+    written = wrap.process(choices(summary=True), lambda *_: None)
+    assert written.path is not None and written.path.is_file()
+    assert written.summary_error == "Ollama is not running"

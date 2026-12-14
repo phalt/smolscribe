@@ -111,7 +111,7 @@ When you stop a recording in the app, the wrap-up screen opens. It has one row f
 | Note | Only for a profile with `write = "append"`. The note that gets this session. Pick a note in the folder, or type a new name. |
 | Folder | The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. |
 | Audio | "Delete in N days" or "Keep". N is `general.audio_retention_days`. The row shows only when `general.ask_keep_audio` is `true`. |
-| Summary | On or off. The row shows only when the summary is ready to use. |
+| Summary | On or off. The row shows only when `llm.enabled` is `true` and `llm.model` has a model name. The profile sets the first value. |
 
 These are the keys:
 
@@ -127,6 +127,8 @@ In a list, type some letters to filter it. The letters must be in the same order
 smolscribe writes each choice to `meta.toml` immediately. If you quit the app, you keep your choices.
 
 Then the processing screen shows a bar for each channel. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. smolscribe does not write to the vault before processing is complete.
+
+If the summary is on, smolscribe sends the transcript to Ollama after the transcription. If the summary fails, smolscribe writes the note without it, and the app shows the reason.
 
 When the note is in the vault, the app shows its path. If smolscribe cannot write to the vault, the app shows the error and keeps the note as `note.md` in the session folder.
 
