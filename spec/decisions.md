@@ -406,3 +406,15 @@ Amends §11.1, D23, D24.
 - **Profiles.** `a` adds a profile from a label, with the name as a snake_case slug, `default.md.j2`, the default folder, no summary and `write = "new"`. `x` deletes one after a question. One profile must stay.
 - **Dictionary.** A replacement is typed as `heard = correct`, the same form as `process --replace`. The test line uses `Dictionary.spans`, so a replaced part shows in the accent colour. A one-word source gets "⚠ one word" (§9.3). `Esc` keeps the changes in the settings copy. `^s` saves at once.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
+
+## D40. The curl installer (Decided, 2026-12-14, Paul can overrule)
+
+Amends §18.2, D1.
+
+- **Python 3.12.** The installer runs `uv tool install --upgrade --python 3.12`. CI tests 3.12 (D16), so a user gets the same Python. `--upgrade` makes a second run upgrade in place.
+- **Source.** The default is `smolscribe` from PyPI. The first argument pins a version (`0.1.0` or `v0.1.0`). `SMOLSCRIBE_SOURCE` takes any source that `uv tool install` accepts. It is the only way to install before the first PyPI release, and the CI `installer` job uses it with the checkout. A version and `SMOLSCRIBE_SOURCE` together is an error.
+- **uv.** If uv is missing, the installer runs the official uv installer with `UV_NO_MODIFY_PATH=1`, so it does not change a shell profile. It then finds uv in `UV_INSTALL_DIR`, `XDG_BIN_HOME` or `~/.local/bin`.
+- **Homebrew** is only checked for the Ollama hint (`brew install ollama`, else the download page). The installer installs nothing with it.
+- **Permissions.** The next steps name Microphone and System Audio Recording, not Screen Recording (D1).
+- **Root.** The installer stops when it runs as root.
+- **Hosting.** `make deploy-docs` copies `install.sh` to the docs site root, so `https://docs.smolscribe.dev/install.sh` is the repo file. That works while the repo is private, because the Pages site is public. `https://smolscribe.dev/install.sh` is a Cloudflare redirect rule to that URL, so there is one copy of the script. `curl -L` follows the redirect. `raw.githubusercontent.com` works only after the repo is public.

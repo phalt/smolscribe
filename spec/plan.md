@@ -191,6 +191,7 @@ These items block the TUI steps. Each one names where it is settled.
 This can land as two PRs: release and installer first, then the site and mascot.
 
 - [ ] Files: `install.sh`, `.github/workflows/release.yml`, `docs/{index,install,quickstart,faq,api}.md`, `docs/assets/` mascot SVG and PNG, `docs/CNAME`.
-- [ ] Change: `install.sh` follows §18.2, and also refuses macOS before 14.2 (D1 floor). The release workflow builds on a `v*` tag and publishes with PyPI trusted publishing. Paul must add the pending publisher on pypi.org first. The installer test runs on a fresh `macos-15` runner.
+- [x] Change (D40): `install.sh` follows §18.2, and also refuses macOS before 14.2 (D1 floor). The installer test runs on a fresh `macos-15` runner (CI `installer` job).
+- [ ] Change: the release workflow builds on a `v*` tag and publishes with PyPI trusted publishing. Paul must add the pending publisher on pypi.org first. The installer test runs on a fresh `macos-15` runner.
 - [ ] Change: the mascot SVG and favicon come from the Mochi sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs are already on GitHub Pages (D14). P15 adds `docs/CNAME` and the Cloudflare DNS record for `smolscribe.dev`.
 - [ ] Live: §18.6 on a clean Mac user account.

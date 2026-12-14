@@ -30,6 +30,6 @@ All the work happens on your Mac. smolscribe sends no audio and no text to a clo
 
     - The sessions screen, and automatic deletion of old audio. smolscribe keeps all audio until you delete it.
     - The settings, dictionary and prompts screens. Edit `config.toml` for now.
-    - The installer and the PyPI package.
+    - The PyPI package. The installer needs it.
 
     Follow progress in the [build plan](https://github.com/phalt/smolscribe/blob/main/spec/plan.md).
