@@ -18,24 +18,20 @@ MAX_FOLDERS = 2000
 
 @dataclass
 class Settings:
-    """`on_save` gets each config that `save` writes, so the next session uses it with no restart."""
-
-    on_save: Callable[[config.Config], None] | None = None
+    on_change: Callable[[config.Config], None] | None = None
     config_dir: Path | None = None
     models: Callable[[str], list[str]] = list_models
 
     def load(self) -> config.Config:
-        """Reads the file again, so a change by hand also shows. Raises FormatError."""
         settings = config.load(self.config_dir)
-        if self.on_save is not None:
-            self.on_save(settings)
+        if self.on_change is not None:
+            self.on_change(settings)
         return settings
 
     def save(self, settings: config.Config) -> None:
-        """Checks the config with the parser, then writes it with a backup. Raises FormatError."""
         config.save(settings, self.config_dir)
-        if self.on_save is not None:
-            self.on_save(settings)
+        if self.on_change is not None:
+            self.on_change(settings)
 
     def templates(self) -> list[str]:
         return config.template_names(self.config_dir)
@@ -44,7 +40,6 @@ class Settings:
         return vault_folders(settings.general.vault_path)
 
     def ollama_models(self, settings: config.Config) -> list[str]:
-        """Raises RuntimeError when Ollama does not answer."""
         try:
             return self.models(settings.llm.base_url)
         except SummaryError as error:
@@ -60,12 +55,11 @@ class Settings:
         return prompt_path(settings.llm, self.config_dir)
 
     def prompt(self, settings: config.Config) -> str:
-        """The prompt file, or the shipped prompt when the file does not exist yet."""
         path = self.prompt_file(settings)
         return path.read_text(encoding="utf-8") if path.is_file() else SHIPPED_PROMPT.read_text(encoding="utf-8")
 
     def save_prompt(self, settings: config.Config, text: str, *, now: datetime | None = None) -> Path | None:
-        """Writes the prompt file. Copies the old file to a backup first, and returns the backup path."""
+        """Returns the backup path, or None when no old file existed."""
         path = self.prompt_file(settings)
         path.parent.mkdir(parents=True, exist_ok=True)
         backup = None
@@ -78,9 +72,6 @@ class Settings:
         return backup
 
     def preview(self, settings: config.Config, text: str) -> tuple[str, str] | None:
-        """The title of the newest session with a transcript, and the user message that the summary sends with
-        the prompt `text`. None when no session has a transcript.
-        """
         session = next(
             (s for s in reversed(list_sessions(settings.general.sessions_path)) if s.transcript_path.is_file()), None
         )
@@ -100,7 +91,6 @@ class Settings:
 
 
 def vault_folders(vault: Path) -> list[str]:
-    """Every folder in the vault, except hidden ones such as `.obsidian` and `.trash`, sorted by path."""
     found: list[str] = []
     for root, dirs, _ in os.walk(vault):
         dirs[:] = sorted(d for d in dirs if not d.startswith("."))

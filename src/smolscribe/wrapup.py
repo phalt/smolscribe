@@ -204,7 +204,7 @@ class Backend(api.Recordings):
 
     @property
     def editor(self) -> Settings:
-        return Settings(on_save=self._use_settings)
+        return Settings(on_change=self._use_settings)
 
 
 def slug(title: str) -> str:

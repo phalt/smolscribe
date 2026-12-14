@@ -26,7 +26,7 @@ def config_dir(tmp_path: Path) -> Path:
 
 def test_save_keeps_comments_makes_a_backup_and_tells_the_backend(config_dir: Path):
     seen: list[config.Config] = []
-    editor = Settings(on_save=seen.append, config_dir=config_dir)
+    editor = Settings(on_change=seen.append, config_dir=config_dir)
     settings = editor.load()
     changed = replace(settings, live=replace(settings.live, chunk_s=1.5))
     editor.save(changed)

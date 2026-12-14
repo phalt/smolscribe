@@ -75,8 +75,6 @@ class SettingsScreen(Screen[None]):
         self.query_one(OptionList).focus()
         self._build()
 
-    # Layout
-
     def on_option_list_option_highlighted(self, event: OptionList.OptionHighlighted) -> None:
         if event.option.id and event.option.id != self.section:
             self.section = event.option.id
@@ -100,7 +98,7 @@ class SettingsScreen(Screen[None]):
                 if path is None:
                     widgets.append(Static(label, classes="heading"))
                 else:
-                    widgets.append(Field(f"{path}#{label}", label, kind))
+                    widgets.append(Field(path, label, kind))
         self.fields = [w for w in widgets if isinstance(w, Field)]
         pane.mount_all(widgets)
         self._show()
@@ -111,8 +109,6 @@ class SettingsScreen(Screen[None]):
             field.show(value, empty=empty)
         dirty = self.draft != self.saved
         self.query_one(TopBar).set_status(Text("Unsaved", WARNING) if dirty else "")
-
-    # Values
 
     def _get(self, key: str) -> object:
         return value_at(self.draft, key)
@@ -129,8 +125,6 @@ class SettingsScreen(Screen[None]):
             case "prompt":
                 return str(self.editor.prompt_file(self.draft)), False
         return shown(field.kind, self._get(field.key))
-
-    # Keys
 
     def action_move(self, step: int) -> None:
         focused = self.focused
@@ -228,7 +222,6 @@ class SettingsScreen(Screen[None]):
             self._set(key, name, enabled=True)
 
     def _model_set(self, _: bool | None) -> None:
-        """The models screen saves the model itself, so the saved copy changes too."""
         current = self.models.current
         self.saved = replace(self.saved, asr=replace(self.saved.asr, model=current))
         self._set("asr.model", current)

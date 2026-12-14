@@ -131,7 +131,6 @@ class SmolscribeApp(App[None]):
         self.push_screen(ModelsScreen(self.backend.models), self._refresh_start)
 
     def action_settings(self) -> None:
-        """Reads the file again first, so a change by hand shows too."""
         try:
             settings = self.backend.editor.load()
         except FormatError as error:

@@ -104,7 +104,6 @@ class Recordings:
         self.models = ModelSetup(self.settings, on_change=self._use_settings)
 
     def _use_settings(self, settings: config.Config) -> None:
-        """The next recording and the next wrap-up use `settings`, with no restart."""
         self.settings = settings
         self.models.settings = settings
 

@@ -36,7 +36,7 @@ class Dictionary:
         return "".join(part for part, _ in self.spans(text))
 
     def spans(self, text: str) -> list[tuple[str, bool]]:
-        """The text after replacement, in parts. The flag is True for a part that a replacement wrote."""
+        """The flag is True for a part that a replacement wrote."""
         if self._pattern is None:
             return [(text, False)] if text else []
         parts: list[tuple[str, bool]] = []
@@ -63,7 +63,6 @@ class Dictionary:
         ]
 
     def one_word_sources(self) -> list[str]:
-        """A one-word source replaces that word everywhere. "crack" to "Kraken" would also change "crack the code"."""
         return [source for source in self.replace if len(source.split()) == 1]
 
 

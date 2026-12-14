@@ -7,8 +7,6 @@ LABEL_WIDTH = 20
 
 
 class Field(Widget, can_focus=True):
-    """One settings value on one line. Enter changes it. `kind` says how."""
-
     DEFAULT_CSS = """
     Field { height: 1; padding: 0 1; }
     Field:focus { background: $panel; }

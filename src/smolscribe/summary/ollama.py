@@ -102,7 +102,7 @@ TAGS_TIMEOUT_S = 3.0
 
 
 def list_models(base_url: str, timeout_s: float = TAGS_TIMEOUT_S) -> list[str]:
-    """The model names from Ollama's `/api/tags`, sorted. Raises SummaryError when Ollama does not answer."""
+    """Raises SummaryError when Ollama does not answer."""
     url = f"{base_url.rstrip('/')}/api/tags"
     try:
         with _OPENER.open(url, timeout=timeout_s) as response:

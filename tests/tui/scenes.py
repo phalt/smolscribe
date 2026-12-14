@@ -143,7 +143,6 @@ PREVIEW = (
 
 
 def settings(editor) -> None:
-    """Paul's config, with a 1:1 profile that appends."""
     from dataclasses import replace
 
     from smolscribe.config import Profile

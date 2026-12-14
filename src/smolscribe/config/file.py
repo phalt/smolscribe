@@ -71,7 +71,6 @@ def template_exists(name: str, config_dir: Path | None = None) -> bool:
 
 
 def template_names(config_dir: Path | None = None) -> list[str]:
-    """The user templates and the shipped templates, sorted, each name once."""
     user = templates_dir(config_dir)
     names = {p.name for p in user.glob("*.j2") if p.is_file()} if user.is_dir() else set()
     names |= {t.name for t in SHIPPED_TEMPLATES.iterdir() if t.name.endswith(".j2")}

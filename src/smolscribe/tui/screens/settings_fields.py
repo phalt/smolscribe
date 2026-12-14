@@ -13,7 +13,6 @@ SECTIONS = {
     "dictionary": "Dictionary",
     "prompt": "Prompt",
 }
-# Each field: the config path, the label and the kind of value. A `None` path is a heading.
 FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
     "general": [
         ("general.user_name", "Name", "text"),
@@ -54,9 +53,8 @@ PROFILE_FIELDS = [
 ]
 
 
-def value_at(settings: Config, key: str) -> object:
-    """`key` is a config path such as `live.chunk_s` or `profiles.meeting.label`, with an optional `#label`."""
-    path = key.split("#")[0]
+def value_at(settings: Config, path: str) -> object:
+    """`path` is a config path such as `live.chunk_s` or `profiles.meeting.label`."""
     if path.startswith("profiles."):
         _, name, attr = path.split(".")
         return getattr(settings.profiles[name], attr)
@@ -66,9 +64,8 @@ def value_at(settings: Config, key: str) -> object:
     return getattr(getattr(settings, section), attr)
 
 
-def with_value(settings: Config, key: str, value: object, **more: object) -> Config:
-    """A copy of `settings` with the new value. `more` sets other values in the same table."""
-    path = key.split("#")[0]
+def with_value(settings: Config, path: str, value: object, **more: object) -> Config:
+    """`more` sets other values in the same table."""
     if path.startswith("profiles."):
         _, name, attr = path.split(".")
         profile = replace(settings.profiles[name], **{attr: value})
