@@ -22,6 +22,8 @@ On the start screen:
 | `v` | Records a voice note. |
 | `d` | Opens the Doctor screen. See [Doctor and models](doctor.md). |
 | `s` | Opens the Models screen. |
+| `l` | Opens the sessions list. See [Sessions and audio](sessions.md). |
+| `c` | Opens the settings. See [Settings in the app](settings.md). |
 | `ctrl+q` | Quits. |
 
 ## `smolscribe record`
@@ -87,7 +89,7 @@ Writes a note from `TEMPLATE` with a sample session, so you can see the result b
 
 | Path | What it holds |
 | --- | --- |
-| `~/.config/smolscribe/config.toml` | The [config](config.md). |
+| `~/.config/smolscribe/config.toml` | The [config](config.md). See the [Config reference](config-reference.md). |
 | `~/.config/smolscribe/templates/` | Your note templates, if you did not change `general.templates_dir`. |
 | `~/.config/smolscribe/prompts/summary.md` | Your summary prompt. |
 | `~/.local/share/smolscribe/sessions/` | The [session folders](session-files.md). |
