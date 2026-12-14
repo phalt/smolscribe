@@ -7,11 +7,12 @@ from typing import Self
 from smolscribe import config
 from smolscribe.asr.base import Transcriber
 from smolscribe.model import Utterance
+from smolscribe.recording import LiveRecording, Recordings
 from smolscribe.render.render import RunningNote, note_stem, render_session
 from smolscribe.store import session as store
 from smolscribe.writers.file import FileWriter
 
-__all__ = ["Session", "Transcriber", "Utterance", "config", "render", "write"]
+__all__ = ["LiveRecording", "Recordings", "Session", "Transcriber", "Utterance", "config", "render", "write"]
 
 
 class Session(store.Session):

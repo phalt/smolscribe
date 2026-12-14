@@ -10,6 +10,7 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 ├── mic.wav             # your microphone
 ├── system.wav          # the call audio
 ├── events.jsonl        # notes, bookmarks, speaker marks and pauses, written live
+├── live.jsonl          # live text preview from the app, written live
 ├── transcript.jsonl    # utterances, written by the process stage
 ├── summary.md          # optional summary, kept for re-renders
 └── note.md             # the rendered note, written by the process stage
@@ -76,6 +77,16 @@ One JSON object per line. `t` is seconds from the start of the session.
 `channel` is `mic` or `system`. During a pause, smolscribe writes silence to the WAV files. The session clock continues, so `t` agrees with the wall clock. See [Record a session](recording.md#pause).
 
 smolscribe writes each event as one line and flushes it to disk before it continues. If smolscribe stops during a write, the last line can be incomplete. When smolscribe reads the log, it ignores an incomplete last line and loads all the lines before it. A broken line in a different position is an error.
+
+## `live.jsonl`
+
+The app writes this file during a recording, when the speech model is on your Mac. It has one JSON object for each final line of live text. `start` and `end` are seconds from the start of the session.
+
+```json
+{"channel": "mic", "start": 7.0, "end": 11.4, "text": "Yes. The export fix is merged."}
+```
+
+The file is a preview only. No step reads it, and the note never uses it. smolscribe writes and flushes each line like `events.jsonl`, and it reads an incomplete last line the same way. See [Live text](recording.md#live-text).
 
 ## `transcript.jsonl`
 

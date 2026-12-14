@@ -2,7 +2,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
 
-from smolscribe.capture.base import AudioSource, SourceInfo
+from smolscribe.capture.base import AudioSource, Listener, SourceInfo
 from smolscribe.capture.clock import SessionClock
 from smolscribe.capture.track import Track
 from smolscribe.model import Bookmark, Capture, Channel, Event, Note, Pause, SpeakerMark
@@ -29,8 +29,15 @@ class NamedSource:
 class Recorder:
     """Call `check` about once a second."""
 
-    def __init__(self, session: Session, sources: Mapping[Channel, NamedSource]) -> None:
+    def __init__(
+        self,
+        session: Session,
+        sources: Mapping[Channel, NamedSource],
+        listeners: Mapping[Channel, Listener] | None = None,
+    ) -> None:
+        """Each listener gets a copy of its channel's audio, for the live text (D24)."""
         self.session = session
+        self._listeners = listeners or {}
         self.paused = False
         self._sources = sources
         self._clock = SessionClock()
@@ -49,7 +56,7 @@ class Recorder:
         warnings = []
         for channel, named in self._sources.items():
             source = named.source
-            track = Track(self.session.path / f"{channel}.wav", self._clock)
+            track = Track(self.session.path / f"{channel}.wav", self._clock, self._listeners.get(channel))
             try:
                 info = source.start(track.sink)
             except Exception as error:
@@ -73,26 +80,31 @@ class Recorder:
         self._system_missing = True
         warnings.append(f"System audio did not start: {error}. Recording the microphone only.")
 
-    def note(self, text: str) -> None:
-        self._append(Note(t=self._clock.now(), text=text))
+    def elapsed(self) -> float:
+        return self._clock.now()
 
-    def bookmark(self, label: str) -> None:
-        self._append(Bookmark(t=self._clock.now(), label=label))
+    def note(self, text: str) -> Note:
+        return self._append(Note(t=self._clock.now(), text=text))
 
-    def speaker(self, name: str, channel: Channel = "system") -> None:
-        self._append(SpeakerMark(t=self._clock.now(), speaker=name, channel=channel))
+    def bookmark(self, label: str) -> Bookmark:
+        return self._append(Bookmark(t=self._clock.now(), label=label))
 
-    def pause(self) -> None:
+    def speaker(self, name: str, channel: Channel = "system") -> SpeakerMark:
+        return self._append(SpeakerMark(t=self._clock.now(), speaker=name, channel=channel))
+
+    def pause(self) -> Pause | None:
+        """None when the recording is paused already."""
         if self.paused:
-            return
+            return None
         self._set_paused(True)
-        self._append(Pause(t=self._clock.now(), action="start"))
+        return self._append(Pause(t=self._clock.now(), action="start"))
 
-    def resume(self) -> None:
+    def resume(self) -> Pause | None:
         if not self.paused:
-            return
-        self._append(Pause(t=self._clock.now(), action="end"))
+            return None
+        event = self._append(Pause(t=self._clock.now(), action="end"))
         self._set_paused(False)
+        return event
 
     def check(self) -> list[str]:
         """Raises RecordError when a WAV cannot be written. Returns new warnings."""
@@ -145,10 +157,11 @@ class Recorder:
         for track in self._tracks.values():
             track.paused = paused
 
-    def _append(self, event: Event) -> None:
+    def _append[E: Event](self, event: E) -> E:
         if self._log is None:
             raise RecordError("The recorder has not started")
         self._log.append(event)
+        return event
 
     def _save_capture(self) -> None:
         mic, system = self._tracks.get("mic"), self._tracks.get("system")

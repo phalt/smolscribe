@@ -300,6 +300,17 @@ Amends D5, D23. Paul wants one note per person for repeated 1:1s, as well as one
 - In a running note, each block ID starts with the session id, for example `^2026-12-13-140005-t-00-15`, so IDs stay unique in one note. New notes keep the D8 IDs.
 - D5 still holds. The writer opens the note in append mode and adds bytes only at the end. It reads only the last byte, to start the entry on a new line. A write of the same session twice adds it twice.
 
+## D34. Live text details for P8 (Decided, 2026-12-14; the silent skip by Paul)
+
+Amends D24.
+
+- **Silent skip (Paul, 2026-12-14).** A channel gets no pass when its new chunk is below -50 dBFS RMS and it has no pending words. A silent chunk after speech still gets one pass, so the pending words become final. Then the open line ends. The tap gives exact zeros when nothing plays, and a pause writes zeros (D19), so neither uses the GPU.
+- **Draft line.** The recording screen shows the words that are not final yet as a dim line at the end. They appear one pass (2 s) before the final line. Paul asked for less delay in P8a.
+- **`[live]` is optional in the config file.** A file from before P8 has no `[live]` table, and the strict parser would reject it. A missing table gives `chunk_s = 2.0` and `window_s = 12.0`. A table that is present is strict. `window_s` must be at least 3 times `chunk_s`, so two passes hear each word.
+- **One worker.** One thread loads the model (MLX streams are thread-local) and serves both channels in turn. `live.jsonl` is opened only when the model loads, so a session with no model has no `live.jsonl`.
+- **Resampling.** Each chunk goes through `asr/audio.py` `to_16k`, as in batch.
+- **Model check.** `asr/cache.py` finds the model in the Hugging Face cache without MLX, for the start screen. `huggingface_hub` moves to this adapter in the import contract.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

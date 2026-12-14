@@ -13,6 +13,7 @@ dependencies = [
     "numpy>=2.2.5",
     "parakeet-mlx>=0.8.1 ; sys_platform == 'darwin'",
     "sounddevice>=0.5.6",
+    "textual>=8.2.8",
     "tomlkit>=0.15.3",
     "typer>=0.29",
 ]
@@ -55,7 +56,7 @@ ignore_imports = [
     "smolscribe.capture.system_tap -> catap",
     "smolscribe.asr.parakeet -> mlx",
     "smolscribe.asr.parakeet -> parakeet_mlx",
-    "smolscribe.asr.parakeet -> huggingface_hub",
+    "smolscribe.asr.cache -> huggingface_hub",
 ]
 
 [[tool.importlinter.contracts]]
@@ -64,7 +65,7 @@ type = "layers"
 layers = [
     "smolscribe.cli",
     "smolscribe.api",
-    "smolscribe.render",
+    "smolscribe.recording | smolscribe.render",
     "smolscribe.process | smolscribe.capture | smolscribe.config",
     "smolscribe.asr | smolscribe.store | smolscribe.writers",
     "smolscribe.model",
@@ -75,6 +76,8 @@ name = "The TUI uses the library API, not the internal modules"
 type = "forbidden"
 source_modules = ["smolscribe.tui"]
 forbidden_modules = ["smolscribe.capture", "smolscribe.asr", "smolscribe.store", "smolscribe.writers"]
+# The TUI imports smolscribe.api, which imports these. Only a direct import breaks the contract.
+allow_indirect_imports = true
 
 [tool.ty.analysis]
 # These install only on macOS. On Linux, ty cannot see them. On the Mac and in CI, ty checks them.

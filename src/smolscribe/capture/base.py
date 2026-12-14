@@ -12,6 +12,16 @@ class SourceInfo:
     sample_rate: int
 
 
+class Listener(Protocol):
+    """Gets a copy of what a track writes, zeros in a pause included. `push` runs on the audio thread, so it must
+    be quick.
+    """
+
+    def begin(self, sample_rate: int) -> None: ...
+
+    def push(self, now: float, pcm: bytes) -> None: ...
+
+
 class AudioSource(Protocol):
     def start(self, sink: FrameSink) -> SourceInfo:
         """Start the stream. Raises when the source cannot start."""

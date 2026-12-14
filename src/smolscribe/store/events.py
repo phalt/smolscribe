@@ -40,23 +40,26 @@ def encode_event(event: Event) -> bytes:
 
 
 def parse_events(content: bytes, source: str) -> list[Event]:
+    return [event_from_json(data, where) for data, where in split_lines(content, source)]
+
+
+def split_lines(content: bytes, source: str) -> list[tuple[object, str]]:
+    """The JSON of each line of an append-and-flush log, with its place for errors."""
     lines = content.split(b"\n")
     # A complete log ends with a newline, so the last piece is empty. Any other last piece is a line that
     # the writer did not finish. Keep it if it decodes. Drop it if it does not.
     last = lines.pop()
-    events = [_parse_line(line, f"{source}:{number}") for number, line in enumerate(lines, start=1) if line.strip()]
+    found = [(_decode(line, f"{source}:{n}"), f"{source}:{n}") for n, line in enumerate(lines, start=1) if line.strip()]
     if last.strip():
         try:
-            data = json.loads(last.decode())
+            found.append((json.loads(last.decode()), f"{source}:{len(lines) + 1}"))
         except (UnicodeDecodeError, json.JSONDecodeError):
-            return events
-        events.append(event_from_json(data, f"{source}:{len(lines) + 1}"))
-    return events
+            pass
+    return found
 
 
-def _parse_line(line: bytes, where: str) -> Event:
+def _decode(line: bytes, where: str) -> object:
     try:
-        data = json.loads(line.decode())
+        return json.loads(line.decode())
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise FormatError(where, f"not valid JSON: {error}") from error
-    return event_from_json(data, where)
