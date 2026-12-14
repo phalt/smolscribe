@@ -1,0 +1,58 @@
+# Quick start
+
+This page records a short meeting and writes its note into your vault. First, [install](install.md) smolscribe and download the speech model.
+
+## 1. Set your name and your vault
+
+Copy the default config from [Configuration](config.md#the-config-file) to `~/.config/smolscribe/config.toml`. Then set these two values:
+
+```toml
+[general]
+user_name = "Alex"
+vault = "~/Documents/Obsidian/Work"
+```
+
+## 2. Start a meeting
+
+```sh
+smolscribe
+```
+
+![The start screen](screens/01-start.svg)
+
+Press `m` for a meeting. Answer the two consent questions with `y`. If you answer `n`, smolscribe records nothing.
+
+For a voice note, press `v`. A voice note records only your microphone and asks no questions.
+
+## 3. Add notes while you record
+
+| Key | What it does |
+| --- | --- |
+| `n` | Adds a note at the session time. |
+| `b` | Adds a bookmark. |
+| `s` | Sets the name of the speaker on the call audio. |
+| `p` | Pauses. A pause is off the record. |
+| `?` | Shows all the keys. |
+
+![The recording screen](screens/05-meeting.svg)
+
+## 4. Stop
+
+Press `space`, then `y`.
+
+## 5. Wrap up
+
+The wrap-up screen opens. Type a title, and pick the profile and the vault folder. Press `ctrl+s`.
+
+![The wrap-up screen](screens/18-wizard.svg)
+
+smolscribe transcribes the audio and writes the note into your vault. The screen shows the path of the note.
+
+![The note is written](screens/24-written.svg)
+
+## Next steps
+
+- [Record a session](recording.md) tells you about live text, pauses and the `smolscribe record` command.
+- [Notes](notes.md) tells you about the dictionary, the note format and the wrap-up screen.
+- [Summarise a session](summary.md) adds an Ollama summary to each note.
+- [Configuration](config.md#profiles) adds your own profiles and templates.

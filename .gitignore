@@ -6,3 +6,4 @@ dist/
 spikes/out/
 *.wav
 site/
+.media-check/

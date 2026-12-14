@@ -8,8 +8,10 @@ from pathlib import Path
 from typing import cast
 
 from textual.pilot import Pilot
+from textual.widgets import Input
 
 from smolscribe.tui.app import SmolscribeApp
+from smolscribe.tui.screens import recording as recording_screen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.wrapup import Written
 from tests.tui import scenes
@@ -225,12 +227,16 @@ SHOTS: list[tuple[str, Steps, dict]] = [
 
 
 async def shoot(out: Path) -> None:
+    # Each shot calls tick() itself. A timer tick at a random moment would move the meters, and the docs check fails.
+    recording_screen.TICK_S = 3600
     out.mkdir(parents=True, exist_ok=True)
     for name, steps, options in SHOTS:
         app = SmolscribeApp(scenes.backend(**options))
         async with app.run_test(size=SIZE) as pilot:
             await pilot.pause()
             await steps(pilot, app)
+            for field in app.screen.query(Input):
+                field.cursor_blink = False
             await pilot.pause(0.3)
             (out / f"{name}.svg").write_text(app.export_screenshot(title=name), encoding="utf-8")
             wrap = cast(FakeBackend, app.backend).wrap
