@@ -7,8 +7,8 @@ from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import LISTEN_HOLD_TICKS, RecordingScreen
 from smolscribe.tui.theme import THEMES, use_theme
-from smolscribe.tui.widgets import mochi
-from smolscribe.tui.widgets.mochi import ACTIONS, FRAMES, HEIGHT, WIDTH, Mochi, frame_at
+from smolscribe.tui.widgets import smol
+from smolscribe.tui.widgets.smol import ACTIONS, FRAMES, HEIGHT, WIDTH, Smol, frame_at
 from tests.tui.fakes import FakeBackend
 
 
@@ -40,21 +40,21 @@ def test_every_action_names_real_frames_and_loops():
         assert frame_at(action, 0) == frame_at(action, length) == script[0][0]
 
 
-def test_mochi_stays_mauve_in_every_theme(backend: FakeBackend):
+def test_smol_stays_mauve_in_every_theme(backend: FakeBackend):
     async def steps(pilot, app):
         for name in THEMES:
             use_theme(app, name)
-            assert mochi.palette()["B"].lower() == "#cba6f7"
+            assert smol.palette()["B"].lower() == "#cba6f7"
 
     run(backend, steps)
 
 
-def test_mochi_listens_to_sound_and_sleeps_when_paused(backend: FakeBackend):
+def test_smol_listens_to_sound_and_sleeps_when_paused(backend: FakeBackend):
     async def steps(pilot, app):
         await pilot.press("v")
         screen = app.screen
         assert isinstance(screen, RecordingScreen)
-        pet = screen.query_one(Mochi)
+        pet = screen.query_one(Smol)
         recording = backend.recording
         assert recording is not None
         screen.tick()
@@ -72,7 +72,7 @@ def test_mochi_listens_to_sound_and_sleeps_when_paused(backend: FakeBackend):
     run(backend, steps)
 
 
-def test_mochi_writes_while_transcribing_and_thinks_while_summarising():
+def test_smol_writes_while_transcribing_and_thinks_while_summarising():
     screen = ProcessingScreen.__new__(ProcessingScreen)
     screen.done = {"mic": 1.0, "system": 0.4, "summary": None, "write": None}
     assert screen._mood() == "writing"

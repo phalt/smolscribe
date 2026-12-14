@@ -19,7 +19,7 @@ from smolscribe.tui.screens import recording as recording_screen
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.theme import THEMES
-from smolscribe.tui.widgets import mochi
+from smolscribe.tui.widgets import smol
 from smolscribe.wrapup import Written
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend, FakeDownload, FakeWrapUp
@@ -438,10 +438,10 @@ TOASTS = {"36-start-unprocessed", "40-sessions-deleted"}
 
 
 async def shoot(out: Path) -> None:
-    # Each shot calls tick() itself, and Mochi shows the first frame of its action.
+    # Each shot calls tick() itself, and Smol shows the first frame of its action.
     # A timer tick at a random moment would change the screen, and the docs check fails.
     recording_screen.TICK_S = 3600.0
-    mochi.FRAME_S = 3600.0
+    smol.FRAME_S = 3600.0
     processing_screen.TICK_S = 3600.0
     out.mkdir(parents=True, exist_ok=True)
     wanted = sys.argv[2:]

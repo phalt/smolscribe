@@ -234,7 +234,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.md-typeset img.ss-mochi {
+.md-typeset img.ss-smol {
   float: right;
   width: 7rem;
   margin: 0 0 0 1rem;
@@ -261,7 +261,7 @@
 }
 
 @media screen and (max-width: 44.984375em) {
-  .md-typeset img.ss-mochi { width: 5.5rem; }
+  .md-typeset img.ss-smol { width: 5.5rem; }
   .md-typeset .ss-hero h1 { font-size: 2.2em; }
 }
 

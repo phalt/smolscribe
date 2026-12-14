@@ -17,7 +17,7 @@ from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
-from smolscribe.tui.widgets.mochi import Action, Mochi, face
+from smolscribe.tui.widgets.smol import Action, Smol, face
 
 TICK_S = 0.25
 CHECK_EVERY_TICKS = 4
@@ -63,7 +63,7 @@ class RecordingScreen(Screen[Path]):
             yield Timeline(self.user_name, id="timeline")
             with Vertical(id="side"):
                 yield Static(id="gap")
-                yield Mochi(self._mood())
+                yield Smol(self._mood())
         yield Static(id="bar")
         yield Footer()
 
@@ -96,7 +96,7 @@ class RecordingScreen(Screen[Path]):
                 self._meters[channel].add(level)
             if level > LISTEN_LEVEL:
                 self._heard = self._ticks
-        self.query_one(Mochi).action = self._mood()
+        self.query_one(Smol).action = self._mood()
         self.query_one(TopBar).set_status(self._status())
         self.query_one("#bar", Static).update(self._bar(recording.live_status()))
 
