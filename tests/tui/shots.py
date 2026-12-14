@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import cast
 
 from textual.pilot import Pilot
-from textual.widgets import Input
+from textual.widgets import Input, TextArea
 
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens import processing as processing_screen
@@ -138,7 +138,9 @@ async def wizard_voice(pilot, app) -> None:
 
 
 async def processing(pilot, app) -> None:
-    await _wizard(pilot, app, script=[("mic", 0.4), ("mic", 1.0), ("system", 0.52)], gate=threading.Event())
+    wrap = await _wizard(pilot, app, script=[("mic", 0.4), ("mic", 1.0), ("system", 0.52)], gate=threading.Event())
+    # shoot() opens the gate after the shot, and the review screen can open before the app exits.
+    scenes.transcript(wrap, Path(tempfile.mkdtemp()))
     await pilot.press(*"Release sync", "ctrl+s")
     await pilot.pause(0.5)
     screen = app.screen
@@ -352,7 +354,7 @@ async def shoot(out: Path) -> None:
         async with app.run_test(size=SIZE) as pilot:
             await pilot.pause()
             await steps(pilot, app)
-            for field in app.screen.query(Input):
+            for field in [*app.screen.query(Input), *app.screen.query(TextArea)]:
                 field.cursor_blink = False
             await pilot.pause(0.3)
             (out / f"{name}.svg").write_text(app.export_screenshot(title=name), encoding="utf-8")
