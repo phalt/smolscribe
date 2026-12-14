@@ -336,7 +336,11 @@ def main() -> None:
         entry = results.get(channel, {}) | {"max_backlog_s": round(feeds[channel].max_backlog_s, 2)}
         entry["live_words"] = len(words(live))
         if not args.no_batch and (wavs / f"{channel}.wav").is_file() and not errors:
-            batch = batch_text(wavs / f"{channel}.wav")
+            saved = wavs / f"batch-{channel}.txt"
+            # A replay reuses the batch transcript of its recording. It is the same audio, and the batch is slow.
+            batch = (
+                saved.read_text().strip() if args.replay and saved.is_file() else batch_text(wavs / f"{channel}.wav")
+            )
             (out / f"batch-{channel}.txt").write_text(batch + "\n")
             entry["batch_words"] = len(words(batch))
             entry["wer_live_vs_batch"] = word_error_rate(words(batch), words(live))
