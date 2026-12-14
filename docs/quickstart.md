@@ -52,7 +52,7 @@ smolscribe transcribes the audio, then the review screen opens. Press `l` to lab
 
 ![The review screen](screens/29-review.svg)
 
-The screen shows the path of the note.
+The screen shows the path of the note. Press `Enter` to return to the start screen.
 
 ![The note is written](screens/24-written.svg)
 

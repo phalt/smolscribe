@@ -30,7 +30,7 @@ In the app, press `d` on the start screen. Press `r` to check again, `m` to open
 | Platform | The computer is not a Mac with Apple silicon. | smolscribe v1 runs only on these Macs. |
 | macOS | The version is earlier than 14.2. System audio capture needs 14.2. | Update macOS. |
 | Microphone | The microphone does not start, or one second of recording is all zeros. macOS sends zeros when the terminal does not have the Microphone permission. | Open System Settings > Privacy & Security > Microphone and turn on your terminal app. |
-| System audio | smolscribe cannot read this permission, so it does not check it. | Open System Settings > Privacy & Security > Screen & System Audio Recording and turn on your terminal app. If the call audio is silent during a recording, the recording screen warns you. |
+| System audio | The terminal app does not have the System Audio Recording permission. smolscribe reads the permission with a private macOS call. If the call does not work, the check shows "Not checked". If macOS did not ask for the permission yet, the check shows "Not asked yet". | Open System Settings > Privacy & Security > Screen & System Audio Recording and turn on your terminal app. If the call audio is silent during a recording, the recording screen warns you. |
 | Disk | Less than 1 GB is free for the sessions folder. One hour of a meeting uses about 700 MB. | Free some disk space. |
 | ASR model | The model in `asr.model` is not in the Hugging Face cache. | Download the model on the Models screen, or run the command that `smolscribe doctor` shows. |
 | Ollama | The summary is on (`llm.enabled`), and Ollama does not run or does not have the model. The summary is optional, so this is a warning. | Run `ollama serve`, or `ollama pull` the model. |

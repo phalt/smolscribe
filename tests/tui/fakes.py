@@ -289,9 +289,7 @@ OK_CHECKS = [
     Check("Platform", "ok", "darwin-arm64"),
     Check("macOS", "ok", "27.2.1"),
     Check("Microphone", "ok", "MacBook Pro Microphone"),
-    Check(
-        "System audio", "info", "Not checked", "System Settings > Privacy & Security > Screen & System Audio Recording"
-    ),
+    Check("System audio", "ok", "Allowed"),
     Check("Disk", "ok", "212 GB free"),
     Check("ASR model", "ok", "parakeet-tdt-0.6b-v3"),
     Check("Ollama", "info", "Off"),
