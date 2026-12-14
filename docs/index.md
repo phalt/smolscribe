@@ -1,6 +1,6 @@
 <div class="ss-hero" markdown>
 
-![](assets/mochi-write.svg){ .ss-mochi }
+![](assets/smol-write.svg){ .ss-smol }
 
 # smolscribe
 

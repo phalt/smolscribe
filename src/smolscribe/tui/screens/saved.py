@@ -10,7 +10,7 @@ from textual.widgets import Footer, Static
 
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
-from smolscribe.tui.widgets.mochi import Mochi
+from smolscribe.tui.widgets.smol import Smol
 from smolscribe.wrapup import Written
 
 
@@ -22,7 +22,7 @@ class SavedScreen(Screen[None]):
     SavedScreen #card { width: 80; height: auto; border: round $primary; padding: 1 3; background: $background; }
     SavedScreen #card.failed { border: round $error; }
     SavedScreen #corner { height: auto; align-horizontal: right; }
-    SavedScreen Mochi { margin-right: 2; }
+    SavedScreen Smol { margin-right: 2; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [Binding("enter", "done", "Return")]
 
@@ -48,7 +48,7 @@ class SavedScreen(Screen[None]):
                 yield Static(Text(f"\nNo summary: {written.summary_error}", colors.warning))
         if not failed:
             with Horizontal(id="corner"):
-                yield Mochi("done")
+                yield Smol("done")
         yield Footer()
 
     def action_done(self) -> None:
