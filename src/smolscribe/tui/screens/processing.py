@@ -6,7 +6,7 @@ from rich.text import Text
 from textual import work
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
-from textual.containers import Center, Middle, Vertical
+from textual.containers import Center, Horizontal, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 from textual.worker import get_current_worker
@@ -14,6 +14,7 @@ from textual.worker import get_current_worker
 from smolscribe.tui.backend import WrapUp
 from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.widgets.mochi import Action, Mochi
 from smolscribe.wrapup import Cancelled, Choices, Step, Written
 
 BAR = 30
@@ -29,6 +30,8 @@ class ProcessingScreen(Screen[Written | bool | None]):
     ProcessingScreen { background: $background; }
     ProcessingScreen #card { width: 72; height: auto; border: round $primary; padding: 1 3; background: $background; }
     ProcessingScreen #name { text-style: bold; padding: 0 0 1 0; }
+    ProcessingScreen Mochi { margin-right: 2; }
+    ProcessingScreen #corner { height: auto; align-horizontal: right; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
 
@@ -52,6 +55,8 @@ class ProcessingScreen(Screen[Written | bool | None]):
         with Middle(), Center(), Vertical(id="card"):
             yield Static(Text(self.choices.title or self.wrap.path.name, colors.foreground), id="name")
             yield Static(id="steps")
+        with Horizontal(id="corner"):
+            yield Mochi(self._mood())
         yield Footer()
 
     def on_mount(self) -> None:
@@ -65,6 +70,11 @@ class ProcessingScreen(Screen[Written | bool | None]):
         for step, fraction in self.done.items():
             table.add_row(*_row(step, fraction))
         self.query_one("#steps", Static).update(table)
+        self.query_one(Mochi).action = self._mood()
+
+    def _mood(self) -> Action:
+        busy = next((step for step, fraction in self.done.items() if fraction is None or fraction < 1), "write")
+        return "thinking" if busy == "summary" else "writing"
 
     def show(self, step: Step, fraction: float) -> None:
         self.done[step] = fraction
