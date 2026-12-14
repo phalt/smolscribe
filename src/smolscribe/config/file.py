@@ -70,6 +70,14 @@ def template_exists(name: str, config_dir: Path | None = None) -> bool:
     return (templates_dir(config_dir) / name).is_file() or SHIPPED_TEMPLATES.joinpath(name).is_file()
 
 
+def template_names(config_dir: Path | None = None) -> list[str]:
+    """The user templates and the shipped templates, sorted, each name once."""
+    user = templates_dir(config_dir)
+    names = {p.name for p in user.glob("*.j2") if p.is_file()} if user.is_dir() else set()
+    names |= {t.name for t in SHIPPED_TEMPLATES.iterdir() if t.name.endswith(".j2")}
+    return sorted(names)
+
+
 def check_templates(config: Config, config_dir: Path | None, source: str) -> None:
     for profile in config.profiles.values():
         if not template_exists(profile.template, config_dir):

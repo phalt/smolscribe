@@ -1,7 +1,7 @@
 import pytest
 
 from smolscribe.summary.base import Prompt, SummaryError
-from smolscribe.summary.ollama import OllamaSummariser
+from smolscribe.summary.ollama import OllamaSummariser, list_models
 from tests.summary.fakes import FakeOllama, closed_port_url, fake_ollama, reply
 
 PROMPT = Prompt(system="Summarise.", user="[00:01] Paul: we ship Kraken on Friday")
@@ -99,3 +99,15 @@ def test_the_request_ignores_a_proxy_in_the_environment(monkeypatch: pytest.Monk
     monkeypatch.setenv("HTTP_PROXY", closed_port_url())
     with fake_ollama(FakeOllama(reply("ok"))) as fake:
         assert OllamaSummariser(fake.url, "m", 4096).summarise(PROMPT).text == "ok"
+
+
+def test_list_models_gives_the_sorted_names_from_api_tags():
+    tags = {"models": [{"name": "qwen2.5:14b"}, {"name": "llama3.2:3b"}, {"model": "no-name"}]}
+    with fake_ollama(FakeOllama(tags=tags)) as fake:
+        assert list_models(fake.url + "/") == ["llama3.2:3b", "qwen2.5:14b"]
+    assert fake.requests == [{"path": "/api/tags"}]
+
+
+def test_list_models_with_ollama_down_is_a_summary_error():
+    with pytest.raises(SummaryError, match="Ollama is not running at"):
+        list_models(closed_port_url())

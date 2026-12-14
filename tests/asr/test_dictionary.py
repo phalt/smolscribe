@@ -67,3 +67,14 @@ def test_an_empty_dictionary_changes_nothing():
 def test_an_empty_source_is_an_error():
     with pytest.raises(ValueError, match="empty"):
         Dictionary(replace={"  ": "x"})
+
+
+def test_spans_mark_the_replaced_parts():
+    assert KRAKEN.spans("ship crack end now") == [("ship ", False), ("Kraken", True), (" now", False)]
+    assert KRAKEN.spans("crack end") == [("Kraken", True)]
+    assert Dictionary().spans("as is") == [("as is", False)]
+    assert Dictionary().spans("") == []
+
+
+def test_one_word_sources_lists_only_single_words():
+    assert KRAKEN.one_word_sources() == ["cracken"]

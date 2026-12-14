@@ -181,9 +181,10 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P14. TUI: settings, dictionary, prompts
 
-- [ ] Files: `tui/screens/{settings,dictionary,prompts}.py`, `docs/` updates.
-- [ ] Change: edit the D23 config sections and profiles, check them with the P7 parser before save, save with a backup. The dictionary screen tests a sentence live with `asr/dictionary.py` and warns on a single-word source. The prompts screen edits `prompts/summary.md` with a preview of the filled prompt. The LLM model is picked from Ollama's `/api/tags`.
-- [ ] Unit and live: §15 step 6, a config change takes effect on the next session without a restart.
+- [x] Files: `tui/screens/{settings,settings_fields,dictionary,prompts}.py`, `tui/widgets/field.py`, `settings.py`, `docs/settings.md`.
+- [x] Change: edit the D23 config sections and profiles, check them with the P7 parser before save, save with a backup. The dictionary screen tests a sentence live with `asr/dictionary.py` and warns on a single-word source. The prompts screen edits `prompts/summary.md` with a preview of the filled prompt. The LLM model is picked from Ollama's `/api/tags`.
+- [x] Unit: §15 step 6, a config change takes effect on the next session without a restart (`tests/test_settings.py`). D39 records the details.
+- [ ] Live: change `[live] chunk_s` in the app on Paul's Mac, record a voice note, and see the new delay with no restart.
 
 ## P15. Installer, release, docs site, domain, mascot
 

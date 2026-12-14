@@ -33,9 +33,22 @@ class Dictionary:
         self._pattern = re.compile(rf"(?<!\w)(?:{alternatives})(?!\w)", flags) if self.replace else None
 
     def apply_text(self, text: str) -> str:
+        return "".join(part for part, _ in self.spans(text))
+
+    def spans(self, text: str) -> list[tuple[str, bool]]:
+        """The text after replacement, in parts. The flag is True for a part that a replacement wrote."""
         if self._pattern is None:
-            return text
-        return self._pattern.sub(lambda match: self._target_by_group[str(match.lastgroup)], text)
+            return [(text, False)] if text else []
+        parts: list[tuple[str, bool]] = []
+        end = 0
+        for match in self._pattern.finditer(text):
+            if match.start() > end:
+                parts.append((text[end : match.start()], False))
+            parts.append((self._target_by_group[str(match.lastgroup)], True))
+            end = match.end()
+        if end < len(text):
+            parts.append((text[end:], False))
+        return parts
 
     def apply(self, utterance: Utterance) -> Utterance:
         """Builds `text` from `raw`, so the result is the same on each run. A hand edit is kept."""
@@ -44,12 +57,14 @@ class Dictionary:
         return with_fields(utterance, text=self.apply_text(utterance.raw))
 
     def warnings(self) -> list[str]:
-        """A one-word source replaces that word everywhere. "crack" to "Kraken" would also change "crack the code"."""
         return [
-            f"{source!r} is one word, so every {source!r} becomes {target!r}. Use a phrase if you can."
-            for source, target in self.replace.items()
-            if len(source.split()) == 1
+            f"{source!r} is one word, so every {source!r} becomes {self.replace[source]!r}. Use a phrase if you can."
+            for source in self.one_word_sources()
         ]
+
+    def one_word_sources(self) -> list[str]:
+        """A one-word source replaces that word everywhere. "crack" to "Kraken" would also change "crack the code"."""
+        return [source for source in self.replace if len(source.split()) == 1]
 
 
 def _phrase(source: str) -> str:
