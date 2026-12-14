@@ -7,7 +7,7 @@ A template sets the text of the note that smolscribe writes into your vault. Thi
 - A template is a [Jinja](https://jinja.palletsprojects.com/en/stable/templates/) file. The output is Markdown.
 - Each profile in the config names its template with `template`. See [Profiles](config.md#profiles).
 - smolscribe includes one template: `default.md.j2`.
-- Your templates go in `~/.config/smolscribe/templates/`.
+- Your templates go in your templates folder, `general.templates_dir`. The default is `~/.config/smolscribe/templates/`.
 - A template gets the values in [Values](#values). A value that does not exist is an error.
 - A template has no `{% extends %}` parent and no required blocks. smolscribe writes all the output of the template, and nothing else.
 
@@ -15,10 +15,22 @@ A template sets the text of the note that smolscribe writes into your vault. Thi
 
 When smolscribe renders a note, it looks for the template file of the profile in this order:
 
-1. `~/.config/smolscribe/templates/`
+1. Your templates folder, `general.templates_dir`. The default is `~/.config/smolscribe/templates/`. A relative path starts in `~/.config/smolscribe/`.
 2. The templates that smolscribe includes.
 
-A file in your folder with the same name as an included template replaces the included template. For example, `~/.config/smolscribe/templates/default.md.j2` changes the note for each profile that uses `default.md.j2`.
+A file in your folder with the same name as an included template replaces the included template. For example, `default.md.j2` in your folder changes the note for each profile that uses `default.md.j2`.
+
+A template in your folder can end in `.md.j2` or in `.md`. Obsidian opens only a `.md` file as a note, so use `.md` to edit a template in Obsidian.
+
+### Keep your templates in your vault
+
+To copy the included templates into a folder in your vault and use that folder, run:
+
+```sh
+smolscribe templates seed ~/Vault/Templates
+```
+
+Each copy loses its `.j2`, so `default.md.j2` becomes `default.md`. smolscribe also copies your templates from the old folder. A file that is in the folder already stays as it is. smolscribe sets `general.templates_dir` to the folder, and changes each profile that uses an included template to the copy. You can also press `s` on the [Templates screen](settings.md#templates). See [`smolscribe templates`](cli.md#smolscribe-templates).
 
 smolscribe checks that each profile template exists when it loads the config. If a template does not exist, smolscribe stops with an error before you record.
 
@@ -156,7 +168,7 @@ participants: [{{ participants | map("yaml") | join(", ") }}]
 
 ## A small template
 
-This template writes a short note with the frontmatter, the summary and the notes and bookmarks, and no transcript. Save it as `~/.config/smolscribe/templates/brief.md.j2`, then set `template = "brief.md.j2"` in a profile.
+This template writes a short note with the frontmatter, the summary and the notes and bookmarks, and no transcript. Save it as `brief.md.j2` in your templates folder, then set `template = "brief.md.j2"` in a profile.
 
 ```jinja
 ---
@@ -223,6 +235,8 @@ This is the output for the same session, with a profile with `write = "append"` 
 
 To see the note before it goes into the vault, use one of these:
 
+- The [Templates screen](settings.md#templates) shows each template with a sample session. The sample session has three speakers, two notes, a bookmark, a pause and a summary. If the template has an error, the screen shows the error and its line. `a` shows the output for a profile with `write = "append"`. `w` writes the output to a new note in a vault folder.
+- `smolscribe templates preview TEMPLATE --out FOLDER` writes the output for the sample session to a new note in `FOLDER`. Add `--append` for the output for a profile with `write = "append"`. smolscribe never replaces a file. See [`smolscribe templates`](cli.md#smolscribe-templates).
 - `smolscribe process SESSION` transcribes the session again and writes `note.md` in the session folder. It does not change the vault. See [Process a session](processing.md).
 - From Python, `smolscribe.render(session, profile)` returns the note as text and writes no file. See [Use smolscribe from Python](config.md#use-smolscribe-from-python).
 

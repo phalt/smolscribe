@@ -19,7 +19,7 @@ from tests.tui import scenes
 from tests.tui.fakes import FakeBackend
 from tests.tui.test_app import run
 
-GENERAL, CAPTURE, ASR, LLM, PROFILES, DICTIONARY, PROMPT = range(7)
+GENERAL, CAPTURE, ASR, LLM, PROFILES, TEMPLATES, DICTIONARY, PROMPT = range(8)
 
 
 @pytest.fixture

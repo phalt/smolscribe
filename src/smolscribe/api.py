@@ -135,7 +135,7 @@ def _render(
         session,
         user_name=settings.general.user_name,
         template=profile.template,
-        template_dirs=[config.templates_dir(config_dir)],
+        template_dirs=[config.templates_dir(settings.general, config_dir)],
         running_note=running_note,
     )
 

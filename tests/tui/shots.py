@@ -319,7 +319,7 @@ async def settings_profiles(pilot, app) -> None:
 
 async def dictionary(pilot, app) -> None:
     await _settings(pilot, app)
-    await pilot.press(*["down"] * 5, "enter", "enter")
+    await pilot.press(*["down"] * 6, "enter", "enter")
     await pilot.pause(0.2)
     await pilot.press("tab", "tab", *"we need to ship crack end before pria gets back", "shift+tab", "down")
     await pilot.pause(0.2)
@@ -327,16 +327,51 @@ async def dictionary(pilot, app) -> None:
 
 async def dictionary_edit(pilot, app) -> None:
     await _settings(pilot, app)
-    await pilot.press(*["down"] * 5, "enter", "enter")
+    await pilot.press(*["down"] * 6, "enter", "enter")
     await pilot.pause(0.2)
     await pilot.press("tab", "a")
 
 
 async def prompt(pilot, app) -> None:
     await _settings(pilot, app)
-    await pilot.press(*["down"] * 6, "enter", "enter")
+    await pilot.press(*["down"] * 7, "enter", "enter")
     await app.workers.wait_for_complete()
     await pilot.pause(0.3)
+
+
+async def settings_templates(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 5, "enter")
+
+
+async def _templates(pilot: Pilot, app: SmolscribeApp) -> None:
+    await settings_templates(pilot, app)
+    await pilot.press("down", "enter")
+    await pilot.pause(0.2)
+
+
+async def templates(pilot, app) -> None:
+    await _templates(pilot, app)
+
+
+async def templates_append(pilot, app) -> None:
+    await _templates(pilot, app)
+    await pilot.press("down", "a")
+
+
+async def templates_error(pilot, app) -> None:
+    await _templates(pilot, app)
+    await pilot.press("down", "down")
+
+
+async def templates_write(pilot, app) -> None:
+    await _templates(pilot, app)
+    await pilot.press("w")
+
+
+async def templates_seed(pilot, app) -> None:
+    await _templates(pilot, app)
+    await pilot.press("s")
 
 
 SHOTS: list[tuple[str, Steps, dict]] = [
@@ -389,6 +424,12 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("56-prompt", prompt, {}),
     ("57-settings-theme", settings_theme, {}),
     ("58-summarising", summarising, {}),
+    ("70-settings-templates", settings_templates, {}),
+    ("71-templates", templates, {}),
+    ("72-templates-append", templates_append, {}),
+    ("73-templates-error", templates_error, {}),
+    ("74-templates-write", templates_write, {}),
+    ("75-templates-seed", templates_seed, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
 ]
 

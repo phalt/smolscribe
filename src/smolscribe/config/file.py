@@ -7,13 +7,14 @@ import tomlkit
 from tomlkit.items import InlineTable, Item, Table
 from tomlkit.toml_document import TOMLDocument
 
-from smolscribe.config.schema import Config, config_to_data, parse_config
+from smolscribe.config.schema import Config, General, config_to_data, parse_config
 from smolscribe.store.fields import FormatError
 
 CONFIG_NAME = "config.toml"
 BACKUP_PREFIX = f"{CONFIG_NAME}.bak-"
 BACKUPS_KEPT = 5
 SHIPPED_TEMPLATES = resources.files("smolscribe.render").joinpath("templates")
+TEMPLATE_SUFFIXES = (".j2", ".md")
 INLINE = {("dictionary", "replace")}
 
 
@@ -21,8 +22,9 @@ def default_dir() -> Path:
     return Path("~/.config/smolscribe").expanduser()
 
 
-def templates_dir(config_dir: Path | None = None) -> Path:
-    return (config_dir or default_dir()) / "templates"
+def templates_dir(general: General, config_dir: Path | None = None) -> Path:
+    path = Path(general.templates_dir).expanduser()
+    return path if path.is_absolute() else (config_dir or default_dir()) / path
 
 
 def defaults_text() -> str:
@@ -66,23 +68,29 @@ def backups(config_dir: Path | None = None) -> list[Path]:
     return sorted((config_dir or default_dir()).glob(f"{BACKUP_PREFIX}*"))
 
 
-def template_exists(name: str, config_dir: Path | None = None) -> bool:
-    return (templates_dir(config_dir) / name).is_file() or SHIPPED_TEMPLATES.joinpath(name).is_file()
+def template_exists(name: str, folder: Path) -> bool:
+    return (folder / name).is_file() or SHIPPED_TEMPLATES.joinpath(name).is_file()
 
 
-def template_names(config_dir: Path | None = None) -> list[str]:
-    user = templates_dir(config_dir)
-    names = {p.name for p in user.glob("*.j2") if p.is_file()} if user.is_dir() else set()
+def template_names(folder: Path) -> list[str]:
+    names = {p.name for p in user_templates(folder)}
     names |= {t.name for t in SHIPPED_TEMPLATES.iterdir() if t.name.endswith(".j2")}
     return sorted(names)
 
 
+def user_templates(folder: Path) -> list[Path]:
+    if not folder.is_dir():
+        return []
+    return sorted(p for p in folder.iterdir() if p.suffix in TEMPLATE_SUFFIXES and p.is_file())
+
+
 def check_templates(config: Config, config_dir: Path | None, source: str) -> None:
+    folder = templates_dir(config.general, config_dir)
     for profile in config.profiles.values():
-        if not template_exists(profile.template, config_dir):
+        if not template_exists(profile.template, folder):
             raise FormatError(
                 f"{source} [profiles.{profile.name}]",
-                f"'template' {profile.template!r} is not in {templates_dir(config_dir)} or in the shipped templates",
+                f"'template' {profile.template!r} is not in {folder} or in the shipped templates",
             )
 
 

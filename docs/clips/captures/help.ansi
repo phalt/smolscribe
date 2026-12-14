@@ -17,5 +17,6 @@
 [2m│[0m [1;36m          [0m a check blocks.                                                                       [2m│[0m
 [2m│[0m [1;36msummarise[0m[1;36m [0m Summarise a processed session with Ollama, then write summary.md and note.md in the   [2m│[0m
 [2m│[0m [1;36m          [0m session folder.                                                                       [2m│[0m
+[2m│[0m [1;36mtemplates[0m[1;36m [0m Copy the note templates to a folder, and preview a template with sample data.         [2m│[0m
 [2m╰──────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
 

@@ -28,6 +28,7 @@ from smolscribe.tui.screens.settings_fields import (
     value_at,
     with_value,
 )
+from smolscribe.tui.screens.templates import TemplatesScreen, with_templates
 from smolscribe.tui.theme import THEMES, colors, use_theme
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.field import Field
@@ -138,6 +139,8 @@ class SettingsScreen(Screen[None]):
                 return str(len(d.terms) if field.label == "Terms" else len(d.replace)), False
             case "prompt":
                 return str(self.editor.prompt_file(self.draft)), False
+            case "templates":
+                return str(len(self.editor.template_list(self.draft))), False
         return shown(field.kind, self._get(field.key))
 
     def action_move(self, step: int) -> None:
@@ -197,7 +200,7 @@ class SettingsScreen(Screen[None]):
                 picker = Picker(label, list(THEMES), str(value), labels=labels)
                 self.app.push_screen(picker, self._theme_picked)
             case "template":
-                picker = Picker(label, self.editor.templates(), str(value))
+                picker = Picker(label, self.editor.templates(self.draft), str(value))
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))
             case "ollama":
                 self._pick_ollama(key)
@@ -208,6 +211,8 @@ class SettingsScreen(Screen[None]):
                 self.app.push_screen(screen, self._dictionary_set)
             case "prompt":
                 self.app.push_screen(PromptScreen(self.editor, self.draft))
+            case "templates":
+                self.app.push_screen(TemplatesScreen(self.editor, self.draft), self._seeded)
 
     def _picked(self, key: str, picked: str | None) -> None:
         if picked is not None:
@@ -248,6 +253,12 @@ class SettingsScreen(Screen[None]):
         current = self.models.current
         self.saved = replace(self.saved, asr=replace(self.saved.asr, model=current))
         self._set("asr.model", current)
+
+    def _seeded(self, saved: Config | None) -> None:
+        if saved is not None:
+            self.saved = saved
+            self.draft = with_templates(self.draft, saved)
+            self._show()
 
     def _dictionary_set(self, result: tuple[DictionaryConfig, bool] | None) -> None:
         if result is None:
