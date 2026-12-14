@@ -6,7 +6,7 @@ To open the settings, press `c` on the start screen.
 
 ## Settings
 
-![The Settings screen](assets/screens/settings.png)
+![The Settings screen](screens/50-settings.svg)
 
 The sections are on the left. The values of the selected section are on the right. Below the values, a grey line tells you what the selected value does.
 
@@ -39,7 +39,7 @@ The next recording uses the new config. You do not have to start smolscribe agai
 
 ### Live text
 
-![The Transcription section](assets/screens/settings-live.png)
+![The Transcription section](screens/51-settings-live.svg)
 
 The Transcription section has the speech model and the live text settings:
 
@@ -48,13 +48,13 @@ The Transcription section has the speech model and the live text settings:
 
 ### Summary
 
-![The Ollama model list](assets/screens/settings-ollama.png)
+![The Ollama model list](screens/52-settings-ollama.svg)
 
 In the Summary section, `Enter` on **Model** gets the list of models from Ollama. Select a model, or type the name of a model. When you select a model, smolscribe also sets **Summary** to on. If Ollama does not answer, smolscribe shows a warning, and you can type the name.
 
 ### Profiles
 
-![The Profiles section](assets/screens/settings-profiles.png)
+![The Profiles section](screens/53-settings-profiles.svg)
 
 Each profile shows its label and its name in the config. In this section, these keys are also available:
 
@@ -65,7 +65,7 @@ Each profile shows its label and its name in the config. In this section, these 
 
 ## Dictionary
 
-![The Dictionary screen](assets/screens/dictionary.png)
+![The Dictionary screen](screens/54-dictionary.svg)
 
 To open the dictionary, select **Dictionary** in the settings and press `Enter`.
 
@@ -87,7 +87,7 @@ Type a sentence in **Test**. The line below it shows the sentence after the repl
 
 ## Prompt
 
-![The Prompt screen](assets/screens/prompt.png)
+![The Prompt screen](screens/56-prompt.svg)
 
 To edit the summary prompt, select **Prompt** in the settings and press `Enter`. The top bar shows the prompt file. It is `~/.config/smolscribe/prompts/summary.md` if you did not change `llm.prompt_file`.
 

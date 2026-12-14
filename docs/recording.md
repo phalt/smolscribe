@@ -24,6 +24,8 @@ The start screen asks what you want to record:
 - Press `m` for a meeting. smolscribe records your microphone and the call audio. First it asks the two consent questions. Press `y` or `n` for each question. If you press `n`, smolscribe records nothing.
 - Press `v` for a voice note. smolscribe records only your microphone and asks no questions.
 
+![The recording screen](screens/05-meeting.svg)
+
 The recording screen shows the session time at the top right. The live text fills the screen. At the bottom, the meters show the sound level of the microphone (`mic`) and of the call audio (`call`).
 
 | Key | What it does |

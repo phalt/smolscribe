@@ -19,6 +19,8 @@ Each line shows a status, the check, and the result. A line with a problem also 
 
 `smolscribe doctor` exits with code 1 when a check fails. Warnings do not change the exit code.
 
+![The Doctor screen](screens/13-doctor.svg)
+
 In the app, press `d` on the start screen. Press `r` to check again, `m` to open the Models screen, and `Esc` to go back.
 
 ## The checks
@@ -45,6 +47,8 @@ In the app, press `s` on the start screen, or `m` on the Doctor screen. The Mode
 | `parakeet-tdt-0.6b-v2` | English | 2.5 GB |
 | `parakeet-tdt-1.1b` | English | 4.3 GB |
 | `parakeet-tdt_ctc-110m` | English | 0.5 GB |
+
+![The Models screen](screens/15-models.svg)
 
 The default model is `parakeet-tdt-0.6b-v3`. smolscribe was tested with this model.
 
