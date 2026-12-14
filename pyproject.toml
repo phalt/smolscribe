@@ -47,10 +47,12 @@ root_package = "smolscribe"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Platform libraries stay inside adapter modules"
+name = "Platform and network libraries stay inside adapter modules"
 type = "forbidden"
 source_modules = ["smolscribe"]
-forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "huggingface_hub"]
+forbidden_modules = [
+    "catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "huggingface_hub", "urllib", "http",
+]
 ignore_imports = [
     "smolscribe.capture.mic -> sounddevice",
     "smolscribe.capture.system_tap -> catap",
@@ -58,6 +60,8 @@ ignore_imports = [
     "smolscribe.asr.parakeet -> parakeet_mlx",
     "smolscribe.asr.cache -> huggingface_hub",
     "smolscribe.asr.download -> huggingface_hub",
+    "smolscribe.doctor -> urllib",
+    "smolscribe.summary.ollama -> urllib",
 ]
 
 [[tool.importlinter.contracts]]
@@ -66,6 +70,7 @@ type = "layers"
 layers = [
     "smolscribe.cli",
     "smolscribe.api",
+    "smolscribe.summary",
     "smolscribe.recording | smolscribe.render",
     "smolscribe.doctor | smolscribe.modelsetup",
     "smolscribe.process | smolscribe.capture | smolscribe.config",
@@ -77,7 +82,9 @@ layers = [
 name = "The TUI uses the library API, not the internal modules"
 type = "forbidden"
 source_modules = ["smolscribe.tui"]
-forbidden_modules = ["smolscribe.capture", "smolscribe.asr", "smolscribe.store", "smolscribe.writers"]
+forbidden_modules = [
+    "smolscribe.capture", "smolscribe.asr", "smolscribe.store", "smolscribe.summary", "smolscribe.writers",
+]
 # The TUI imports smolscribe.api, which imports these. Only a direct import breaks the contract.
 allow_indirect_imports = true
 

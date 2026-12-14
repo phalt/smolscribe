@@ -80,7 +80,7 @@ The file must have each key in this example. The one exception is the `[live]` t
 | `asr.model` | The speech model on Hugging Face. |
 | `dictionary.terms` | Names that the speech model must expect. See [Dictionary](notes.md#dictionary). |
 | `dictionary.replace` | Phrases that smolscribe replaces in the transcript. See [Dictionary](notes.md#dictionary). |
-| `llm.enabled` | If `true`, smolscribe makes a summary with Ollama. `llm.model` must then have a model name. |
+| `llm.enabled` | If `true`, smolscribe makes a summary with Ollama. `llm.model` must then have a model name. See [Summarise a session](summary.md). |
 | `llm.base_url` | The Ollama address. |
 | `llm.model` | The Ollama model for the summary. |
 | `llm.num_ctx` | The maximum prompt size in tokens. smolscribe sends this value with each request. |
@@ -90,7 +90,7 @@ The file must have each key in this example. The one exception is the `[live]` t
 | `live.window_s` | The seconds of audio that each live pass hears. It must be at least 3 times `live.chunk_s`. |
 
 !!! note "Pre-alpha"
-    `smolscribe record`, `smolscribe process` and the app use `general.sessions_dir`, `general.user_name`, `general.require_consent`, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings and the profiles now. The other settings have no effect yet.
+    `smolscribe record`, `smolscribe process`, `smolscribe summarise` and the app use `general.sessions_dir`, `general.user_name`, `general.require_consent`, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings, the `[llm]` settings and the profiles now. The other settings have no effect yet.
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 

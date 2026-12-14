@@ -1,6 +1,7 @@
 """The library API. Every other module is internal and can change without notice."""
 
 import builtins
+from collections.abc import Callable
 from pathlib import Path
 from typing import Self
 
@@ -10,9 +11,25 @@ from smolscribe.model import Utterance
 from smolscribe.recording import LiveRecording, Recordings
 from smolscribe.render.render import RunningNote, note_stem, render_session
 from smolscribe.store import session as store
+from smolscribe.summary.base import Summariser, Summary, SummaryError, check_fits
+from smolscribe.summary.ollama import OllamaSummariser
+from smolscribe.summary.prompt import build_prompt, instructions
 from smolscribe.writers.file import FileWriter
 
-__all__ = ["LiveRecording", "Recordings", "Session", "Transcriber", "Utterance", "config", "render", "write"]
+__all__ = [
+    "LiveRecording",
+    "Recordings",
+    "Session",
+    "Summariser",
+    "Summary",
+    "SummaryError",
+    "Transcriber",
+    "Utterance",
+    "config",
+    "render",
+    "summarise",
+    "write",
+]
 
 
 class Session(store.Session):
@@ -70,6 +87,41 @@ def write(
         name,
         lambda appending: _render(session, chosen, settings, config_dir, RunningNote(name, appending)),
     )
+
+
+def summarise(
+    session: store.Session,
+    profile: str | None = None,
+    *,
+    settings: config.Config | None = None,
+    config_dir: Path | None = None,
+    summariser: Summariser | None = None,
+    on_text: Callable[[str], object] | None = None,
+) -> Summary:
+    """Summarises a session that has a transcript, and writes `summary.md` in the session folder.
+
+    `summariser` defaults to Ollama with the `[llm]` settings. Raises SummaryError, and keeps the old `summary.md`,
+    when Ollama is down, the model is missing, or the prompt is too long for `num_ctx` (D26).
+    """
+    settings = settings or config.load(config_dir)
+    chosen = settings.profile(profile or default_profile(session, settings))
+    llm = settings.llm
+    if summariser is None:
+        if not llm.model:
+            raise SummaryError("Set llm.model to the name of an Ollama model, for example one from: ollama list")
+        summariser = OllamaSummariser(llm.base_url, llm.model, llm.num_ctx)
+    dictionary = settings.dictionary
+    prompt = build_prompt(
+        session,
+        instructions=instructions(llm, config_dir),
+        user_name=settings.general.user_name,
+        profile_label=chosen.label,
+        terms=[*dictionary.terms, *dictionary.replace.values()] if llm.send_dictionary else [],
+    )
+    check_fits(prompt, summariser.num_ctx)
+    summary = summariser.summarise(prompt, on_text)
+    session.write_summary(summary.text.strip() + "\n")
+    return summary
 
 
 def _render(
