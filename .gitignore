@@ -7,3 +7,4 @@ spikes/out/
 *.wav
 site/
 .media-check/
+/logs/
