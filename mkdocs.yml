@@ -32,6 +32,7 @@ nav:
       - Summarise a session: summary.md
       - Notes: notes.md
       - Review a transcript: review.md
+      - Sessions and audio: sessions.md
       - Configuration: config.md
       - Settings in the app: settings.md
       - Doctor and models: doctor.md

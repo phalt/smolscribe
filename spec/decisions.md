@@ -363,6 +363,17 @@ Amends §11.1, §11.3, D27, D36.
 - **Re-run copies.** `keep_reviewed_transcript` copies the reviewed transcript to `transcript.prev.jsonl` instead of moving it. So a cancelled re-run keeps `transcript.jsonl`, and review can open again. This also applies to `smolscribe process`.
 - **Layers.** `smolscribe.review` sits beside `smolscribe.api`. The TUI imports `api`, `model`, `review` and `wrapup`.
 
+## D38. Sessions list and retention details for P13 (Decided, 2026-12-14, Paul can overrule)
+
+Amends §12, §13, D28.
+
+- **When.** Retention deletes on the `delete_after` day and after it. It deletes only `mic.wav` and `system.wav`, by name, in the session folder. A session with an unreadable `meta.toml` keeps its audio.
+- **Log.** Each delete writes `audio_deleted_at` to the `[retention]` table of `meta.toml`. The app shows one message with the number of sessions and the bytes. There is no separate log file.
+- **By hand.** `x` on the sessions screen deletes audio only for a session with `transcript.jsonl`, after a `y`. Audio is the only copy of an unprocessed session, so nothing deletes it.
+- **Unfinished sessions.** The start screen shows the number of sessions without a transcript ("2 not processed"), and `l` opens the list. It does not ask a question at each start. `Enter` on such a session opens the wizard. `WrapUp.duration` reads the WAV length when `duration_s` is missing (D6).
+- **Reopen review.** `Enter` on a transcribed session opens review. `w` opens the wizard first, because `meta.toml` keeps no folder or running note, then writes. A second write makes a new note (D5).
+- **Layers.** `smolscribe.sessions` sits beside `api` and `review`. It gives the TUI rows (`SessionRow`) and the delete calls.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

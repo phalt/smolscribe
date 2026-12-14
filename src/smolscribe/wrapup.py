@@ -8,6 +8,8 @@ from pathlib import Path
 from typing import Literal
 
 from smolscribe import api, config
+from smolscribe import sessions as session_list
+from smolscribe.asr.audio import wav_seconds
 from smolscribe.asr.base import open_transcriber
 from smolscribe.asr.cache import model_on_disk
 from smolscribe.asr.dictionary import Dictionary
@@ -80,7 +82,11 @@ class WrapUp:
 
     @property
     def duration(self) -> float:
-        return self.session.read_meta().session.duration_s or 0.0
+        """An unfinished session has no `duration_s` (D6), so it comes from the audio."""
+        saved = self.session.read_meta().session.duration_s
+        if saved is not None:
+            return saved
+        return max((wav_seconds(wav) for wav in channel_wavs(self.session).values()), default=0.0)
 
     @property
     def channels(self) -> list[Channel]:
@@ -201,6 +207,15 @@ class Backend(api.Recordings):
 
     def wrap_up(self, path: Path) -> WrapUp:
         return WrapUp(api.Session.open(path), self.settings)
+
+    def sessions(self) -> list[session_list.SessionRow]:
+        return session_list.rows(self.settings.general.sessions_path)
+
+    def delete_audio(self, path: Path) -> int:
+        return session_list.delete_audio(path, datetime.now().astimezone())
+
+    def expire_audio(self) -> session_list.Expired:
+        return session_list.expire(self.settings.general.sessions_path, datetime.now().astimezone())
 
     @property
     def editor(self) -> Settings:
