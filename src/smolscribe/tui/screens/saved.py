@@ -4,12 +4,13 @@ from typing import ClassVar
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
-from textual.containers import Center, Middle, Vertical
+from textual.containers import Center, Horizontal, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.widgets.mochi import Mochi
 from smolscribe.wrapup import Written
 
 
@@ -20,6 +21,8 @@ class SavedScreen(Screen[None]):
     SavedScreen { background: $background; }
     SavedScreen #card { width: 80; height: auto; border: round $primary; padding: 1 3; background: $background; }
     SavedScreen #card.failed { border: round $error; }
+    SavedScreen #corner { height: auto; align-horizontal: right; }
+    SavedScreen Mochi { margin-right: 2; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [Binding("enter", "done", "New recording")]
 
@@ -43,6 +46,9 @@ class SavedScreen(Screen[None]):
                     yield Static(Text(f"\n{short(written.fallback)}", colors.muted))
             if written.summary_error:
                 yield Static(Text(f"\nNo summary: {written.summary_error}", colors.warning))
+        if not failed:
+            with Horizontal(id="corner"):
+                yield Mochi("done")
         yield Footer()
 
     def action_done(self) -> None:

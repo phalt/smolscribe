@@ -18,6 +18,7 @@ from smolscribe.tui.screens import recording as recording_screen
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.theme import THEMES
+from smolscribe.tui.widgets import mochi
 from smolscribe.wrapup import Written
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend, FakeDownload, FakeWrapUp
@@ -147,6 +148,18 @@ async def processing(pilot, app) -> None:
     screen = app.screen
     assert isinstance(screen, ProcessingScreen)
     screen.started = time.monotonic()
+    screen.tick()
+
+
+async def summarising(pilot, app) -> None:
+    script: list = [("mic", 1.0), ("system", 1.0), ("summary", 0.0)]
+    wrap = await _wizard(pilot, app, script=script, gate=threading.Event())
+    scenes.transcript(wrap, Path(tempfile.mkdtemp()))
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.5)
+    screen = app.screen
+    assert isinstance(screen, ProcessingScreen)
+    screen.started = time.monotonic() - 74
     screen.tick()
 
 
@@ -348,13 +361,16 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("55-dictionary-edit", dictionary_edit, {}),
     ("56-prompt", prompt, {}),
     ("57-settings-theme", settings_theme, {}),
+    ("58-summarising", summarising, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
 ]
 
 
 async def shoot(out: Path) -> None:
-    # Each shot calls tick() itself. A timer tick at a random moment would change the screen, and the docs check fails.
+    # Each shot calls tick() itself, and Mochi shows the first frame of its action.
+    # A timer tick at a random moment would change the screen, and the docs check fails.
     recording_screen.TICK_S = 3600.0
+    mochi.FRAME_S = 3600.0
     processing_screen.TICK_S = 3600.0
     out.mkdir(parents=True, exist_ok=True)
     for name, steps, options in SHOTS:

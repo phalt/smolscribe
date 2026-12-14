@@ -28,6 +28,10 @@ The start screen asks what you want to record:
 
 The recording screen shows the session time at the top right. The live text fills the screen. At the bottom, the meters show the sound level of the microphone (`mic`) and of the call audio (`call`).
 
+Mochi, the smolscribe mascot, sits in the bottom-right corner. Mochi listens while someone speaks and sleeps while you pause. After you stop, Mochi writes while smolscribe transcribes, thinks while it makes the summary, and cheers when the note is in your vault. Mochi has the accent colour of your [theme](settings.md).
+
+![The recording screen during a pause](screens/07-paused.svg)
+
 | Key | What it does |
 | --- | --- |
 | `n` | Opens a note input. Enter saves the note with the session time. Esc cancels. |

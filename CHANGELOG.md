@@ -20,3 +20,4 @@
 - Docs site at docs.smolscribe.dev: Install, Quick start, Commands and Privacy pages, and the nav in three sections. The pages show the real app screens and zoetty clips of the commands. `make check` fails when a screenshot or a clip is out of date.
 - The Settings screen shows a grey line under the values that tells you what the selected value does.
 - Themes: pick the colours of the app in Settings, General, Theme, or set `ui.theme` in the config. There are 7 themes: Catppuccin Mocha (the default), Macchiato, Frappé and Latte, Rosé Pine, Tokyo Night, and smolscribe classic. The Settings in the app docs page tells you how.
+- Mochi, the smolscribe mascot, sits in the corner of the recording, processing and written screens. Mochi listens, sleeps during a pause, writes, thinks and cheers, in the accent colour of the theme. The Record a session docs page shows it.
