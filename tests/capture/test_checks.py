@@ -7,6 +7,8 @@ import pytest
 
 from smolscribe.model import Check
 
+TAP_FIX = "System Settings > Privacy & Security > Screen & System Audio Recording"
+
 
 class PortAudioError(Exception):
     pass
@@ -53,3 +55,36 @@ def test_the_mic_check_reads_exact_zeros_as_no_permission(monkeypatch: pytest.Mo
         assert importlib.import_module("smolscribe.capture.mic").checks() == [expected]
     finally:
         sys.modules.pop("smolscribe.capture.mic", None)
+
+
+@pytest.mark.parametrize(
+    ("result", "expected"),
+    [
+        (0, Check("System audio", "ok", "Allowed")),
+        (1, Check("System audio", "warn", "Not allowed", TAP_FIX)),
+        (2, Check("System audio", "info", "Not asked yet", TAP_FIX)),
+        (None, Check("System audio", "info", "Not checked", TAP_FIX)),
+    ],
+)
+def test_the_tap_check_reads_the_tcc_preflight(monkeypatch: pytest.MonkeyPatch, result, expected):
+    """D41: 0 is allowed, 1 is denied, other values mean macOS did not ask yet."""
+    monkeypatch.setitem(sys.modules, "catap", SimpleNamespace())
+    monkeypatch.delitem(sys.modules, "smolscribe.capture.system_tap", raising=False)
+    try:
+        system_tap = importlib.import_module("smolscribe.capture.system_tap")
+        assert system_tap.checks(lambda: result) == [expected]
+    finally:
+        sys.modules.pop("smolscribe.capture.system_tap", None)
+
+
+def test_the_tap_preflight_runs_on_the_mac_and_is_none_elsewhere(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setitem(sys.modules, "catap", SimpleNamespace())
+    monkeypatch.delitem(sys.modules, "smolscribe.capture.system_tap", raising=False)
+    try:
+        result = importlib.import_module("smolscribe.capture.system_tap").preflight()
+        if sys.platform == "darwin":
+            assert isinstance(result, int)
+        else:
+            assert result is None
+    finally:
+        sys.modules.pop("smolscribe.capture.system_tap", None)

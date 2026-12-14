@@ -2,6 +2,9 @@
 permission. Without the permission, macOS sends zeros and no error.
 """
 
+import ctypes
+from collections.abc import Callable
+
 import catap
 
 from smolscribe.capture.base import FrameSink, SourceInfo
@@ -39,6 +42,37 @@ class CoreAudioTap:
             self._session = None
 
 
-def checks() -> list[Check]:
-    """No public API reads the System Audio Recording permission (D29)."""
-    return [Check("System audio", "info", "Not checked", TAP_FIX)]
+TCC = "/System/Library/PrivateFrameworks/TCC.framework/Versions/A/TCC"
+CORE_FOUNDATION = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation"
+UTF8 = 0x08000100
+
+
+def preflight() -> int | None:
+    """Private TCC call (D41), as in insidegui/AudioCap: 0 allowed, 1 denied, else not asked yet. None if it fails."""
+    try:
+        cf = ctypes.CDLL(CORE_FOUNDATION)
+        access = ctypes.CDLL(TCC).TCCAccessPreflight
+    except (OSError, AttributeError):
+        return None
+    access.restype = ctypes.c_long
+    access.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    cf.CFStringCreateWithCString.restype = ctypes.c_void_p
+    cf.CFStringCreateWithCString.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_uint32]
+    cf.CFRelease.argtypes = [ctypes.c_void_p]
+    service = cf.CFStringCreateWithCString(None, b"kTCCServiceAudioCapture", UTF8)
+    try:
+        return access(service, None)
+    finally:
+        cf.CFRelease(service)
+
+
+def checks(read: Callable[[], int | None] = preflight) -> list[Check]:
+    match read():
+        case 0:
+            return [Check("System audio", "ok", "Allowed")]
+        case 1:
+            return [Check("System audio", "warn", "Not allowed", TAP_FIX)]
+        case None:
+            return [Check("System audio", "info", "Not checked", TAP_FIX)]
+        case _:
+            return [Check("System audio", "info", "Not asked yet", TAP_FIX)]
