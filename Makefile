@@ -1,4 +1,4 @@
-.PHONY: help install test ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check clean
+.PHONY: help install test ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check release clean
 
 help:
 	@echo Developer commands for smolscribe
@@ -53,6 +53,10 @@ format: ## Format the code correctly
 	uv run ruff check --fix .
 
 check: lint ty lint-imports docs docs-media-check test ## Run every check. CI runs this.
+
+release:  ## Build and publish to PyPI
+	uv build
+	uv publish
 
 clean:  ## Clear tool caches
 	rm -rf .ty_cache .pytest_cache .ruff_cache site .media-check
