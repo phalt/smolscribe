@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from smolscribe import __version__, api, config, doctor, templates_cli, wrapup
+from smolscribe import __version__, api, config, doctor, templates_cli, upgrade, wrapup
 from smolscribe.asr.base import ModelMissingError, open_transcriber
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import open_source
@@ -186,6 +186,17 @@ def doctor_command() -> None:
             typer.echo(f"  {'':<{width}}  {check.fix}")
     if doctor.blocking(checks):
         raise typer.Exit(1)
+
+
+@app.command(name="upgrade")
+def upgrade_command() -> None:
+    """Upgrade smolscribe to the newest version with uv."""
+    try:
+        code = upgrade.run()
+    except upgrade.UpgradeError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    raise typer.Exit(code)
 
 
 @app.command()

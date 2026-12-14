@@ -444,3 +444,16 @@ Amends D22, D23 and §7.5. Paul asked to keep his templates in his Obsidian vaul
 - **Preview.** A fixed sample session (three speakers, two notes, a bookmark, a pause, a summary, a note before the first words). `smolscribe templates preview [TEMPLATE] --out DIR [--append]` writes `<name> preview.md`, then `<name> preview 2.md` (FileWriter, D5). The Templates screen renders the preview live, shows a Jinja error with its line, `a` shows the append form, and `w` writes the preview to a vault folder.
 - **Modules.** `templates.py` (layer with `summary`) and `templates_cli.py` (layer with `wrapup`). The TUI reaches them through `Settings`.
 - **Seed row and path completion (Paul, 2026-12-14).** Paul could not find seed on the Templates screen. Settings, Templates has Folder, Seed (Enter seeds Folder after a question) and Templates. Path inputs (Vault, Sessions, Prompt file, Folder) complete folder names with Tab (`tui/paths.PathSuggester`). A Settings row cuts the start of a long value with `…`, because a wrapped value went to a hidden second line.
+
+## D43. The curl installer (Decided, 2026-12-14, Paul can overrule)
+
+Amends §18.2, D1.
+
+- **Python 3.12.** The installer runs `uv tool install --upgrade --python 3.12`. CI tests 3.12 (D16), so a user gets the same Python. `--upgrade` makes a second run upgrade in place.
+- **Source.** The default is `smolscribe` from PyPI. The first argument pins a version (`0.1.0` or `v0.1.0`). `SMOLSCRIBE_SOURCE` takes any source that `uv tool install` accepts. It is the only way to install before the first PyPI release, and the CI `installer` job uses it with the checkout. A version and `SMOLSCRIBE_SOURCE` together is an error.
+- **uv.** If uv is missing, the installer runs the official uv installer with `UV_NO_MODIFY_PATH=1`, so it does not change a shell profile. It then finds uv in `UV_INSTALL_DIR`, `XDG_BIN_HOME` or `~/.local/bin`.
+- **Homebrew** is only checked for the Ollama hint (`brew install ollama`, else the download page). The installer installs nothing with it.
+- **Permissions.** The next steps name Microphone and System Audio Recording, not Screen Recording (D1).
+- **Root.** The installer stops when it runs as root.
+- **Hosting** (Paul, 2026-12-14). `install.sh` lives only in this repo. The smolscribe.dev deploy workflow (phalt/smolscribe.dev) copies it from the latest release tag into the site root. While this repo is private, it reads the file through the GitHub API with a fine-grained token (Contents: read on this repo only). After the repo is public, it reads `raw.githubusercontent.com/phalt/smolscribe/<tag>/install.sh` with no token. The release workflow starts a site deploy with `repository_dispatch`, so the site serves the new script after each release. Contract: `repository_dispatch` to phalt/smolscribe.dev with `event_type: smolscribe-release` and `client_payload: {"tag": "<tag>"}`. The site reads it with the secret `SMOLSCRIBE_READ_TOKEN`, and fails the deploy unless the first line is `#!/bin/sh` and the last line is `main "$@"`.
+- **Upgrade** (Paul, 2026-12-14). `smolscribe upgrade` runs `uv tool upgrade smolscribe`. It works only when `uv-receipt.toml` is in `sys.prefix`, which `uv tool install` writes. smolscribe makes no automatic version check, because that is a network call on each launch (privacy page). A pinned install stays pinned, and uv says so.

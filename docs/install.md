@@ -4,24 +4,84 @@
 
 - A Mac with Apple silicon, M1 or later.
 - macOS 14.2 or later. System audio capture needs 14.2.
-- [uv](https://docs.astral.sh/uv/). uv gets the correct Python version for you.
+- [uv](https://docs.astral.sh/uv/). The installer installs uv if it is not on your Mac. uv gets the correct Python version for you.
 - About 3 GB of disk space for the speech model, and about 700 MB for each hour of a meeting.
 - [Ollama](https://ollama.com), only if you want summaries.
 
 ## Install smolscribe
 
-smolscribe is not on PyPI yet. Install it from GitHub:
+Run the installer in your terminal:
 
 ```sh
-uv tool install git+https://github.com/phalt/smolscribe
-smolscribe --version
+curl -fsSL https://smolscribe.dev/install.sh | sh
 ```
 
-To update:
+!!! warning "Not on PyPI yet"
+    The installer gets smolscribe from PyPI. smolscribe is not on PyPI yet, so the installer stops with an error. Until the first release, install from GitHub:
+
+    ```sh
+    curl -fsSL https://smolscribe.dev/install.sh | SMOLSCRIBE_SOURCE=git+https://github.com/phalt/smolscribe sh
+    ```
+
+The installer does these steps:
+
+1. It stops if the computer is not a Mac with Apple silicon, or if macOS is before 14.2.
+2. It installs [uv](https://docs.astral.sh/uv/) with the official uv installer, if uv is not on your Mac. It shows the command before it runs it.
+3. It runs `uv tool install --upgrade --python 3.12 smolscribe`. The `smolscribe` command goes in `~/.local/bin`.
+4. It shows the line to add to your shell profile if `~/.local/bin` is not on your `PATH`.
+5. It shows the next steps.
+
+The installer does not use `sudo`. It does not change your shell profile. It does not delete your config or your sessions.
+
+### Read the script first
+
+You do not have to send the script directly to `sh`. Download it, read it, then run it:
 
 ```sh
-uv tool upgrade smolscribe
+curl -fsSL https://smolscribe.dev/install.sh -o install.sh
+less install.sh
+sh install.sh
 ```
+
+### Install a specific version
+
+Give the version after `sh -s --`:
+
+```sh
+curl -fsSL https://smolscribe.dev/install.sh | sh -s -- 0.1.0
+```
+
+### Install from a different source
+
+Set `SMOLSCRIBE_SOURCE` to a source that `uv tool install` accepts, for example a Git URL or a local folder:
+
+```sh
+SMOLSCRIBE_SOURCE=~/code/smolscribe sh install.sh
+```
+
+You cannot give a version and `SMOLSCRIBE_SOURCE` together.
+
+### Install with uv
+
+If you already use uv, you can install smolscribe without the installer:
+
+```sh
+uv tool install --python 3.12 smolscribe
+```
+
+### Update
+
+Run this command:
+
+```sh
+smolscribe upgrade
+```
+
+It runs `uv tool upgrade smolscribe`. You can also run the installer again. Both keep your config and your sessions.
+
+If you installed a specific version, `smolscribe upgrade` keeps that version. To get the newest version, run the installer again with no version.
+
+smolscribe does not look for new versions by itself. It sends nothing to the internet unless you tell it to.
 
 ## Give your terminal the permissions
 

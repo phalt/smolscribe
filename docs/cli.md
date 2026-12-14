@@ -68,6 +68,12 @@ Writes a summary of a processed session with Ollama, then writes `summary.md` an
 
 Checks the Mac, the permissions, the disk, the speech model and Ollama. Exits with code 1 when a check fails. See [Doctor and models](doctor.md).
 
+## `smolscribe upgrade`
+
+![smolscribe upgrade --help](clips/upgrade.svg)
+
+Upgrades smolscribe to the newest version with `uv tool upgrade smolscribe`. It works only when you installed smolscribe with the installer or with `uv tool install`. It does not change your config or your sessions. See [Update](install.md#update).
+
 ## `smolscribe templates`
 
 ![smolscribe templates seed and preview](clips/templates.svg)

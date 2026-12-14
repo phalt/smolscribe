@@ -40,7 +40,7 @@ All the work happens on your Mac. smolscribe sends no audio and no text to a clo
 !!! warning "Pre-alpha"
     smolscribe is not released yet. These parts are not complete:
 
-    - The installer and the PyPI package.
+    - The PyPI package. The installer needs it.
     - The `[capture]` settings. smolscribe always records the macOS input device.
 
     Follow progress in the [build plan](https://github.com/phalt/smolscribe/blob/main/spec/plan.md).
