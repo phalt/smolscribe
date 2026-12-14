@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from smolscribe.model import LiveLine
+from smolscribe.model import Check, LiveLine
 from smolscribe.tui.backend import LiveStatus
-from tests.tui.fakes import FakeBackend, FakeRecording
+from tests.tui.fakes import OK_CHECKS, FakeBackend, FakeRecording
 
 ROOT = Path("~/.local/share/smolscribe/sessions").expanduser()
 NO_MODEL = LiveStatus("off", "No model installed")
@@ -49,6 +49,20 @@ def voice_note(recording: FakeRecording) -> None:
     recording.now = 21.4
     recording.drafts = {"mic": "And maybe a"}
     recording.level = {"mic": 0.55}
+
+
+PROBLEMS = [
+    *OK_CHECKS[:2],
+    Check("Microphone", "warn", "Silent", "System Settings > Privacy & Security > Microphone"),
+    *OK_CHECKS[3:5],
+    Check(
+        "ASR model",
+        "fail",
+        "No model installed (parakeet-tdt-0.6b-v3)",
+        "uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3 config.json model.safetensors",
+    ),
+    Check("Ollama", "warn", "Not running at http://localhost:11434", "ollama serve"),
+]
 
 
 def backend(**kwargs) -> FakeBackend:

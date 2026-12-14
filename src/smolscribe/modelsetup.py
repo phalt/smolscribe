@@ -1,0 +1,45 @@
+"""Picks and downloads the ASR model (D18)."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from pathlib import Path
+
+from smolscribe import config
+from smolscribe.asr.cache import model_on_disk
+from smolscribe.asr.catalog import MODELS
+from smolscribe.asr.download import ModelDownload
+from smolscribe.model import AsrModel
+
+
+@dataclass
+class ModelSetup:
+    settings: config.Config
+    on_change: Callable[[config.Config], None] | None = None
+    on_disk: Callable[[str], bool] = model_on_disk
+    start_download: Callable[[str], ModelDownload] = ModelDownload
+    config_dir: Path | None = None
+
+    @property
+    def current(self) -> str:
+        return self.settings.asr.model
+
+    def ready(self) -> bool:
+        return self.on_disk(self.current)
+
+    def options(self) -> list[AsrModel]:
+        known = list(MODELS)
+        if all(m.repo != self.current for m in known):
+            known.append(AsrModel(self.current, 0, ""))
+        return [replace(m, installed=self.on_disk(m.repo)) for m in known]
+
+    def use(self, repo: str) -> None:
+        """Saves the model to `config.toml`, with a backup of the old file."""
+        if repo == self.current:
+            return
+        self.settings = replace(self.settings, asr=replace(self.settings.asr, model=repo))
+        config.save(self.settings, self.config_dir)
+        if self.on_change is not None:
+            self.on_change(self.settings)
+
+    def download(self, repo: str) -> ModelDownload:
+        return self.start_download(repo)

@@ -11,7 +11,7 @@ from textual.pilot import Pilot
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.recording import RecordingScreen
 from tests.tui import scenes
-from tests.tui.fakes import FakeBackend
+from tests.tui.fakes import FakeBackend, FakeDownload
 
 SIZE = (100, 30)
 Steps = Callable[[Pilot, SmolscribeApp], Awaitable[None]]
@@ -88,6 +88,27 @@ async def saved(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def doctor(pilot, app) -> None:
+    await pilot.press("d")
+    await pilot.pause()
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
+async def models(pilot, app) -> None:
+    await pilot.press("s")
+
+
+async def models_downloading(pilot, app) -> None:
+    backend = cast(FakeBackend, app.backend)
+    total = 2_471_596_080
+    download = FakeDownload(total, [int(total * 0.47)], hold=True)
+    backend.models.next_download = download
+    await pilot.press("s", "down", "enter")
+    download.shown.wait(2)
+    await pilot.pause(0.3)
+
+
 SHOTS: list[tuple[str, Steps, dict]] = [
     ("01-start", start, {}),
     ("02-start-no-model", start, {"live": scenes.NO_MODEL}),
@@ -101,6 +122,10 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("10-voice-note", voice_note, {}),
     ("11-meeting-no-model", meeting, {"live": scenes.NO_MODEL}),
     ("12-saved", saved, {}),
+    ("13-doctor", doctor, {}),
+    ("14-doctor-problems", doctor, {"checks": scenes.PROBLEMS}),
+    ("15-models", models, {}),
+    ("16-models-downloading", models_downloading, {}),
 ]
 
 
@@ -113,6 +138,9 @@ async def shoot(out: Path) -> None:
             await steps(pilot, app)
             await pilot.pause(0.3)
             (out / f"{name}.svg").write_text(app.export_screenshot(title=name), encoding="utf-8")
+            download = cast(FakeBackend, app.backend).models.next_download
+            if download is not None:
+                download.cancel()
         print(out / f"{name}.svg")
 
 
