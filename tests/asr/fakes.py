@@ -1,0 +1,35 @@
+import numpy as np
+
+from smolscribe.asr.base import SAMPLE_RATE, Audio, Segment
+
+LOUD = 0.1
+FRAME = SAMPLE_RATE // 100
+
+
+class FakeTranscriber:
+    backend = "fake"
+    model = "fake-model"
+
+    def __init__(self, texts: dict[int, str] | None = None) -> None:
+        self.texts = texts or {}
+        self.calls = 0
+
+    def transcribe(self, audio: Audio) -> list[Segment]:
+        self.calls += 1
+        frames = np.abs(audio[: len(audio) // FRAME * FRAME]).reshape(-1, FRAME).max(axis=1, initial=0.0)
+        loud = np.concatenate(([False], frames > LOUD, [False]))
+        edges = np.flatnonzero(np.diff(loud.astype(np.int8)))
+        segments = []
+        for first, after in zip(edges[::2], edges[1::2], strict=True):
+            start, end = float(first * FRAME / SAMPLE_RATE), float(after * FRAME / SAMPLE_RATE)
+            segments.append(Segment(start, end, self.texts.get(round(start), f"words at {round(start)}")))
+        return segments
+
+
+def tone_pcm(rate: int, seconds: float, tone_ranges: list[tuple[float, float]]) -> bytes:
+    t = np.arange(int(rate * seconds)) / rate
+    samples = np.zeros(len(t))
+    for start, end in tone_ranges:
+        inside = (t >= start) & (t < end)
+        samples[inside] = 0.5 * np.sin(2 * np.pi * 440 * t[inside])
+    return (samples * 32767).astype("<i2").tobytes()

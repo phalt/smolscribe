@@ -70,8 +70,16 @@ class Session:
         return self.path / "transcript.jsonl"
 
     @property
+    def previous_transcript_path(self) -> Path:
+        return self.path / "transcript.prev.jsonl"
+
+    @property
     def summary_path(self) -> Path:
         return self.path / "summary.md"
+
+    @property
+    def note_path(self) -> Path:
+        return self.path / "note.md"
 
     @property
     def mic_wav(self) -> Path:
@@ -105,6 +113,13 @@ class Session:
 
     def write_transcript(self, utterances: Iterable[Utterance]) -> None:
         _write_atomic(self.transcript_path, encode_transcript(utterances))
+
+    def read_summary(self) -> str | None:
+        return self.summary_path.read_text(encoding="utf-8") if self.summary_path.is_file() else None
+
+    def write_note(self, content: str) -> None:
+        """Each render replaces this copy. D5 covers only the vault."""
+        _write_atomic(self.note_path, content.encode())
 
 
 def list_sessions(root: Path) -> list[Session]:
