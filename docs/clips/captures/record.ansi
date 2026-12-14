@@ -1,0 +1,15 @@
+[1m                                                                                                    [0m
+[1m [0m[1;33mUsage: [0m[1msmolscribe record [OPTIONS][0m[1m                                                                [0m[1m [0m
+[1m                                                                                                    [0m
+ Record the microphone and the system audio until Ctrl-C.                                           
+                                                                                                    
+ [2mType a note and press Enter to save it with the session time. Type /p and press Enter to pause or [0m 
+ [2mresume.[0m                                                                                            
+                                                                                                    
+[2m╭─[0m[2m Options [0m[2m───────────────────────────────────────────────────────────────────────────────────────[0m[2m─╮[0m
+[2m│[0m [1;36m-[0m[1;36m-sessions[0m        [1;2;33m<[0m[1;33mpath[0m[1;2;33m>[0m  The folder that holds the session folders. The default is              [2m│[0m
+[2m│[0m                           general.sessions_dir in the config.                                    [2m│[0m
+[2m│[0m [1;36m-[0m[1;36m-mic[0m[1;36m-only[0m        [1;2;33m<[0m[1;33mbool[0m[1;2;33m>[0m  A voice note: record only the microphone, with no consent questions.   [2m│[0m
+[2m│[0m [1;36m-[0m[1;36m-help[0m            [1;2;33m<[0m[1;33mbool[0m[1;2;33m>[0m  Show this message and exit.                                            [2m│[0m
+[2m╰──────────────────────────────────────────────────────────────────────────────────────────────────╯[0m
+

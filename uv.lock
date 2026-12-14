@@ -1100,6 +1100,7 @@ dev = [
     { name = "ruff" },
     { name = "ty" },
     { name = "zensical" },
+    { name = "zoetty" },
 ]
 
 [package.metadata]
@@ -1123,6 +1124,7 @@ dev = [
     { name = "ruff", specifier = ">=0.17.7" },
     { name = "ty", specifier = ">=1.4.0" },
     { name = "zensical", specifier = ">=0.1.6,<0.2" },
+    { name = "zoetty", specifier = ">=0.3.0" },
 ]
 
 [[package]]
@@ -1356,4 +1358,17 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c9/a3/3b877979fda1fd1156dba241c3fd03a4c580319ab1d193c07ab3adcc183b/zensical_ui-0.0.45.tar.gz", hash = "sha256:d894cc122af985b27631336d7220a54fe2ecfc809fc52125d467d6b0dee46503", size = 4088887, upload-time = "2026-12-08T14:58:05.208Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/6f/5969358afe48de6a13336cec1141c6124aed0828f6234dc8e9ba205f079b/zensical_ui-0.0.45-py3-none-any.whl", hash = "sha256:281ec055651e3cf47ea8a6fb6cbe5772823a03352d0956829bf677dd77760ca2", size = 10123716, upload-time = "2026-12-08T14:58:03.106Z" },
+]
+
+[[package]]
+name = "zoetty"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "rich" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5a/fc/1342b70c44024bbdbf23692a75d72cd60cf9a051d9a40f688b7b70dc0632/zoetty-0.3.0.tar.gz", hash = "sha256:20720f7a30cb5b74605cc5586b1dc72586c617e4c01c6bacf0a9242a5b4f8eb1", size = 782873, upload-time = "2026-12-03T12:38:31.189Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b0/a8/ef14c8046933dadc7c602a270d115a6b202a3236d2aa1a48dfc57cbe4239/zoetty-0.3.0-py3-none-any.whl", hash = "sha256:d2c5496080655f516a88623e4338675968dd9a9f3805b8bd7be7c2949cf574a8", size = 45590, upload-time = "2026-12-03T12:38:29.948Z" },
 ]
