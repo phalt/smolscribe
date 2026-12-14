@@ -15,7 +15,7 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, RichLog, Static
 
-PET, COLOUR = "mochi", "violet"
+PET, COLOUR = "smol", "violet"
 PAL = PALETTES[COLOUR]
 MUTED, DIM, FG = "#a3a9b3", "#6b717c", "#eceef1"
 

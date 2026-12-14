@@ -12,7 +12,7 @@ from smolscribe import __version__
 from smolscribe.tui.backend import Mode, Status
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
-from smolscribe.tui.widgets.mochi import Mochi
+from smolscribe.tui.widgets.smol import Smol
 
 
 def _option(key: str, title: str) -> Text:
@@ -37,7 +37,7 @@ class StartScreen(Screen[Mode]):
     StartScreen #live { width: 64; padding: 1 3 0 3; }
     StartScreen #todo { width: 64; padding: 0 3; }
     StartScreen #corner { height: auto; align-horizontal: right; }
-    StartScreen Mochi { margin-right: 2; }
+    StartScreen Smol { margin-right: 2; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("m", "pick('meeting')", "Meeting"),
@@ -68,7 +68,7 @@ class StartScreen(Screen[Mode]):
                 Text.assemble(("○ ", colors.warning), (f"{self.unprocessed} not processed", colors.warning)), id="todo"
             )
         with Horizontal(id="corner"):
-            yield Mochi("idle")
+            yield Smol("idle")
         yield Footer()
 
     def on_mount(self) -> None:

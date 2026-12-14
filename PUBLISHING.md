@@ -32,7 +32,7 @@ The tag is `v<version>`, as the handoff (§18.1) says. The installer accepts `0.
 
 Each run is recorded in `logs/release-<version>.md`. Git ignores that folder.
 
-**TODO: the release workflow.** `.github/workflows/release.yml` is not built yet (plan.md, P15). It will build on a `v*` tag, publish to PyPI with trusted publishing, and send the `smolscribe-release` dispatch to phalt/smolscribe.dev (D40). When it lands, the "Release to PyPI" and "Deploy the site" steps change to "wait for the release workflow", and the `UV_PUBLISH_TOKEN` input goes.
+**TODO: the release workflow.** `.github/workflows/release.yml` is not built yet (plan.md, P15). It will build on a `v*` tag, publish to PyPI with trusted publishing, and send the `smolscribe-release` dispatch to phalt/smolscribe.dev (D43). When it lands, the "Release to PyPI" and "Deploy the site" steps change to "wait for the release workflow", and the `UV_PUBLISH_TOKEN` input goes.
 
 ## Check before releasing
 

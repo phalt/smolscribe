@@ -1,4 +1,4 @@
-"""Mochi, the mascot (D17). A pixel blob drawn with half-blocks that acts out what smolscribe does."""
+"""Smol, the mascot (D17). A pixel blob drawn with half-blocks that acts out what smolscribe does."""
 
 from typing import Literal
 
@@ -144,7 +144,7 @@ def frame_at(action: Action, tick: int) -> str:
 
 
 def palette() -> dict[str, str]:
-    """Mochi is always Catppuccin Mocha Mauve, whatever the theme (Paul, 2026-12-14)."""
+    """Smol is always Catppuccin Mocha Mauve, whatever the theme (Paul, 2026-12-14)."""
     mocha = THEMES["catppuccin-mocha"]
     body = Color.parse(mocha.accent)
     ink = Color.parse("#11111b")
@@ -185,9 +185,9 @@ def face(action: Action) -> Text:
     return Text(FACES[action], Style(color=THEMES["catppuccin-mocha"].accent, bold=True))
 
 
-class Mochi(Static):
+class Smol(Static):
     DEFAULT_CSS = f"""
-    Mochi {{ width: {WIDTH}; height: {HEIGHT // 2}; }}
+    Smol {{ width: {WIDTH}; height: {HEIGHT // 2}; }}
     """
 
     def __init__(self, action: Action = "idle", id: str | None = None) -> None:
