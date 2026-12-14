@@ -17,10 +17,13 @@ FORMAT = (
 )
 
 
-def instructions(llm: config.LlmConfig, config_dir: Path | None = None) -> str:
+def prompt_path(llm: config.LlmConfig, config_dir: Path | None = None) -> Path:
     path = Path(llm.prompt_file).expanduser()
-    if not path.is_absolute():
-        path = (config_dir or config.default_dir()) / path
+    return path if path.is_absolute() else (config_dir or config.default_dir()) / path
+
+
+def instructions(llm: config.LlmConfig, config_dir: Path | None = None) -> str:
+    path = prompt_path(llm, config_dir)
     if path.is_file():
         return path.read_text(encoding="utf-8")
     if _uses_shipped_prompt(llm):

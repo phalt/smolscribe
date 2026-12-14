@@ -71,6 +71,7 @@ class Confirm(ModalScreen[bool]):
     }
     Confirm .title { text-style: bold; color: $foreground; }
     Confirm .body { color: $text-muted; padding: 1 0; }
+    Confirm .title.alone { padding: 0 0 1 0; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("y,enter", "answer(True)", "Yes", priority=True),
@@ -86,8 +87,9 @@ class Confirm(ModalScreen[bool]):
 
     def compose(self) -> ComposeResult:
         with Vertical():
-            yield Static(self.title_text, classes="title")
-            yield Static(self.body, classes="body")
+            yield Static(self.title_text, classes="title" if self.body else "title alone")
+            if self.body:
+                yield Static(self.body, classes="body")
             yield Static(keys(("y", self.yes), ("n", self.no)))
 
     def action_answer(self, yes: bool) -> None:

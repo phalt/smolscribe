@@ -33,6 +33,7 @@ nav:
       - Notes: notes.md
       - Review a transcript: review.md
       - Configuration: config.md
+      - Settings in the app: settings.md
       - Doctor and models: doctor.md
   - Reference:
       - Commands: cli.md

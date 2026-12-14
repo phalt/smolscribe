@@ -105,6 +105,7 @@ class Recordings:
 
     def _use_settings(self, settings: config.Config) -> None:
         self.settings = settings
+        self.models.settings = settings
 
     def doctor(self) -> list[Check]:
         return doctor.run(self.settings)
