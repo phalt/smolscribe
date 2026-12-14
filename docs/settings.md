@@ -8,7 +8,7 @@ To open the settings, press `c` on the start screen.
 
 ![The Settings screen](assets/screens/settings.png)
 
-The sections are on the left. The values of the selected section are on the right.
+The sections are on the left. The values of the selected section are on the right. Below the values, a grey line tells you what the selected value does.
 
 | Key | What it does |
 | --- | --- |

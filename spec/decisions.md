@@ -406,3 +406,4 @@ Amends §11.1, D23, D24.
 - **Profiles.** `a` adds a profile from a label, with the name as a snake_case slug, `default.md.j2`, the default folder, no summary and `write = "new"`. `x` deletes one after a question. One profile must stay.
 - **Dictionary.** A replacement is typed as `heard = correct`, the same form as `process --replace`. The test line uses `Dictionary.spans`, so a replaced part shows in the accent colour. A one-word source gets "⚠ one word" (§9.3). `Esc` keeps the changes in the settings copy. `^s` saves at once.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
+- **Help line (Paul, 2026-12-14).** Under the values, a grey line says what the selected value does. Paul asked for it, so it is an exception to the rule of no explanations on a screen.

@@ -212,3 +212,16 @@ def test_the_prompt_without_a_session_says_so(backend: FakeBackend):
         assert text(app.screen.query_one("#preview", Static)) == "No session with a transcript"
 
     run(backend, steps)
+
+
+def test_the_focused_setting_shows_what_it_does(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, ASR)
+        help_line = app.screen.query_one("#help", Static)
+        assert text(help_line).startswith("The speech model")
+        await pilot.press("down")
+        assert text(help_line).startswith("Seconds between two live text passes")
+        await pilot.press("left")
+        assert text(help_line) == ""
+
+    run(backend, steps)
