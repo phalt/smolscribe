@@ -1,0 +1,58 @@
+"""Screens filled with sample data, for screenshots and for `python -m tests.tui.demo`."""
+
+from pathlib import Path
+
+from smolscribe.model import LiveLine
+from smolscribe.tui.backend import LiveStatus
+from tests.tui.fakes import FakeBackend, FakeRecording
+
+ROOT = Path("~/.local/share/smolscribe/sessions").expanduser()
+NO_MODEL = LiveStatus(
+    "off",
+    "The model is not on this Mac. Notes still work. The note is made after you stop.",
+)
+
+MEETING = [
+    LiveLine("system", 3.2, 6.1, "Morning. Shall we start with the release?"),
+    LiveLine("mic", 7.0, 11.4, "Yes. The export fix is merged, it just needs a review."),
+    LiveLine("system", 12.3, 14.0, "I can take that after lunch."),
+    LiveLine("mic", 15.1, 16.9, "Great. And the Safari bug?"),
+    LiveLine("system", 24.0, 27.6, "Still on it. It's the blob URL thing again."),
+    LiveLine("mic", 28.4, 33.9, "OK. Let's ship the rest on Thursday and leave Safari for next week."),
+    LiveLine("system", 35.0, 38.2, "Works for me. I'll write it up in the channel."),
+]
+DRAFT = "Thanks. Anything else before we"
+
+
+def meeting(recording: FakeRecording) -> None:
+    """Notes and marks go through the recording, the same way the keys add them."""
+    recording.pending_lines = list(MEETING)
+    recording.now = 16.2
+    recording.note("Ask Sam for the review")
+    recording.now = 21.0
+    recording.speaker("Sam")
+    recording.now = 34.5
+    recording.bookmark("Ship on Thursday")
+    recording.now = 252.0
+    recording.drafts = {"mic": DRAFT}
+    recording.level = {"mic": 0.7, "system": 0.15}
+
+
+VOICE_NOTE = [
+    LiveLine("mic", 1.4, 6.8, "Idea for the onboarding flow: skip the team step for solo users."),
+    LiveLine("mic", 7.9, 12.5, "They can add a team later from settings, so nothing is lost."),
+    LiveLine("mic", 14.0, 19.2, "Check with design if the empty state needs a new picture."),
+]
+
+
+def voice_note(recording: FakeRecording) -> None:
+    recording.pending_lines = list(VOICE_NOTE)
+    recording.now = 12.9
+    recording.bookmark("Solo users")
+    recording.now = 21.4
+    recording.drafts = {"mic": "And maybe a"}
+    recording.level = {"mic": 0.55}
+
+
+def backend(**kwargs) -> FakeBackend:
+    return FakeBackend(ROOT, **kwargs)

@@ -56,6 +56,16 @@ class Utterance:
 
 
 @dataclass(frozen=True)
+class LiveLine:
+    """A preview line from the live transcript (D24). Times are session seconds. The note never uses it."""
+
+    channel: Channel
+    start: float
+    end: float
+    text: str
+
+
+@dataclass(frozen=True)
 class SessionInfo:
     """`id` is the folder name and never changes (D15)."""
 
