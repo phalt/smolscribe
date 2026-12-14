@@ -2,7 +2,7 @@ import queue
 import threading
 from pathlib import Path
 
-from smolscribe.capture.base import SourceInfo
+from smolscribe.capture.base import Listener, SourceInfo
 from smolscribe.capture.clock import SessionClock
 from smolscribe.capture.wav import WavWriter
 
@@ -14,8 +14,9 @@ class Track:
     session clock (D19).
     """
 
-    def __init__(self, path: Path, clock: SessionClock) -> None:
+    def __init__(self, path: Path, clock: SessionClock, listener: Listener | None = None) -> None:
         self.path = path
+        self.listener = listener
         self.paused = False
         self.first_sample_s: float | None = None
         self.heard_sound = False
@@ -32,9 +33,14 @@ class Track:
             self.live_bytes += len(pcm)
             if not self.heard_sound and pcm.count(0) != len(pcm):
                 self.heard_sound = True
-        self._queue.put((self._clock.now(), pcm))
+        now = self._clock.now()
+        self._queue.put((now, pcm))
+        if self.listener is not None:
+            self.listener.push(now, pcm)
 
     def begin(self, info: SourceInfo) -> None:
+        if self.listener is not None:
+            self.listener.begin(info.sample_rate)
         writer = WavWriter(self.path, info.sample_rate)
         self._thread = threading.Thread(target=self._run, args=(writer, info.sample_rate), name=self.path.name)
         self._thread.start()

@@ -7,7 +7,6 @@ needs neither, so this module loads the model from the cache only (D18) and runs
 from pathlib import Path
 
 import mlx.core as mx
-from huggingface_hub import try_to_load_from_cache
 from parakeet_mlx import AlignedResult, AlignedToken, DecodingConfig, Greedy, from_pretrained
 from parakeet_mlx.alignment import (
     merge_longest_common_subsequence,
@@ -17,10 +16,10 @@ from parakeet_mlx.alignment import (
 )
 from parakeet_mlx.audio import get_logmel
 
-from smolscribe.asr.base import SAMPLE_RATE, Audio, ModelMissingError, Segment
+from smolscribe.asr.base import SAMPLE_RATE, Audio, Segment
+from smolscribe.asr.cache import cached_model_dir
 
 MODEL = "mlx-community/parakeet-tdt-0.6b-v3"
-MODEL_FILES = ("config.json", "model.safetensors")
 # The defaults of the parakeet-mlx command line.
 CHUNK_S = 120.0
 OVERLAP_S = 15.0
@@ -42,6 +41,14 @@ class ParakeetTranscriber:
         # float32: get_logmel views the complex STFT in the input dtype, and bfloat16 breaks it (PR 7).
         result = self._chunked(mx.array(audio, dtype=mx.float32))
         return [Segment(s.start, s.end, s.text.strip()) for s in result.sentences]
+
+    def tokens(self, audio: Audio) -> list[Segment]:
+        """One pass with no chunk loop, for the live window (D24). Each token's text keeps its leading space."""
+        if len(audio) < self._parakeet.preprocessor_config.hop_length:
+            return []
+        mel = get_logmel(mx.array(audio, dtype=mx.float32), self._parakeet.preprocessor_config)
+        result = self._parakeet.generate(mel, decoding_config=self._config)[0]
+        return [Segment(t.start, t.end, t.text) for t in result.tokens]
 
     def _chunked(self, audio: mx.array) -> AlignedResult:
         """A copy of the chunk loop in `BaseParakeet.transcribe` (parakeet-mlx 0.8.1), with samples as input."""
@@ -70,15 +77,3 @@ def _merge(before: list[AlignedToken], chunk: list[AlignedToken]) -> list[Aligne
         return merge_longest_contiguous(before, chunk, overlap_duration=OVERLAP_S)
     except RuntimeError:
         return merge_longest_common_subsequence(before, chunk, overlap_duration=OVERLAP_S)
-
-
-def cached_model_dir(model: str) -> Path:
-    """The snapshot folder in the Hugging Face cache. It never downloads."""
-    paths = [try_to_load_from_cache(model, name) for name in MODEL_FILES]
-    found = [Path(p) for p in paths if isinstance(p, str)]
-    if len(found) != len(MODEL_FILES):
-        raise ModelMissingError(
-            f"The ASR model {model} is not on this Mac. Download it once (about 2.5 GB) with:\n"
-            f"  uvx --from huggingface-hub hf download {model} {' '.join(MODEL_FILES)}"
-        )
-    return found[0].parent
