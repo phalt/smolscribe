@@ -4,13 +4,16 @@ from typing import ClassVar
 from textual.app import App
 from textual.binding import Binding, BindingType
 
+from smolscribe.api import Choices, Written
 from smolscribe.model import Consent
-from smolscribe.tui.backend import Backend, Mode
+from smolscribe.tui.backend import Backend, Mode, WrapUp
 from smolscribe.tui.screens.consent import ConsentScreen
 from smolscribe.tui.screens.dialogs import ConfirmStop
+from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.start import StartScreen
+from smolscribe.tui.screens.wizard import WizardScreen
 from smolscribe.tui.theme import THEME
 
 
@@ -61,7 +64,25 @@ class SmolscribeApp(App[None]):
         if path is None:
             self.show_start()
         else:
-            self.push_screen(SavedScreen(path), lambda _: self.show_start())
+            self.wrap_up(self.backend.wrap_up(path))
+
+    def wrap_up(self, wrap: WrapUp) -> None:
+        self.push_screen(WizardScreen(wrap), lambda choices: self._chosen(wrap, choices))
+
+    def _chosen(self, wrap: WrapUp, choices: Choices | None) -> None:
+        if choices is None:
+            self.show_start()
+        elif not wrap.model_ready():
+            self.notify("No model installed", severity="error", timeout=12)
+            self.wrap_up(wrap)
+        else:
+            self.push_screen(ProcessingScreen(wrap, choices), lambda written: self._processed(wrap, written))
+
+    def _processed(self, wrap: WrapUp, written: Written | None) -> None:
+        if written is None:
+            self.wrap_up(wrap)
+        else:
+            self.push_screen(SavedScreen(written), lambda _: self.show_start())
 
     async def action_quit(self) -> None:
         """During a recording, quit asks the stop question, so the app never quits without `ended_at` (D25)."""

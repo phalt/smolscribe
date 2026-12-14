@@ -2,16 +2,18 @@
 
 import asyncio
 import sys
+import threading
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import cast
 
 from textual.pilot import Pilot
 
+from smolscribe.api import Written
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.recording import RecordingScreen
 from tests.tui import scenes
-from tests.tui.fakes import FakeBackend
+from tests.tui.fakes import FakeBackend, FakeWrapUp
 
 SIZE = (100, 30)
 Steps = Callable[[Pilot, SmolscribeApp], Awaitable[None]]
@@ -82,10 +84,69 @@ async def voice_note(pilot, app) -> None:
     await _recording(pilot, app, "v", scenes.voice_note)
 
 
-async def saved(pilot, app) -> None:
-    await _recording(pilot, app)
+async def _wizard(pilot: Pilot, app: SmolscribeApp, mode: str = "m", **options) -> FakeWrapUp:
+    backend = cast(FakeBackend, app.backend)
+    backend.wrap = FakeWrapUp(backend.root / "2026-12-14_093000", voice_note=mode == "v", **options)
+    scenes.wrap_up(backend.wrap)
+    await _recording(pilot, app, mode, scenes.voice_note if mode == "v" else scenes.meeting)
     await pilot.press("space", "y")
     await pilot.pause(0.3)
+    return backend.wrap
+
+
+async def wizard(pilot, app) -> None:
+    await _wizard(pilot, app)
+    await pilot.press(*"Release sync")
+
+
+async def wizard_folder(pilot, app) -> None:
+    await wizard(pilot, app)
+    await pilot.press("down", "enter", *"meet")
+
+
+async def wizard_append(pilot, app) -> None:
+    await _wizard(pilot, app)
+    await pilot.press(*"Weekly", "up", "enter", *"1:1", "enter")
+    await pilot.press("down", "down", "enter", "enter")
+    await pilot.pause(0.2)
+
+
+async def wizard_note(pilot, app) -> None:
+    await _wizard(pilot, app)
+    await pilot.press(*"Weekly", "up", "enter", *"1:1", "enter")
+    await pilot.press("down", "down", "enter", *"Jo")
+
+
+async def wizard_voice(pilot, app) -> None:
+    await _wizard(pilot, app, "v")
+    await pilot.press(*"Onboarding idea")
+
+
+async def processing(pilot, app) -> None:
+    wrap = await _wizard(pilot, app, script=[("mic", 0.4), ("mic", 1.0), ("system", 0.52)], gate=threading.Event())
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.5)
+
+
+async def written(pilot, app) -> None:
+    await _wizard(pilot, app)
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.5)
+
+
+async def written_no_summary(pilot, app) -> None:
+    path = Path("~/Vault/Meetings/Inbox/2026-12-14 Release sync.md").expanduser()
+    await _wizard(pilot, app, result=Written(path, summary_error="Ollama is not running"))
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.5)
+
+
+async def not_written(pilot, app) -> None:
+    fallback = scenes.ROOT / "2026-12-14_093000" / "note.md"
+    error = "Permission denied: ~/Vault/Meetings/Inbox"
+    await _wizard(pilot, app, result=Written(None, fallback=fallback, error=error))
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.5)
 
 
 SHOTS: list[tuple[str, Steps, dict]] = [
@@ -100,7 +161,15 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("09-help", help_keys, {}),
     ("10-voice-note", voice_note, {}),
     ("11-meeting-no-model", meeting, {"live": scenes.NO_MODEL}),
-    ("12-saved", saved, {}),
+    ("13-wizard", wizard, {}),
+    ("14-wizard-folder", wizard_folder, {}),
+    ("15-wizard-append", wizard_append, {}),
+    ("16-wizard-note", wizard_note, {}),
+    ("17-wizard-voice-note", wizard_voice, {}),
+    ("18-processing", processing, {}),
+    ("19-written", written, {}),
+    ("20-written-no-summary", written_no_summary, {}),
+    ("21-not-written", not_written, {}),
 ]
 
 
@@ -113,6 +182,9 @@ async def shoot(out: Path) -> None:
             await steps(pilot, app)
             await pilot.pause(0.3)
             (out / f"{name}.svg").write_text(app.export_screenshot(title=name), encoding="utf-8")
+            wrap = cast(FakeBackend, app.backend).wrap
+            if wrap is not None and wrap.gate is not None:
+                wrap.gate.set()
         print(out / f"{name}.svg")
 
 

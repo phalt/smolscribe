@@ -1,0 +1,103 @@
+import time
+from typing import ClassVar
+
+from rich.table import Table
+from rich.text import Text
+from textual import work
+from textual.app import ComposeResult
+from textual.binding import Binding, BindingType
+from textual.containers import Center, Middle, Vertical
+from textual.screen import Screen
+from textual.widgets import Footer, Static
+from textual.worker import get_current_worker
+
+from smolscribe.api import Cancelled, Choices, Step, Written
+from smolscribe.tui.backend import WrapUp
+from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, REC, clock
+from smolscribe.tui.widgets.bar import TopBar
+
+BAR = 30
+LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "summary": "Summary", "write": "Write"}
+TICK_S = 0.25
+
+
+class ProcessingScreen(Screen[Written | None]):
+    """Transcribes each channel, then the summary, then the write. Returns None when cancelled."""
+
+    DEFAULT_CSS = """
+    ProcessingScreen { background: $background; }
+    ProcessingScreen #card { width: 72; height: auto; border: round $primary; padding: 1 3; background: $background; }
+    ProcessingScreen #name { text-style: bold; padding: 0 0 1 0; }
+    """
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
+
+    def __init__(self, wrap: WrapUp, choices: Choices) -> None:
+        super().__init__()
+        self.wrap = wrap
+        self.choices = choices
+        steps: list[Step] = [*wrap.channels]
+        if choices.summary:
+            steps.append("summary")
+        steps.append("write")
+        self.done: dict[Step, float | None] = dict.fromkeys(steps)
+        self.cancelled = False
+        self.started = time.monotonic()
+
+    def compose(self) -> ComposeResult:
+        yield TopBar("smolscribe · Processing", Text(clock(0), MUTED))
+        with Middle(), Center(), Vertical(id="card"):
+            yield Static(Text(self.choices.title or self.wrap.path.name, FOREGROUND), id="name")
+            yield Static(id="steps")
+        yield Footer()
+
+    def on_mount(self) -> None:
+        self.set_interval(TICK_S, self.tick)
+        self.tick()
+        self.run()
+
+    def tick(self) -> None:
+        self.query_one(TopBar).set_status(Text(clock(time.monotonic() - self.started), MUTED))
+        table = Table.grid(padding=(0, 2))
+        for step, fraction in self.done.items():
+            table.add_row(*_row(step, fraction))
+        self.query_one("#steps", Static).update(table)
+
+    def show(self, step: Step, fraction: float) -> None:
+        self.done[step] = fraction
+        self.tick()
+
+    @work(thread=True, exit_on_error=False)
+    def run(self) -> None:
+        worker = get_current_worker()
+
+        def progress(step: Step, fraction: float) -> None:
+            if self.cancelled or worker.is_cancelled:
+                raise Cancelled
+            self.app.call_from_thread(self.show, step, fraction)
+
+        try:
+            written = self.wrap.process(self.choices, progress)
+        except Cancelled:
+            self.app.call_from_thread(self.dismiss, None)
+            return
+        self.app.call_from_thread(self.dismiss, written)
+
+    def action_cancel(self) -> None:
+        self.cancelled = True
+        self.query_one(TopBar).set_status(Text("cancelling", REC))
+
+
+def _row(step: Step, fraction: float | None) -> tuple[Text, Text, Text, Text]:
+    if fraction is None:
+        icon, label, done = Text("○", DIM), Text(LABELS[step], MUTED), 0.0
+    elif fraction >= 1:
+        icon, label, done = Text("✓", ACCENT), Text(LABELS[step], FOREGROUND), 1.0
+    else:
+        icon, label, done = Text("◆", ACCENT), Text(LABELS[step], f"bold {FOREGROUND}"), fraction
+    if step not in ("mic", "system"):
+        # Ollama and the writer give no fraction, so these steps show only their state.
+        return icon, label, Text(), Text()
+    filled = round(done * BAR)
+    bar = Text.assemble(("━" * filled, ACCENT), ("─" * (BAR - filled), DIM))
+    percent = Text("" if fraction is None else f"{int(done * 100)}%".rjust(4), MUTED)
+    return icon, label, bar, percent

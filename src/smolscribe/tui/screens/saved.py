@@ -8,36 +8,48 @@ from textual.containers import Center, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
-from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED
+from smolscribe.api import Written
+from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED, REC, WARNING
 from smolscribe.tui.widgets.bar import TopBar
 
 
 class SavedScreen(Screen[None]):
-    """After stop, until the wizard and processing screens arrive (P10)."""
+    """The note in the vault, or the error and the note in the session folder (handoff §13)."""
 
     DEFAULT_CSS = """
     SavedScreen { background: $background; }
-    SavedScreen #card { width: 70; height: auto; border: round $primary; padding: 1 3; background: $background; }
+    SavedScreen #card { width: 80; height: auto; border: round $primary; padding: 1 3; background: $background; }
+    SavedScreen #card.failed { border: round $error; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [Binding("enter", "done", "New recording")]
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, written: Written) -> None:
         super().__init__()
-        self.path = path
+        self.written = written
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe", Text("✓ saved", ACCENT))
-        with Middle(), Center(), Vertical(id="card"):
-            yield Static(Text("✓ Saved", f"bold {ACCENT}"))
-            yield Static(Text(f"\n{_short(self.path)}", FOREGROUND))
-            yield Static(Text(f"\nsmolscribe process {self.path.name}", MUTED))
+        written = self.written
+        failed = written.path is None
+        status = Text("✗ not written", REC) if failed else Text("✓ written", ACCENT)
+        yield TopBar("smolscribe", status)
+        with Middle(), Center(), Vertical(id="card", classes="failed" if failed else ""):
+            if written.path is not None:
+                yield Static(Text("✓ Written", f"bold {ACCENT}"))
+                yield Static(Text(f"\n{short(written.path)}", FOREGROUND))
+            else:
+                yield Static(Text("✗ Not written", f"bold {REC}"))
+                yield Static(Text(f"\n{written.error}", FOREGROUND))
+                if written.fallback is not None:
+                    yield Static(Text(f"\n{short(written.fallback)}", MUTED))
+            if written.summary_error:
+                yield Static(Text(f"\nNo summary: {written.summary_error}", WARNING))
         yield Footer()
 
     def action_done(self) -> None:
         self.dismiss(None)
 
 
-def _short(path: Path) -> str:
+def short(path: Path) -> str:
     try:
         return f"~/{path.relative_to(Path.home())}"
     except ValueError:

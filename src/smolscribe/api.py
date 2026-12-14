@@ -10,9 +10,24 @@ from smolscribe.model import Utterance
 from smolscribe.recording import LiveRecording, Recordings
 from smolscribe.render.render import RunningNote, note_stem, render_session
 from smolscribe.store import session as store
+from smolscribe.wrapup import Cancelled, Choices, ProfileChoice, Step, Written
 from smolscribe.writers.file import FileWriter
 
-__all__ = ["LiveRecording", "Recordings", "Session", "Transcriber", "Utterance", "config", "render", "write"]
+__all__ = [
+    "Cancelled",
+    "Choices",
+    "LiveRecording",
+    "ProfileChoice",
+    "Recordings",
+    "Session",
+    "Step",
+    "Transcriber",
+    "Utterance",
+    "Written",
+    "config",
+    "render",
+    "write",
+]
 
 
 class Session(store.Session):
