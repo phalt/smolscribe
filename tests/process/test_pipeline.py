@@ -110,7 +110,7 @@ def test_a_session_without_audio_fails(tmp_path: Path, started: datetime):
     assert not session.transcript_path.exists()
 
 
-def test_a_reviewed_transcript_moves_aside_before_a_new_run(meeting: Session):
+def test_a_reviewed_transcript_is_copied_aside_before_a_new_run(meeting: Session):
     utterances = transcribe_session(meeting, FakeTranscriber(), Dictionary(), NOW)
     assert keep_reviewed_transcript(meeting) is None
     meeting.write_transcript([replace(utterances[0], speaker="Sam"), *utterances[1:]])
@@ -118,4 +118,4 @@ def test_a_reviewed_transcript_moves_aside_before_a_new_run(meeting: Session):
 
     assert keep_reviewed_transcript(meeting) == meeting.previous_transcript_path
     assert meeting.previous_transcript_path.read_bytes() == reviewed
-    assert not meeting.transcript_path.exists()
+    assert meeting.transcript_path.read_bytes() == reviewed

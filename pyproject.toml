@@ -71,7 +71,7 @@ type = "layers"
 layers = [
     "smolscribe.cli",
     "smolscribe.wrapup",
-    "smolscribe.api",
+    "smolscribe.api | smolscribe.review",
     "smolscribe.summary",
     "smolscribe.recording | smolscribe.render",
     "smolscribe.doctor | smolscribe.modelsetup",

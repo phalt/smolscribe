@@ -31,6 +31,7 @@ nav:
       - Process a session: processing.md
       - Summarise a session: summary.md
       - Notes: notes.md
+      - Review a transcript: review.md
       - Configuration: config.md
       - Doctor and models: doctor.md
   - Reference:
@@ -38,6 +39,7 @@ nav:
       - Session files: session-files.md
       - Privacy: privacy.md
   - Change log: CHANGELOG.md
+
 markdown_extensions:
   - admonition
   - pymdownx.inlinehilite

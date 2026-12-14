@@ -37,7 +37,7 @@ If a note is earlier than the first utterance, smolscribe puts it in the "Before
 
 A pause shows in the transcript as one line, for example "Paused from 05:10 to 05:30". If the recording stopped during a pause, the line says "Paused from 05:10 to the end".
 
-smolscribe does not write the notes into `transcript.jsonl`. It puts them in the transcript each time it makes the note.
+smolscribe does not write the notes into `transcript.jsonl`. It puts them in the transcript each time it makes the note. If you add or move a note in review, smolscribe reads the notes and bookmarks from `annotations.jsonl` instead of `events.jsonl`. See [Review a transcript](review.md).
 
 ## Speakers
 
@@ -119,14 +119,16 @@ These are the keys:
 | --- | --- |
 | `↑` `↓` | Moves to the next row or the previous row. |
 | `Enter` | Opens the list for Profile, Note or Folder, or changes Audio or Summary. |
-| `ctrl+s` | Processes the session and writes the note. |
+| `ctrl+s` | Transcribes the session and opens the review screen. |
 | `Esc` | Closes the wrap-up screen. The session stays in the sessions folder. You can process it later with `smolscribe process`. |
 
 In a list, type some letters to filter it. The letters must be in the same order as in the name, but they do not have to be next to each other. For example, `mip` finds `Meetings/Inbox/Planning`. Press `Enter` to pick the line that is highlighted.
 
 smolscribe writes each choice to `meta.toml` immediately. If you quit the app, you keep your choices.
 
-Then the processing screen shows a bar for each channel. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. smolscribe does not write to the vault before processing is complete.
+Then the processing screen shows a bar for each channel. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. `transcript.jsonl` does not change when you stop processing.
+
+Then the review screen opens. There you label the speakers, correct the text and move your notes. Press `w` to write the note. See [Review a transcript](review.md).
 
 If the summary is on, smolscribe sends the transcript to Ollama after the transcription. If the summary fails, smolscribe writes the note without it, and the app shows the reason.
 

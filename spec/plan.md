@@ -167,9 +167,10 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P12. TUI: review
 
-- [ ] Files: `tui/screens/review.py`, `store/annotations.py`, `tests/tui/`, `docs/review.md`.
-- [ ] Change: keys from §11.3. Speaker labels and text edits go to `transcript.jsonl` (`speaker`, `edited`, `raw` kept). Moved and added notes go to `annotations.jsonl` (D27). `r` re-runs ASR after a warning and keeps the old transcript as a backup (D27). `w` writes the note. Recent names come from past sessions' `meta.toml` and `transcript.jsonl`.
-- [ ] Unit: each edit round-trips through the files. Re-render after a label shows the name. Merge reads `annotations.jsonl` when it exists.
+- [x] Files: `review.py`, `tui/screens/review.py`, `store/annotations.py`, `tests/tui/`, `docs/review.md`.
+- [x] Change: keys from §11.3. Speaker labels and text edits go to `transcript.jsonl` (`speaker`, `edited`, `raw` kept). Moved and added notes go to `annotations.jsonl` (D27). `r` re-runs ASR after a warning and keeps the old transcript as a backup (D27). `w` writes the note. Recent names come from past sessions' speaker marks and review labels in `transcript.jsonl` (`meta.toml` has no names). See D37.
+- [x] Mockups: screens 29 to 35 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
+- [x] Unit: each edit round-trips through the files. Re-render after a label shows the name. Merge reads `annotations.jsonl` when it exists.
 - [ ] Live: label a real meeting and re-render it.
 
 ## P13. Retention, unfinished sessions, sessions screen

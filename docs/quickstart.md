@@ -46,13 +46,20 @@ The wrap-up screen opens. Type a title, and pick the profile and the vault folde
 
 ![The wrap-up screen](screens/18-wizard.svg)
 
-smolscribe transcribes the audio and writes the note into your vault. The screen shows the path of the note.
+## 6. Review and write
+
+smolscribe transcribes the audio, then the review screen opens. Press `l` to label the speaker of a line. Press `w` to write the note into your vault.
+
+![The review screen](screens/29-review.svg)
+
+The screen shows the path of the note.
 
 ![The note is written](screens/24-written.svg)
 
 ## Next steps
 
 - [Record a session](recording.md) tells you about live text, pauses and the `smolscribe record` command.
+- [Review a transcript](review.md) tells you how to label speakers, correct text and move notes.
 - [Notes](notes.md) tells you about the dictionary, the note format and the wrap-up screen.
 - [Summarise a session](summary.md) adds an Ollama summary to each note.
 - [Configuration](config.md#profiles) adds your own profiles and templates.

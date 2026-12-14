@@ -13,6 +13,7 @@ All the work happens on your Mac. smolscribe sends no audio and no text to a clo
 - Records a meeting or a voice note. A meeting records your microphone and the call audio. A voice note records only your microphone.
 - Shows live text while it records. You add notes, bookmarks and speaker names with one key.
 - Transcribes each channel with the parakeet-mlx speech model.
+- Lets you label speakers, correct text and move notes before it writes the note.
 - Corrects names with your dictionary.
 - Writes a summary with a local Ollama model, if you want one.
 - Writes a new note for each session, or adds each session to one note, for example one note for each 1:1.
@@ -27,7 +28,6 @@ All the work happens on your Mac. smolscribe sends no audio and no text to a clo
 !!! warning "Pre-alpha"
     smolscribe is not released yet. These parts are not complete:
 
-    - The review screen, where you label speakers and correct text before you write the note.
     - The sessions screen, and automatic deletion of old audio. smolscribe keeps all audio until you delete it.
     - The settings, dictionary and prompts screens. Edit `config.toml` for now.
     - The installer and the PyPI package.

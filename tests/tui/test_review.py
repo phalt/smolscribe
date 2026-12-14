@@ -1,0 +1,120 @@
+from pathlib import Path
+
+import pytest
+
+from smolscribe.model import Note
+from smolscribe.store.session import Session
+from smolscribe.tui.screens.dialogs import Confirm, TextPrompt
+from smolscribe.tui.screens.review import MoveNote, ReviewScreen
+from smolscribe.tui.screens.saved import SavedScreen
+from smolscribe.tui.screens.start import StartScreen
+from tests.tui import scenes
+from tests.tui.fakes import FakeBackend, FakeWrapUp
+from tests.tui.test_app import run
+
+
+@pytest.fixture
+def backend(tmp_path: Path) -> FakeBackend:
+    backend = FakeBackend(tmp_path, require_consent=False)
+    backend.wrap = FakeWrapUp(tmp_path / "2026-12-14_093000")
+    scenes.wrap_up(backend.wrap)
+    scenes.transcript(backend.wrap, tmp_path / "review")
+    return backend
+
+
+def session_of(backend: FakeBackend) -> Session:
+    assert backend.wrap is not None and backend.wrap.review_path is not None
+    return Session(backend.wrap.review_path)
+
+
+async def to_review(pilot) -> None:
+    await pilot.press("m", "space", "y")
+    await pilot.pause(0.2)
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.3)
+
+
+def test_l_labels_one_line_and_shift_l_labels_the_run(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        assert isinstance(app.screen, ReviewScreen)
+        await pilot.press("l")
+        assert isinstance(app.screen, TextPrompt) and app.screen.label == "Speaker"
+        await pilot.press(*"Alex", "enter")
+        await pilot.press("down", "down", "L")
+        assert isinstance(app.screen, TextPrompt) and app.screen.label == "Speaker"
+        await pilot.press("escape", "up", "up", "down", "down", "down", "down", "down", "L")
+        assert isinstance(app.screen, TextPrompt) and app.screen.label == "Speaker for 3 lines"
+        await pilot.press("p", "tab", "enter")
+        await pilot.pause()
+
+    run(backend, steps)
+    speakers = {u.id: u.speaker for u in session_of(backend).read_transcript()}
+    assert speakers["u0001"] == "Alex"
+    assert [speakers[i] for i in ("u0003", "u0005", "u0006", "u0008")] == [None, "Priya", "Priya", "Priya"]
+
+
+def test_enter_edits_the_text_and_esc_keeps_it(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        await pilot.press("enter", "ctrl+a", "ctrl+k", *"Morning all.", "enter")
+        await pilot.press("down", "enter", *" more", "escape")
+
+    run(backend, steps)
+    first, second, *_ = session_of(backend).read_transcript()
+    assert (first.text, first.raw, first.edited) == ("Morning all.", "Morning. Shall we start with the release?", True)
+    assert not second.edited
+
+
+def test_a_adds_a_note_and_m_moves_it(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        await pilot.press("a", *"First", "enter")
+        await pilot.press("m")
+        assert isinstance(app.screen, MoveNote)
+        await pilot.press("down", "down", "enter")
+        assert isinstance(app.screen, ReviewScreen)
+        await pilot.press("m", "up", "escape")
+
+    run(backend, steps)
+    session = session_of(backend)
+    assert Note(12.3, "First") in session.read_annotations()
+    assert Note(16.2, "Ask Sam for the review") in session.read_annotations()
+
+
+def test_m_on_a_line_does_nothing(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        await pilot.press("m")
+        assert isinstance(app.screen, ReviewScreen)
+
+    run(backend, steps)
+    assert not session_of(backend).annotations_path.exists()
+
+
+def test_r_asks_then_transcribes_again_and_comes_back(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        await pilot.press("r")
+        assert isinstance(app.screen, Confirm)
+        await pilot.press("n", "r", "y")
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, ReviewScreen)
+
+    run(backend, steps)
+    assert backend.wrap is not None and backend.wrap.transcribed == 2
+
+
+def test_w_writes_and_esc_leaves_for_later(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        await pilot.press("w")
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, SavedScreen)
+        await pilot.press("enter")
+        await to_review(pilot)
+        await pilot.press("escape")
+        assert isinstance(app.screen, StartScreen)
+
+    run(backend, steps)
+    assert backend.wrap is not None and len(backend.wrap.written) == 1

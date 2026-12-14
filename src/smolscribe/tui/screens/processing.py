@@ -1,5 +1,5 @@
 import time
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 from rich.table import Table
 from rich.text import Text
@@ -21,9 +21,10 @@ LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "summary": "Summary",
 TICK_S = 0.25
 
 
-class ProcessingScreen(Screen[Written | None]):
-    """Transcribes each channel, then the summary, then the write. Returns None when cancelled."""
+Stage = Literal["transcribe", "write"]
 
+
+class ProcessingScreen(Screen[Written | bool | None]):
     DEFAULT_CSS = """
     ProcessingScreen { background: $background; }
     ProcessingScreen #card { width: 72; height: auto; border: round $primary; padding: 1 3; background: $background; }
@@ -31,15 +32,18 @@ class ProcessingScreen(Screen[Written | None]):
     """
     BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
 
-    def __init__(self, wrap: WrapUp, choices: Choices) -> None:
+    def __init__(self, wrap: WrapUp, choices: Choices, stage: Stage = "transcribe") -> None:
         super().__init__()
         self.wrap = wrap
         self.choices = choices
+        self.stage = stage
         steps: list[Step] = [*wrap.channels]
         if choices.summary:
             steps.append("summary")
         steps.append("write")
         self.done: dict[Step, float | None] = dict.fromkeys(steps)
+        if stage == "write":
+            self.done.update(dict.fromkeys(wrap.channels, 1.0))
         self.cancelled = False
         self.started = time.monotonic()
 
@@ -76,11 +80,15 @@ class ProcessingScreen(Screen[Written | None]):
             self.app.call_from_thread(self.show, step, fraction)
 
         try:
-            written = self.wrap.process(self.choices, progress)
+            if self.stage == "transcribe":
+                self.wrap.transcribe(self.choices, progress)
+                result: Written | bool = True
+            else:
+                result = self.wrap.write(self.choices, progress)
         except Cancelled:
             self.app.call_from_thread(self.dismiss, None)
             return
-        self.app.call_from_thread(self.dismiss, written)
+        self.app.call_from_thread(self.dismiss, result)
 
     def action_cancel(self) -> None:
         self.cancelled = True

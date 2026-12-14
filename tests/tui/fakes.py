@@ -8,6 +8,8 @@ from pathlib import Path
 from smolscribe.asr.catalog import MODELS
 from smolscribe.asr.download import Progress
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, Event, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.review import Review
+from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus, Mode
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
@@ -88,8 +90,6 @@ class FakeRecording:
 
 @dataclass
 class FakeWrapUp:
-    """`script` is the progress that `process` reports. With `gate`, it then waits until the gate opens."""
-
     path: Path
     voice_note: bool = False
     duration: float = 252.0
@@ -105,6 +105,9 @@ class FakeWrapUp:
     script: list[tuple[Step, float]] | None = None
     gate: threading.Event | None = None
     result: Written | None = None
+    review_path: Path | None = None
+    transcribed: int = 0
+    written: list[Choices] = field(default_factory=list)
 
     @property
     def channels(self) -> list[Channel]:
@@ -127,17 +130,24 @@ class FakeWrapUp:
     def save(self, choices: Choices) -> None:
         self.saved.append(choices)
 
-    def process(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+    def transcribe(self, choices: Choices, progress: Callable[[Step, float], None]) -> None:
         self.processed.append(choices)
-        steps: list[Step] = [*self.channels]
-        if choices.summary:
-            steps.append("summary")
-        steps.append("write")
-        script = self.script if self.script is not None else [(step, 1.0) for step in steps]
+        script = self.script if self.script is not None else [(step, 1.0) for step in self.channels]
         for step, fraction in script:
             progress(step, fraction)
         while self.gate is not None and not self.gate.wait(0.05):
             progress(*script[-1])  # Each report can raise Cancelled.
+        self.transcribed += 1
+
+    def review(self) -> Review:
+        assert self.review_path is not None, "set review_path with scenes.transcript"
+        return Review(Session(self.review_path), "Paul")
+
+    def write(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+        self.written.append(choices)
+        if choices.summary:
+            progress("summary", 1.0)
+        progress("write", 1.0)
         return self.result or Written(Path("~/Vault").expanduser() / choices.folder / f"2026-12-14 {choices.title}.md")
 
 
