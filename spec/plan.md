@@ -175,9 +175,11 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P13. Retention, unfinished sessions, sessions screen
 
-- [ ] Files: `store/retention.py`, `tui/screens/sessions.py`, `docs/sessions.md`.
-- [ ] Change: on TUI start, delete WAV files past `delete_after` under the D28 rules, and log each delete. Offer to process unfinished sessions (§13). The sessions screen lists sessions with audio size and the total (P11 note, PR 6), and can reopen review, re-render, or delete audio after a confirm.
-- [ ] Unit: retention never deletes a session without `transcript.jsonl`, never deletes a text file, and does nothing to a session with `keep_audio = true` and no date.
+- [x] Files: `store/retention.py`, `sessions.py`, `tui/screens/sessions.py`, `docs/sessions.md`.
+- [x] Change: on TUI start, delete WAV files past `delete_after` under the D28 rules, and log each delete. Offer to process unfinished sessions (§13). The sessions screen lists sessions with audio size and the total (P11 note, PR 6), and can reopen review, re-render, or delete audio after a confirm. See D38.
+- [x] Mockups: screens 36 to 41 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
+- [x] Unit: retention never deletes a session without `transcript.jsonl`, never deletes a text file, and does nothing to a session with `keep_audio = true` and no date.
+- [ ] Live: open the list on the Mac, process a session from it, and delete the audio of a test session.
 
 ## P14. TUI: settings, dictionary, prompts
 

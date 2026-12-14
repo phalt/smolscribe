@@ -58,9 +58,12 @@ processed_at = 2026-12-13T15:10:00+00:00
 [retention]
 keep_audio = false
 delete_after = 2026-12-20
+audio_deleted_at = 2026-12-20T09:02:11+00:00  # after smolscribe deletes the audio
 ```
 
 Each date and time includes your local UTC offset, for example `+01:00` in UK summer time.
+
+`[retention]` tells smolscribe when it can delete the audio. See [Sessions and audio](sessions.md#audio-retention).
 
 A session with no `ended_at` is unfinished. smolscribe did not stop the recording correctly, for example because it crashed. The audio and the events are valid up to the last write.
 

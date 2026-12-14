@@ -141,7 +141,7 @@ Amends §5, §6.4, §7.3. The handoff names the folder `<YYYY-MM-DD_HHMM>_<slug>
 Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the reference for the first TUI screens (P7 onward) and for the mascot (P15).
 
 - **Recording screen layout:** a one-line header with the session title and a status on the right (`● REC 00:04:12`, `‖ PAUSED`, `transcribing 62%`, `summarising`, `✓ saved`). A live transcript below it, with session-clock stamps and the speaker per channel. A status bar with the mic and system level meters. A footer with the active keys.
-- **Colours:** dark theme, Tailwind 400 tones on `#08090b`, as on rundot.dev. Violet `#a78bfa` is the accent.
+- **Colours:** themes (Paul, 2026-12-14). `ui.theme` picks one of 7 built-in palettes in `tui/theme.py`: Catppuccin Mocha (default), Macchiato, Frappé, Latte, Rosé Pine, Tokyo Night, and "classic" (the first look: Tailwind 400 tones on `#08090b`, violet `#a78bfa`). Each theme uses a soft purple from its own palette as the accent. Screens read colours from the active palette when they draw, and the Settings screen applies a theme at once. Textual's own Catppuccin themes are not used, because their main colours are Pink and Peach. No user theme files.
 - **Mascot:** "Mochi", a round kawaii pixel blob with feet, in violet. It is drawn in the terminal with Unicode half-blocks (`▀ ▄`) and Rich colours, not an image. It sits in the bottom-right corner and acts out the phase, like a Tamagotchi: listening while someone speaks, asleep when paused, writing while transcribing, thinking while summarising, cheering when the note is saved. A one-line text face (`(˘ᵕ˘)✎`) goes in the status bar.
 - **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
 - The mascot code stays in `spikes/` until P15. The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
@@ -363,6 +363,17 @@ Amends §11.1, §11.3, D27, D36.
 - **Re-run copies.** `keep_reviewed_transcript` copies the reviewed transcript to `transcript.prev.jsonl` instead of moving it. So a cancelled re-run keeps `transcript.jsonl`, and review can open again. This also applies to `smolscribe process`.
 - **Layers.** `smolscribe.review` sits beside `smolscribe.api`. The TUI imports `api`, `model`, `review` and `wrapup`.
 
+## D38. Sessions list and retention details for P13 (Decided, 2026-12-14, Paul can overrule)
+
+Amends §12, §13, D28.
+
+- **When.** Retention deletes on the `delete_after` day and after it. It deletes only `mic.wav` and `system.wav`, by name, in the session folder. A session with an unreadable `meta.toml` keeps its audio.
+- **Log.** Each delete writes `audio_deleted_at` to the `[retention]` table of `meta.toml`. The app shows one message with the number of sessions and the bytes. There is no separate log file.
+- **By hand.** `x` on the sessions screen deletes audio only for a session with `transcript.jsonl`, after a `y`. Audio is the only copy of an unprocessed session, so nothing deletes it.
+- **Unfinished sessions.** The start screen shows the number of sessions without a transcript ("2 not processed"), and `l` opens the list. It does not ask a question at each start. `Enter` on such a session opens the wizard. `WrapUp.duration` reads the WAV length when `duration_s` is missing (D6).
+- **Reopen review.** `Enter` on a transcribed session opens review. `w` opens the wizard first, because `meta.toml` keeps no folder or running note, then writes. A second write makes a new note (D5).
+- **Layers.** `smolscribe.sessions` sits beside `api` and `review`. It gives the TUI rows (`SessionRow`) and the delete calls.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.
@@ -406,6 +417,7 @@ Amends §11.1, D23, D24.
 - **Profiles.** `a` adds a profile from a label, with the name as a snake_case slug, `default.md.j2`, the default folder, no summary and `write = "new"`. `x` deletes one after a question. One profile must stay.
 - **Dictionary.** A replacement is typed as `heard = correct`, the same form as `process --replace`. The test line uses `Dictionary.spans`, so a replaced part shows in the accent colour. A one-word source gets "⚠ one word" (§9.3). `Esc` keeps the changes in the settings copy. `^s` saves at once.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
+- **Help line (Paul, 2026-12-14).** Under the values, a grey line says what the selected value does. Paul asked for it, so it is an exception to the rule of no explanations on a screen.
 
 ## D40. The curl installer (Decided, 2026-12-14, Paul can overrule)
 
@@ -417,5 +429,5 @@ Amends §18.2, D1.
 - **Homebrew** is only checked for the Ollama hint (`brew install ollama`, else the download page). The installer installs nothing with it.
 - **Permissions.** The next steps name Microphone and System Audio Recording, not Screen Recording (D1).
 - **Root.** The installer stops when it runs as root.
-- **Hosting** (Paul, 2026-12-14). `install.sh` lives only in this repo. The smolscribe.dev deploy workflow (phalt/smolscribe.dev) copies it from the latest release tag into the site root. While this repo is private, it reads the file through the GitHub API with a fine-grained token (Contents: read on this repo only). After the repo is public, it reads `raw.githubusercontent.com/phalt/smolscribe/<tag>/install.sh` with no token. The release workflow starts a site deploy with `repository_dispatch`, so the site serves the new script after each release.
+- **Hosting** (Paul, 2026-12-14). `install.sh` lives only in this repo. The smolscribe.dev deploy workflow (phalt/smolscribe.dev) copies it from the latest release tag into the site root. While this repo is private, it reads the file through the GitHub API with a fine-grained token (Contents: read on this repo only). After the repo is public, it reads `raw.githubusercontent.com/phalt/smolscribe/<tag>/install.sh` with no token. The release workflow starts a site deploy with `repository_dispatch`, so the site serves the new script after each release. Contract: `repository_dispatch` to phalt/smolscribe.dev with `event_type: smolscribe-release` and `client_payload: {"tag": "<tag>"}`. The site reads it with the secret `SMOLSCRIBE_READ_TOKEN`, and fails the deploy unless the first line is `#!/bin/sh` and the last line is `main "$@"`.
 - **Upgrade** (Paul, 2026-12-14). `smolscribe upgrade` runs `uv tool upgrade smolscribe`. It works only when `uv-receipt.toml` is in `sys.prefix`, which `uv tool install` writes. smolscribe makes no automatic version check, because that is a network call on each launch (privacy page). A pinned install stays pinned, and uv says so.

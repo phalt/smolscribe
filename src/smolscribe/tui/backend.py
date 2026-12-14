@@ -8,6 +8,7 @@ from typing import Literal, Protocol
 from smolscribe.config import Config
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.review import Timeline
+from smolscribe.sessions import Expired, SessionRow
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
 Mode = Literal["meeting", "voice_note"]
@@ -243,6 +244,9 @@ class Backend(Protocol):
     @property
     def require_consent(self) -> bool: ...
 
+    @property
+    def theme(self) -> str: ...
+
     def live_status(self) -> Status:
         """Before a recording: "on" when the model is on disk, else "off" with a hint."""
         ...
@@ -262,3 +266,13 @@ class Backend(Protocol):
     def doctor(self) -> list[Check]:
         """Slow: it records the mic for one second. Call it on a worker thread."""
         ...
+
+    def sessions(self) -> list[SessionRow]:
+        """Newest first."""
+        ...
+
+    def delete_audio(self, path: Path) -> int:
+        """Returns the bytes freed."""
+        ...
+
+    def expire_audio(self) -> Expired: ...

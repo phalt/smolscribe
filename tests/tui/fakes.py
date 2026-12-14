@@ -12,6 +12,7 @@ from smolscribe.asr.download import Progress
 from smolscribe.config.file import defaults_text
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, Event, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.review import Review
+from smolscribe.sessions import Expired, SessionRow
 from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus, Mode
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
@@ -278,6 +279,7 @@ class FakeBackend:
     root: Path
     user_name: str = "Paul"
     require_consent: bool = True
+    theme: str = "catppuccin-mocha"
     live: LiveStatus = field(default_factory=lambda: LiveStatus("on", "parakeet-tdt-0.6b-v3"))
     start_error: str | None = None
     start_warnings: list[str] = field(default_factory=list)
@@ -286,10 +288,30 @@ class FakeBackend:
     wrap: FakeWrapUp | None = None
     models: FakeModels = field(default_factory=FakeModels)
     checks: list[Check] = field(default_factory=lambda: list(OK_CHECKS))
+    rows: list[SessionRow] = field(default_factory=list)
+    expired: Expired = Expired(0, 0)
+    deleted: list[Path] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.rows = list(self.rows)
+
     editor: FakeEditor = field(default_factory=FakeEditor)
 
     def doctor(self) -> list[Check]:
         return self.checks
+
+    def sessions(self) -> list[SessionRow]:
+        return list(self.rows)
+
+    def delete_audio(self, path: Path) -> int:
+        self.deleted.append(path)
+        index = next(i for i, r in enumerate(self.rows) if r.path == path)
+        row = self.rows[index]
+        self.rows[index] = replace(row, audio_size=0, audio_deleted=True)
+        return row.audio_size
+
+    def expire_audio(self) -> Expired:
+        return self.expired
 
     def live_status(self) -> LiveStatus:
         return self.live

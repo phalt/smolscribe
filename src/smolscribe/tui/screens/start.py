@@ -10,13 +10,13 @@ from textual.widgets.option_list import Option
 
 from smolscribe import __version__
 from smolscribe.tui.backend import Mode, Status
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, WARNING
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
 
 def _option(key: str, title: str) -> Text:
     """A blank line above and below makes each option three rows tall."""
-    return Text.assemble("\n", (f"{key}  ", f"bold {ACCENT}"), (title, f"bold {FOREGROUND}"), "\n")
+    return Text.assemble("\n", (f"{key}  ", f"bold {colors.accent}"), (title, f"bold {colors.foreground}"), "\n")
 
 
 class StartScreen(Screen[Mode]):
@@ -34,21 +34,24 @@ class StartScreen(Screen[Mode]):
     StartScreen OptionList:focus > .option-list--option-highlighted { background: $panel; text-style: none; }
     StartScreen OptionList > .option-list--separator { color: $background; }
     StartScreen #live { width: 64; padding: 1 3 0 3; }
+    StartScreen #todo { width: 64; padding: 0 3; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("m", "pick('meeting')", "Meeting"),
         Binding("v", "pick('voice_note')", "Voice note"),
         Binding("d", "app.doctor", "Doctor"),
         Binding("s", "app.models", "Models"),
+        Binding("l", "app.sessions", "Sessions"),
         Binding("c", "app.settings", "Settings"),
     ]
 
-    def __init__(self, live: Status) -> None:
+    def __init__(self, live: Status, unprocessed: int = 0) -> None:
         super().__init__()
         self.live = live
+        self.unprocessed = unprocessed
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe", Text(f"v{__version__}", DIM))
+        yield TopBar("smolscribe", Text(f"v{__version__}", colors.dim))
         with Middle(), Center():
             with Vertical(id="card"):
                 yield Static("What do you want to record?", id="ask")
@@ -58,7 +61,13 @@ class StartScreen(Screen[Mode]):
                     Option(_option("v", "Voice note"), "voice_note"),
                 )
             yield Static(live_hint(self.live), id="live")
+            yield Static(
+                Text.assemble(("○ ", colors.warning), (f"{self.unprocessed} not processed", colors.warning)), id="todo"
+            )
         yield Footer()
+
+    def on_mount(self) -> None:
+        self.query_one("#todo").display = self.unprocessed > 0
 
     def set_live(self, live: Status) -> None:
         self.live = live
@@ -75,8 +84,8 @@ def live_hint(live: Status) -> Text:
     """A model icon and the model name, or why there is no live text."""
     match live.state:
         case "on":
-            return Text.assemble(("◆ ", ACCENT), (live.message, MUTED))
+            return Text.assemble(("◆ ", colors.accent), (live.message, colors.muted))
         case "loading":
-            return Text.assemble(("◇ ", ACCENT), ("Loading model", MUTED))
+            return Text.assemble(("◇ ", colors.accent), ("Loading model", colors.muted))
         case _:
-            return Text.assemble(("○ ", WARNING), (live.message, WARNING))
+            return Text.assemble(("○ ", colors.warning), (live.message, colors.warning))

@@ -4,6 +4,11 @@ site_url: https://docs.smolscribe.dev/
 repo_url: https://github.com/phalt/smolscribe
 theme:
   name: material
+  logo: assets/mochi.svg
+  favicon: assets/mochi.svg
+  font:
+    text: Geist
+    code: Geist Mono
   features:
     - navigation.tabs
     - navigation.footer
@@ -13,11 +18,15 @@ theme:
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to light mode
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
@@ -32,17 +41,26 @@ nav:
       - Summarise a session: summary.md
       - Notes: notes.md
       - Review a transcript: review.md
+      - Sessions and audio: sessions.md
       - Configuration: config.md
       - Settings in the app: settings.md
+      - Themes: themes.md
       - Doctor and models: doctor.md
   - Reference:
       - Commands: cli.md
+      - Config reference: config-reference.md
+      - Templates: templates.md
       - Session files: session-files.md
       - Privacy: privacy.md
   - Change log: CHANGELOG.md
 
+extra_css:
+  - stylesheets/extra.css
+
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
   - pymdownx.inlinehilite
   - pymdownx.highlight
   - pymdownx.snippets

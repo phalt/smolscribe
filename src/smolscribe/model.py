@@ -107,6 +107,7 @@ class Asr:
 class Retention:
     keep_audio: bool
     delete_after: date | None = None
+    audio_deleted_at: datetime | None = None
 
 
 @dataclass(frozen=True)

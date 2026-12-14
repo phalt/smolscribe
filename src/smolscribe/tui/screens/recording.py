@@ -13,7 +13,7 @@ from smolscribe.model import Event
 from smolscribe.tui.backend import Recording, Status
 from smolscribe.tui.screens.dialogs import ConfirmStop, Help, TextPrompt
 from smolscribe.tui.screens.start import live_hint
-from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED, REC, clock
+from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
@@ -48,9 +48,9 @@ class RecordingScreen(Screen[Path]):
         self.user_name = user_name
         self.stopping = False
         self._ticks = 0
-        self._meters = {"mic": Meter("mic", ACCENT)}
+        self._meters = {"mic": Meter("mic", colors.accent)}
         if not recording.voice_note:
-            self._meters["system"] = Meter("call", MUTED)
+            self._meters["system"] = Meter("call", colors.muted)
 
     def compose(self) -> ComposeResult:
         kind = "Voice note" if self.recording.voice_note else "Meeting"
@@ -96,10 +96,10 @@ class RecordingScreen(Screen[Path]):
     def _status(self) -> Text:
         elapsed = clock(self.recording.elapsed())
         if self.stopping:
-            return Text(f"■ stopping {elapsed}", MUTED)
+            return Text(f"■ stopping {elapsed}", colors.muted)
         if self.recording.paused:
-            return Text(f"‖ PAUSED {elapsed}", MUTED)
-        return Text.assemble(("● ", REC), (f"REC {elapsed}", FOREGROUND))
+            return Text(f"‖ PAUSED {elapsed}", colors.muted)
+        return Text.assemble(("● ", colors.rec), (f"REC {elapsed}", colors.foreground))
 
     def _bar(self, live: Status) -> Text:
         parts: list[Text | tuple[str, str]] = []

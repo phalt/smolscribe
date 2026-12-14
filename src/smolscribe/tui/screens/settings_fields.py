@@ -3,6 +3,7 @@
 from dataclasses import replace
 
 from smolscribe.config import Config
+from smolscribe.tui.theme import THEMES
 
 SECTIONS = {
     "general": "General",
@@ -22,6 +23,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("general.audio_retention_days", "Delete audio after", "days"),
         ("general.ask_keep_audio", "Ask to keep audio", "flag"),
         ("general.require_consent", "Ask for consent", "flag"),
+        ("ui.theme", "Theme", "theme"),
     ],
     "capture": [
         ("capture.mic_device", "Mic", "text"),
@@ -51,6 +53,39 @@ PROFILE_FIELDS = [
     ("summary", "Summary", "flag"),
     ("write", "Write", "write"),
 ]
+
+HELP = {
+    "general.user_name": "Your name in the transcript, for the microphone.",
+    "general.vault": "The folder of your Obsidian vault.",
+    "general.default_folder": "The vault folder for a note when the profile gives no folder.",
+    "general.sessions_dir": "The folder that keeps the audio, the notes and the transcript of each session.",
+    "general.audio_retention_days": "smolscribe deletes the audio of a processed session after this number of days.",
+    "general.ask_keep_audio": "On: after each session, smolscribe asks if it must keep the audio.",
+    "general.require_consent": "On: smolscribe asks the consent questions before a meeting records.",
+    "ui.theme": "The colours of the app. The change shows at once.",
+    "capture.mic_device": "The microphone. default is the macOS input device.",
+    "capture.warn_speakers": "On: a warning shows when a meeting records through speakers, not headphones.",
+    "asr.model": "The speech model that makes the transcript. Enter opens the Models screen.",
+    "live.chunk_s": "Seconds between two live text passes. Less shows text sooner and uses more GPU.",
+    "live.window_s": "Seconds of audio that each live pass hears again. At least 3 times Chunk.",
+    "llm.enabled": "On: smolscribe writes a summary with Ollama.",
+    "llm.model": "The Ollama model for the summary. Enter lists the models in Ollama.",
+    "llm.base_url": "The address of Ollama.",
+    "llm.num_ctx": "The maximum prompt size in tokens. A long transcript needs more memory.",
+    "llm.prompt_file": "The summary prompt. A relative path starts in ~/.config/smolscribe.",
+    "llm.send_dictionary": "On: the summary prompt includes the dictionary terms, so names are spelled correctly.",
+    "dictionary": "Names that the speech model must expect, and phrases that smolscribe replaces.",
+    "prompt": "The instructions that smolscribe sends to Ollama for the summary.",
+    "label": "The name that smolscribe shows for this profile.",
+    "template": "The template for the note. smolscribe looks in ~/.config/smolscribe/templates first.",
+    "folder": "The vault folder for the note.",
+    "summary": "On: smolscribe writes a summary for this profile.",
+    "write": "New note: one note for each session. Append: each session goes at the end of one note.",
+}
+
+
+def help_for(path: str) -> str:
+    return HELP.get(path.rsplit(".", 1)[-1] if path.startswith("profiles.") else path, "")
 
 
 def value_at(settings: Config, path: str) -> object:
@@ -92,4 +127,6 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return ("Append" if value == "append" else "New note"), False
         case "folder":
             return str(value) or "/", False
+        case "theme":
+            return THEMES[str(value)].label, False
     return str(value), not value

@@ -6,12 +6,14 @@ import pytest
 from rich.console import Console
 from textual.widgets import OptionList, Static, TextArea
 
+from smolscribe import config
 from smolscribe.tui.screens.dialogs import Confirm, TextPrompt
 from smolscribe.tui.screens.dictionary import DictionaryScreen
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.screens.prompts import PromptScreen
 from smolscribe.tui.screens.settings import SettingsScreen
 from smolscribe.tui.screens.start import StartScreen
+from smolscribe.tui.theme import THEMES, colors
 from smolscribe.tui.widgets.bar import TopBar
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend
@@ -212,3 +214,48 @@ def test_the_prompt_without_a_session_says_so(backend: FakeBackend):
         assert text(app.screen.query_one("#preview", Static)) == "No session with a transcript"
 
     run(backend, steps)
+
+
+def test_the_focused_setting_shows_what_it_does(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, ASR)
+        help_line = app.screen.query_one("#help", Static)
+        assert text(help_line).startswith("The speech model")
+        await pilot.press("down")
+        assert text(help_line).startswith("Seconds between two live text passes")
+        await pilot.press("left")
+        assert text(help_line) == ""
+
+    run(backend, steps)
+
+
+def test_a_theme_shows_at_once_and_ctrl_s_saves_it(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, GENERAL)
+        await pilot.press(*["down"] * 7, "enter")
+        assert isinstance(app.screen, Picker)
+        await pilot.press(*"tokyo", "enter")
+        await pilot.pause()
+        assert app.theme == "smolscribe-tokyo-night"
+        assert colors.accent == THEMES["tokyo-night"].accent
+        await pilot.press("ctrl+s")
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.ui.theme == "tokyo-night"
+
+
+def test_discarded_changes_put_the_saved_theme_back(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, GENERAL)
+        await pilot.press(*["down"] * 7, "enter", *"latte", "enter", "escape", "y")
+        await pilot.pause()
+        assert isinstance(app.screen, StartScreen)
+        assert app.theme == "smolscribe-catppuccin-mocha"
+        assert colors.background == THEMES["catppuccin-mocha"].background
+
+    run(backend, steps)
+
+
+def test_each_config_theme_has_a_palette():
+    assert list(THEMES) == list(config.THEMES)

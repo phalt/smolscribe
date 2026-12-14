@@ -22,6 +22,8 @@ On the start screen:
 | `v` | Records a voice note. |
 | `d` | Opens the Doctor screen. See [Doctor and models](doctor.md). |
 | `s` | Opens the Models screen. |
+| `l` | Opens the sessions list. See [Sessions and audio](sessions.md). |
+| `c` | Opens the settings. See [Settings in the app](settings.md). |
 | `ctrl+q` | Quits. |
 
 ## `smolscribe record`
@@ -76,7 +78,7 @@ Upgrades smolscribe to the newest version with `uv tool upgrade smolscribe`. It 
 
 | Path | What it holds |
 | --- | --- |
-| `~/.config/smolscribe/config.toml` | The [config](config.md). |
+| `~/.config/smolscribe/config.toml` | The [config](config.md). See the [Config reference](config-reference.md). |
 | `~/.config/smolscribe/templates/` | Your note templates. |
 | `~/.config/smolscribe/prompts/summary.md` | Your summary prompt. |
 | `~/.local/share/smolscribe/sessions/` | The [session folders](session-files.md). |

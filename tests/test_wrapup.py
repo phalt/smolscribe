@@ -8,7 +8,8 @@ import pytest
 
 from smolscribe import api, config
 from smolscribe.config.file import defaults_text
-from smolscribe.wrapup import Cancelled, Choices, Step, WrapUp, Written, slug
+from smolscribe.model import Retention
+from smolscribe.wrapup import Backend, Cancelled, Choices, Step, WrapUp, Written, slug
 from tests.asr.fakes import FakeTranscriber
 from tests.process.test_pipeline import meeting  # noqa: F401  (fixture)
 
@@ -171,3 +172,26 @@ def test_a_failed_summary_still_writes_the_note(meeting: api.Session, settings: 
     written = process(wrap, choices(summary=True), lambda *_: None)
     assert written.path is not None and written.path.is_file()
     assert written.summary_error == "Ollama is not running"
+
+
+def test_an_unfinished_session_takes_its_duration_from_the_audio(wrap: WrapUp):
+    meta = wrap.session.read_meta()
+    wrap.session.write_meta(replace(meta, session=replace(meta.session, ended_at=None, duration_s=None)))
+    assert wrap.duration == 6.0
+
+
+def test_the_backend_lists_and_expires_the_sessions_in_sessions_dir(
+    meeting: api.Session,  # noqa: F811
+    settings: config.Config,
+):
+    meta = meeting.read_meta()
+    meeting.write_meta(replace(meta, retention=Retention(keep_audio=False, delete_after=date(2000, 1, 1))))
+    general = replace(settings.general, sessions_dir=str(meeting.path.parent))
+    backend = Backend(settings=replace(settings, general=general))
+    assert [r.state for r in backend.sessions()] == ["unprocessed"]
+    assert backend.expire_audio() == (0, 0)
+
+    meeting.write_transcript([])
+    size = meeting.mic_wav.stat().st_size + meeting.system_wav.stat().st_size
+    assert backend.expire_audio() == (1, size)
+    assert [(r.state, r.audio_deleted) for r in backend.sessions()] == [("transcribed", True)]

@@ -12,7 +12,7 @@ from textual.containers import VerticalScroll
 from textual.widgets import Static
 
 from smolscribe.model import Bookmark, Channel, Event, LiveLine, Note, Pause, SpeakerMark
-from smolscribe.tui.theme import ACCENT, BOOKMARK, DIM, FOREGROUND, MUTED, SPEAKER, clock
+from smolscribe.tui.theme import clock, colors
 
 SYSTEM_SPEAKER = "Them"
 
@@ -43,23 +43,23 @@ class Timeline(VerticalScroll):
         yield self._body
 
     def add_line(self, line: LiveLine) -> None:
-        colour = ACCENT if line.channel == "mic" else MUTED
+        colour = colors.accent if line.channel == "mic" else colors.muted
         who = Text(self._speaker(line.channel, line.start), style=f"bold {colour}")
-        self._insert(Row(line.start, who, Text(line.text, style=FOREGROUND)))
+        self._insert(Row(line.start, who, Text(line.text, style=colors.foreground)))
 
     def add_event(self, event: Event) -> None:
         match event:
             case Note(t=t, text=text):
-                row = Row(t, Text("✎ note", style=f"bold {ACCENT}"), Text(text, style=ACCENT))
+                row = Row(t, Text("✎ note", style=f"bold {colors.accent}"), Text(text, style=colors.accent))
             case Bookmark(t=t, label=label):
-                row = Row(t, Text("★ mark", style=f"bold {BOOKMARK}"), Text(label, style=BOOKMARK))
+                row = Row(t, Text("★ mark", style=f"bold {colors.bookmark}"), Text(label, style=colors.bookmark))
             case SpeakerMark(t=t, speaker=speaker):
                 bisect.insort(self._marks, event, key=lambda mark: mark.t)
-                row = Row(t, Text("◆ voice", style=f"bold {SPEAKER}"), Text(speaker, SPEAKER))
+                row = Row(t, Text("◆ voice", style=f"bold {colors.speaker}"), Text(speaker, colors.speaker))
             case Pause(t=t, action="start"):
-                row = Row(t, Text("‖ pause", style=DIM), Text("Paused", DIM))
+                row = Row(t, Text("‖ pause", style=colors.dim), Text("Paused", colors.dim))
             case Pause(t=t):
-                row = Row(t, Text("▶ resume", style=DIM), Text("Resumed", DIM))
+                row = Row(t, Text("▶ resume", style=colors.dim), Text("Resumed", colors.dim))
         self._insert(row)
 
     def set_drafts(self, drafts: dict[Channel, str]) -> None:
@@ -85,15 +85,15 @@ class Timeline(VerticalScroll):
 
     def content(self) -> RenderableType:
         if not self._rows and not any(self._drafts.values()):
-            return Text("Nothing yet. Speak, or press n to add a note.", style=DIM)
+            return Text("Nothing yet. Speak, or press n to add a note.", style=colors.dim)
         table = Table.grid(padding=(0, 2))
         table.add_column(no_wrap=True)
         table.add_column(no_wrap=True)
         table.add_column(ratio=1)
         for row in self._rows:
-            table.add_row(Text(clock(row.t), style=DIM), row.who, row.text)
+            table.add_row(Text(clock(row.t), style=colors.dim), row.who, row.text)
         for channel, words in self._drafts.items():
             if words:
-                who = Text(self._speaker(channel, float("inf")), style=DIM)
-                table.add_row(Text("", style=DIM), who, Text(f"{words} …", style=f"italic {DIM}"))
+                who = Text(self._speaker(channel, float("inf")), style=colors.dim)
+                table.add_row(Text("", style=colors.dim), who, Text(f"{words} …", style=f"italic {colors.dim}"))
         return table
