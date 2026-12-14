@@ -51,7 +51,7 @@ settings-style row with what the app meant to draw. See `tests/e2e/README.md`.
 
 ## Mac-only steps
 
-Recording, processing, wrap-up, review and Mochi need a microphone, a speech model or both. CI and cloud
+Recording, processing, wrap-up, review and Smol need a microphone, a speech model or both. CI and cloud
 containers cannot drive them. For a change to those screens, write the exact steps in the PR for Paul:
 
 1. `make e2e-mine` on the Mac.

@@ -2,7 +2,7 @@
 
 ## Sub-features
 
-Meeting (`m`, with consent) and voice note (`v`), notes, bookmarks, speaker marks, pause, stop, Mochi, live text.
+Meeting (`m`, with consent) and voice note (`v`), notes, bookmarks, speaker marks, pause, stop, Smol, live text.
 
 ## How to get to it (user POV)
 

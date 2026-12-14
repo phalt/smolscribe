@@ -71,10 +71,12 @@ class Terminal:
     def press(self, *keys: str) -> None:
         for key in keys:
             os.write(self.master, KEYS.get(key, key).encode())
-            self.settle(0.15)
+            self.settle(0.15, 0.5)
 
-    def settle(self, quiet: float = 0.3, limit: float = 10.0) -> None:
-        """Reads output until the app draws nothing for `quiet` seconds."""
+    def settle(self, quiet: float = 0.3, limit: float = 1.0) -> None:
+        """Reads output until the app draws nothing for `quiet` seconds, or for `limit` seconds while an animation
+        (Smol) keeps drawing.
+        """
         end = time.monotonic() + limit
         while time.monotonic() < end:
             ready, _, _ = select.select([self.master], [], [], quiet)
