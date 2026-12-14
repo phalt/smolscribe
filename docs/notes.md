@@ -99,3 +99,35 @@ smolscribe writes the note to a folder in your vault, for example `Meetings/Inbo
 smolscribe never replaces a file in your vault. If `2026-12-13 Sprint planning.md` exists, smolscribe writes `2026-12-13 Sprint planning 2.md`. You can edit a note in Obsidian, and a new write does not change your edits.
 
 smolscribe does not write outside the vault. A folder that goes outside the vault, for example `../Other`, is an error.
+
+## Wrap up in the app
+
+When you stop a recording in the app, the wrap-up screen opens. It has one row for each choice:
+
+| Row | What it sets |
+| --- | --- |
+| Profile | The profile for the note. A meeting starts with the `meeting` profile. A voice note starts with the `voice_note` profile. |
+| Title | The note title. The file name is the date and the title. If you type no title, smolscribe uses the session id. |
+| Note | Only for a profile with `write = "append"`. The note that gets this session. Pick a note in the folder, or type a new name. |
+| Folder | The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. |
+| Audio | "Delete in N days" or "Keep". N is `general.audio_retention_days`. The row shows only when `general.ask_keep_audio` is `true`. |
+| Summary | On or off. The row shows only when the summary is ready to use. |
+
+These are the keys:
+
+| Key | Action |
+| --- | --- |
+| `↑` `↓` | Moves to the next row or the previous row. |
+| `Enter` | Opens the list for Profile, Note or Folder, or changes Audio or Summary. |
+| `ctrl+s` | Processes the session and writes the note. |
+| `Esc` | Closes the wrap-up screen. The session stays in the sessions folder. You can process it later with `smolscribe process`. |
+
+In a list, type some letters to filter it. The letters must be in the same order as in the name, but they do not have to be next to each other. For example, `mip` finds `Meetings/Inbox/Planning`. Press `Enter` to pick the line that is highlighted.
+
+smolscribe writes each choice to `meta.toml` immediately. If you quit the app, you keep your choices.
+
+Then the processing screen shows a bar for each channel. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. smolscribe does not write to the vault before processing is complete.
+
+When the note is in the vault, the app shows its path. If smolscribe cannot write to the vault, the app shows the error and keeps the note as `note.md` in the session folder.
+
+The app does not download the speech model. If the model is not on your Mac, the app does not start processing. See [Process a session](processing.md).

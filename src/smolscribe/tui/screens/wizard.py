@@ -9,11 +9,11 @@ from textual.screen import Screen
 from textual.widget import Widget
 from textual.widgets import Footer, Input, Static
 
-from smolscribe.api import Choices
 from smolscribe.tui.backend import WrapUp
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, clock
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.wrapup import Choices
 
 LABEL_WIDTH = 12
 
@@ -46,7 +46,9 @@ class WizardScreen(Screen[Choices | None]):
     WizardScreen #title-row { height: 1; padding: 0 1; }
     WizardScreen #title-row.focused { background: $panel; }
     WizardScreen #title-label { width: 12; }
-    WizardScreen Input, WizardScreen Input:focus { border: none; padding: 0; height: 1; width: 1fr; background: transparent; }
+    WizardScreen Input, WizardScreen Input:focus {
+        border: none; padding: 0; height: 1; width: 1fr; background: transparent;
+    }
     WizardScreen #go { margin: 1 0 0 0; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [

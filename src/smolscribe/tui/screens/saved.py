@@ -8,9 +8,9 @@ from textual.containers import Center, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
-from smolscribe.api import Written
 from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED, REC, WARNING
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.wrapup import Written
 
 
 class SavedScreen(Screen[None]):

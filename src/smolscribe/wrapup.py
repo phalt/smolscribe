@@ -1,10 +1,22 @@
 """After stop: the wizard choices, processing with progress, and the write to the vault (P10)."""
 
-from dataclasses import dataclass
+import os
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Literal
 
+from smolscribe import api, config
+from smolscribe.asr.base import open_transcriber
+from smolscribe.asr.cache import model_on_disk
+from smolscribe.asr.dictionary import Dictionary
+from smolscribe.model import Channel, Retention
+from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
+
 Step = Literal["mic", "system", "summary", "write"]
+MAX_FOLDERS = 2000
 
 
 @dataclass(frozen=True)
@@ -42,3 +54,136 @@ class Written:
     fallback: Path | None = None
     error: str | None = None
     summary_error: str | None = None
+
+
+class WrapUp:
+    """One stopped session, from the wizard to the vault. `transcriber` and `today` are for tests."""
+
+    def __init__(
+        self,
+        session: api.Session,
+        settings: config.Config,
+        *,
+        transcriber: Callable[[], api.Transcriber] | None = None,
+        today: Callable[[], date] = date.today,
+    ) -> None:
+        self.session = session
+        self.settings = settings
+        self._transcriber = transcriber
+        self._today = today
+
+    @property
+    def path(self) -> Path:
+        return self.session.path
+
+    @property
+    def duration(self) -> float:
+        return self.session.read_meta().session.duration_s or 0.0
+
+    @property
+    def channels(self) -> list[Channel]:
+        return list(channel_wavs(self.session))
+
+    @property
+    def profiles(self) -> list[ProfileChoice]:
+        default = self.settings.general.default_folder
+        return [
+            ProfileChoice(p.name, p.label, p.folder or default, p.write == "append", p.summary)
+            for p in self.settings.profiles.values()
+        ]
+
+    @property
+    def ask_keep_audio(self) -> bool:
+        return self.settings.general.ask_keep_audio
+
+    @property
+    def retention_days(self) -> int:
+        return self.settings.general.audio_retention_days
+
+    @property
+    def summary_ready(self) -> bool:
+        """The summary step arrives with P11."""
+        return False
+
+    def defaults(self) -> Choices:
+        meta = self.session.read_meta()
+        name = api.default_profile(self.session, self.settings)
+        profile = next(p for p in self.profiles if p.name == name)
+        keep = meta.retention.keep_audio if meta.retention is not None else False
+        return Choices(
+            profile=name,
+            title=meta.session.title or "",
+            folder=profile.folder,
+            note=None,
+            keep_audio=keep,
+            summary=profile.summary and self.summary_ready,
+        )
+
+    def folders(self) -> list[str]:
+        """Every folder in the vault, except hidden ones such as `.obsidian` and `.trash`, sorted by path."""
+        vault = self.settings.general.vault_path
+        found: list[str] = []
+        for root, dirs, _ in os.walk(vault):
+            dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+            found += [Path(root, d).relative_to(vault).as_posix() for d in dirs]
+            if len(found) >= MAX_FOLDERS:
+                break
+        return sorted(found[:MAX_FOLDERS])
+
+    def notes(self, folder: str) -> list[str]:
+        """The Markdown notes in a vault folder, newest first, without `.md`."""
+        path = self.settings.general.vault_path / folder
+        if not path.is_dir():
+            return []
+        notes = [p for p in path.iterdir() if p.suffix == ".md" and p.is_file() and not p.name.startswith(".")]
+        return [p.stem for p in sorted(notes, key=lambda p: p.stat().st_mtime, reverse=True)]
+
+    def model_ready(self) -> bool:
+        return self._transcriber is not None or model_on_disk(self.settings.asr.model)
+
+    def save(self, choices: Choices) -> None:
+        """Writes the choices to `meta.toml`, so a quit after the wizard loses nothing."""
+        meta = self.session.read_meta()
+        title = choices.title or None
+        info = replace(meta.session, title=title, slug=slug(title) if title else None, profile=choices.profile)
+        if choices.keep_audio:
+            retention = Retention(keep_audio=True)
+        else:
+            retention = Retention(False, self._today() + timedelta(days=self.retention_days))
+        self.session.write_meta(replace(meta, session=info, retention=retention))
+
+    def process(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+        """Transcribes, then writes the note. Raises Cancelled when `progress` raises it, before any vault
+        write.
+        """
+        self.save(choices)
+        settings = self.settings
+        opener = self._transcriber or (lambda: open_transcriber(settings.asr.backend, settings.asr.model))
+        transcriber = opener()
+        dictionary = Dictionary(settings.dictionary.terms, settings.dictionary.replace)
+        keep_reviewed_transcript(self.session)
+        transcribe_session(self.session, transcriber, dictionary, datetime.now().astimezone(), progress)
+        progress("write", 0.0)
+        profile = settings.profile(choices.profile)
+        if profile.folder != choices.folder:
+            profile = replace(profile, folder=choices.folder)
+            settings = replace(settings, profiles={**settings.profiles, profile.name: profile})
+        try:
+            path = api.write(self.session, profile.name, name=choices.note, settings=settings)
+        except (OSError, ValueError) as error:
+            self.session.write_note(api.render(self.session, profile.name, settings=settings))
+            return Written(None, fallback=self.session.note_path, error=str(error))
+        progress("write", 1.0)
+        return Written(path)
+
+
+class Backend(api.Recordings):
+    """The TUI's backend: recordings, then the wrap-up of each one."""
+
+    def wrap_up(self, path: Path) -> WrapUp:
+        return WrapUp(api.Session.open(path), self.settings)
+
+
+def slug(title: str) -> str:
+    """`Release sync!` gives `release-sync`."""
+    return re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-")

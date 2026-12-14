@@ -11,10 +11,10 @@ from textual.screen import Screen
 from textual.widgets import Footer, Static
 from textual.worker import get_current_worker
 
-from smolscribe.api import Cancelled, Choices, Step, Written
 from smolscribe.tui.backend import WrapUp
 from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, REC, clock
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.wrapup import Cancelled, Choices, Step, Written
 
 BAR = 30
 LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "summary": "Summary", "write": "Write"}

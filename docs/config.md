@@ -90,7 +90,7 @@ The file must have each key in this example. The one exception is the `[live]` t
 | `live.window_s` | The seconds of audio that each live pass hears. It must be at least 3 times `live.chunk_s`. |
 
 !!! note "Pre-alpha"
-    `smolscribe record`, `smolscribe process` and the app use `general.sessions_dir`, `general.user_name`, `general.require_consent`, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings and the profiles now. The other settings have no effect yet.
+    `smolscribe record`, `smolscribe process` and the app use the `[general]` settings, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings and the profiles now. The app does not delete old audio yet. The other settings have no effect yet.
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 

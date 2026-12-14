@@ -311,6 +311,18 @@ Amends D24.
 - **Resampling.** Each chunk goes through `asr/audio.py` `to_16k`, as in batch.
 - **Model check.** `asr/cache.py` finds the model in the Hugging Face cache without MLX, for the start screen. `huggingface_hub` moves to this adapter in the import contract.
 
+## D36. The wrap-up screen after stop (Decided, 2026-12-14, Paul can overrule)
+
+Amends §11.1, §12, D22.
+
+- **One form, not steps.** The wizard is one screen with a row for each choice, so a meeting with good defaults needs only a title and `ctrl+s`. `Esc` means "later": the choices stay in `meta.toml`, and the session stays unprocessed.
+- **Audio.** "Delete in N days" sets `keep_audio = false` and `delete_after` to today plus `audio_retention_days`. "Keep" sets `keep_audio = true` and no date (D28). The row shows only when `ask_keep_audio` is true. Otherwise the audio is deleted after N days.
+- **Summary.** The row shows only when the summary is ready (P11). Until P11 is merged, it is hidden.
+- **Folder.** The folder from the wizard replaces the profile folder for this write only. The config does not change. The list skips hidden folders such as `.obsidian` and `.trash`, and stops at 2000 folders.
+- **Progress and cancel.** `Transcriber.transcribe` takes an optional `progress` callback (D30). parakeet calls it before the first 120 s chunk and after each chunk. Cancel raises from the callback, so it takes effect at the next chunk or channel. `transcript.jsonl` and the vault do not change on cancel.
+- **Missing model.** The app does not start processing without the model. It opens the P9 model setup screen when that exists.
+- **Layers.** `smolscribe.wrapup` sits between `cli` and `api`. It holds the wizard types and the TUI backend (`api.Recordings` plus `wrap_up`). The TUI imports `api`, `model` and `wrapup` only.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

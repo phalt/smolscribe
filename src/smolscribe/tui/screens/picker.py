@@ -22,10 +22,14 @@ class Picker(ModalScreen[str | None]):
 
     DEFAULT_CSS = """
     Picker { align: center middle; background: $background 60%; }
-    Picker > Vertical { width: 64; height: auto; max-height: 24; background: $panel; border: round $primary; padding: 1 2; }
+    Picker > Vertical {
+        width: 64; height: auto; max-height: 24; background: $panel; border: round $primary; padding: 1 2;
+    }
     Picker .title { text-style: bold; padding: 0 0 1 0; }
     Picker Input, Picker Input:focus { border: none; padding: 0; height: 1; background: $panel; margin: 0 0 1 0; }
-    Picker OptionList, Picker OptionList:focus { height: auto; max-height: 14; border: none; background: $panel; padding: 0; }
+    Picker OptionList, Picker OptionList:focus {
+        height: auto; max-height: 14; border: none; background: $panel; padding: 0;
+    }
     Picker OptionList > .option-list--option-highlighted,
     Picker OptionList:focus > .option-list--option-highlighted { background: $surface; text-style: none; }
     Picker .hint { padding: 1 0 0 0; }

@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
-from smolscribe.api import Choices, ProfileChoice, Step, Written
 from smolscribe.model import Bookmark, Channel, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
 Mode = Literal["meeting", "voice_note"]
 LiveState = Literal["loading", "on", "off", "failed"]

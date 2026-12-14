@@ -9,9 +9,9 @@ from typing import cast
 
 from textual.pilot import Pilot
 
-from smolscribe.api import Written
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.recording import RecordingScreen
+from smolscribe.wrapup import Written
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend, FakeWrapUp
 
@@ -123,7 +123,7 @@ async def wizard_voice(pilot, app) -> None:
 
 
 async def processing(pilot, app) -> None:
-    wrap = await _wizard(pilot, app, script=[("mic", 0.4), ("mic", 1.0), ("system", 0.52)], gate=threading.Event())
+    await _wizard(pilot, app, script=[("mic", 0.4), ("mic", 1.0), ("system", 0.52)], gate=threading.Event())
     await pilot.press(*"Release sync", "ctrl+s")
     await pilot.pause(0.5)
 

@@ -1,0 +1,115 @@
+import os
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from smolscribe import api, config
+from smolscribe.config.file import defaults_text
+from smolscribe.wrapup import Cancelled, Choices, WrapUp, slug
+from tests.asr.fakes import FakeTranscriber
+from tests.process.test_pipeline import meeting  # noqa: F401  (fixture)
+
+TODAY = date(2026, 12, 14)
+
+
+@pytest.fixture
+def settings(tmp_path: Path) -> config.Config:
+    vault = tmp_path / "vault"
+    text = defaults_text().replace('vault = "~/Vault"', f'vault = "{vault}"', 1)
+    parsed = config.parse_config(text, "test")
+    one_on_one = config.Profile("one_on_one", "1:1", "default.md.j2", "People", False, "append")
+    return replace(parsed, profiles={**parsed.profiles, "one_on_one": one_on_one})
+
+
+@pytest.fixture
+def wrap(meeting: api.Session, settings: config.Config) -> WrapUp:  # noqa: F811
+    return WrapUp(api.Session.open(meeting.path), settings, transcriber=FakeTranscriber, today=lambda: TODAY)
+
+
+def choices(**changes) -> Choices:
+    base = Choices("meeting", "Release sync!", "Meetings/Inbox", None, keep_audio=False, summary=False)
+    return replace(base, **changes)
+
+
+def test_defaults_come_from_the_profile_and_meta(wrap: WrapUp):
+    found = wrap.defaults()
+    assert (found.profile, found.title, found.folder, found.note, found.keep_audio) == (
+        "meeting",
+        "",
+        "Meetings/Inbox",
+        None,
+        False,
+    )
+    assert wrap.channels == ["mic", "system"]
+    assert wrap.duration == 6.0
+
+
+def test_save_writes_title_slug_profile_and_retention(wrap: WrapUp):
+    wrap.save(choices())
+    meta = wrap.session.read_meta()
+    assert (meta.session.title, meta.session.slug, meta.session.profile) == ("Release sync!", "release-sync", "meeting")
+    assert meta.retention is not None and meta.retention.delete_after == date(2026, 12, 21)
+    assert not meta.retention.keep_audio
+
+    wrap.save(choices(keep_audio=True, title=""))
+    meta = wrap.session.read_meta()
+    assert meta.retention is not None and meta.retention.keep_audio and meta.retention.delete_after is None
+    assert meta.session.title is None and meta.session.slug is None
+    assert wrap.defaults().keep_audio
+
+
+def test_folders_skip_hidden_ones_and_notes_are_newest_first(wrap: WrapUp, settings: config.Config):
+    vault = settings.general.vault_path
+    for folder in ["Meetings/Inbox", "People", ".obsidian/plugins", ".trash"]:
+        (vault / folder).mkdir(parents=True)
+    for age, name in enumerate(["Sam 1-1", "Priya 1-1"]):
+        note = vault / "People" / f"{name}.md"
+        note.write_text("x", encoding="utf-8")
+        mtime = 1_000_000 - age * 100
+        os.utime(note, (mtime, mtime))
+    (vault / "People" / "image.png").write_bytes(b"")
+    assert wrap.folders() == ["Meetings", "Meetings/Inbox", "People"]
+    assert wrap.notes("People") == ["Sam 1-1", "Priya 1-1"]
+    assert wrap.notes("Missing") == []
+
+
+def test_process_reports_each_channel_and_writes_a_new_note(wrap: WrapUp, settings: config.Config):
+    seen: list[tuple[str, float]] = []
+    written = wrap.process(choices(folder="Meetings/Planning"), lambda step, f: seen.append((step, f)))
+    assert written.path == settings.general.vault_path / "Meetings/Planning" / "2026-12-13 Release sync!.md"
+    assert written.path.read_text(encoding="utf-8").startswith("---")
+    assert seen == [("mic", 0.0), ("mic", 1.0), ("system", 0.0), ("system", 1.0), ("write", 0.0), ("write", 1.0)]
+    assert wrap.session.transcript_path.is_file()
+
+
+def test_process_appends_to_a_running_note(wrap: WrapUp, settings: config.Config):
+    written = wrap.process(choices(profile="one_on_one", folder="People", note="Sam 1-1"), lambda *_: None)
+    assert written.path == settings.general.vault_path / "People" / "Sam 1-1.md"
+    again = wrap.process(choices(profile="one_on_one", folder="People", note="Sam 1-1"), lambda *_: None)
+    assert again.path == written.path
+    assert written.path.read_text(encoding="utf-8").count("## 2026-12-13") == 2
+
+
+def test_cancel_stops_before_the_transcript_and_the_vault(wrap: WrapUp, settings: config.Config):
+    def progress(step: str, fraction: float) -> None:
+        if step == "system":
+            raise Cancelled
+
+    with pytest.raises(Cancelled):
+        wrap.process(choices(), progress)
+    assert not wrap.session.transcript_path.exists()
+    assert not settings.general.vault_path.exists()
+
+
+def test_a_writer_error_keeps_the_note_in_the_session_folder(wrap: WrapUp, settings: config.Config):
+    settings.general.vault_path.parent.mkdir(parents=True, exist_ok=True)
+    settings.general.vault_path.write_text("not a folder", encoding="utf-8")
+    written = wrap.process(choices(), lambda *_: None)
+    assert written.path is None and written.error
+    assert written.fallback == wrap.session.note_path and written.fallback.read_text(encoding="utf-8")
+
+
+def test_slug():
+    assert slug("  Release sync! 2  ") == "release-sync-2"

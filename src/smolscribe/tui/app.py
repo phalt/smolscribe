@@ -4,7 +4,6 @@ from typing import ClassVar
 from textual.app import App
 from textual.binding import Binding, BindingType
 
-from smolscribe.api import Choices, Written
 from smolscribe.model import Consent
 from smolscribe.tui.backend import Backend, Mode, WrapUp
 from smolscribe.tui.screens.consent import ConsentScreen
@@ -15,6 +14,7 @@ from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
 from smolscribe.tui.theme import THEME
+from smolscribe.wrapup import Choices, Written
 
 
 class SmolscribeApp(App[None]):

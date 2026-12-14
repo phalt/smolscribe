@@ -5,9 +5,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from smolscribe.api import Choices, ProfileChoice, Step, Written
 from smolscribe.model import Bookmark, Channel, Consent, Event, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.tui.backend import LiveStatus, Mode
+from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
 PROFILES = [
     ProfileChoice("meeting", "Meeting", "Meetings/Inbox", append=False, summary=True),
@@ -122,7 +122,10 @@ class FakeWrapUp:
 
     def process(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
         self.processed.append(choices)
-        steps: list[Step] = [*self.channels, *(["summary"] if choices.summary else []), "write"]
+        steps: list[Step] = [*self.channels]
+        if choices.summary:
+            steps.append("summary")
+        steps.append("write")
         script = self.script if self.script is not None else [(step, 1.0) for step in steps]
         for step, fraction in script:
             progress(step, fraction)

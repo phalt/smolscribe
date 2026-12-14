@@ -40,11 +40,11 @@ While an input is open, all keys go to the input.
 
 smolscribe writes each note, bookmark, speaker mark and pause to `events.jsonl` when you press the key. Then the screen shows it.
 
-After you stop, the app shows the session folder and the command that makes the note. A later version makes the note in the app.
+After you stop, the wrap-up screen opens. There you pick the profile, the title and the vault folder, and smolscribe makes the note. See [Wrap up in the app](notes.md#wrap-up-in-the-app).
 
 ### Live text
 
-The live text is a preview. After you stop, `smolscribe process` makes the full transcript, and the note uses only that transcript.
+The live text is a preview. After you stop, smolscribe makes the full transcript, and the note uses only that transcript.
 
 Every 2 seconds, smolscribe transcribes the last 12 seconds of each channel again. A word becomes final when two passes in a row agree on it. A final line shows about 3 to 5 seconds after the speech. The dim line at the end shows the words that are not final yet. Your notes, bookmarks and speaker marks show in the live text at their session times.
 

@@ -1,6 +1,6 @@
 import numpy as np
 
-from smolscribe.asr.base import SAMPLE_RATE, Audio, Segment
+from smolscribe.asr.base import SAMPLE_RATE, Audio, Progress, Segment
 
 LOUD = 0.1
 FRAME = SAMPLE_RATE // 100
@@ -14,8 +14,10 @@ class FakeTranscriber:
         self.texts = texts or {}
         self.calls = 0
 
-    def transcribe(self, audio: Audio) -> list[Segment]:
+    def transcribe(self, audio: Audio, progress: Progress | None = None) -> list[Segment]:
         self.calls += 1
+        if progress is not None:
+            progress(0.0)
         frames = np.abs(audio[: len(audio) // FRAME * FRAME]).reshape(-1, FRAME).max(axis=1, initial=0.0)
         loud = np.concatenate(([False], frames > LOUD, [False]))
         edges = np.flatnonzero(np.diff(loud.astype(np.int8)))
@@ -23,6 +25,8 @@ class FakeTranscriber:
         for first, after in zip(edges[::2], edges[1::2], strict=True):
             start, end = float(first * FRAME / SAMPLE_RATE), float(after * FRAME / SAMPLE_RATE)
             segments.append(Segment(start, end, self.texts.get(round(start), f"words at {round(start)}")))
+        if progress is not None:
+            progress(1.0)
         return segments
 
 
