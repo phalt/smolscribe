@@ -223,6 +223,20 @@ async def models_downloading(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def models_downloaded(pilot, app) -> None:
+    await pilot.press("s", "down", "enter")
+    await pilot.pause()
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
+async def models_cancelled(pilot, app) -> None:
+    await models_downloading(pilot, app)
+    await pilot.press("escape")
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
 SHOTS: list[tuple[str, Steps, dict]] = [
     ("01-start", start, {}),
     ("02-start-no-model", start, {"live": scenes.NO_MODEL}),
@@ -249,13 +263,15 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("24-written", written, {}),
     ("25-written-no-summary", written_no_summary, {}),
     ("26-not-written", not_written, {}),
-    ("27-review", review, {}),
-    ("28-review-label", review_label, {}),
-    ("29-review-labelled", review_labelled, {}),
-    ("30-review-edit", review_edit, {}),
-    ("31-review-move", review_move, {}),
-    ("32-review-rerun", review_rerun, {}),
-    ("33-review-help", review_help, {}),
+    ("27-models-downloaded", models_downloaded, {}),
+    ("28-models-cancelled", models_cancelled, {}),
+    ("29-review", review, {}),
+    ("30-review-label", review_label, {}),
+    ("31-review-labelled", review_labelled, {}),
+    ("32-review-edit", review_edit, {}),
+    ("33-review-move", review_move, {}),
+    ("34-review-rerun", review_rerun, {}),
+    ("35-review-help", review_help, {}),
 ]
 
 

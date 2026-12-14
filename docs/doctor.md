@@ -54,6 +54,8 @@ The default model is `parakeet-tdt-0.6b-v3`. smolscribe was tested with this mod
 
 To stop a download, press `Esc`. smolscribe deletes the part of the file that it downloaded. The next download starts from zero.
 
+When the download ends, the screen shows `✓ Downloaded` or `Cancelled` and the model name.
+
 A model goes into the Hugging Face cache, `~/.cache/huggingface/hub/`. smolscribe downloads only `config.json` and `model.safetensors`.
 
 ## Privacy

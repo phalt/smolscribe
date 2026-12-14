@@ -15,7 +15,7 @@ Each change goes to the session folder immediately. If you quit the app, you kee
 | `a` | Adds a note after the line. |
 | `m` | Moves the note under the cursor. See [Move a note](#move-a-note). |
 | `r` | Transcribes the session again, after a question. See [Transcribe again](#transcribe-again). |
-| `w` | Writes the note into the vault. |
+| `w` | Makes the summary if it is on, then writes the note into the vault. |
 | `Esc` | Closes the review screen. The session stays in the sessions folder. |
 | `?` | Shows the keys. |
 

@@ -152,7 +152,7 @@ These items block the TUI steps. Each one names where it is settled.
 ## P10. TUI: wizard, processing, write
 
 - [x] Files: `wrapup.py`, `tui/fuzzy.py`, `tui/screens/{wizard,picker,processing,saved}.py`, `tests/test_wrapup.py`, `tests/tui/`, `docs/notes.md` update.
-- [ ] Change: stop opens the wizard: profile (a voice note defaults to the `voice_note` profile), title, the note for an `append` profile (D32: a list of the notes in its folder, or a new name), vault folder (fuzzy list of vault folders), keep audio (default from config), summary on or off. The wizard writes `meta.toml` first, so a quit here loses nothing. Processing runs P6's pipeline in a worker with progress per channel and can be cancelled. A missing model opens the model setup screen (D18). Write goes through the P4 writer (D5) and shows the path. A writer error keeps the note in the session folder and shows that path (§13). See D36.
+- [x] Change: stop opens the wizard: profile (a voice note defaults to the `voice_note` profile), title, the note for an `append` profile (D32: a list of the notes in its folder, or a new name), vault folder (fuzzy list of vault folders), keep audio (default from config), summary on or off. The wizard writes `meta.toml` first, so a quit here loses nothing. Processing runs P6's pipeline in a worker with progress per channel and can be cancelled. A missing model opens the model setup screen (D18). Write goes through the P4 writer (D5) and shows the path. A writer error keeps the note in the session folder and shows that path (§13). See D36.
 - [x] Mockups: screens 18 to 26 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
 - [x] Unit: pilot tests for each wizard field, cancel, and the missing-model jump.
 - [ ] Live: a real meeting, start to note in Obsidian, with a note and a bookmark at the right place.
@@ -169,7 +169,7 @@ These items block the TUI steps. Each one names where it is settled.
 
 - [x] Files: `review.py`, `tui/screens/review.py`, `store/annotations.py`, `tests/tui/`, `docs/review.md`.
 - [x] Change: keys from §11.3. Speaker labels and text edits go to `transcript.jsonl` (`speaker`, `edited`, `raw` kept). Moved and added notes go to `annotations.jsonl` (D27). `r` re-runs ASR after a warning and keeps the old transcript as a backup (D27). `w` writes the note. Recent names come from past sessions' speaker marks and review labels in `transcript.jsonl` (`meta.toml` has no names). See D37.
-- [x] Mockups: screens 27 to 33 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
+- [x] Mockups: screens 29 to 35 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
 - [x] Unit: each edit round-trips through the files. Re-render after a label shows the name. Merge reads `annotations.jsonl` when it exists.
 - [ ] Live: label a real meeting and re-render it.
 
