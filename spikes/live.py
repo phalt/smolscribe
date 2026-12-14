@@ -313,6 +313,8 @@ def main() -> None:
         parser.error(f"--chunk must be a multiple of {HOP / RATE} s, or add_audio drops the rest")
     if args.engine == "window" and args.window < 3 * args.chunk:
         parser.error("--window must be at least 3 chunks, so two passes see each word")
+    if args.reference and not args.reference.is_file():
+        parser.error(f"no reference file at {args.reference}. Paste the text you read into it first.")
     if args.fast and not args.replay:
         parser.error("--fast needs --replay")
     settings = f"c{args.chunk:g}-l{args.left}-r{args.right}-d{args.depth}-n{args.norm_window:g}-w{args.window:g}"
