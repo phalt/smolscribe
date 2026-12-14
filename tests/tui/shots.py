@@ -228,7 +228,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
 
 async def shoot(out: Path) -> None:
     # Each shot calls tick() itself. A timer tick at a random moment would move the meters, and the docs check fails.
-    recording_screen.TICK_S = 3600
+    recording_screen.TICK_S = 3600.0
     out.mkdir(parents=True, exist_ok=True)
     for name, steps, options in SHOTS:
         app = SmolscribeApp(scenes.backend(**options))
