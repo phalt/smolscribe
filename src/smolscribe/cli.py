@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from smolscribe import __version__, api, config, doctor
+from smolscribe import __version__, api, config, doctor, wrapup
 from smolscribe.asr.base import ModelMissingError, open_transcriber
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import open_source
@@ -52,7 +52,7 @@ def main(
     if ctx.invoked_subcommand is not None:
         return
     try:
-        backend = api.Recordings()
+        backend = wrapup.Backend()
     except config.FormatError as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error

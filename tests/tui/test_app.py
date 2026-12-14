@@ -12,8 +12,8 @@ from smolscribe.tui.backend import LiveStatus
 from smolscribe.tui.screens.consent import ConsentScreen
 from smolscribe.tui.screens.dialogs import ConfirmStop, TextPrompt
 from smolscribe.tui.screens.recording import RecordingScreen
-from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.start import StartScreen
+from smolscribe.tui.screens.wizard import WizardScreen
 from smolscribe.tui.widgets.events import Timeline
 from tests.tui.fakes import FakeBackend, FakeRecording
 
@@ -153,8 +153,8 @@ def test_stop_asks_first_and_no_keeps_recording(backend: FakeBackend):
         assert not recording_of(backend).stopped
         await pilot.press("space", "y")
         await pilot.pause(0.2)
-        assert isinstance(app.screen, SavedScreen)
-        await pilot.press("enter")
+        assert isinstance(app.screen, WizardScreen)
+        await pilot.press("escape")
         assert isinstance(app.screen, StartScreen)
 
     run(backend, steps)
@@ -168,7 +168,7 @@ def test_quit_during_a_recording_opens_the_stop_question(backend: FakeBackend, k
         assert isinstance(app.screen, ConfirmStop)
         await pilot.press("y")
         await pilot.pause(0.2)
-        assert isinstance(app.screen, SavedScreen)
+        assert isinstance(app.screen, WizardScreen)
 
     run(backend, steps)
     assert recording_of(backend).stopped
@@ -226,7 +226,7 @@ def test_a_recording_error_stops_the_recording(backend: FakeBackend):
         await pilot.press("v")
         recording_of(backend).error = "Cannot write mic.wav: disk full"
         await pilot.pause(1.2)
-        assert isinstance(app.screen, SavedScreen)
+        assert isinstance(app.screen, WizardScreen)
 
     run(backend, steps)
     assert recording_of(backend).stopped

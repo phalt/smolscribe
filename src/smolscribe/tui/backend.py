@@ -1,11 +1,12 @@
 """What the screens need from the library. `api.Recordings` is the real one, and the tests give a fake."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
 Mode = Literal["meeting", "voice_note"]
 LiveState = Literal["loading", "on", "off", "failed"]
@@ -74,6 +75,55 @@ class Recording(Protocol):
     def stop(self) -> None: ...
 
 
+class WrapUp(Protocol):
+    """One stopped session, from the wizard to the note in the vault."""
+
+    @property
+    def path(self) -> Path: ...
+
+    @property
+    def duration(self) -> float: ...
+
+    @property
+    def channels(self) -> list[Channel]:
+        """The channels with a WAV file."""
+        ...
+
+    @property
+    def profiles(self) -> list[ProfileChoice]: ...
+
+    @property
+    def ask_keep_audio(self) -> bool: ...
+
+    @property
+    def retention_days(self) -> int: ...
+
+    @property
+    def summary_ready(self) -> bool:
+        """True when the summary step can run."""
+        ...
+
+    def defaults(self) -> Choices: ...
+
+    def folders(self) -> list[str]:
+        """The folders in the vault, relative to it."""
+        ...
+
+    def notes(self, folder: str) -> list[str]:
+        """The note names in a vault folder, newest first."""
+        ...
+
+    def model_ready(self) -> bool: ...
+
+    def save(self, choices: Choices) -> None:
+        """Writes the choices to `meta.toml`."""
+        ...
+
+    def process(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+        """Runs in a thread. `progress` gets a fraction from 0.0 to 1.0, and raises `Cancelled` to stop."""
+        ...
+
+
 class Progress(Protocol):
     @property
     def done(self) -> int: ...
@@ -127,6 +177,8 @@ class Backend(Protocol):
     def start(self, mode: Mode, consent: Consent | None) -> tuple[Recording, list[str]]:
         """Returns the recording and its warnings. Raises RuntimeError when the mic does not start."""
         ...
+
+    def wrap_up(self, path: Path) -> WrapUp: ...
 
     @property
     def models(self) -> Models: ...

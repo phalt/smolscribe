@@ -1,5 +1,6 @@
 """The process stage: each channel WAV to `transcript.jsonl` (handoff §4, D4)."""
 
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -36,9 +37,14 @@ def keep_reviewed_transcript(session: Session) -> Path | None:
 
 
 def transcribe_session(
-    session: Session, transcriber: Transcriber, dictionary: Dictionary, now: datetime
+    session: Session,
+    transcriber: Transcriber,
+    dictionary: Dictionary,
+    now: datetime,
+    progress: Callable[[Channel, float], None] | None = None,
 ) -> list[Utterance]:
-    """Replaces `transcript.jsonl`. The same audio and model give the same file on each run.
+    """Replaces `transcript.jsonl`. The same audio and model give the same file on each run. `progress` gets each
+    channel's done fraction, and can raise to stop before the transcript changes.
 
     Times are session time: each WAV starts at its capture offset. The mic trails the tap by about 77 ms, and
     v1 does not correct that (P1).
@@ -52,7 +58,8 @@ def transcribe_session(
 
     found: list[Utterance] = []
     for channel, wav in wavs.items():
-        for segment in transcriber.transcribe(load_16k(wav)):
+        report = None if progress is None else _for_channel(progress, channel)
+        for segment in transcriber.transcribe(load_16k(wav), report):
             if not segment.text:
                 continue
             found.append(
@@ -77,3 +84,7 @@ def transcribe_session(
     asr = Asr(backend=transcriber.backend, model=transcriber.model, processed_at=now)
     session.write_meta(replace(meta, session=info, asr=asr))
     return utterances
+
+
+def _for_channel(progress: Callable[[Channel, float], None], channel: Channel) -> Callable[[float], None]:
+    return lambda fraction: progress(channel, fraction)
