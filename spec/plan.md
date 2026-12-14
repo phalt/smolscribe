@@ -132,11 +132,13 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P8. TUI: start screen, consent, recording
 
-- [ ] Files: `tui/app.py`, `tui/theme.py`, `tui/screens/{start,consent,recording}.py`, `tui/widgets/{meter,events}.py`, `tests/tui/`, `docs/recording.md` update. Runtime dependency `textual` (handoff §3). Checked: textual 8.2.8 (2026-06-30) is current, and the spike already uses `textual>=8.2`.
-- [ ] Change: bare `smolscribe` opens the TUI. The start screen offers a meeting and a voice note (D21). A meeting opens the consent screen (§11.4), and a voice note skips it. The recording screen follows D17 (header with status, level meters, footer keys) and D24 for its main panel: live text with the notes inline. A third thread worker runs the live ASR from the P8a design and appends to `live.jsonl`. Keys follow D25. The `Recorder` from P5 runs in a thread worker, and every key writes to `events.jsonl` before the screen updates.
-- [ ] Change: no mascot in the app yet (D17). The corner keeps a fixed space for it.
-- [ ] Unit: Textual `run_test()` pilot tests with the fake source: each key writes the right event, the stop confirm works, a voice note has no consent table and no system meter.
-- [ ] Unit: the live panel with a fake streaming transcriber. No model cached means notes only and a hint.
+- [x] Files: `tui/{app,backend,theme}.py`, `tui/screens/{start,consent,recording,dialogs,saved}.py`, `tui/widgets/{bar,meter,events}.py`, `recording.py`, `asr/{live,cache}.py`, `process/live.py`, `store/live.py`, `tests/tui/` (pilot tests, the fake backend, `shots.py` for screenshots, `demo.py`), `docs/recording.md` and `docs/config.md` updates. Runtime dependency `textual` 8.2.8 (handoff §3).
+- [x] Change: bare `smolscribe` opens the TUI. The start screen offers a meeting and a voice note (D21). A meeting opens the consent screen (§11.4) when `general.require_consent` is true, and a voice note skips it. The recording screen follows D17 (header with status, level meters, footer keys) and D24 for its main panel: live text with the notes inline, and a dim draft line (D33). One live worker thread runs the window engine from P8a and appends to `live.jsonl`. Keys follow D25. Every key writes to `events.jsonl` before the screen updates. Stop runs in a thread worker. After stop, a saved screen shows the folder and the `process` command until P10.
+- [x] Change: the TUI imports only `smolscribe.api` (and `smolscribe.model`). `api.Recordings` is the TUI backend. The TUI contract allows indirect imports through `api`.
+- [x] Change: no mascot in the app yet (D17). The corner keeps a fixed space for it.
+- [x] Mockups (Paul, 2026-12-14): every screen is shown to Paul as a screenshot of the real Textual screen (`python -m tests.tui.shots`) before it ships.
+- [x] Unit: Textual `run_test()` pilot tests with a fake backend: each key writes the right event, keys go to an open input, the stop confirm works, `ctrl+q` and `ctrl+c` ask the stop question, a voice note has no consent and no system meter, a "no" records nothing. `tests/test_recording.py` runs `api.Recordings` with fake sources and a fake live backend.
+- [x] Unit: the live engine with a fake backend: agreement, lines, session times, the silent skip, `live.jsonl`, and no model means notes only with a hint.
 - [ ] Live: a 2-minute meeting and a 1-minute voice note on Paul's Mac, with live text on both. Then `kill -9` the TUI during a recording, and `smolscribe process` still works on the folder.
 
 ## P9. TUI: doctor and model setup

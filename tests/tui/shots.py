@@ -4,12 +4,14 @@ import asyncio
 import sys
 from collections.abc import Awaitable, Callable
 from pathlib import Path
+from typing import cast
 
 from textual.pilot import Pilot
 
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.recording import RecordingScreen
 from tests.tui import scenes
+from tests.tui.fakes import FakeBackend
 
 SIZE = (100, 30)
 Steps = Callable[[Pilot, SmolscribeApp], Awaitable[None]]
@@ -19,7 +21,7 @@ async def _recording(pilot: Pilot, app: SmolscribeApp, mode: str = "m", fill=sce
     await pilot.press(mode)
     if mode == "m" and app.backend.require_consent:
         await pilot.press("y", "y")
-    recording = app.backend.recording
+    recording = cast(FakeBackend, app.backend).recording
     assert recording is not None
     screen = app.screen
     assert isinstance(screen, RecordingScreen)
@@ -57,9 +59,11 @@ async def note_input(pilot, app) -> None:
 
 async def paused(pilot, app) -> None:
     screen = await _recording(pilot, app)
-    screen.recording.drafts = {}
+    recording = cast(FakeBackend, app.backend).recording
+    assert recording is not None
+    recording.drafts = {}
     await pilot.press("p")
-    screen.recording.level = {}
+    recording.level = {}
     for _ in range(8):
         screen.tick()
 

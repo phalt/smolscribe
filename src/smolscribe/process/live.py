@@ -1,5 +1,6 @@
 """Runs the live text during a recording (D24). One worker thread holds the model and serves both channels."""
 
+import math
 import queue
 import threading
 import time
@@ -78,7 +79,7 @@ def level(pcm: bytes) -> float:
     rms = float(np.sqrt(np.mean(np.square(samples, dtype=np.float64)))) / 32768.0
     if rms <= 0:
         return 0.0
-    return min(1.0, max(0.0, 1 - 20 * np.log10(rms) / LEVEL_FLOOR_DB))
+    return min(1.0, max(0.0, 1 - 20 * math.log10(rms) / LEVEL_FLOOR_DB))
 
 
 @dataclass(frozen=True)
@@ -88,13 +89,15 @@ class EngineState:
 
 
 class LiveEngine:
-    """`open_backend` runs on the worker thread, because MLX streams are thread-local (P8a)."""
+    """`open_backend` runs on the worker thread, because MLX streams are thread-local (P8a). `live.jsonl` is
+    opened only when the model loads.
+    """
 
     def __init__(
         self,
         feeds: dict[Channel, ChannelFeed],
         open_backend: Callable[[], LiveTranscriber],
-        log: LiveLog,
+        open_log: Callable[[], LiveLog],
         *,
         chunk_s: float,
         window_s: float,
@@ -104,7 +107,8 @@ class LiveEngine:
         self.window_s = window_s
         self.state = EngineState("loading")
         self._open = open_backend
-        self._log = log
+        self._open_log = open_log
+        self._log: LiveLog | None = None
         self._lines: queue.SimpleQueue[LiveLine] = queue.SimpleQueue()
         self._channels: dict[Channel, LiveChannel] = {}
         self._drafts: dict[Channel, str] = {}
@@ -119,7 +123,8 @@ class LiveEngine:
         self._stop.set()
         if self._thread.is_alive():
             self._thread.join()
-        self._log.close()
+        if self._log is not None:
+            self._log.close()
 
     def lines(self) -> list[LiveLine]:
         found = []
@@ -139,17 +144,18 @@ class LiveEngine:
         except Exception as error:
             self.state = EngineState("failed", f"The model did not load: {error}")
             return
-        for feed in self.feeds.values():
-            feed.keep = True
-        self.state = EngineState("on")
         try:
-            self._loop(backend)
+            self._log = self._open_log()
+            for feed in self.feeds.values():
+                feed.keep = True
+            self.state = EngineState("on")
+            self._loop(backend, self._log)
         except Exception as error:
             self.state = EngineState("failed", f"Live text stopped: {error}")
             for feed in self.feeds.values():
                 feed.keep = False
 
-    def _loop(self, backend: LiveTranscriber) -> None:
+    def _loop(self, backend: LiveTranscriber, log: LiveLog) -> None:
         while True:
             stopping = self._stop.is_set()
             fed = False
@@ -158,7 +164,7 @@ class LiveEngine:
                 if chunk is None:
                     continue
                 live = self._channel(channel, feed)
-                self._emit(live.add(chunk, backend))
+                self._emit(log, live.add(chunk, backend))
                 self._drafts[channel] = live.draft
                 fed = True
             if stopping and not fed:
@@ -166,7 +172,7 @@ class LiveEngine:
             if not fed:
                 time.sleep(IDLE_S)
         for channel, live in self._channels.items():
-            self._emit(live.finish())
+            self._emit(log, live.finish())
             self._drafts[channel] = ""
 
     def _channel(self, channel: Channel, feed: ChannelFeed) -> LiveChannel:
@@ -174,7 +180,7 @@ class LiveEngine:
             self._channels[channel] = LiveChannel(channel, self.window_s, feed.origin or 0.0)
         return self._channels[channel]
 
-    def _emit(self, lines: list[LiveLine]) -> None:
+    def _emit(self, log: LiveLog, lines: list[LiveLine]) -> None:
         for line in lines:
-            self._log.append(line)
+            log.append(line)
             self._lines.put(line)

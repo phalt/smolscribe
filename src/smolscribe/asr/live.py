@@ -4,7 +4,7 @@ Every chunk, the backend transcribes the last `window_s` seconds again. A token 
 agree on it. This is the policy of ufal/whisper_streaming (Macháček et al. 2023), as proven in the P8a spike.
 """
 
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 import numpy as np
 
@@ -19,6 +19,7 @@ SILENCE_RMS = 10 ** (-50 / 20)
 """Below -50 dBFS, a chunk is silent and gets no pass (Paul, 2026-12-14). The tap gives exact zeros."""
 
 
+@runtime_checkable
 class LiveTranscriber(Protocol):
     def tokens(self, audio: Audio) -> list[Segment]:
         """Tokens of one pass, in seconds from the first sample. A token that starts a word has a leading space."""

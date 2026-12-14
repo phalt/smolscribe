@@ -10,7 +10,7 @@ from textual.screen import Screen
 from textual.widgets import Footer, Static
 
 from smolscribe.model import Event
-from smolscribe.tui.backend import LiveStatus, Recording
+from smolscribe.tui.backend import Recording, Status
 from smolscribe.tui.screens.dialogs import ConfirmStop, Help, TextPrompt
 from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, REC, WARNING, clock
 from smolscribe.tui.widgets.bar import TopBar
@@ -100,7 +100,7 @@ class RecordingScreen(Screen[Path]):
             return Text(f"‖ PAUSED {elapsed}", MUTED)
         return Text.assemble(("● ", REC), (f"REC {elapsed}", FOREGROUND))
 
-    def _bar(self, live: LiveStatus) -> Text:
+    def _bar(self, live: Status) -> Text:
         parts: list[Text | tuple[str, str]] = []
         for meter in self._meters.values():
             parts += [meter.render(), ("   ", "")]

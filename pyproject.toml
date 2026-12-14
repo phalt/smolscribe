@@ -65,7 +65,7 @@ type = "layers"
 layers = [
     "smolscribe.cli",
     "smolscribe.api",
-    "smolscribe.render",
+    "smolscribe.recording | smolscribe.render",
     "smolscribe.process | smolscribe.capture | smolscribe.config",
     "smolscribe.asr | smolscribe.store | smolscribe.writers",
     "smolscribe.model",

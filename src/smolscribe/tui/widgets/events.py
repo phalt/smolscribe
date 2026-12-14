@@ -79,11 +79,11 @@ class Timeline(VerticalScroll):
 
     def _refresh(self) -> None:
         at_end = self.scroll_y >= self.max_scroll_y - 1
-        self._body.update(self._render_rows())
+        self._body.update(self.content())
         if at_end:
             self.call_after_refresh(self.scroll_end, animate=False)
 
-    def _render_rows(self) -> RenderableType:
+    def content(self) -> RenderableType:
         if not self._rows and not any(self._drafts.values()):
             return Text("Nothing yet. Speak, or press n to add a note.", style=DIM)
         table = Table.grid(padding=(0, 2))

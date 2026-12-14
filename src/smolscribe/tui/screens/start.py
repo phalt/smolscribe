@@ -9,7 +9,7 @@ from textual.widgets import Footer, OptionList, Static
 from textual.widgets.option_list import Option
 
 from smolscribe import __version__
-from smolscribe.tui.backend import LiveStatus, Mode
+from smolscribe.tui.backend import Mode, Status
 from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, WARNING
 from smolscribe.tui.widgets.bar import TopBar
 
@@ -25,7 +25,9 @@ class StartScreen(Screen[Mode]):
     StartScreen { background: $background; }
     StartScreen #card { width: 64; height: auto; border: round $primary; padding: 1 2; background: $background; }
     StartScreen #ask { text-style: bold; padding: 0 1 1 1; }
-    StartScreen OptionList, StartScreen OptionList:focus { height: auto; border: none; background: $background; padding: 0; }
+    StartScreen OptionList, StartScreen OptionList:focus {
+        height: auto; border: none; background: $background; padding: 0;
+    }
     StartScreen OptionList > .option-list--option { padding: 0 1; }
     StartScreen OptionList > .option-list--option-highlighted,
     StartScreen OptionList:focus > .option-list--option-highlighted { background: $panel; text-style: none; }
@@ -37,7 +39,7 @@ class StartScreen(Screen[Mode]):
         Binding("v", "pick('voice_note')", "Voice note"),
     ]
 
-    def __init__(self, live: LiveStatus) -> None:
+    def __init__(self, live: Status) -> None:
         super().__init__()
         self.live = live
 
@@ -61,7 +63,7 @@ class StartScreen(Screen[Mode]):
         self.dismiss("voice_note" if mode == "voice_note" else "meeting")
 
 
-def live_hint(live: LiveStatus) -> Text:
+def live_hint(live: Status) -> Text:
     if live.state == "on":
         return Text.assemble(("● ", ACCENT), ("Live text is on. ", FOREGROUND), (live.message, DIM))
     return Text.assemble(("○ ", WARNING), ("Live text is off. ", FOREGROUND), (live.message, MUTED))

@@ -4,8 +4,6 @@
 needs neither, so this module loads the model from the cache only (D18) and runs the same chunk loop on samples.
 """
 
-from pathlib import Path
-
 import mlx.core as mx
 from parakeet_mlx import AlignedResult, AlignedToken, DecodingConfig, Greedy, from_pretrained
 from parakeet_mlx.alignment import (
