@@ -1,0 +1,20 @@
+title = "smolscribe templates"
+label = "smolscribe templates seed copies the templates into the vault, and smolscribe templates preview writes a sample note"
+cols = 100
+rows = 20
+
+[record]
+setup = ["rm -rf /tmp/smolscribe-clip", "mkdir -p /tmp/smolscribe-clip/Vault"]
+env = { HOME = "/tmp/smolscribe-clip" }
+
+[[run]]
+cmd = "smolscribe templates seed ~/Vault/Templates"
+output = "captures/templates-seed.ansi"
+
+[[run]]
+cmd = "smolscribe templates preview --out ~/Vault/Previews"
+output = "captures/templates-preview.ansi"
+
+[[run]]
+cmd = "smolscribe templates preview --out ~/Vault/Previews --append"
+output = "captures/templates-preview-again.ansi"

@@ -1,4 +1,14 @@
-from smolscribe.config.file import backups, default_dir, load, save, template_exists, template_names, templates_dir
+from smolscribe.config.file import (
+    SHIPPED_TEMPLATES,
+    backups,
+    default_dir,
+    load,
+    save,
+    template_exists,
+    template_names,
+    templates_dir,
+    user_templates,
+)
 from smolscribe.config.schema import (
     THEMES,
     AsrConfig,
@@ -24,6 +34,7 @@ __all__ = [
     "General",
     "LiveConfig",
     "LlmConfig",
+    "SHIPPED_TEMPLATES",
     "THEMES",
     "Profile",
     "UiConfig",
@@ -36,4 +47,5 @@ __all__ = [
     "template_exists",
     "template_names",
     "templates_dir",
+    "user_templates",
 ]

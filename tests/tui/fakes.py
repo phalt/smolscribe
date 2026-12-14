@@ -6,6 +6,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from smolscribe import config
+from smolscribe import templates as note_templates
 from smolscribe.asr.catalog import MODELS
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.asr.download import Progress
@@ -219,6 +220,9 @@ class FakeEditor:
     saved_prompts: list[str] = field(default_factory=list)
     session: tuple[str, str] | None = None
     reject: str | None = None
+    template_dir: Path | None = None
+    written: list[tuple[str, str, bool]] = field(default_factory=list)
+    seeded: list[str] = field(default_factory=list)
 
     def load(self) -> config.Config:
         return self.settings
@@ -229,8 +233,28 @@ class FakeEditor:
         self.settings = settings
         self.saved.append(settings)
 
-    def templates(self) -> list[str]:
+    def templates(self, settings: config.Config) -> list[str]:
         return ["default.md.j2", "one-on-one.md.j2"]
+
+    def template_list(self, settings: config.Config) -> list[tuple[str, bool]]:
+        own = sorted(p.name for p in self.template_dir.iterdir()) if self.template_dir else []
+        return [(name, True) for name in own] + [("default.md.j2", False)]
+
+    def render_template(self, settings: config.Config, name: str, *, append: bool) -> str:
+        folder = str(self.template_dir or "/no-templates")
+        here = replace(settings, general=replace(settings.general, templates_dir=folder))
+        return note_templates.render_preview(name, append=append, settings=here)
+
+    def write_template(self, settings: config.Config, name: str, folder: str, *, append: bool) -> Path:
+        self.written.append((name, folder, append))
+        return Path(folder) / f"{name.split('.')[0]} preview.md"
+
+    def seed_templates(self, folder: str) -> tuple[note_templates.Seeded, config.Config]:
+        self.seeded.append(folder)
+        profiles = {k: replace(p, template="default.md") for k, p in self.settings.profiles.items()}
+        general = replace(self.settings.general, templates_dir=folder)
+        self.settings = replace(self.settings, general=general, profiles=profiles)
+        return note_templates.Seeded(Path(folder), ["default.md"], [], list(profiles)), self.settings
 
     def folders(self, settings: config.Config) -> list[str]:
         return self.vault_folders

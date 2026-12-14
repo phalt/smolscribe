@@ -18,6 +18,7 @@ class General:
     audio_retention_days: int
     ask_keep_audio: bool
     require_consent: bool
+    templates_dir: str = "templates"
 
     @property
     def vault_path(self) -> Path:
@@ -147,6 +148,7 @@ def config_to_data(config: Config) -> dict[str, object]:
             "audio_retention_days": g.audio_retention_days,
             "ask_keep_audio": g.ask_keep_audio,
             "require_consent": g.require_consent,
+            "templates_dir": g.templates_dir,
         },
         "capture": {"mic_device": c.mic_device, "warn_speakers": c.warn_speakers},
         "asr": {"backend": a.backend, "model": a.model},
@@ -183,6 +185,7 @@ def _general(f: Fields) -> General:
         audio_retention_days=f.count("audio_retention_days"),
         ask_keep_audio=f.flag("ask_keep_audio"),
         require_consent=f.flag("require_consent"),
+        templates_dir=_opt_filled(f, "templates_dir", "templates"),
     )
     f.done()
     return value
@@ -275,3 +278,8 @@ def _filled(f: Fields, key: str) -> str:
     if not value.strip():
         raise FormatError(f.where, f"{key!r} must not be empty")
     return value
+
+
+def _opt_filled(f: Fields, key: str, default: str) -> str:
+    """A config file from before the key existed gets the default."""
+    return default if f.opt_text(key) is None else _filled(f, key)

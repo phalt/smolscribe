@@ -418,3 +418,13 @@ Amends §11.1, D23, D24.
 - **Dictionary.** A replacement is typed as `heard = correct`, the same form as `process --replace`. The test line uses `Dictionary.spans`, so a replaced part shows in the accent colour. A one-word source gets "⚠ one word" (§9.3). `Esc` keeps the changes in the settings copy. `^s` saves at once.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
 - **Help line (Paul, 2026-12-14).** Under the values, a grey line says what the selected value does. Paul asked for it, so it is an exception to the rule of no explanations on a screen.
+
+## D42. Templates folder, seed and preview (Decided, 2026-12-14, Paul)
+
+Amends D22, D23 and §7.5. Paul asked to keep his templates in his Obsidian vault and to see a template with fake data.
+
+- **Folder.** `general.templates_dir`, default `"templates"`. A relative path starts in the config folder, the same rule as `llm.prompt_file`. A config without the key gets the default.
+- **`.md` templates (Paul chose, 2026-12-14).** A user template can end in `.md.j2` or `.md`. Obsidian edits only `.md` files without a plugin. A `.md` template in the vault shows in Obsidian search, and that is accepted.
+- **Seed.** `smolscribe templates seed FOLDER` and `s` on the Templates screen. It copies each shipped template without `.j2`, and the templates of the old folder with their names. It opens each file with mode "x", so a file that exists stays (D5). It sets `templates_dir` and moves each profile that uses a shipped template to the copy, then saves the config with a backup. A user template with a shipped name moves with its name and the profile keeps it.
+- **Preview.** A fixed sample session (three speakers, two notes, a bookmark, a pause, a summary, a note before the first words). `smolscribe templates preview [TEMPLATE] --out DIR [--append]` writes `<name> preview.md`, then `<name> preview 2.md` (FileWriter, D5). The Templates screen renders the preview live, shows a Jinja error with its line, `a` shows the append form, and `w` writes the preview to a vault folder.
+- **Modules.** `templates.py` (layer with `summary`) and `templates_cli.py` (layer with `wrapup`). The TUI reaches them through `Settings`.

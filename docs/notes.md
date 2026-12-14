@@ -88,7 +88,27 @@ The note has no "Summary" section if there is no summary. It has no "Key points"
 
 ## Templates
 
-Templates are [Jinja](https://jinja.palletsprojects.com/) files. smolscribe includes `default.md.j2`. Each profile in the config names its template. To change the note, put a template with the same name in `~/.config/smolscribe/templates/`. smolscribe uses your template, not the included template. To add a template, see [Profiles](config.md#profiles).
+Templates are [Jinja](https://jinja.palletsprojects.com/) files. smolscribe includes `default.md.j2`. Each profile in the config names its template. To change the note, put a template with the same name in your templates folder. smolscribe uses your template, not the included template. To add a template, see [Profiles](config.md#profiles).
+
+### Your templates folder
+
+The templates folder is `~/.config/smolscribe/templates/`. To use a different folder, for example a folder in your Obsidian vault, set `general.templates_dir`. A template in that folder can end in `.md.j2` or in `.md`. Obsidian opens only a `.md` file as a note, so use `.md` to edit a template in Obsidian.
+
+To copy the included templates into a folder and use that folder, run:
+
+```sh
+smolscribe templates seed ~/Vault/Templates
+```
+
+You can also press `s` on the [Templates screen](settings.md#templates). For the details, see [`smolscribe templates`](cli.md#smolscribe-templates).
+
+### Preview a template
+
+To see a template with a sample session, open the [Templates screen](settings.md#templates). To write the sample note to a folder, press `w` on that screen, or run:
+
+```sh
+smolscribe templates preview default.md --out ~/Vault/Previews
+```
 
 A template can add each session to one note. In that case, the template gets `running_note`. `running_note.name` is the note name. `running_note.appending` is `false` when the session creates the note, and `true` when the note exists. For a new note per session, `running_note` is empty. See [One note for many sessions](config.md#one-note-for-many-sessions).
 

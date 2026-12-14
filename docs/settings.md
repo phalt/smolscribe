@@ -82,6 +82,27 @@ Each profile shows its label and its name in the config. In this section, these 
 | `a` | Adds a profile. Type the label. smolscribe makes the name from the label, for example `Stand-up` gives `stand_up`. |
 | `x` | Deletes the profile of the selected value, after a question. The config must have one profile or more. |
 
+## Templates
+
+![The Templates section](screens/70-settings-templates.svg)
+
+**Folder** is your templates folder, `general.templates_dir`. To open the Templates screen, select **Templates** and press `Enter`.
+
+![The Templates screen](screens/71-templates.svg)
+
+The left side lists the templates. An included template that you did not copy has the mark **built-in**. The right side shows the selected template with a sample session. If the template has an error, the right side shows the error and its line.
+
+![A template with an error](screens/73-templates-error.svg)
+
+| Key | What it does |
+| --- | --- |
+| `a` | Shows the template as a profile with `write = "append"` uses it: two sample sessions in one note. Press `a` again to go back. |
+| `w` | Writes the preview to a new note in a vault folder that you pick. smolscribe never replaces a file. |
+| `s` | Copies the included templates into a folder that you type, and uses that folder. See [Your templates folder](notes.md#your-templates-folder). |
+| `Esc` | Goes back to the settings. |
+
+After `s`, the settings show the new folder and the new profile templates. smolscribe has saved them.
+
 ## Dictionary
 
 ![The Dictionary screen](screens/54-dictionary.svg)

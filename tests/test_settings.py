@@ -78,8 +78,10 @@ def test_the_dictionary_test_marks_replacements(config_dir: Path):
 def test_templates_list_the_user_and_shipped_templates(config_dir: Path):
     (config_dir / "templates").mkdir()
     (config_dir / "templates" / "one-on-one.md.j2").write_text("x", encoding="utf-8")
+    (config_dir / "templates" / "weekly.md").write_text("x", encoding="utf-8")
     (config_dir / "templates" / "notes.txt").write_text("x", encoding="utf-8")
-    assert Settings(config_dir=config_dir).templates() == ["default.md.j2", "one-on-one.md.j2"]
+    editor = Settings(config_dir=config_dir)
+    assert editor.templates(editor.load()) == ["default.md.j2", "one-on-one.md.j2", "weekly.md"]
 
 
 def test_the_prompt_starts_as_the_shipped_prompt_and_saves_with_a_backup(config_dir: Path):

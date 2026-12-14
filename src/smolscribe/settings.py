@@ -7,6 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 from smolscribe import config
+from smolscribe import templates as note_templates
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.store.session import list_sessions
 from smolscribe.summary.base import SummaryError
@@ -33,8 +34,25 @@ class Settings:
         if self.on_change is not None:
             self.on_change(settings)
 
-    def templates(self) -> list[str]:
-        return config.template_names(self.config_dir)
+    def templates(self, settings: config.Config) -> list[str]:
+        return config.template_names(config.templates_dir(settings.general, self.config_dir))
+
+    def template_list(self, settings: config.Config) -> list[tuple[str, bool]]:
+        return note_templates.template_list(settings, self.config_dir)
+
+    def render_template(self, settings: config.Config, name: str, *, append: bool) -> str:
+        return note_templates.render_preview(name, append=append, settings=settings, config_dir=self.config_dir)
+
+    def write_template(self, settings: config.Config, name: str, folder: str, *, append: bool) -> Path:
+        """Writes the preview to a new note in the vault `folder`. Raises ValueError."""
+        out = settings.general.vault_path / folder
+        path = note_templates.preview(name, out, append=append, settings=settings, config_dir=self.config_dir)
+        return path.relative_to(settings.general.vault_path)
+
+    def seed_templates(self, folder: str) -> tuple[note_templates.Seeded, config.Config]:
+        """Raises FormatError or OSError. The config comes back saved, with the new folder and profiles."""
+        seeded = note_templates.seed(Path(folder), self.config_dir)
+        return seeded, self.load()
 
     def folders(self, settings: config.Config) -> list[str]:
         return vault_folders(settings.general.vault_path)
