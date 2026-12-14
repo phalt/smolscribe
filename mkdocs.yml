@@ -4,8 +4,8 @@ site_url: https://docs.smolscribe.dev/
 repo_url: https://github.com/phalt/smolscribe
 theme:
   name: material
-  logo: assets/mochi.svg
-  favicon: assets/mochi.svg
+  logo: assets/smol.svg
+  favicon: assets/smol.svg
   font:
     text: Geist
     code: Geist Mono
