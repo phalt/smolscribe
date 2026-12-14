@@ -12,7 +12,7 @@ from textual.widgets import Footer, Static
 from textual.worker import get_current_worker
 
 from smolscribe.tui.backend import WrapUp
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, REC, clock
+from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.wrapup import Cancelled, Choices, Step, Written
 
@@ -48,9 +48,9 @@ class ProcessingScreen(Screen[Written | bool | None]):
         self.started = time.monotonic()
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe · Processing", Text(clock(0), MUTED))
+        yield TopBar("smolscribe · Processing", Text(clock(0), colors.muted))
         with Middle(), Center(), Vertical(id="card"):
-            yield Static(Text(self.choices.title or self.wrap.path.name, FOREGROUND), id="name")
+            yield Static(Text(self.choices.title or self.wrap.path.name, colors.foreground), id="name")
             yield Static(id="steps")
         yield Footer()
 
@@ -60,7 +60,7 @@ class ProcessingScreen(Screen[Written | bool | None]):
         self.run()
 
     def tick(self) -> None:
-        self.query_one(TopBar).set_status(Text(clock(time.monotonic() - self.started), MUTED))
+        self.query_one(TopBar).set_status(Text(clock(time.monotonic() - self.started), colors.muted))
         table = Table.grid(padding=(0, 2))
         for step, fraction in self.done.items():
             table.add_row(*_row(step, fraction))
@@ -92,20 +92,20 @@ class ProcessingScreen(Screen[Written | bool | None]):
 
     def action_cancel(self) -> None:
         self.cancelled = True
-        self.query_one(TopBar).set_status(Text("cancelling", REC))
+        self.query_one(TopBar).set_status(Text("cancelling", colors.rec))
 
 
 def _row(step: Step, fraction: float | None) -> tuple[Text, Text, Text, Text]:
     if fraction is None:
-        icon, label, done = Text("○", DIM), Text(LABELS[step], MUTED), 0.0
+        icon, label, done = Text("○", colors.dim), Text(LABELS[step], colors.muted), 0.0
     elif fraction >= 1:
-        icon, label, done = Text("✓", ACCENT), Text(LABELS[step], FOREGROUND), 1.0
+        icon, label, done = Text("✓", colors.accent), Text(LABELS[step], colors.foreground), 1.0
     else:
-        icon, label, done = Text("◆", ACCENT), Text(LABELS[step], f"bold {FOREGROUND}"), fraction
+        icon, label, done = Text("◆", colors.accent), Text(LABELS[step], f"bold {colors.foreground}"), fraction
     if step not in ("mic", "system"):
         # Ollama and the writer give no fraction, so these steps show only their state.
         return icon, label, Text(), Text()
     filled = round(done * BAR)
-    bar = Text.assemble(("━" * filled, ACCENT), ("─" * (BAR - filled), DIM))
-    percent = Text("" if fraction is None else f"{int(done * 100)}%".rjust(4), MUTED)
+    bar = Text.assemble(("━" * filled, colors.accent), ("─" * (BAR - filled), colors.dim))
+    percent = Text("" if fraction is None else f"{int(done * 100)}%".rjust(4), colors.muted)
     return icon, label, bar, percent

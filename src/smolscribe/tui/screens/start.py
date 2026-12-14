@@ -10,13 +10,13 @@ from textual.widgets.option_list import Option
 
 from smolscribe import __version__
 from smolscribe.tui.backend import Mode, Status
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, WARNING
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
 
 def _option(key: str, title: str) -> Text:
     """A blank line above and below makes each option three rows tall."""
-    return Text.assemble("\n", (f"{key}  ", f"bold {ACCENT}"), (title, f"bold {FOREGROUND}"), "\n")
+    return Text.assemble("\n", (f"{key}  ", f"bold {colors.accent}"), (title, f"bold {colors.foreground}"), "\n")
 
 
 class StartScreen(Screen[Mode]):
@@ -48,7 +48,7 @@ class StartScreen(Screen[Mode]):
         self.live = live
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe", Text(f"v{__version__}", DIM))
+        yield TopBar("smolscribe", Text(f"v{__version__}", colors.dim))
         with Middle(), Center():
             with Vertical(id="card"):
                 yield Static("What do you want to record?", id="ask")
@@ -75,8 +75,8 @@ def live_hint(live: Status) -> Text:
     """A model icon and the model name, or why there is no live text."""
     match live.state:
         case "on":
-            return Text.assemble(("◆ ", ACCENT), (live.message, MUTED))
+            return Text.assemble(("◆ ", colors.accent), (live.message, colors.muted))
         case "loading":
-            return Text.assemble(("◇ ", ACCENT), ("Loading model", MUTED))
+            return Text.assemble(("◇ ", colors.accent), ("Loading model", colors.muted))
         case _:
-            return Text.assemble(("○ ", WARNING), (live.message, WARNING))
+            return Text.assemble(("○ ", colors.warning), (live.message, colors.warning))

@@ -243,6 +243,9 @@ class Backend(Protocol):
     @property
     def require_consent(self) -> bool: ...
 
+    @property
+    def theme(self) -> str: ...
+
     def live_status(self) -> Status:
         """Before a recording: "on" when the model is on disk, else "off" with a hint."""
         ...

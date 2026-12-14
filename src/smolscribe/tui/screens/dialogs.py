@@ -9,13 +9,13 @@ from textual.screen import ModalScreen
 from textual.suggester import SuggestFromList
 from textual.widgets import Input, Static
 
-from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED
+from smolscribe.tui.theme import colors
 
 
 def keys(*pairs: tuple[str, str]) -> Text:
     parts: list[tuple[str, str]] = []
     for key, action in pairs:
-        parts += [(f"{key}: ", f"bold {ACCENT}"), (f"{action}   ", MUTED)]
+        parts += [(f"{key}: ", f"bold {colors.accent}"), (f"{action}   ", colors.muted)]
     return Text.assemble(*parts)
 
 
@@ -133,10 +133,10 @@ class Help(ModalScreen[None]):
     def compose(self) -> ComposeResult:
         table = Table.grid(padding=(0, 3))
         for key, text in self.rows:
-            table.add_row(Text(key, style=f"bold {ACCENT}"), Text(text, style=FOREGROUND))
+            table.add_row(Text(key, style=f"bold {colors.accent}"), Text(text, style=colors.foreground))
         with Vertical():
             yield Static(self.title_text, classes="title")
             yield Static(table)
             if self.hint:
-                yield Static(Text(self.hint, MUTED), classes="hint")
+                yield Static(Text(self.hint, colors.muted), classes="hint")
             yield Static(keys(("Esc", "close")), classes="hint")

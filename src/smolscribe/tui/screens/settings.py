@@ -28,7 +28,7 @@ from smolscribe.tui.screens.settings_fields import (
     value_at,
     with_value,
 )
-from smolscribe.tui.theme import DIM, WARNING
+from smolscribe.tui.theme import THEMES, colors, use_theme
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.field import Field
 
@@ -104,7 +104,7 @@ class SettingsScreen(Screen[None]):
         widgets: list[Widget] = []
         if self.section == "profiles":
             for name, profile in self.draft.profiles.items():
-                heading = Text.assemble((profile.label, "bold"), (f"  {name}", DIM))
+                heading = Text.assemble((profile.label, "bold"), (f"  {name}", colors.dim))
                 widgets.append(Static(heading, classes="heading" + (" first" if not widgets else "")))
                 widgets += [Field(f"profiles.{name}.{key}", label, kind) for key, label, kind in PROFILE_FIELDS]
         else:
@@ -122,7 +122,7 @@ class SettingsScreen(Screen[None]):
             value, empty = self._text(field)
             field.show(value, empty=empty)
         dirty = self.draft != self.saved
-        self.query_one(TopBar).set_status(Text("Unsaved", WARNING) if dirty else "")
+        self.query_one(TopBar).set_status(Text("Unsaved", colors.warning) if dirty else "")
 
     def _get(self, key: str) -> object:
         return value_at(self.draft, key)
@@ -192,6 +192,10 @@ class SettingsScreen(Screen[None]):
                 folders = self.editor.folders(self.draft)
                 picker = Picker(label, folders, str(value), new=True)
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))
+            case "theme":
+                labels = {name: palette.label for name, palette in THEMES.items()}
+                picker = Picker(label, list(THEMES), str(value), labels=labels)
+                self.app.push_screen(picker, self._theme_picked)
             case "template":
                 picker = Picker(label, self.editor.templates(), str(value))
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))
@@ -208,6 +212,11 @@ class SettingsScreen(Screen[None]):
     def _picked(self, key: str, picked: str | None) -> None:
         if picked is not None:
             self._set(key, picked.strip("/"))
+
+    def _theme_picked(self, name: str | None) -> None:
+        if name is not None:
+            use_theme(self.app, name)
+            self._set("ui.theme", name)
 
     def _ask(self, key: str, label: str, value: str, convert: type) -> None:
         def done(text: str | None) -> None:
@@ -294,6 +303,7 @@ class SettingsScreen(Screen[None]):
 
     def _discard(self, yes: bool | None) -> None:
         if yes:
+            use_theme(self.app, self.saved.ui.theme)
             self.dismiss(None)
 
     def action_back(self) -> None:

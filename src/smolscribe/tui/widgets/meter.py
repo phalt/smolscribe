@@ -2,7 +2,7 @@ from collections import deque
 
 from rich.text import Text
 
-from smolscribe.tui.theme import DIM
+from smolscribe.tui.theme import colors
 
 BARS = "▁▂▃▄▅▆▇█"
 WIDTH = 8
@@ -21,4 +21,4 @@ class Meter:
 
     def render(self) -> Text:
         bars = "".join(BARS[round(level * (len(BARS) - 1))] for level in self._levels)
-        return Text.assemble((f"{self.label} ", DIM), (bars, self.colour))
+        return Text.assemble((f"{self.label} ", colors.dim), (bars, self.colour))

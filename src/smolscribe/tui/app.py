@@ -19,7 +19,7 @@ from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.settings import SettingsScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
-from smolscribe.tui.theme import THEME
+from smolscribe.tui.theme import THEMES, textual_theme, use_theme
 from smolscribe.wrapup import Choices, Written
 
 
@@ -43,8 +43,9 @@ class SmolscribeApp(App[None]):
     def __init__(self, backend: Backend) -> None:
         super().__init__()
         self.backend = backend
-        self.register_theme(THEME)
-        self.theme = THEME.name
+        for name in THEMES:
+            self.register_theme(textual_theme(name))
+        use_theme(self, backend.theme)
 
     def on_mount(self) -> None:
         self.show_start()
@@ -136,7 +137,12 @@ class SmolscribeApp(App[None]):
         except FormatError as error:
             self.notify(str(error), severity="error", timeout=30)
             return
-        self.push_screen(SettingsScreen(self.backend.editor, self.backend.models, settings), self._refresh_start)
+        self.push_screen(SettingsScreen(self.backend.editor, self.backend.models, settings), self._rebuild_start)
+
+    def _rebuild_start(self, _: object) -> None:
+        if isinstance(self.screen, StartScreen):
+            self.pop_screen()
+        self.show_start()
 
     def _refresh_start(self, _: object) -> None:
         if isinstance(self.screen, StartScreen):

@@ -34,6 +34,9 @@ send_dictionary = true
 chunk_s = 2.0                      # seconds between passes; less is faster and uses more GPU
 window_s = 12.0                    # seconds that each pass hears again; at least 3 times chunk_s
 
+[ui]
+theme = "catppuccin-mocha"         # see the Configuration docs page for the list
+
 [profiles.meeting]
 label = "Meeting"
 template = "default.md.j2"         # found in the templates folder first, then in smolscribe

@@ -11,7 +11,7 @@ from textual.widgets.option_list import Option
 from smolscribe.config import DictionaryConfig
 from smolscribe.tui.backend import Editor
 from smolscribe.tui.screens.dialogs import TextPrompt
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, WARNING
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
 SOURCE_WIDTH = 16
@@ -86,7 +86,7 @@ class DictionaryScreen(Screen[tuple[DictionaryConfig, bool]]):
         terms = self.query_one("#terms", OptionList)
         keep = terms.highlighted
         terms.clear_options()
-        terms.add_options([Option(Text(term, FOREGROUND), term) for term in self.terms] or [_none()])
+        terms.add_options([Option(Text(term, colors.foreground), term) for term in self.terms] or [_none()])
         terms.highlighted = min(keep or 0, terms.option_count - 1)
 
         replace = self.query_one("#replace", OptionList)
@@ -97,7 +97,7 @@ class DictionaryScreen(Screen[tuple[DictionaryConfig, bool]]):
         replace.highlighted = min(keep or 0, replace.option_count - 1)
         self._test()
         dirty = self.dictionary != self.original
-        self.query_one(TopBar).set_status(Text("Unsaved", WARNING) if dirty else "")
+        self.query_one(TopBar).set_status(Text("Unsaved", colors.warning) if dirty else "")
 
     def on_input_changed(self, event: Input.Changed) -> None:
         self._test()
@@ -105,7 +105,7 @@ class DictionaryScreen(Screen[tuple[DictionaryConfig, bool]]):
     def _test(self) -> None:
         text = self.query_one("#test", Input).value
         parts = self.editor.test_sentence(self.replace, text)
-        result = Text.assemble(*((part, f"bold {ACCENT}" if hit else FOREGROUND) for part, hit in parts))
+        result = Text.assemble(*((part, f"bold {colors.accent}" if hit else colors.foreground) for part, hit in parts))
         self.query_one("#result", Static).update(result)
 
     def _list(self) -> OptionList | None:
@@ -181,13 +181,13 @@ class DictionaryScreen(Screen[tuple[DictionaryConfig, bool]]):
 
 
 def _none() -> Option:
-    return Option(Text("None", DIM), disabled=True)
+    return Option(Text("None", colors.dim), disabled=True)
 
 
 def _replacement(source: str, target: str, broad: bool) -> Text:
     return Text.assemble(
-        (source.ljust(SOURCE_WIDTH), MUTED),
-        ("→ ", DIM),
-        (target, FOREGROUND),
-        ("  ⚠ one word" if broad else "", WARNING),
+        (source.ljust(SOURCE_WIDTH), colors.muted),
+        ("→ ", colors.dim),
+        (target, colors.foreground),
+        ("  ⚠ one word" if broad else "", colors.warning),
     )

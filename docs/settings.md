@@ -23,6 +23,7 @@ The sections are on the left. The values of the selected section are on the righ
 - An on or off value changes to the other value.
 - A text or a number opens an input at the bottom of the screen. Press `Enter` to keep the new value.
 - A vault folder or a template opens a list. Type to filter the list. For a folder, you can also type a new folder name.
+- The theme opens a list of themes. See [Themes](#themes).
 - The speech model opens the Models screen. See [Doctor and models](doctor.md).
 
 When you change a value, the top bar shows **Unsaved**. Your changes are not in the file until you press `^s`.
@@ -36,6 +37,24 @@ When you press `^s`, smolscribe does these steps:
 3. It writes the new values into the file. The comments and the order of the file stay the same.
 
 The next recording uses the new config. You do not have to start smolscribe again.
+
+### Themes
+
+![The theme list](screens/57-settings-theme.svg)
+
+In the General section, `Enter` on **Theme** opens a list of themes. When you select a theme, the colours change at once. Press `^s` to keep the theme. If you press `Esc` and discard your changes, the old theme comes back.
+
+| Theme | Look |
+| --- | --- |
+| Catppuccin Mocha | Dark. This is the default. |
+| Catppuccin Macchiato | Dark, a little lighter than Mocha. |
+| Catppuccin Frappé | Dark, lighter than Macchiato. |
+| Catppuccin Latte | Light. |
+| Rosé Pine | Dark. |
+| Tokyo Night | Dark. |
+| smolscribe classic | Dark, on near-black. This was the first smolscribe look. |
+
+Each theme uses a soft purple from its own palette for the selected item and the key hints.
 
 ### Live text
 

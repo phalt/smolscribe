@@ -17,6 +17,7 @@ from smolscribe.tui.screens import processing as processing_screen
 from smolscribe.tui.screens import recording as recording_screen
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
+from smolscribe.tui.theme import THEMES
 from smolscribe.wrapup import Written
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend, FakeDownload, FakeWrapUp
@@ -272,6 +273,11 @@ async def settings_ollama(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def settings_theme(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("enter", *["down"] * 7, "enter")
+
+
 async def settings_profiles(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press("down", "down", "down", "down", "enter", *["down"] * 6)
@@ -341,6 +347,8 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("54-dictionary", dictionary, {}),
     ("55-dictionary-edit", dictionary_edit, {}),
     ("56-prompt", prompt, {}),
+    ("57-settings-theme", settings_theme, {}),
+    *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
 ]
 
 

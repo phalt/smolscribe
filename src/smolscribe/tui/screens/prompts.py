@@ -11,7 +11,7 @@ from textual.widgets import Footer, Static, TextArea
 from smolscribe.config import Config
 from smolscribe.tui.backend import Editor
 from smolscribe.tui.screens.dialogs import Confirm
-from smolscribe.tui.theme import DIM, FOREGROUND, MUTED, WARNING
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
 
@@ -45,7 +45,7 @@ class PromptScreen(Screen[None]):
         self.saved = editor.prompt(settings)
 
     def compose(self) -> ComposeResult:
-        yield TopBar("smolscribe · Prompt", Text(str(self.editor.prompt_file(self.settings)), DIM))
+        yield TopBar("smolscribe · Prompt", Text(str(self.editor.prompt_file(self.settings)), colors.dim))
         with Horizontal(id="panes"):
             with Vertical():
                 yield Static("Prompt", classes="heading")
@@ -66,8 +66,8 @@ class PromptScreen(Screen[None]):
 
     def on_text_area_changed(self) -> None:
         dirty = self.text != self.saved
-        path = Text(str(self.editor.prompt_file(self.settings)), DIM)
-        self.query_one(TopBar).set_status(Text("Unsaved", WARNING) if dirty else path)
+        path = Text(str(self.editor.prompt_file(self.settings)), colors.dim)
+        self.query_one(TopBar).set_status(Text("Unsaved", colors.warning) if dirty else path)
         self._preview(self.text)
 
     @work(thread=True, exclusive=True)
@@ -80,11 +80,11 @@ class PromptScreen(Screen[None]):
         body = self.query_one("#preview", Static)
         if found is None:
             heading.update("Preview")
-            body.update(Text("No session with a transcript", MUTED))
+            body.update(Text("No session with a transcript", colors.muted))
             return
         title, user = found
-        heading.update(Text.assemble(("Preview  ", MUTED), (title, DIM)))
-        body.update(Text(user, FOREGROUND))
+        heading.update(Text.assemble(("Preview  ", colors.muted), (title, colors.dim)))
+        body.update(Text(user, colors.foreground))
 
     def action_save(self) -> None:
         try:

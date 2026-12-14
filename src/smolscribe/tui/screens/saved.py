@@ -8,7 +8,7 @@ from textual.containers import Center, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
-from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED, REC, WARNING
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.wrapup import Written
 
@@ -30,19 +30,19 @@ class SavedScreen(Screen[None]):
     def compose(self) -> ComposeResult:
         written = self.written
         failed = written.path is None
-        status = Text("✗ not written", REC) if failed else Text("✓ written", ACCENT)
+        status = Text("✗ not written", colors.rec) if failed else Text("✓ written", colors.accent)
         yield TopBar("smolscribe", status)
         with Middle(), Center(), Vertical(id="card", classes="failed" if failed else ""):
             if written.path is not None:
-                yield Static(Text("✓ Written", f"bold {ACCENT}"))
-                yield Static(Text(f"\n{short(written.path)}", FOREGROUND))
+                yield Static(Text("✓ Written", f"bold {colors.accent}"))
+                yield Static(Text(f"\n{short(written.path)}", colors.foreground))
             else:
-                yield Static(Text("✗ Not written", f"bold {REC}"))
-                yield Static(Text(f"\n{written.error}", FOREGROUND))
+                yield Static(Text("✗ Not written", f"bold {colors.rec}"))
+                yield Static(Text(f"\n{written.error}", colors.foreground))
                 if written.fallback is not None:
-                    yield Static(Text(f"\n{short(written.fallback)}", MUTED))
+                    yield Static(Text(f"\n{short(written.fallback)}", colors.muted))
             if written.summary_error:
-                yield Static(Text(f"\nNo summary: {written.summary_error}", WARNING))
+                yield Static(Text(f"\nNo summary: {written.summary_error}", colors.warning))
         yield Footer()
 
     def action_done(self) -> None:

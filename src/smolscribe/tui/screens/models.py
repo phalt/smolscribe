@@ -11,7 +11,7 @@ from textual.widgets.option_list import Option
 
 from smolscribe.model import AsrModel
 from smolscribe.tui.backend import Download, Models
-from smolscribe.tui.theme import ACCENT, DIM, FOREGROUND, MUTED, REC
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
 NAME_WIDTH = 26
@@ -98,7 +98,9 @@ class ModelsScreen(Screen[bool]):
         self.downloading = model
         self.cancelled = False
         self.download = self.models.download(model.repo)
-        self.query_one("#label", Static).update(Text.assemble(("Downloading ", MUTED), (model.name, FOREGROUND)))
+        self.query_one("#label", Static).update(
+            Text.assemble(("Downloading ", colors.muted), (model.name, colors.foreground))
+        )
         self.query_one(ProgressBar).update(total=model.size or None, progress=0)
         self.query_one("#bytes", Static).update(_bytes(0, model.size))
         self.query_one("#download").set_classes("on")
@@ -128,12 +130,12 @@ class ModelsScreen(Screen[bool]):
         self.query_one("#download").add_class("ended")
         label = self.query_one("#label", Static)
         if error is not None:
-            label.update(Text.assemble(("Download failed ", REC), (model.name, FOREGROUND)))
+            label.update(Text.assemble(("Download failed ", colors.rec), (model.name, colors.foreground)))
             self.notify(error, severity="error", timeout=20)
         elif self.cancelled:
-            label.update(Text.assemble(("Cancelled ", MUTED), (model.name, FOREGROUND)))
+            label.update(Text.assemble(("Cancelled ", colors.muted), (model.name, colors.foreground)))
         else:
-            label.update(Text.assemble(("✓ Downloaded ", ACCENT), (model.name, FOREGROUND)))
+            label.update(Text.assemble(("✓ Downloaded ", colors.accent), (model.name, colors.foreground)))
             self._use(model)
 
     def action_back(self) -> None:
@@ -151,17 +153,19 @@ class ModelsScreen(Screen[bool]):
 
 def _head() -> Text:
     return Text.assemble(
-        ("  " + "Model".ljust(NAME_WIDTH), DIM), ("Languages".ljust(LANGUAGES_WIDTH), DIM), ("Size", DIM)
+        ("  " + "Model".ljust(NAME_WIDTH), colors.dim),
+        ("Languages".ljust(LANGUAGES_WIDTH), colors.dim),
+        ("Size", colors.dim),
     )
 
 
 def _row(model: AsrModel, current: bool) -> Text:
     return Text.assemble(
-        ("◆ " if current else "  ", ACCENT),
-        (model.name.ljust(NAME_WIDTH), f"bold {FOREGROUND}" if current else FOREGROUND),
-        (model.languages.ljust(LANGUAGES_WIDTH), MUTED),
-        (_size(model.size).rjust(6), MUTED),
-        ("   ✓" if model.installed else "", ACCENT),
+        ("◆ " if current else "  ", colors.accent),
+        (model.name.ljust(NAME_WIDTH), f"bold {colors.foreground}" if current else colors.foreground),
+        (model.languages.ljust(LANGUAGES_WIDTH), colors.muted),
+        (_size(model.size).rjust(6), colors.muted),
+        ("   ✓" if model.installed else "", colors.accent),
     )
 
 
@@ -170,4 +174,4 @@ def _size(size: int) -> str:
 
 
 def _bytes(done: int, total: int) -> Text:
-    return Text(f"{done / 1e9:.1f} / {total / 1e9:.1f} GB" if total else f"{done / 1e9:.1f} GB", MUTED)
+    return Text(f"{done / 1e9:.1f} / {total / 1e9:.1f} GB" if total else f"{done / 1e9:.1f} GB", colors.muted)

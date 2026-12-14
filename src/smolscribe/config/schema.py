@@ -48,6 +48,22 @@ class LiveConfig:
     window_s: float = 12.0
 
 
+THEMES = (
+    "catppuccin-mocha",
+    "catppuccin-macchiato",
+    "catppuccin-frappe",
+    "catppuccin-latte",
+    "rose-pine",
+    "tokyo-night",
+    "classic",
+)
+
+
+@dataclass(frozen=True)
+class UiConfig:
+    theme: str = THEMES[0]
+
+
 @dataclass(frozen=True)
 class DictionaryConfig:
     terms: tuple[str, ...] = ()
@@ -87,6 +103,7 @@ class Config:
     llm: LlmConfig
     profiles: dict[str, Profile]
     live: LiveConfig = field(default_factory=LiveConfig)
+    ui: UiConfig = field(default_factory=UiConfig)
 
     def profile(self, name: str) -> Profile:
         try:
@@ -112,6 +129,7 @@ def parse_config(content: str, source: str) -> Config:
         llm=_llm(root.table("llm")),
         profiles=_profiles(root.table("profiles")),
         live=_live(root.opt_table("live")),
+        ui=_ui(root.opt_table("ui")),
     )
     root.done()
     return config
@@ -142,6 +160,7 @@ def config_to_data(config: Config) -> dict[str, object]:
             "send_dictionary": llm.send_dictionary,
         },
         "live": {"chunk_s": live.chunk_s, "window_s": live.window_s},
+        "ui": {"theme": config.ui.theme},
         "profiles": {
             p.name: {
                 "label": p.label,
@@ -186,6 +205,14 @@ def _dictionary(f: Fields) -> DictionaryConfig:
     for source in value.replace:
         if not source.strip():
             raise FormatError(f.where, "'replace' has an empty source phrase")
+    f.done()
+    return value
+
+
+def _ui(f: Fields | None) -> UiConfig:
+    if f is None:
+        return UiConfig()
+    value = UiConfig(theme=f.opt_choice("theme", THEMES, THEMES[0]))
     f.done()
     return value
 

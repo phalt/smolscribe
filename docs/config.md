@@ -42,6 +42,9 @@ send_dictionary = true
 chunk_s = 2.0
 window_s = 12.0
 
+[ui]
+theme = "catppuccin-mocha"
+
 [profiles.meeting]
 label = "Meeting"
 template = "default.md.j2"
@@ -57,7 +60,7 @@ summary = false
 write = "new"
 ```
 
-The file must have each key in this example. The one exception is the `[live]` table: a file without it gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
+The file must have each key in this example. The exceptions are the `[live]` table and the `[ui]` table: a file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
 
 ```text
 ~/.config/smolscribe/config.toml [general]: 'user_name' must be a string, got int
@@ -88,9 +91,10 @@ The file must have each key in this example. The one exception is the `[live]` t
 | `llm.send_dictionary` | If `true`, the summary prompt includes the dictionary terms. |
 | `live.chunk_s` | The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. |
 | `live.window_s` | The seconds of audio that each live pass hears. It must be at least 3 times `live.chunk_s`. |
+| `ui.theme` | The colours of the app: `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte`, `rose-pine`, `tokyo-night` or `classic`. See [Themes](settings.md#themes). |
 
 !!! note "Pre-alpha"
-    `smolscribe record`, `smolscribe process`, `smolscribe summarise` and the app use the `[general]` settings, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings, the `[llm]` settings and the profiles now. The app does not delete old audio yet. The other settings have no effect yet.
+    `smolscribe record`, `smolscribe process`, `smolscribe summarise` and the app use the `[general]` settings, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings, the `[ui]` settings, the `[llm]` settings and the profiles now. The app does not delete old audio yet. The other settings have no effect yet.
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 
