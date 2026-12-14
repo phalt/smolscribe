@@ -9,7 +9,7 @@ from pathlib import Path
 from smolscribe import config
 from smolscribe import templates as note_templates
 from smolscribe.asr.dictionary import Dictionary
-from smolscribe.capture.base import DEFAULT_DEVICE, input_devices
+from smolscribe.capture.base import input_devices
 from smolscribe.store.session import list_sessions
 from smolscribe.summary.base import SummaryError
 from smolscribe.summary.ollama import list_models
@@ -66,7 +66,7 @@ class Settings:
             found = self.inputs()
         except (OSError, ValueError):
             found = []
-        return [DEFAULT_DEVICE, *found]
+        return found
 
     def ollama_models(self, settings: config.Config) -> list[str]:
         try:

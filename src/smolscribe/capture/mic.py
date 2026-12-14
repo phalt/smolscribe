@@ -14,7 +14,7 @@ class SoundDeviceMic:
         self._stream: sd.RawInputStream | None = None
 
     def start(self, sink: FrameSink) -> SourceInfo:
-        device, warning = _input(self._device)
+        device, warning = _named_or_default(self._device)
         rate = int(device["default_samplerate"])
 
         def on_audio(indata: Buffer, frames: int, time: object, status: sd.CallbackFlags) -> None:
@@ -33,8 +33,7 @@ class SoundDeviceMic:
             self._stream = None
 
 
-def _input(name: str) -> tuple[dict, str | None]:
-    """The named input device. A name that is not connected gives the macOS input device and a warning."""
+def _named_or_default(name: str) -> tuple[dict, str | None]:
     default = sd.query_devices(kind="input")
     if name == DEFAULT_DEVICE:
         return default, None
@@ -45,14 +44,12 @@ def _input(name: str) -> tuple[dict, str | None]:
 
 
 def input_devices() -> list[str]:
-    """The names of the connected input devices. PortAudio reads the list once, when smolscribe starts."""
+    """PortAudio reads the device list once, at initialization, so devices plugged in later are not listed."""
     return [str(device["name"]) for device in sd.query_devices() if device["max_input_channels"] > 0]
 
 
 def speakers_on() -> bool:
-    """True when the macOS output device is speakers, so the mic hears the call. macOS names its built-in
-    speakers "MacBook Pro Speakers" and a wired headset "External Headphones".
-    """
+    """macOS names its built-in speakers "MacBook Pro Speakers" and a wired headset "External Headphones"."""
     try:
         return "speaker" in str(sd.query_devices(kind="output")["name"]).casefold()
     except (sd.PortAudioError, ValueError):
@@ -62,7 +59,7 @@ def speakers_on() -> bool:
 def checks(name: str = DEFAULT_DEVICE) -> list[Check]:
     """Records one second (D29). Without the permission, macOS sends exact zeros and no error."""
     try:
-        device, warning = _input(name)
+        device, warning = _named_or_default(name)
         rate = int(device["default_samplerate"])
         samples = sd.rec(rate, samplerate=rate, channels=1, dtype="int16", device=device["index"], blocking=True)
     except (sd.PortAudioError, ValueError) as error:

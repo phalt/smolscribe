@@ -91,9 +91,7 @@ class LiveRecording:
 
 @dataclass
 class Recordings:
-    """Starts recordings with the config. This is the TUI's backend. Tests give their own `sources`,
-    `open_live` and `speakers_on`.
-    """
+    """Starts recordings with the config. This is the TUI's backend."""
 
     settings: config.Config = field(default_factory=config.load)
     sources: Sources | None = None

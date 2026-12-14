@@ -274,11 +274,11 @@ def test_the_mic_row_lists_the_connected_mics(backend: FakeBackend):
     assert saved.capture.mic_device == "Paul's AirPods Pro"
 
 
-def test_settings_lists_default_then_the_input_devices():
+def test_settings_lists_the_input_devices():
     from smolscribe.settings import Settings
 
     def no_portaudio() -> list[str]:
         raise OSError("PortAudio library not found")
 
-    assert Settings(inputs=lambda: ["Built-in"]).mics() == ["default", "Built-in"]
-    assert Settings(inputs=no_portaudio).mics() == ["default"]
+    assert Settings(inputs=lambda: ["Built-in"]).mics() == ["Built-in"]
+    assert Settings(inputs=no_portaudio).mics() == []

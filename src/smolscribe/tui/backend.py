@@ -239,9 +239,7 @@ class Editor(Protocol):
         """The folders in the vault, relative to it."""
         ...
 
-    def mics(self) -> list[str]:
-        """ "default", then the names of the connected input devices."""
-        ...
+    def mics(self) -> list[str]: ...
 
     def ollama_models(self, settings: Config) -> list[str]:
         """Raises RuntimeError when Ollama does not answer. Slow: call it on a worker thread."""

@@ -265,7 +265,7 @@ class FakeEditor:
         return self.vault_folders
 
     def mics(self) -> list[str]:
-        return ["default", *self.mic_devices]
+        return self.mic_devices
 
     def ollama_models(self, settings: config.Config) -> list[str]:
         if self.ollama is None:

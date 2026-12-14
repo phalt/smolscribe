@@ -5,7 +5,6 @@ from typing import Protocol
 from smolscribe.model import Check
 
 DEFAULT_DEVICE = "default"
-"""The mic device name that means the macOS input device."""
 SPEAKERS_WARNING = "Speakers on. Use headphones."
 
 FrameSink = Callable[[bytes], None]
@@ -58,7 +57,6 @@ SOURCES: dict[str, Callable[[str], AudioSource]] = {
 
 
 def open_source(name: str, device: str = DEFAULT_DEVICE) -> AudioSource:
-    """`device` names the input device. The system tap has one device only, so it ignores `device`."""
     try:
         factory = SOURCES[name]
     except KeyError:
@@ -85,7 +83,6 @@ def input_devices() -> list[str]:
 
 
 def speakers_on() -> bool:
-    """True when the macOS output is speakers. Then the mic hears the call, and the transcript has it twice."""
     from smolscribe.capture.mic import speakers_on
 
     return speakers_on()
