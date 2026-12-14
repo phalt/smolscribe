@@ -8,7 +8,7 @@ LABEL_WIDTH = 20
 
 class Field(Widget, can_focus=True):
     DEFAULT_CSS = """
-    Field { height: 1; padding: 0 1; }
+    Field { height: 1; padding: 0 1; text-wrap: nowrap; }
     Field:focus { background: $panel; }
     """
 
@@ -26,5 +26,12 @@ class Field(Widget, can_focus=True):
 
     def render(self) -> Text:
         style = f"bold {colors.accent}" if self.has_focus else colors.muted
-        value = (self.value, colors.dim if self.empty else colors.foreground)
+        text = keep_end(self.value, self.content_size.width - LABEL_WIDTH)
+        value = (text, colors.dim if self.empty else colors.foreground)
         return Text.assemble((self.label.ljust(LABEL_WIDTH), style), value)
+
+
+def keep_end(value: str, width: int) -> str:
+    if width <= 0 or len(value) <= width:
+        return value
+    return "…" + value[len(value) - width + 1 :]

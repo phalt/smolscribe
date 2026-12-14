@@ -213,6 +213,10 @@ class Editor(Protocol):
 
     def templates(self, settings: Config) -> list[str]: ...
 
+    def config_folder(self) -> Path:
+        """A relative path in the config starts here."""
+        ...
+
     def template_list(self, settings: Config) -> list[tuple[str, bool]]:
         """Each template name, and True for a template in the templates folder."""
         ...

@@ -1,6 +1,7 @@
 """Saves an SVG of each screen, as Textual draws it, into the folder given: `python -m tests.tui.shots OUT`."""
 
 import asyncio
+import os
 import sys
 import tempfile
 import threading
@@ -346,7 +347,7 @@ async def settings_templates(pilot, app) -> None:
 
 async def _templates(pilot: Pilot, app: SmolscribeApp) -> None:
     await settings_templates(pilot, app)
-    await pilot.press("down", "enter")
+    await pilot.press("down", "down", "enter")
     await pilot.pause(0.2)
 
 
@@ -372,6 +373,25 @@ async def templates_write(pilot, app) -> None:
 async def templates_seed(pilot, app) -> None:
     await _templates(pilot, app)
     await pilot.press("s")
+
+
+async def settings_seed(pilot, app) -> None:
+    await settings_templates(pilot, app)
+    await pilot.press("down", "enter")
+
+
+async def settings_path(pilot, app) -> None:
+    await settings_templates(pilot, app)
+    await pilot.press("enter")
+    field = app.screen.query_one(Input)
+    old = os.environ["HOME"]
+    os.environ["HOME"] = str(scenes.fake_home())
+    try:
+        field.value = "~/Va"
+        field.cursor_position = len(field.value)
+        await pilot.pause(0.3)
+    finally:
+        os.environ["HOME"] = old
 
 
 SHOTS: list[tuple[str, Steps, dict]] = [
@@ -430,6 +450,8 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("73-templates-error", templates_error, {}),
     ("74-templates-write", templates_write, {}),
     ("75-templates-seed", templates_seed, {}),
+    ("76-settings-seed", settings_seed, {}),
+    ("77-settings-path", settings_path, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
 ]
 
