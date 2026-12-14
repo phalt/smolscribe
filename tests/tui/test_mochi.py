@@ -6,7 +6,7 @@ import pytest
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import LISTEN_HOLD_TICKS, RecordingScreen
-from smolscribe.tui.theme import THEMES, colors, use_theme
+from smolscribe.tui.theme import THEMES, use_theme
 from smolscribe.tui.widgets import mochi
 from smolscribe.tui.widgets.mochi import ACTIONS, FRAMES, HEIGHT, WIDTH, Mochi, frame_at
 from tests.tui.fakes import FakeBackend
@@ -40,12 +40,11 @@ def test_every_action_names_real_frames_and_loops():
         assert frame_at(action, 0) == frame_at(action, length) == script[0][0]
 
 
-def test_mochi_takes_the_theme_accent(backend: FakeBackend):
+def test_mochi_stays_mauve_in_every_theme(backend: FakeBackend):
     async def steps(pilot, app):
-        for name, palette in THEMES.items():
+        for name in THEMES:
             use_theme(app, name)
-            assert colors.accent == palette.accent
-            assert mochi.palette()["B"].lower() == palette.accent or not palette.dark
+            assert mochi.palette()["B"].lower() == "#cba6f7"
 
     run(backend, steps)
 

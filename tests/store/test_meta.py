@@ -34,7 +34,9 @@ FULL = Meta(
     asr=Asr(
         backend="parakeet-mlx", model="parakeet-tdt-0.6b-v3", processed_at=datetime(2026, 7, 1, 15, 10, tzinfo=BST)
     ),
-    retention=Retention(keep_audio=False, delete_after=date(2026, 7, 8)),
+    retention=Retention(
+        keep_audio=False, delete_after=date(2026, 7, 8), audio_deleted_at=datetime(2026, 7, 8, 9, 0, tzinfo=BST)
+    ),
 )
 
 

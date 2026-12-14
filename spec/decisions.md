@@ -363,6 +363,17 @@ Amends §11.1, §11.3, D27, D36.
 - **Re-run copies.** `keep_reviewed_transcript` copies the reviewed transcript to `transcript.prev.jsonl` instead of moving it. So a cancelled re-run keeps `transcript.jsonl`, and review can open again. This also applies to `smolscribe process`.
 - **Layers.** `smolscribe.review` sits beside `smolscribe.api`. The TUI imports `api`, `model`, `review` and `wrapup`.
 
+## D38. Sessions list and retention details for P13 (Decided, 2026-12-14, Paul can overrule)
+
+Amends §12, §13, D28.
+
+- **When.** Retention deletes on the `delete_after` day and after it. It deletes only `mic.wav` and `system.wav`, by name, in the session folder. A session with an unreadable `meta.toml` keeps its audio.
+- **Log.** Each delete writes `audio_deleted_at` to the `[retention]` table of `meta.toml`. The app shows one message with the number of sessions and the bytes. There is no separate log file.
+- **By hand.** `x` on the sessions screen deletes audio only for a session with `transcript.jsonl`, after a `y`. Audio is the only copy of an unprocessed session, so nothing deletes it.
+- **Unfinished sessions.** The start screen shows the number of sessions without a transcript ("2 not processed"), and `l` opens the list. It does not ask a question at each start. `Enter` on such a session opens the wizard. `WrapUp.duration` reads the WAV length when `duration_s` is missing (D6).
+- **Reopen review.** `Enter` on a transcribed session opens review. `w` opens the wizard first, because `meta.toml` keeps no folder or running note, then writes. A second write makes a new note (D5).
+- **Layers.** `smolscribe.sessions` sits beside `api` and `review`. It gives the TUI rows (`SessionRow`) and the delete calls.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.
@@ -408,12 +419,12 @@ Amends §11.1, D23, D24.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
 - **Help line (Paul, 2026-12-14).** Under the values, a grey line says what the selected value does. Paul asked for it, so it is an exception to the rule of no explanations on a screen.
 
-## D40. Mochi in the app (Proposed, 2026-12-14, waits for Paul's approval of the screenshots)
+## D40. Mochi in the app (Decided by Paul, 2026-12-14)
 
 Amends D17. P15 split (Paul, 2026-12-14): this part puts Mochi in the TUI. The installer, release and docs logo are separate work.
 
 - **Code.** `tui/widgets/mochi.py` holds the Mochi body, the frames and the actions from `spikes/mascot_sprites.py`, with only the half-block renderer. The other spike bodies (Inky, Pip, mini) and palettes are not ported.
-- **Colour.** Mochi takes the colours of the active theme when it draws: body = accent, highlight and shade = the accent mixed with white or near-black, blush = `rec`, pencil and sparkle = `bookmark`, pencil tip = `success`, marks = `accent_light`. On a light theme (Latte) the body is a little lighter and the blush is mixed into the body, so the eyes stay clear.
+- **Colour (Paul, 2026-12-14).** Mochi is always Catppuccin Mocha Mauve `#cba6f7`, in every theme. The other sprite colours also come from the Mocha palette: highlight and shade = Mauve mixed with white or near-black, blush = Red, pencil and sparkle = Yellow, pencil tip = Green, marks = Lavender.
 - **Where.** Bottom-right corner of the recording, processing and written screens. Not on the "Not written" screen, and not on the start, wizard, review or settings screens.
 - **Actions.** Recording: `listening` while a channel level is above 0.35 (about -39 dBFS), held for 4 ticks (1 s) so short gaps do not flicker, else `idle`. Paused: `sleeping`. Processing: `writing`, and `thinking` while the summary step runs. Written: `done`.
 - **Face.** The recording status bar starts with a one-line face for the action, for example `(˘ᵕ˘)♪`.

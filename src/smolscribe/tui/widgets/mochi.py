@@ -7,7 +7,7 @@ from rich.text import Text
 from textual.color import Color
 from textual.widgets import Static
 
-from smolscribe.tui.theme import colors
+from smolscribe.tui.theme import THEMES
 
 Grid = list[str]
 Action = Literal["idle", "listening", "sleeping", "writing", "thinking", "done"]
@@ -144,10 +144,9 @@ def frame_at(action: Action, tick: int) -> str:
 
 
 def palette() -> dict[str, str]:
-    """Mochi takes the theme's accent colour, so it matches every theme."""
-    body = Color.parse(colors.accent)
-    if not colors.dark:
-        body = body.lighten(0.12)
+    """Mochi is always Catppuccin Mocha Mauve, whatever the theme (Paul, 2026-12-14)."""
+    mocha = THEMES["catppuccin-mocha"]
+    body = Color.parse(mocha.accent)
     ink = Color.parse("#11111b")
     return {
         "O": body.blend(ink, 0.65).hex,
@@ -155,11 +154,11 @@ def palette() -> dict[str, str]:
         "H": body.blend(Color(255, 255, 255), 0.55).hex,
         "S": body.blend(ink, 0.3).hex,
         "E": ink.hex,
-        "R": colors.rec if colors.dark else body.blend(Color.parse(colors.rec), 0.6).hex,
-        "C": colors.foreground if colors.dark else colors.surface,
-        "Y": colors.bookmark,
-        "T": colors.success,
-        "L": colors.accent_light,
+        "R": mocha.rec,
+        "C": mocha.foreground,
+        "Y": mocha.bookmark,
+        "T": mocha.success,
+        "L": mocha.accent_light,
     }
 
 
@@ -183,7 +182,7 @@ def render(frame: str) -> Text:
 
 
 def face(action: Action) -> Text:
-    return Text(FACES[action], Style(color=colors.accent, bold=True))
+    return Text(FACES[action], Style(color=THEMES["catppuccin-mocha"].accent, bold=True))
 
 
 class Mochi(Static):

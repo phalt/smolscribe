@@ -1,0 +1,123 @@
+---
+hide:
+  - navigation
+---
+
+# Config reference
+
+This page lists each key in `~/.config/smolscribe/config.toml`. For the full default file, how to add a profile and how smolscribe saves the file, see [Configuration](config.md).
+
+Each table gives the type, the default value and the row on the [Settings screen](settings.md). A dash in the Settings column means that you edit the key in the file only.
+
+## Rules
+
+- The file must have each table and each key on this page. The exceptions are the `[live]` table, the `[ui]` table and the `write` key of a profile. If one of them is missing, smolscribe uses the default value.
+- smolscribe stops with an error if a key is missing, if a key has the wrong type, if a value is not correct, or if the file has a key that smolscribe does not know.
+- A text value marked "not empty" must have a character that is not a space.
+- A path can start with `~`. smolscribe writes `~` back to the file as `~`.
+
+## Top level
+
+| Key | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `config_version` | whole number | `1` | The version of the file format. It must be `1`. |
+
+## `[general]`
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `user_name` | text, not empty | `"Me"` | General > Name | Your name in the transcript. smolscribe uses it for the microphone channel. |
+| `vault` | path, not empty | `"~/Vault"` | General > Vault | The folder of your Obsidian vault. |
+| `default_folder` | text | `"Meetings/Inbox"` | General > Default folder | The vault folder for a note when the profile has an empty `folder`. |
+| `sessions_dir` | path, not empty | `"~/.local/share/smolscribe/sessions"` | General > Sessions | The folder for the session folders. |
+| `audio_retention_days` | whole number, 0 or more | `7` | General > Delete audio after | The number of days that smolscribe keeps the audio of a processed session. See [Audio retention](sessions.md#audio-retention). |
+| `ask_keep_audio` | `true` or `false` | `true` | General > Ask to keep audio | If `true`, the wrap-up screen asks if you want to keep the audio. |
+| `require_consent` | `true` or `false` | `true` | General > Ask for consent | If `true`, smolscribe asks the consent questions before a meeting records. |
+
+## `[capture]`
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `mic_device` | text, not empty | `"default"` | Capture > Mic | The microphone. `default` is the macOS input device. |
+| `warn_speakers` | `true` or `false` | `true` | Capture > Speaker warning | If `true`, smolscribe shows a warning when you record a meeting through speakers. |
+
+!!! note "Pre-alpha"
+    smolscribe reads the `[capture]` keys, but they have no effect yet. smolscribe always records the macOS input device.
+
+## `[asr]`
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `backend` | text | `"parakeet-mlx"` | - | The speech model library. v1 has `parakeet-mlx` only. Other values are an error. |
+| `model` | text, not empty | `"mlx-community/parakeet-tdt-0.6b-v3"` | Transcription > Model | The speech model on Hugging Face. The Models screen sets this key when you download a model. See [Doctor and models](doctor.md). |
+
+## `[live]`
+
+The live text on the recording screen. If the table is missing, smolscribe uses the default values.
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `chunk_s` | number, more than 0 | `2.0` | Transcription > Chunk | The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. |
+| `window_s` | number, more than 0 | `12.0` | Transcription > Window | The seconds of audio that each pass hears. It must be at least 3 times `chunk_s`, so that two passes hear each word. |
+
+## `[ui]`
+
+If the table or the key is missing, smolscribe uses the default value.
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `theme` | one of the values below | `"catppuccin-mocha"` | General > Theme | The colours of the app. See [Themes](themes.md). |
+
+The values are `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte`, `rose-pine`, `tokyo-night` and `classic`.
+
+## `[dictionary]`
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `terms` | list of text | `[]` | Dictionary > Terms | Names that the speech model must expect. |
+| `replace` | table of text to text | `{}` | Dictionary > Replacements | Phrases that smolscribe replaces in the transcript. The key is the phrase that smolscribe hears. The value is the correct text. A key must not be empty. |
+
+For example:
+
+```toml
+[dictionary]
+terms = ["Kraken", "Ollama"]
+replace = { "crack end" = "Kraken", "oh llama" = "Ollama" }
+```
+
+For the rules of a replacement, see [Dictionary](notes.md#dictionary).
+
+## `[llm]`
+
+The summary with Ollama. See [Summarise a session](summary.md).
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `enabled` | `true` or `false` | `false` | Summary > Summary | If `true`, smolscribe makes a summary for a profile with `summary = true`. `model` must then have a model name. |
+| `base_url` | text, not empty | `"http://localhost:11434"` | Summary > Ollama URL | The Ollama address. |
+| `model` | text | `""` | Summary > Model | The Ollama model for the summary. |
+| `num_ctx` | whole number, more than 0 | `32768` | Summary > Context | The maximum prompt size in tokens. smolscribe sends this value with each request. |
+| `prompt_file` | path, not empty | `"prompts/summary.md"` | Summary > Prompt file | The summary prompt. A relative path starts in `~/.config/smolscribe/`. Edit the prompt on the [Prompt screen](settings.md#prompt). |
+| `send_dictionary` | `true` or `false` | `true` | Summary > Send dictionary | If `true`, the prompt includes the dictionary terms and the replacement values. |
+
+## `[profiles.NAME]`
+
+Each profile is a table in `[profiles]`. `NAME` is the profile name, for example `meeting`. The file must have one profile or more. The default file has `meeting` and `voice_note`.
+
+| Key | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `label` | text, not empty | - | The name that smolscribe shows. |
+| `template` | text, not empty | `"default.md.j2"` | The template file for the note. smolscribe looks in `~/.config/smolscribe/templates/` first. See [Templates](notes.md#templates). |
+| `folder` | text | - | The vault folder for the note. If it is empty, smolscribe uses `general.default_folder`. |
+| `summary` | `true` or `false` | - | If `true` and `llm.enabled` is `true`, smolscribe makes a summary for this profile. |
+| `write` | `"new"` or `"append"` | `"new"` | `new` writes a new note for each session. `append` adds each session to the end of one note. See [One note for many sessions](config.md#one-note-for-many-sessions). |
+
+Edit a profile in the Profiles section of the Settings screen. See [Profiles](settings.md#profiles).
+
+## Other files
+
+| Path | What it holds |
+| --- | --- |
+| `~/.config/smolscribe/config.toml.bak-YYYYMMDD-HHMMSS` | A backup that smolscribe makes before each save. smolscribe keeps the last 5. |
+| `~/.config/smolscribe/templates/` | Your note templates. |
+| `~/.config/smolscribe/prompts/summary.md` | Your summary prompt, if you changed it. |
