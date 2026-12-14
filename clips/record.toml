@@ -1,0 +1,8 @@
+title = "smolscribe record"
+label = "smolscribe record --help shows the --sessions and --mic-only options"
+cols = 100
+rows = 24
+
+[[run]]
+cmd = "smolscribe record --help"
+output = "captures/record.ansi"

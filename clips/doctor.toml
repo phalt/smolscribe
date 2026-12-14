@@ -1,0 +1,8 @@
+title = "smolscribe doctor"
+label = "smolscribe doctor --help shows that doctor takes no options"
+cols = 100
+rows = 24
+
+[[run]]
+cmd = "smolscribe doctor --help"
+output = "captures/doctor.ansi"

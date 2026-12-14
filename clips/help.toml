@@ -1,0 +1,12 @@
+title = "smolscribe"
+label = "smolscribe --version prints the version, and smolscribe --help lists the four commands"
+cols = 100
+rows = 26
+
+[[run]]
+cmd = "smolscribe --version"
+output = "captures/version.ansi"
+
+[[run]]
+cmd = "smolscribe --help"
+output = "captures/help.ansi"

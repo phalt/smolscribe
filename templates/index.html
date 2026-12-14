@@ -1,0 +1,2128 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Tiny TUI transcriber that writes templated notes from speech.">
+      
+      
+      
+        <link rel="canonical" href="https://docs.smolscribe.dev/templates/">
+      
+      
+      
+      
+        <link rel="prev" href="../config-reference/">
+      
+      
+        <link rel="next" href="../session-files/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/mochi.svg">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Templates - smolscribe</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Geist:300,300i,400,400i,500,500i,700,700i%7CGeist+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Geist";--md-code-font:"Geist Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
+      
+  <img src="../assets/mochi.svg" alt="smolscribe">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            smolscribe
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Templates
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/phalt/smolscribe" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="./.." class="md-tabs__link">
+        
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../install/" class="md-tabs__link">
+          
+  
+  Get started
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../recording/" class="md-tabs__link">
+          
+  
+  Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../cli/" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../CHANGELOG/" class="md-tabs__link">
+        
+  
+  Change log
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
+      
+  <img src="../assets/mochi.svg" alt="smolscribe">
+
+    </a>
+    smolscribe
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/phalt/smolscribe" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Get started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../install/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Install
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guide
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guide
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../recording/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Record a session
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../processing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Process a session
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../summary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Summarise a session
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../notes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../review/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Review a transcript
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sessions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sessions and audio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Configuration
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Settings in the app
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../themes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Themes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../doctor/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Doctor and models
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Commands
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../config-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Config reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Templates
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Templates
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summary
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-templates-live" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where templates live
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Where templates live">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#keep-your-templates-in-your-vault" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep your templates in your vault
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-engine-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Template engine rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Values
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Blocks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#block-ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Block IDs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Running note
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-small-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A small template
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-included-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The included template
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The included template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#output-for-a-new-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output for a new note
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#output-for-a-running-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output for a running note
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-a-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check a template
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../session-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Session files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../privacy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Privacy
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHANGELOG/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Change log
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summary
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-templates-live" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where templates live
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Where templates live">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#keep-your-templates-in-your-vault" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Keep your templates in your vault
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#template-engine-rules" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Template engine rules
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#values" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Values
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Blocks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#block-ids" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Block IDs
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Running note
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#filters" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filters
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#a-small-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A small template
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-included-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The included template
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The included template">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#output-for-a-new-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output for a new note
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#output-for-a-running-note" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Output for a running note
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#check-a-template" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Check a template
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+  
+
+
+<h1 id="templates">Templates</h1>
+<p>A template sets the text of the note that smolscribe writes into your vault. This page lists each value that a template gets, the filters, the rules of the template engine and a full example. A person or a language model can use this page alone to write a correct template.</p>
+<h2 id="summary">Summary</h2>
+<ul>
+<li>A template is a <a href="https://jinja.palletsprojects.com/en/stable/templates/">Jinja</a> file. The output is Markdown.</li>
+<li>Each profile in the config names its template with <code>template</code>. See <a href="../config/#profiles">Profiles</a>.</li>
+<li>smolscribe includes one template: <code>default.md.j2</code>.</li>
+<li>Your templates go in your templates folder, <code>general.templates_dir</code>. The default is <code>~/.config/smolscribe/templates/</code>.</li>
+<li>A template gets the values in <a href="#values">Values</a>. A value that does not exist is an error.</li>
+<li>A template has no <code>{% extends %}</code> parent and no required blocks. smolscribe writes all the output of the template, and nothing else.</li>
+</ul>
+<h2 id="where-templates-live">Where templates live</h2>
+<p>When smolscribe renders a note, it looks for the template file of the profile in this order:</p>
+<ol>
+<li>Your templates folder, <code>general.templates_dir</code>. The default is <code>~/.config/smolscribe/templates/</code>. A relative path starts in <code>~/.config/smolscribe/</code>.</li>
+<li>The templates that smolscribe includes.</li>
+</ol>
+<p>A file in your folder with the same name as an included template replaces the included template. For example, <code>default.md.j2</code> in your folder changes the note for each profile that uses <code>default.md.j2</code>.</p>
+<p>A template in your folder can end in <code>.md.j2</code> or in <code>.md</code>. Obsidian opens only a <code>.md</code> file as a note, so use <code>.md</code> to edit a template in Obsidian.</p>
+<h3 id="keep-your-templates-in-your-vault">Keep your templates in your vault</h3>
+<p>To copy the included templates into a folder in your vault and use that folder, run:</p>
+<div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>templates<span class="w"> </span>seed<span class="w"> </span>~/Vault/Templates
+</code></pre></div>
+<p>Each copy loses its <code>.j2</code>, so <code>default.md.j2</code> becomes <code>default.md</code>. smolscribe also copies your templates from the old folder. A file that is in the folder already stays as it is. smolscribe sets <code>general.templates_dir</code> to the folder, and changes each profile that uses an included template to the copy. You can also press <code>s</code> on the <a href="../settings/#templates">Templates screen</a>. See <a href="../cli/#smolscribe-templates"><code>smolscribe templates</code></a>.</p>
+<p>smolscribe checks that each profile template exists when it loads the config. If a template does not exist, smolscribe stops with an error before you record.</p>
+<p>To start a template of your own, copy the <a href="#the-included-template">included template</a> on this page into your folder and change it.</p>
+<h2 id="template-engine-rules">Template engine rules</h2>
+<p>smolscribe renders each template with these Jinja settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>undefined</code></td>
+<td><code>StrictUndefined</code></td>
+<td>A value that does not exist is an error. For example, <code>{{ titel }}</code> stops the render. Use <code>{% if value %}</code> for a value that can be empty.</td>
+</tr>
+<tr>
+<td><code>trim_blocks</code></td>
+<td><code>true</code></td>
+<td>Jinja removes the first newline after a tag such as <code>{% if %}</code> or <code>{% endfor %}</code>.</td>
+</tr>
+<tr>
+<td><code>lstrip_blocks</code></td>
+<td><code>true</code></td>
+<td>Jinja removes the spaces and tabs before a tag at the start of a line. You can indent tags.</td>
+</tr>
+<tr>
+<td><code>keep_trailing_newline</code></td>
+<td><code>true</code></td>
+<td>The note ends with the newline at the end of the template file.</td>
+</tr>
+<tr>
+<td><code>autoescape</code></td>
+<td><code>false</code></td>
+<td>smolscribe does not escape HTML characters. The text goes into the note as it is.</td>
+</tr>
+</tbody>
+</table>
+<p>If a render fails, smolscribe writes no note into the vault. The session files keep your transcript, notes and labels, so you can fix the template and write the note again. See <a href="../sessions/#review-a-session-again">Review a session again</a>.</p>
+<h2 id="values">Values</h2>
+<p>These are all the values that a template gets.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Type</th>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>text</td>
+<td><code>Sprint planning: Kraken</code></td>
+<td>The title from the wrap-up screen. If the session has no title, the session id, for example <code>2026-12-13_140005</code>.</td>
+</tr>
+<tr>
+<td><code>date</code></td>
+<td>text</td>
+<td><code>2026-12-13</code></td>
+<td>The date when the recording started, in local time, as <code>YYYY-MM-DD</code>.</td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>text</td>
+<td><code>14:00</code></td>
+<td>The time when the recording started, in local time, as <code>HH:MM</code>.</td>
+</tr>
+<tr>
+<td><code>profile</code></td>
+<td>text or empty</td>
+<td><code>meeting</code></td>
+<td>The profile name of the session. Empty if the session has no profile.</td>
+</tr>
+<tr>
+<td><code>duration</code></td>
+<td>text or empty</td>
+<td><code>01:00:12</code></td>
+<td>The length of the recording as <code>HH:MM:SS</code>. Empty if smolscribe does not know the length.</td>
+</tr>
+<tr>
+<td><code>participants</code></td>
+<td>list of text</td>
+<td><code>["Them", "Paul", "Sam"]</code></td>
+<td>Each speaker of a transcript line, one time each, in the order in which they first speak. Notes and bookmarks do not add a name.</td>
+</tr>
+<tr>
+<td><code>consent</code></td>
+<td>text or empty</td>
+<td><code>2026-12-13T13:59</code></td>
+<td>The local time when you confirmed consent, as <code>YYYY-MM-DDTHH:MM</code>. Empty for a voice note.</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>text or empty</td>
+<td><code>We agreed to ship...</code></td>
+<td>The Ollama summary from <code>summary.md</code>, without spaces at the start and the end. Empty if the session has no summary. See <a href="../summary/">Summarise a session</a>.</td>
+</tr>
+<tr>
+<td><code>key_points</code></td>
+<td>list of <a href="#blocks">blocks</a></td>
+<td></td>
+<td>Each note and bookmark of the session, in time order. This list includes the items in <code>before</code>.</td>
+</tr>
+<tr>
+<td><code>before</code></td>
+<td>list of <a href="#blocks">blocks</a></td>
+<td></td>
+<td>The notes, bookmarks and pauses that come before the first transcript line.</td>
+</tr>
+<tr>
+<td><code>body</code></td>
+<td>list of <a href="#blocks">blocks</a></td>
+<td></td>
+<td>The transcript lines, with the notes, bookmarks and pauses in their correct places.</td>
+</tr>
+<tr>
+<td><code>running_note</code></td>
+<td><a href="#running-note">running note</a> or empty</td>
+<td></td>
+<td>Empty for a profile with <code>write = "new"</code>. For a profile with <code>write = "append"</code>, the note name and if the note exists.</td>
+</tr>
+</tbody>
+</table>
+<p>"Empty" means <code>None</code>. <code>{% if value %}</code> is false for an empty value, an empty text and an empty list.</p>
+<p>The speaker names come from the review screen and from the speaker marks. A line with no name gets <code>general.user_name</code> on the microphone and <code>Them</code> on the call audio. See <a href="../notes/#speakers">Speakers</a>.</p>
+<h2 id="blocks">Blocks</h2>
+<p>A block is one item of <code>before</code>, <code>body</code> or <code>key_points</code>. Each block has these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind</code></td>
+<td>text</td>
+<td><code>line</code>, <code>note</code>, <code>bookmark</code> or <code>paused</code>.</td>
+</tr>
+<tr>
+<td><code>clock</code></td>
+<td>text</td>
+<td>The session time of the item. <code>MM:SS</code> under one hour, for example <code>05:31</code>. <code>HH:MM:SS</code> from one hour, for example <code>01:00:05</code>.</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>text</td>
+<td>For a <code>line</code>: the transcript text. For a <code>note</code>: the note text. A note can have more than one line. For a <code>bookmark</code>: the label. For a <code>paused</code> block: empty text.</td>
+</tr>
+<tr>
+<td><code>speaker</code></td>
+<td>text or empty</td>
+<td>For a <code>line</code>: the speaker name. Empty for the other kinds.</td>
+</tr>
+<tr>
+<td><code>block_id</code></td>
+<td>text or empty</td>
+<td>For a <code>note</code> and a <code>bookmark</code>: the Obsidian block ID. Empty for the other kinds. See <a href="#block-ids">Block IDs</a>.</td>
+</tr>
+<tr>
+<td><code>until</code></td>
+<td>text or empty</td>
+<td>For a <code>paused</code> block: the <code>clock</code> when the recording started again. Empty if the pause went on to the end of the recording, and for the other kinds.</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>kind</code> to pick the output for each block:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">{%</span> <span class="k">for</span> <span class="nv">b</span> <span class="k">in</span> <span class="nv">body</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">b.kind</span> <span class="o">==</span> <span class="s2">"line"</span> <span class="cp">%}</span>
+<span class="x">**</span><span class="cp">{{</span> <span class="nv">b.speaker</span> <span class="cp">}}</span><span class="x">** `</span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x">`: </span><span class="cp">{{</span> <span class="nv">b.text</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">elif</span> <span class="nv">b.kind</span> <span class="k">in</span> <span class="o">(</span><span class="s2">"note"</span><span class="o">,</span> <span class="s2">"bookmark"</span><span class="o">)</span> <span class="cp">%}</span>
+<span class="x">&gt; </span><span class="cp">{{</span> <span class="nv">b.text</span> <span class="cp">}}</span><span class="x"> ^</span><span class="cp">{{</span> <span class="nv">b.block_id</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">elif</span> <span class="nv">b.until</span> <span class="cp">%}</span>
+<span class="x">*Paused from </span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x"> to </span><span class="cp">{{</span> <span class="nv">b.until</span> <span class="cp">}}</span><span class="x">.*</span>
+<span class="cp">{%</span> <span class="k">else</span> <span class="cp">%}</span>
+<span class="x">*Paused from </span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x"> to the end.*</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">endfor</span> <span class="cp">%}</span>
+</code></pre></div>
+<h3 id="block-ids">Block IDs</h3>
+<p>A block ID lets a link go to one note or bookmark, for example <code>[[#^t-00-15|00:15]]</code>. Obsidian finds the block when the ID is on the last line of the block, after <code>^</code>.</p>
+<ul>
+<li>The ID is <code>t-</code> and the clock with <code>-</code> in place of <code>:</code>. For example, a note at <code>00:15</code> gets <code>t-00-15</code>, and a note at <code>01:00:05</code> gets <code>t-01-00-05</code>.</li>
+<li>If two items have the same clock, the second gets <code>-2</code>, the third gets <code>-3</code>, and so on. For example, <code>t-00-15-2</code>.</li>
+<li>For a profile with <code>write = "append"</code>, each ID starts with the session id, with <code>-</code> in place of <code>_</code>. For example, <code>2026-12-13-140005-t-00-15</code>. Thus the IDs of two sessions in one note are different.</li>
+</ul>
+<p>An ID has only letters, digits and <code>-</code>. Obsidian allows no other characters.</p>
+<h2 id="running-note">Running note</h2>
+<p><code>running_note</code> is empty for a profile with <code>write = "new"</code>. For a profile with <code>write = "append"</code>, it has these fields:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>text</td>
+<td>The note name that you gave on the wrap-up screen, for example <code>Sam</code>.</td>
+</tr>
+<tr>
+<td><code>appending</code></td>
+<td><code>true</code> or <code>false</code></td>
+<td><code>false</code> when this session creates the note. <code>true</code> when the note exists and smolscribe adds this session at the end.</td>
+</tr>
+</tbody>
+</table>
+<p>smolscribe renders the template one time for each write:</p>
+<ul>
+<li>If the note does not exist, smolscribe renders with <code>appending = false</code> and creates the note with the output.</li>
+<li>If the note exists, smolscribe renders with <code>appending = true</code> and adds the output at the end of the note. If the note does not end with a newline, smolscribe adds one first. smolscribe never changes the text that is already in the note.</li>
+</ul>
+<p>Thus a template for an append profile writes the frontmatter only when <code>appending</code> is <code>false</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="cp">{%</span> <span class="k">if</span> <span class="nv">running_note</span> <span class="k">and</span> <span class="k">not</span> <span class="nv">running_note.appending</span> <span class="cp">%}</span>
+<span class="x">---</span>
+<span class="x">title: </span><span class="cp">{{</span> <span class="nv">running_note.name</span> <span class="o">|</span> <span class="nf">yaml</span> <span class="cp">}}</span>
+<span class="x">---</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+
+<span class="x">## </span><span class="cp">{{</span> <span class="nv">date</span> <span class="cp">}}</span><span class="x"> </span><span class="cp">{{</span> <span class="nv">time</span> <span class="cp">}}</span><span class="x"> </span><span class="cp">{{</span> <span class="nv">title</span> <span class="cp">}}</span>
+</code></pre></div>
+<p>Use a lower heading level for the sections of a session in a running note, so that each session is one section of the note. The included template uses <code>##</code> for each session and <code>###</code> for its sections.</p>
+<h2 id="filters">Filters</h2>
+<p>A template can use all the <a href="https://jinja.palletsprojects.com/en/stable/templates/#list-of-builtin-filters">built-in Jinja filters</a>, for example <code>join</code>, <code>replace</code>, <code>upper</code> and <code>length</code>. smolscribe adds two filters:</p>
+<table>
+<thead>
+<tr>
+<th>Filter</th>
+<th>Input</th>
+<th>Output</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yaml</code></td>
+<td>text</td>
+<td>The text as a YAML string in double quotes. <code>"</code> and <code>\</code> get a <code>\</code> before them.</td>
+<td>Put a value in the frontmatter. A title with <code>:</code> or <code>#</code> stays one value.</td>
+</tr>
+<tr>
+<td><code>quote</code></td>
+<td>text</td>
+<td>Each line of the text with <code>&gt;</code> at the start. An empty line gets <code>&gt;</code>.</td>
+<td>Put a note with more than one line in an Obsidian callout.</td>
+</tr>
+</tbody>
+</table>
+<p>Examples, with the output after <code>=&gt;</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="x">title: </span><span class="cp">{{</span> <span class="nv">title</span> <span class="o">|</span> <span class="nf">yaml</span> <span class="cp">}}</span>
+<span class="x">=&gt; title: "Sprint planning: Kraken"</span>
+
+<span class="x">participants: [</span><span class="cp">{{</span> <span class="nv">participants</span> <span class="o">|</span> <span class="nf">map</span><span class="o">(</span><span class="s2">"yaml"</span><span class="o">)</span> <span class="o">|</span> <span class="nf">join</span><span class="o">(</span><span class="s2">", "</span><span class="o">)</span> <span class="cp">}}</span><span class="x">]</span>
+<span class="x">=&gt; participants: ["Them", "Paul", "Sam"]</span>
+
+<span class="cp">{{</span> <span class="s2">"Line one\nLine two"</span> <span class="o">|</span> <span class="nf">quote</span> <span class="cp">}}</span>
+<span class="x">=&gt; &gt; Line one</span>
+<span class="x">=&gt; &gt; Line two</span>
+
+<span class="x">- </span><span class="cp">{{</span> <span class="nv">b.text</span> <span class="o">|</span> <span class="nf">replace</span><span class="o">(</span><span class="s2">"\n"</span><span class="o">,</span> <span class="s2">" "</span><span class="o">)</span> <span class="cp">}}</span>
+<span class="x">=&gt; - Line one Line two</span>
+</code></pre></div>
+<h2 id="a-small-template">A small template</h2>
+<p>This template writes a short note with the frontmatter, the summary and the notes and bookmarks, and no transcript. Save it as <code>brief.md.j2</code> in your templates folder, then set <code>template = "brief.md.j2"</code> in a profile.</p>
+<div class="highlight"><pre><span></span><code><span class="x">---</span>
+<span class="x">title: </span><span class="cp">{{</span> <span class="nv">title</span> <span class="o">|</span> <span class="nf">yaml</span> <span class="cp">}}</span>
+<span class="x">date: </span><span class="cp">{{</span> <span class="nv">date</span> <span class="cp">}}</span>
+<span class="x">participants: [</span><span class="cp">{{</span> <span class="nv">participants</span> <span class="o">|</span> <span class="nf">map</span><span class="o">(</span><span class="s2">"yaml"</span><span class="o">)</span> <span class="o">|</span> <span class="nf">join</span><span class="o">(</span><span class="s2">", "</span><span class="o">)</span> <span class="cp">}}</span><span class="x">]</span>
+<span class="x">---</span>
+
+<span class="x"># </span><span class="cp">{{</span> <span class="nv">title</span> <span class="cp">}}</span>
+
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">summary</span> <span class="cp">%}</span>
+<span class="cp">{{</span> <span class="nv">summary</span> <span class="cp">}}</span>
+
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">for</span> <span class="nv">b</span> <span class="k">in</span> <span class="nv">key_points</span> <span class="cp">%}</span>
+<span class="x">- `</span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x">` </span><span class="cp">{{</span> <span class="nv">b.text</span> <span class="o">|</span> <span class="nf">replace</span><span class="o">(</span><span class="s2">"\n"</span><span class="o">,</span> <span class="s2">" "</span><span class="o">)</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">endfor</span> <span class="cp">%}</span>
+</code></pre></div>
+<p>The output for the session in the next section:</p>
+<div class="highlight"><pre><span></span><code>---
+title: "Sprint planning: Kraken"
+date: 2026-12-13
+<span class="gu">participants: ["Them", "Paul", "Sam", "Alex"]</span>
+<span class="gu">---</span>
+
+<span class="gh"># Sprint planning: Kraken</span>
+
+We agreed to ship Kraken before Friday.
+
+<span class="k">-</span><span class="w"> </span><span class="sb">`00:02`</span> Sam joins late
+<span class="k">-</span><span class="w"> </span><span class="sb">`00:15`</span> Check quarterly targets
+<span class="k">-</span><span class="w"> </span><span class="sb">`00:15`</span> Kraken deadline
+<span class="k">-</span><span class="w"> </span><span class="sb">`01:00:05`</span> Decision on pricing
+</code></pre></div>
+<h2 id="the-included-template">The included template</h2>
+<p>This is <code>default.md.j2</code>. It writes the frontmatter, the summary, the key points with links, the items before the transcript, and the transcript. Notes and bookmarks are Obsidian callouts with a block ID.</p>
+<div class="highlight"><pre><span></span><code><span class="c">{#</span>
+<span class="c">  The block ID is the last line inside the callout (D8). On a line of its own</span>
+<span class="c">  after the callout, Obsidian reading view shows the ID as text.</span>
+<span class="c">#}</span>
+<span class="cp">{%</span> <span class="k">macro</span> <span class="nb">block</span><span class="o">(</span><span class="nv">b</span><span class="o">)</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">b.kind</span> <span class="o">==</span> <span class="s2">"line"</span> <span class="cp">%}</span>
+<span class="x">**</span><span class="cp">{{</span> <span class="nv">b.speaker</span> <span class="cp">}}</span><span class="x">** `</span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x">`: </span><span class="cp">{{</span> <span class="nv">b.text</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">elif</span> <span class="nv">b.kind</span> <span class="o">==</span> <span class="s2">"note"</span> <span class="cp">%}</span>
+<span class="x">&gt; [!note] Note at </span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span>
+<span class="cp">{{</span> <span class="nv">b.text</span> <span class="o">|</span> <span class="nf">quote</span> <span class="cp">}}</span>
+<span class="x">&gt; ^</span><span class="cp">{{</span> <span class="nv">b.block_id</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">elif</span> <span class="nv">b.kind</span> <span class="o">==</span> <span class="s2">"bookmark"</span> <span class="cp">%}</span>
+<span class="x">&gt; [!important] Bookmark at </span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span>
+<span class="cp">{{</span> <span class="nv">b.text</span> <span class="o">|</span> <span class="nf">quote</span> <span class="cp">}}</span>
+<span class="x">&gt; ^</span><span class="cp">{{</span> <span class="nv">b.block_id</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">elif</span> <span class="nv">b.until</span> <span class="cp">%}</span>
+<span class="x">*Paused from </span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x"> to </span><span class="cp">{{</span> <span class="nv">b.until</span> <span class="cp">}}</span><span class="x">.*</span>
+<span class="cp">{%</span> <span class="k">else</span> <span class="cp">%}</span>
+<span class="x">*Paused from </span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x"> to the end.*</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">endmacro</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">set</span> <span class="nv">h</span> <span class="o">=</span> <span class="s2">"###"</span> <span class="k">if</span> <span class="nv">running_note</span> <span class="k">else</span> <span class="s2">"##"</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="k">not</span> <span class="nv">running_note</span> <span class="cp">%}</span>
+<span class="x">---</span>
+<span class="x">title: </span><span class="cp">{{</span> <span class="nv">title</span> <span class="o">|</span> <span class="nf">yaml</span> <span class="cp">}}</span>
+<span class="x">date: </span><span class="cp">{{</span> <span class="nv">date</span> <span class="cp">}}</span>
+<span class="x">time: "</span><span class="cp">{{</span> <span class="nv">time</span> <span class="cp">}}</span><span class="x">"</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">profile</span> <span class="cp">%}</span>
+<span class="x">type: </span><span class="cp">{{</span> <span class="nv">profile</span> <span class="o">|</span> <span class="nf">yaml</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">duration</span> <span class="cp">%}</span>
+<span class="x">duration: "</span><span class="cp">{{</span> <span class="nv">duration</span> <span class="cp">}}</span><span class="x">"</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="x">participants: [</span><span class="cp">{{</span> <span class="nv">participants</span> <span class="o">|</span> <span class="nf">map</span><span class="o">(</span><span class="s2">"yaml"</span><span class="o">)</span> <span class="o">|</span> <span class="nf">join</span><span class="o">(</span><span class="s2">", "</span><span class="o">)</span> <span class="cp">}}</span><span class="x">]</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">consent</span> <span class="cp">%}</span>
+<span class="x">consent: "confirmed </span><span class="cp">{{</span> <span class="nv">consent</span> <span class="cp">}}</span><span class="x">"</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="x">source: smolscribe</span>
+<span class="x">---</span>
+<span class="cp">{%</span> <span class="k">elif</span> <span class="k">not</span> <span class="nv">running_note.appending</span> <span class="cp">%}</span>
+<span class="x">---</span>
+<span class="x">title: </span><span class="cp">{{</span> <span class="nv">running_note.name</span> <span class="o">|</span> <span class="nf">yaml</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">profile</span> <span class="cp">%}</span>
+<span class="x">type: </span><span class="cp">{{</span> <span class="nv">profile</span> <span class="o">|</span> <span class="nf">yaml</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="x">source: smolscribe</span>
+<span class="x">---</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">running_note</span> <span class="cp">%}</span>
+
+<span class="x">## </span><span class="cp">{{</span> <span class="nv">date</span> <span class="cp">}}</span><span class="x"> </span><span class="cp">{{</span> <span class="nv">time</span> <span class="cp">}}</span><span class="x"> </span><span class="cp">{{</span> <span class="nv">title</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">duration</span> <span class="k">or</span> <span class="nv">participants</span> <span class="cp">%}</span>
+
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">duration</span> <span class="cp">%}</span><span class="x">*</span><span class="cp">{{</span> <span class="nv">duration</span> <span class="cp">}}</span><span class="x">*</span><span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}{%</span> <span class="k">if</span> <span class="nv">duration</span> <span class="k">and</span> <span class="nv">participants</span> <span class="cp">%}</span><span class="x"> · </span><span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}{{</span> <span class="nv">participants</span> <span class="o">|</span> <span class="nf">join</span><span class="o">(</span><span class="s2">", "</span><span class="o">)</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">summary</span> <span class="cp">%}</span>
+
+<span class="cp">{{</span> <span class="nv">h</span> <span class="cp">}}</span><span class="x"> Summary</span>
+
+<span class="cp">{{</span> <span class="nv">summary</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">key_points</span> <span class="cp">%}</span>
+
+<span class="cp">{{</span> <span class="nv">h</span> <span class="cp">}}</span><span class="x"> Key points</span>
+
+<span class="cp">{%</span> <span class="k">for</span> <span class="nv">b</span> <span class="k">in</span> <span class="nv">key_points</span> <span class="cp">%}</span>
+<span class="x">- [[#^</span><span class="cp">{{</span> <span class="nv">b.block_id</span> <span class="cp">}}</span><span class="x">|</span><span class="cp">{{</span> <span class="nv">b.clock</span> <span class="cp">}}</span><span class="x">]] </span><span class="cp">{{</span> <span class="s2">"Bookmark"</span> <span class="k">if</span> <span class="nv">b.kind</span> <span class="o">==</span> <span class="s2">"bookmark"</span> <span class="k">else</span> <span class="s2">"Note"</span> <span class="cp">}}</span><span class="x">: </span><span class="cp">{{</span> <span class="nv">b.text</span> <span class="o">|</span> <span class="nf">replace</span><span class="o">(</span><span class="s2">"\n"</span><span class="o">,</span> <span class="s2">" "</span><span class="o">)</span> <span class="cp">}}</span>
+<span class="cp">{%</span> <span class="k">endfor</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">if</span> <span class="nv">before</span> <span class="cp">%}</span>
+
+<span class="cp">{{</span> <span class="nv">h</span> <span class="cp">}}</span><span class="x"> Before the transcript starts</span>
+<span class="cp">{%</span> <span class="k">for</span> <span class="nv">b</span> <span class="k">in</span> <span class="nv">before</span> <span class="cp">%}</span>
+
+<span class="cp">{{</span> <span class="nb">block</span><span class="o">(</span><span class="nv">b</span><span class="o">)</span> <span class="cp">}}</span>
+<span class="cp">{%</span>- <span class="k">endfor</span> <span class="cp">%}</span>
+<span class="cp">{%</span> <span class="k">endif</span> <span class="cp">%}</span>
+
+<span class="cp">{{</span> <span class="nv">h</span> <span class="cp">}}</span><span class="x"> Transcript</span>
+<span class="cp">{%</span> <span class="k">for</span> <span class="nv">b</span> <span class="k">in</span> <span class="nv">body</span> <span class="cp">%}</span>
+
+<span class="cp">{{</span> <span class="nb">block</span><span class="o">(</span><span class="nv">b</span><span class="o">)</span> <span class="cp">}}</span>
+<span class="cp">{%</span>- <span class="k">endfor</span> <span class="cp">%}</span>
+</code></pre></div>
+<h3 id="output-for-a-new-note">Output for a new note</h3>
+<p>This is the output for a meeting with a title, a summary, two notes, two bookmarks and a pause:</p>
+<div class="highlight"><pre><span></span><code>---
+title: "Sprint planning: Kraken"
+date: 2026-12-13
+time: "14:00"
+type: "planning"
+duration: "01:00:12"
+participants: ["Them", "Paul", "Sam", "Alex"]
+consent: "confirmed 2026-12-13T13:59"
+<span class="gu">source: smolscribe</span>
+<span class="gu">---</span>
+
+<span class="gu">## Summary</span>
+
+We agreed to ship Kraken before Friday.
+
+<span class="gu">## Key points</span>
+
+<span class="k">-</span><span class="w"> </span>[[#^t-00-02|00:02]] Note: Sam joins late
+<span class="k">-</span><span class="w"> </span>[[#^t-00-15|00:15]] Note: Check quarterly targets
+<span class="k">-</span><span class="w"> </span>[[#^t-00-15-2|00:15]] Bookmark: Kraken deadline
+<span class="k">-</span><span class="w"> </span>[[#^t-01-00-05|01:00:05]] Bookmark: Decision on pricing
+
+<span class="gu">## Before the transcript starts</span>
+
+<span class="k">&gt; </span><span class="ge">[!note] Note at 00:02</span>
+<span class="k">&gt; </span><span class="ge">Sam joins late</span>
+<span class="k">&gt; </span><span class="ge">^t-00-02</span>
+
+<span class="gu">## Transcript</span>
+
+<span class="gs">**Them**</span> <span class="sb">`00:14`</span>: So for Kraken we need to ship.
+
+<span class="k">&gt; </span><span class="ge">[!note] Note at 00:15</span>
+<span class="k">&gt; </span><span class="ge">Check quarterly targets</span>
+<span class="k">&gt; </span><span class="ge">^t-00-15</span>
+
+<span class="k">&gt; </span><span class="ge">[!important] Bookmark at 00:15</span>
+<span class="k">&gt; </span><span class="ge">Kraken deadline</span>
+<span class="k">&gt; </span><span class="ge">^t-00-15-2</span>
+
+<span class="gs">**Paul**</span> <span class="sb">`00:21`</span>: Agreed.
+
+<span class="gs">**Sam**</span> <span class="sb">`00:23`</span>: Before Friday.
+
+<span class="ge">*Paused from 05:10 to 05:30.*</span>
+
+<span class="gs">**Alex**</span> <span class="sb">`05:31`</span>: I am back.
+
+<span class="gs">**Paul**</span> <span class="sb">`01:00:00`</span>: Let us price it at ten.
+
+<span class="k">&gt; </span><span class="ge">[!important] Bookmark at 01:00:05</span>
+<span class="k">&gt; </span><span class="ge">Decision on pricing</span>
+<span class="k">&gt; </span><span class="ge">^t-01-00-05</span>
+</code></pre></div>
+<h3 id="output-for-a-running-note">Output for a running note</h3>
+<p>This is the output for the same session, with a profile with <code>write = "append"</code> and the note name <code>Sam</code>, when the note does not exist:</p>
+<div class="highlight"><pre><span></span><code>---
+title: "Sam"
+type: "planning"
+<span class="gu">source: smolscribe</span>
+<span class="gu">---</span>
+
+<span class="gu">## 2026-12-13 14:00 Sprint planning: Kraken</span>
+
+<span class="ge">*01:00:12*</span> · Them, Paul, Sam, Alex
+
+<span class="gu">### Summary</span>
+
+We agreed to ship Kraken before Friday.
+
+<span class="gu">### Key points</span>
+
+<span class="k">-</span><span class="w"> </span>[[#^2026-12-13-140005-t-00-02|00:02]] Note: Sam joins late
+<span class="k">-</span><span class="w"> </span>[[#^2026-12-13-140005-t-00-15|00:15]] Note: Check quarterly targets
+<span class="k">-</span><span class="w"> </span>[[#^2026-12-13-140005-t-00-15-2|00:15]] Bookmark: Kraken deadline
+<span class="k">-</span><span class="w"> </span>[[#^2026-12-13-140005-t-01-00-05|01:00:05]] Bookmark: Decision on pricing
+
+<span class="gu">### Before the transcript starts</span>
+
+<span class="k">&gt; </span><span class="ge">[!note] Note at 00:02</span>
+<span class="k">&gt; </span><span class="ge">Sam joins late</span>
+<span class="k">&gt; </span><span class="ge">^2026-12-13-140005-t-00-02</span>
+
+<span class="gu">### Transcript</span>
+
+<span class="gs">**Them**</span> <span class="sb">`00:14`</span>: So for Kraken we need to ship.
+
+<span class="k">&gt; </span><span class="ge">[!note] Note at 00:15</span>
+<span class="k">&gt; </span><span class="ge">Check quarterly targets</span>
+<span class="k">&gt; </span><span class="ge">^2026-12-13-140005-t-00-15</span>
+
+<span class="k">&gt; </span><span class="ge">[!important] Bookmark at 00:15</span>
+<span class="k">&gt; </span><span class="ge">Kraken deadline</span>
+<span class="k">&gt; </span><span class="ge">^2026-12-13-140005-t-00-15-2</span>
+
+<span class="gs">**Paul**</span> <span class="sb">`00:21`</span>: Agreed.
+
+<span class="gs">**Sam**</span> <span class="sb">`00:23`</span>: Before Friday.
+
+<span class="ge">*Paused from 05:10 to 05:30.*</span>
+
+<span class="gs">**Alex**</span> <span class="sb">`05:31`</span>: I am back.
+
+<span class="gs">**Paul**</span> <span class="sb">`01:00:00`</span>: Let us price it at ten.
+
+<span class="k">&gt; </span><span class="ge">[!important] Bookmark at 01:00:05</span>
+<span class="k">&gt; </span><span class="ge">Decision on pricing</span>
+<span class="k">&gt; </span><span class="ge">^2026-12-13-140005-t-01-00-05</span>
+</code></pre></div>
+<h2 id="check-a-template">Check a template</h2>
+<p>To see the note before it goes into the vault, use one of these:</p>
+<ul>
+<li>The <a href="../settings/#templates">Templates screen</a> shows each template with a sample session. The sample session has three speakers, two notes, a bookmark, a pause and a summary. If the template has an error, the screen shows the error and its line. <code>a</code> shows the output for a profile with <code>write = "append"</code>. <code>w</code> writes the output to a new note in a vault folder.</li>
+<li><code>smolscribe templates preview TEMPLATE --out FOLDER</code> writes the output for the sample session to a new note in <code>FOLDER</code>. Add <code>--append</code> for the output for a profile with <code>write = "append"</code>. smolscribe never replaces a file. See <a href="../cli/#smolscribe-templates"><code>smolscribe templates</code></a>.</li>
+<li><code>smolscribe process SESSION</code> transcribes the session again and writes <code>note.md</code> in the session folder. It does not change the vault. See <a href="../processing/">Process a session</a>.</li>
+<li>From Python, <code>smolscribe.render(session, profile)</code> returns the note as text and writes no file. See <a href="../config/#use-smolscribe-from-python">Use smolscribe from Python</a>.</li>
+</ul>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">smolscribe</span>
+
+<span class="n">session</span> <span class="o">=</span> <span class="n">smolscribe</span><span class="o">.</span><span class="n">Session</span><span class="o">.</span><span class="n">list</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">smolscribe</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"meeting"</span><span class="p">))</span>
+</code></pre></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../config-reference/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Config reference">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Config reference
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../session-files/" class="md-footer__link md-footer__link--next" aria-label="Next: Session files">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Session files
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["navigation.tabs","navigation.footer","content.code.copy","search.suggest","search.highlight"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>

@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="574" viewBox="0 0 888 574" role="img" aria-label="smolscribe summarise --help shows the session argument and the --sessions, --model and --num-ctx options">
+<title>smolscribe summarise --help shows the session argument and the --sessions, --model and --num-ctx options</title>
+<style>
+text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre}
+.a{animation-duration:8.03s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.blink{animation:zt-summarise-blink 1s step-end infinite}
+@keyframes zt-summarise-blink{50%{opacity:0}}
+@keyframes zt-summarise-l0{0%{opacity:0}4.981%,100%{opacity:1}}
+@keyframes zt-summarise-t0-2{0%,6.849%{transform:translateX(0);animation-timing-function:steps(27,end)}18.804%,100%{transform:translateX(226.8px)}}
+@keyframes zt-summarise-k0{0%{opacity:0}4.981%{opacity:1}25.081%,100%{opacity:0}}
+@keyframes zt-summarise-l1{0%{opacity:0}25.081%,100%{opacity:1}}
+@keyframes zt-summarise-l2{0%{opacity:0}25.953%,100%{opacity:1}}
+@keyframes zt-summarise-l3{0%{opacity:0}26.824%,100%{opacity:1}}
+@keyframes zt-summarise-l4{0%{opacity:0}27.696%,100%{opacity:1}}
+@keyframes zt-summarise-l5{0%{opacity:0}28.568%,100%{opacity:1}}
+@keyframes zt-summarise-l6{0%{opacity:0}29.440%,100%{opacity:1}}
+@keyframes zt-summarise-l7{0%{opacity:0}30.311%,100%{opacity:1}}
+@keyframes zt-summarise-l8{0%{opacity:0}31.183%,100%{opacity:1}}
+@keyframes zt-summarise-l9{0%{opacity:0}32.055%,100%{opacity:1}}
+@keyframes zt-summarise-l10{0%{opacity:0}32.927%,100%{opacity:1}}
+@keyframes zt-summarise-l11{0%{opacity:0}33.798%,100%{opacity:1}}
+@keyframes zt-summarise-l12{0%{opacity:0}34.670%,100%{opacity:1}}
+@keyframes zt-summarise-l13{0%{opacity:0}35.542%,100%{opacity:1}}
+@keyframes zt-summarise-l14{0%{opacity:0}36.413%,100%{opacity:1}}
+@keyframes zt-summarise-l15{0%{opacity:0}37.285%,100%{opacity:1}}
+@keyframes zt-summarise-l16{0%{opacity:0}38.157%,100%{opacity:1}}
+@keyframes zt-summarise-l17{0%{opacity:0}50.237%,100%{opacity:1}}
+@keyframes zt-summarise-k17{0%{opacity:0}50.237%{opacity:1}100.000%,100%{opacity:0}}
+@keyframes zt-summarise-scroll{0%{transform:translateY(0)}100%{transform:translateY(-0px)}}
+@keyframes zt-summarise-fade{0%{opacity:1}92.528%{opacity:1;animation-timing-function:ease}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.blink{animation:none!important}.cover,.caret{display:none}.scroll{transform:translateY(-0px)}}
+</style>
+<defs><clipPath id="zt-summarise-screen"><rect x="0" y="52" width="888" height="504"/></clipPath></defs>
+<rect width="888" height="574" rx="10" fill="#1c1c1c"/>
+<path d="M0 10a10 10 0 0 1 10-10h868a10 10 0 0 1 10 10v24h-888z" fill="#2a2a2a"/><circle cx="18" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="36" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="54" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><text x="444.0" y="22.0" text-anchor="middle" opacity=".5" fill="#d0d0d0" style="font-size:13px">smolscribe summarise</text>
+<g clip-path="url(#zt-summarise-screen)" fill="#d0d0d0"><g class="a" style="animation-name:zt-summarise-fade"><g class="a scroll" style="animation-name:zt-summarise-scroll">
+<g class="a" style="animation-name:zt-summarise-l0"><text x="24.0" y="67.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="67.8" textLength="226.8" lengthAdjust="spacingAndGlyphs">smolscribe summarise --help</text>
+<g class="a cover" style="animation-name:zt-summarise-t0-2"><rect x="40.8" y="52.0" width="235.2" height="21" fill="#1c1c1c"/></g>
+</g>
+<g class="a caret" style="animation-name:zt-summarise-k0"><g class="a" style="animation-name:zt-summarise-t0-2"><rect class="blink" x="40.8" y="54.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-summarise-l1">
+</g>
+<g class="a" style="animation-name:zt-summarise-l2"><text x="32.4" y="109.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">Usage:</text><text x="91.2" y="109.8" textLength="336.0" lengthAdjust="spacingAndGlyphs" font-weight="700">smolscribe summarise [OPTIONS] {session}</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l3">
+</g>
+<g class="a" style="animation-name:zt-summarise-l4"><text x="32.4" y="151.8" textLength="764.4" lengthAdjust="spacingAndGlyphs">Summarise a processed session with Ollama, then write summary.md and note.md in the session</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l5"><text x="32.4" y="172.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">folder.</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l6">
+</g>
+<g class="a" style="animation-name:zt-summarise-l7"><text x="24.0" y="214.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">╭─</text><text x="49.2" y="214.8" textLength="75.6" lengthAdjust="spacingAndGlyphs" opacity=".55">Arguments</text><text x="133.2" y="214.8" textLength="714.0" lengthAdjust="spacingAndGlyphs" opacity=".55">─────────────────────────────────────────────────────────────────────────────────────</text><text x="847.2" y="214.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">─╮</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l8"><text x="24.0" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" fill="#e05252">*</text><text x="82.8" y="235.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">session</text><text x="192.0" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="200.4" y="235.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">str</text><text x="225.6" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="250.8" y="235.8" textLength="478.8" lengthAdjust="spacingAndGlyphs">A session folder, or a session id in the sessions folder.</text><text x="738.0" y="235.8" textLength="84.0" lengthAdjust="spacingAndGlyphs" opacity=".55" fill="#e05252">[required]</text><text x="855.6" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l9"><text x="24.0" y="256.8" textLength="840.0" lengthAdjust="spacingAndGlyphs" opacity=".55">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l10"><text x="24.0" y="277.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">╭─</text><text x="49.2" y="277.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" opacity=".55">Options</text><text x="116.4" y="277.8" textLength="730.8" lengthAdjust="spacingAndGlyphs" opacity=".55">───────────────────────────────────────────────────────────────────────────────────────</text><text x="847.2" y="277.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">─╮</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l11"><text x="24.0" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="298.8" textLength="75.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-sessions</text><text x="192.0" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="200.4" y="298.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">path</text><text x="234.0" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="360.0" y="298.8" textLength="478.8" lengthAdjust="spacingAndGlyphs">The folder that holds the session folders. The default is</text><text x="855.6" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l12"><text x="24.0" y="319.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="360.0" y="319.8" textLength="294.0" lengthAdjust="spacingAndGlyphs">general.sessions_dir in the config.</text><text x="855.6" y="319.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l13"><text x="24.0" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="340.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-model</text><text x="192.0" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="200.4" y="340.8" textLength="25.2" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">str</text><text x="225.6" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="360.0" y="340.8" textLength="361.2" lengthAdjust="spacingAndGlyphs">The Ollama model. The default is llm.model.</text><text x="855.6" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l14"><text x="24.0" y="361.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="361.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="361.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-num</text><text x="82.8" y="361.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-ctx</text><text x="192.0" y="361.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="200.4" y="361.8" textLength="134.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">int range&gt; [x&gt;=1</text><text x="334.8" y="361.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">]</text><text x="360.0" y="361.8" textLength="462.0" lengthAdjust="spacingAndGlyphs">The context size in tokens. The default is llm.num_ctx.</text><text x="855.6" y="361.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l15"><text x="24.0" y="382.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="382.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="382.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-help</text><text x="192.0" y="382.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="200.4" y="382.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">bool</text><text x="234.0" y="382.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="360.0" y="382.8" textLength="226.8" lengthAdjust="spacingAndGlyphs">Show this message and exit.</text><text x="855.6" y="382.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l16"><text x="24.0" y="403.8" textLength="840.0" lengthAdjust="spacingAndGlyphs" opacity=".55">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+</g>
+<g class="a" style="animation-name:zt-summarise-l17"><text x="24.0" y="424.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text>
+</g>
+<g class="a caret" style="animation-name:zt-summarise-k17"><g><rect class="blink" x="40.8" y="411.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+</g></g></g>
+</svg>

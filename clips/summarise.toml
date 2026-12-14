@@ -1,0 +1,8 @@
+title = "smolscribe summarise"
+label = "smolscribe summarise --help shows the session argument and the --sessions, --model and --num-ctx options"
+cols = 100
+rows = 24
+
+[[run]]
+cmd = "smolscribe summarise --help"
+output = "captures/summarise.ansi"
