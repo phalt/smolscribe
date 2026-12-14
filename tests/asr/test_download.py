@@ -54,7 +54,9 @@ def test_the_child_turns_offline_mode_off(folder: Path, monkeypatch: pytest.Monk
     assert download._folder == Path("0")
 
 
-def test_the_child_reports_the_bytes_of_the_reconstruct_bar(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
+def test_the_child_reports_the_larger_of_the_received_and_written_bytes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
     """The shape of snapshot_download in huggingface-hub 2.7.0: one dry run, then three bars from `tqdm_class`."""
     import io
     import json
@@ -75,7 +77,8 @@ def test_the_child_reports_the_bytes_of_the_reconstruct_bar(monkeypatch: pytest.
         transfer = tqdm_class(desc="Downloading bytes", total=0, unit="B")
         written = tqdm_class(desc="Reconstructing (incomplete total...)", total=0, unit="B")
         files = tqdm_class(desc="Fetching 2 files", total=2)
-        transfer.update(70)
+        transfer.update(20)
+        transfer.update(50)
         written.update(30)
         written.update(60)
         files.update(2)
@@ -88,7 +91,14 @@ def test_the_child_reports_the_bytes_of_the_reconstruct_bar(monkeypatch: pytest.
     download.main("mlx-community/x", out)
     messages = [json.loads(line) for line in out.getvalue().splitlines()]
     assert messages[0]["folder"].endswith("models--mlx-community--x")
-    assert messages[1:] == [{"total": 90}, {"done": 30}, {"done": 90}, {"path": str(tmp_path / "snapshot")}]
+    assert messages[1:] == [
+        {"total": 90},
+        {"done": 20},
+        {"done": 70},
+        {"done": 70},
+        {"done": 90},
+        {"path": str(tmp_path / "snapshot")},
+    ]
     assert calls == [
         ("mlx-community/x", ["config.json", "model.safetensors"], True),
         ("mlx-community/x", ["config.json", "model.safetensors"], False),
