@@ -1,0 +1,72 @@
+# Summarise a session
+
+smolscribe can write a summary of a session with [Ollama](https://ollama.com). Ollama runs the language model on your Mac. smolscribe sends the transcript only to the Ollama address in the config, and never through a proxy.
+
+The summary goes into `summary.md` in the session folder. The note shows it in the Summary section.
+
+## Before you summarise
+
+1. Install Ollama and start it.
+2. Download a model. Pick a model that fits in the memory of your Mac. For example:
+
+    ```sh
+    ollama pull qwen2.5:14b
+    ```
+
+3. Set the model in the `[llm]` table of the [config](config.md):
+
+    ```toml
+    [llm]
+    enabled = true
+    model = "qwen2.5:14b"
+    num_ctx = 32768
+    ```
+
+## Summarise a processed session
+
+A session must have `transcript.jsonl` first. See [Process a session](processing.md). Then give the session folder, or the session id:
+
+```sh
+smolscribe summarise 2026-12-13_140005
+```
+
+smolscribe shows the summary while the model writes it. Then it writes `summary.md` and `note.md` in the session folder, and tells you how many tokens the prompt used.
+
+These options change the config for one run:
+
+- `--model` sets the Ollama model. The default is `llm.model`.
+- `--num-ctx` sets the context size in tokens. The default is `llm.num_ctx`.
+- `--sessions` sets the folder that holds the session folders, if you use a session id.
+
+You can summarise a session again at any time. Each run replaces `summary.md`.
+
+## Summarise during process
+
+`smolscribe process` makes a summary after the transcript when two settings are `true`: `llm.enabled`, and `summary` in the profile of the session. Use `--summary` or `--no-summary` to change this for one run.
+
+If the summary fails during `process`, smolscribe shows a warning and still writes the note. The note then has the old summary, or no summary.
+
+## Context size
+
+The context size is the number of tokens that the model can read and write in one request. A token is about four characters of English text. A one-hour meeting is often 10,000 to 20,000 tokens.
+
+Ollama sets its own context size from the memory of your Mac. On a Mac with less than 24 GiB of GPU memory, it is 4096 tokens. That is too small for most meetings. If the prompt is too long, Ollama removes text from it and does not tell you. So smolscribe sends `llm.num_ctx` with each request, and tells Ollama to fail and not to remove text.
+
+Before it calls Ollama, smolscribe estimates the size of the prompt. If the prompt needs more than 80% of `llm.num_ctx`, smolscribe stops. It shows the size to set, and it writes no summary. The other 20% is for the summary. A larger context uses more memory.
+
+## The prompt
+
+smolscribe sends two messages:
+
+1. The prompt file. smolscribe uses `~/.config/smolscribe/prompts/summary.md` if it exists. If not, it uses its own prompt. The prompt asks for decisions, action items with owners, open questions and key quotes. To change the prompt, copy it to `~/.config/smolscribe/prompts/summary.md` and edit it. `llm.prompt_file` sets a different file.
+2. The session. This has the profile label, the title, the transcript with a time and a speaker on each line, and your notes, bookmarks and pauses at their times. If `llm.send_dictionary` is `true`, it also has the dictionary terms and the replacement targets, so the summary spells the names correctly.
+
+## When the summary fails
+
+smolscribe writes no summary and keeps the old `summary.md` when:
+
+- Ollama does not run, or `llm.base_url` is wrong.
+- Ollama does not have the model. The message shows the `ollama pull` command.
+- The prompt is too long for `llm.num_ctx`.
+- The summary fills the context before it is complete.
+- Ollama stops with an error.

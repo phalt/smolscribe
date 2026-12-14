@@ -159,10 +159,11 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P11. Summary through Ollama
 
-- [ ] Files: `summary/base.py` (`Summariser` protocol), `summary/ollama.py`, `prompts/summary.md` default, `cli.py` (`process --summary`), `docs/summary.md`. No new dependency (D26).
-- [ ] Change: send the merged transcript, the notes, the profile name and the dictionary terms to `/api/chat` with `stream: true` and an explicit `options.num_ctx`. Write `summary.md` to the session folder. A transcript that does not fit stops with a clear message and no summary (D26). Ollama down means no summary and a message, never a failed note (§13). The wizard toggle arrives with P10 or P14, whichever lands later.
-- [ ] Unit: a fake Ollama HTTP server: streamed reply, server down, model missing, transcript too long.
-- [ ] Live: summarise a 30-minute meeting on Paul's Mac. Record the model, `num_ctx`, wall time and memory use in decisions.md.
+- [x] Files: `summary/base.py` (`Summariser` protocol), `summary/ollama.py`, `summary/prompt.py`, `summary/prompts/summary.md` default, `cli.py` (`process --summary`, `summarise`), `docs/summary.md`. No new dependency (D26).
+- [x] Change: send the merged transcript, the notes, the profile name and the dictionary terms to `/api/chat` with `stream: true`, an explicit `options.num_ctx`, and `truncate` and `shift` off (D33). Write `summary.md` to the session folder. A transcript that does not fit stops with a clear message and no summary (D26). Ollama down means no summary and a message, never a failed note (§13). The wizard toggle arrives with P10 or P14, whichever lands later.
+- [x] Unit: a fake Ollama HTTP server: streamed reply, server down, model missing, transcript too long, an error in the stream, a stream with no end, a full context.
+- [x] Live: summarise the test session and a fake 30-minute transcript on Paul's Mac. Record the model, `num_ctx`, wall time and memory use in decisions.md. A real meeting comes with the P10 live check.
+- [x] Live: send one over-long request with `truncate: false` and record the error Ollama gives (D33).
 
 ## P12. TUI: review
 
