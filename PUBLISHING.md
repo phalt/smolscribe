@@ -156,10 +156,11 @@ make deploy-docs
 
 ## Release to PyPI
 
-`uv publish` uploads all files in `dist/`, so delete the folder first. It reads the token from `$UV_PUBLISH_TOKEN`.
+`uv publish` uploads all files in `dist/`, so delete the folder first.
 
 ```sh run
 rm -rf dist
+# uv publish reads the token from $UV_PUBLISH_TOKEN.
 make release
 ```
 
