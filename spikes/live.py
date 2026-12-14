@@ -29,6 +29,7 @@ Replay a recording at real-time pace, to try other settings without a call:
 
 import argparse
 import json
+import os
 import platform
 import re
 import subprocess
@@ -44,6 +45,8 @@ import soundfile as sf
 from live_core import HOP, RATE, Feed, Output, resample, spread, word_error_rate, words, worker
 
 MODEL = "mlx-community/parakeet-tdt-0.6b-v3"
+# Load the cached model with no network call. huggingface_hub reads this when parakeet_mlx first imports it.
+os.environ.setdefault("HF_HUB_OFFLINE", "1")
 CHANNELS = ("mic", "system")
 BATCH_CHUNK_S = 120.0
 BATCH_OVERLAP_S = 15.0
