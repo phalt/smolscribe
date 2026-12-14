@@ -3,7 +3,7 @@ from typing import ClassVar
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
-from textual.containers import Center, Middle, Vertical
+from textual.containers import Center, Horizontal, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, OptionList, Static
 from textual.widgets.option_list import Option
@@ -12,6 +12,7 @@ from smolscribe import __version__
 from smolscribe.tui.backend import Mode, Status
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.widgets.smol import Smol
 
 
 def _option(key: str, title: str) -> Text:
@@ -35,6 +36,8 @@ class StartScreen(Screen[Mode]):
     StartScreen OptionList > .option-list--separator { color: $background; }
     StartScreen #live { width: 64; padding: 1 3 0 3; }
     StartScreen #todo { width: 64; padding: 0 3; }
+    StartScreen #corner { height: auto; align-horizontal: right; }
+    StartScreen Smol { margin-right: 2; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("m", "pick('meeting')", "Meeting"),
@@ -64,6 +67,8 @@ class StartScreen(Screen[Mode]):
             yield Static(
                 Text.assemble(("○ ", colors.warning), (f"{self.unprocessed} not processed", colors.warning)), id="todo"
             )
+        with Horizontal(id="corner"):
+            yield Smol("idle")
         yield Footer()
 
     def on_mount(self) -> None:

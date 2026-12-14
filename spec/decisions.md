@@ -142,9 +142,9 @@ Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the referen
 
 - **Recording screen layout:** a one-line header with the session title and a status on the right (`● REC 00:04:12`, `‖ PAUSED`, `transcribing 62%`, `summarising`, `✓ saved`). A live transcript below it, with session-clock stamps and the speaker per channel. A status bar with the mic and system level meters. A footer with the active keys.
 - **Colours:** themes (Paul, 2026-12-14). `ui.theme` picks one of 7 built-in palettes in `tui/theme.py`: Catppuccin Mocha (default), Macchiato, Frappé, Latte, Rosé Pine, Tokyo Night, and "classic" (the first look: Tailwind 400 tones on `#08090b`, violet `#a78bfa`). Each theme uses a soft purple from its own palette as the accent. Screens read colours from the active palette when they draw, and the Settings screen applies a theme at once. Textual's own Catppuccin themes are not used, because their main colours are Pink and Peach. No user theme files.
-- **Mascot:** "Mochi", a round kawaii pixel blob with feet, in violet. It is drawn in the terminal with Unicode half-blocks (`▀ ▄`) and Rich colours, not an image. It sits in the bottom-right corner and acts out the phase, like a Tamagotchi: listening while someone speaks, asleep when paused, writing while transcribing, thinking while summarising, cheering when the note is saved. A one-line text face (`(˘ᵕ˘)✎`) goes in the status bar.
+- **Mascot:** "Smol", a round kawaii pixel blob with feet, in violet. It is drawn in the terminal with Unicode half-blocks (`▀ ▄`) and Rich colours, not an image. It sits in the bottom-right corner and acts out the phase, like a Tamagotchi: listening while someone speaks, asleep when paused, writing while transcribing, thinking while summarising, cheering when the note is saved. A one-line text face (`(˘ᵕ˘)✎`) goes in the status bar.
 - **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
-- The mascot code stays in `spikes/` until P15 (now in `tui/widgets/mochi.py`, see D40). The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
+- The mascot code stays in `spikes/` until P15 (now in `tui/widgets/smol.py`, see D40). The handoff's §20 teal and cream brief is replaced by violet Smol. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
 
 ## D18. The TUI downloads models on screen, never silently (Decided by Paul, 2026-12-13)
 
@@ -419,16 +419,16 @@ Amends §11.1, D23, D24.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
 - **Help line (Paul, 2026-12-14).** Under the values, a grey line says what the selected value does. Paul asked for it, so it is an exception to the rule of no explanations on a screen.
 
-## D40. Mochi in the app (Decided by Paul, 2026-12-14)
+## D40. Smol in the app (Decided by Paul, 2026-12-14)
 
-Amends D17. P15 split (Paul, 2026-12-14): this part puts Mochi in the TUI. The installer, release and docs logo are separate work.
+Amends D17. The mascot is called Smol (Paul, 2026-12-14). Its first name was Mochi. P15 split (Paul, 2026-12-14): this part puts Smol in the TUI. The installer, release and docs logo are separate work.
 
-- **Code.** `tui/widgets/mochi.py` holds the Mochi body, the frames and the actions from `spikes/mascot_sprites.py`, with only the half-block renderer. The other spike bodies (Inky, Pip, mini) and palettes are not ported.
-- **Colour (Paul, 2026-12-14).** Mochi is always Catppuccin Mocha Mauve `#cba6f7`, in every theme. The other sprite colours also come from the Mocha palette: highlight and shade = Mauve mixed with white or near-black, blush = Red, pencil and sparkle = Yellow, pencil tip = Green, marks = Lavender.
-- **Where.** Bottom-right corner of the recording, processing and written screens. Not on the "Not written" screen, and not on the start, wizard, review or settings screens.
+- **Code.** `tui/widgets/smol.py` holds the Smol body, the frames and the actions from `spikes/mascot_sprites.py`, with only the half-block renderer. The other spike bodies (Inky, Pip, mini) and palettes are not ported.
+- **Colour (Paul, 2026-12-14).** Smol is always Catppuccin Mocha Mauve `#cba6f7`, in every theme. The other sprite colours also come from the Mocha palette: highlight and shade = Mauve mixed with white or near-black, blush = Red, pencil and sparkle = Yellow, pencil tip = Green, marks = Lavender.
+- **Where.** Bottom-right corner of the start, recording, processing and written screens. The start screen shows `idle` (Paul, 2026-12-14). Not on the "Not written" screen, and not on the wizard, review or settings screens.
 - **Actions.** Recording: `listening` while a channel level is above 0.35 (about -39 dBFS), held for 4 ticks (1 s) so short gaps do not flicker, else `idle`. Paused: `sleeping`. Processing: `writing`, and `thinking` while the summary step runs. Written: `done`.
 - **Face.** The recording status bar starts with a one-line face for the action, for example `(˘ᵕ˘)♪`.
-- **Frames.** 10 frames a second with `set_interval`. Screenshots set `mochi.FRAME_S` very high, so each shot shows the first frame of the action and the docs check stays stable.
+- **Frames.** 10 frames a second with `set_interval`. Screenshots set `smol.FRAME_S` very high, so each shot shows the first frame of the action and the docs check stays stable.
 
 ## D41. Doctor reads the System Audio Recording permission (Decided, 2026-12-14, Paul can overrule)
 
@@ -443,6 +443,7 @@ Amends D22, D23 and §7.5. Paul asked to keep his templates in his Obsidian vaul
 - **Seed.** `smolscribe templates seed FOLDER` and `s` on the Templates screen. It copies each shipped template without `.j2`, and the templates of the old folder with their names. It opens each file with mode "x", so a file that exists stays (D5). It sets `templates_dir` and moves each profile that uses a shipped template to the copy, then saves the config with a backup. A user template with a shipped name moves with its name and the profile keeps it.
 - **Preview.** A fixed sample session (three speakers, two notes, a bookmark, a pause, a summary, a note before the first words). `smolscribe templates preview [TEMPLATE] --out DIR [--append]` writes `<name> preview.md`, then `<name> preview 2.md` (FileWriter, D5). The Templates screen renders the preview live, shows a Jinja error with its line, `a` shows the append form, and `w` writes the preview to a vault folder.
 - **Modules.** `templates.py` (layer with `summary`) and `templates_cli.py` (layer with `wrapup`). The TUI reaches them through `Settings`.
+- **Seed row and path completion (Paul, 2026-12-14).** Paul could not find seed on the Templates screen. Settings, Templates has Folder, Seed (Enter seeds Folder after a question) and Templates. Path inputs (Vault, Sessions, Prompt file, Folder) complete folder names with Tab (`tui/paths.PathSuggester`). A Settings row cuts the start of a long value with `…`, because a wrapped value went to a hidden second line.
 
 ## D43. The curl installer (Decided, 2026-12-14, Paul can overrule)
 

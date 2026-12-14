@@ -30,7 +30,7 @@ To copy the included templates into a folder in your vault and use that folder, 
 smolscribe templates seed ~/Vault/Templates
 ```
 
-Each copy loses its `.j2`, so `default.md.j2` becomes `default.md`. smolscribe also copies your templates from the old folder. A file that is in the folder already stays as it is. smolscribe sets `general.templates_dir` to the folder, and changes each profile that uses an included template to the copy. You can also press `s` on the [Templates screen](settings.md#templates). See [`smolscribe templates`](cli.md#smolscribe-templates).
+Each copy loses its `.j2`, so `default.md.j2` becomes `default.md`. smolscribe also copies your templates from the old folder. A file that is in the folder already stays as it is. smolscribe sets `general.templates_dir` to the folder, and changes each profile that uses an included template to the copy. In the app, set **Folder** in Settings, Templates, then select **Seed**. See [Templates](settings.md#templates). See [`smolscribe templates`](cli.md#smolscribe-templates).
 
 smolscribe checks that each profile template exists when it loads the config. If a template does not exist, smolscribe stops with an error before you record.
 

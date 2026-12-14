@@ -63,7 +63,7 @@ PALETTES: dict[str, dict[str, str]] = {
 
 # --- Bodies -------------------------------------------------------------------
 
-MOCHI = [
+SMOL = [
     "....OOOOOO....",
     "..OOHHBBBBOO..",
     ".OHHBBBBBBBBO.",
@@ -122,7 +122,7 @@ MINI = [
     "..O..O..",
 ]
 
-BODIES = {"mochi": MOCHI, "inky": INKY, "pip": PIP, "mini": MINI}
+BODIES = {"smol": SMOL, "inky": INKY, "pip": PIP, "mini": MINI}
 
 # --- Grid helpers -------------------------------------------------------------
 

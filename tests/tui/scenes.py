@@ -229,3 +229,12 @@ def _template_dir() -> Path:
     (folder / "one-on-one.md.j2").write_text(ONE_ON_ONE, encoding="utf-8")
     (folder / "standup.md").write_text("## {{ title }}\n\n{% for b in body %}\n- {{ b.text }\n{% endfor %}\n")
     return folder
+
+
+def fake_home() -> Path:
+    import tempfile
+
+    home = Path(tempfile.mkdtemp(prefix="smolscribe-home-"))
+    for folder in VAULT_FOLDERS:
+        (home / "Vault" / folder).mkdir(parents=True)
+    return home
