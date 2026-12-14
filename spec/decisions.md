@@ -300,6 +300,17 @@ Amends D5, D23. Paul wants one note per person for repeated 1:1s, as well as one
 - In a running note, each block ID starts with the session id, for example `^2026-12-13-140005-t-00-15`, so IDs stay unique in one note. New notes keep the D8 IDs.
 - D5 still holds. The writer opens the note in append mode and adds bytes only at the end. It reads only the last byte, to start the entry on a new line. A write of the same session twice adds it twice.
 
+## D33. The summary asks Ollama to fail, not to cut (Decided, 2026-12-14, Paul can overrule)
+
+Amends D26. Grounded on 2026-12-14 against docs.ollama.com (`/api/chat`, errors, context length) and the Ollama source on `main` (`api/types.go`, `server/routes.go`, `server/prompt.go`).
+
+- `ChatRequest` has `truncate` and `shift`. Both default to true. With `truncate` true, `chatPrompt` drops the oldest messages until the prompt fits `num_ctx`, and it always keeps the last message, even when that message alone is too long. With `shift` true, a full context during the reply shifts out old tokens. Neither case gives an error. smolscribe sends `truncate: false` and `shift: false`, so a full context fails instead. Go's JSON decoder ignores unknown fields, so an older Ollama ignores both.
+- The D26 check (characters / 4 over 80% of `num_ctx`) still runs first, so a long transcript stops before the call. smolscribe could not read the runner code that handles an over-long prompt with `truncate: false`, because its path on `main` moved. The P11 live check sends one such request to see the real error.
+- An error comes as `{"error": "..."}`. Before the stream starts, it has an HTTP status (404 means the model is missing). After the stream starts, it is a line in the stream, and the status stays 200. A stream without `done: true` is incomplete. smolscribe treats each of these, and `done_reason: "length"`, as no summary.
+- The request goes through an opener with no proxy, so the transcript never leaves the Mac through `HTTP_PROXY`.
+- The prompt is the prompt file as the system message, then one user message: the session type, the title, the terms to spell (dictionary terms and replacement targets, when `send_dictionary` is true), and the merged timeline as `[mm:ss] Speaker: text` lines with notes, bookmarks and pauses.
+- `summary.md` is written only after a full reply. A failed summary keeps the old file (§13 never deletes it). `smolscribe summarise <session>` runs only the summary stage from `transcript.jsonl` and re-renders `note.md`. `process` makes a summary when `llm.enabled` and the profile's `summary` are true, and `--summary` or `--no-summary` changes that for one run. A failed summary in `process` is a warning, and the note is still written.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

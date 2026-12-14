@@ -46,16 +46,19 @@ root_package = "smolscribe"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Platform libraries stay inside adapter modules"
+name = "Platform and network libraries stay inside adapter modules"
 type = "forbidden"
 source_modules = ["smolscribe"]
-forbidden_modules = ["catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "huggingface_hub"]
+forbidden_modules = [
+    "catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "huggingface_hub", "urllib", "http",
+]
 ignore_imports = [
     "smolscribe.capture.mic -> sounddevice",
     "smolscribe.capture.system_tap -> catap",
     "smolscribe.asr.parakeet -> mlx",
     "smolscribe.asr.parakeet -> parakeet_mlx",
     "smolscribe.asr.parakeet -> huggingface_hub",
+    "smolscribe.summary.ollama -> urllib",
 ]
 
 [[tool.importlinter.contracts]]
@@ -64,6 +67,7 @@ type = "layers"
 layers = [
     "smolscribe.cli",
     "smolscribe.api",
+    "smolscribe.summary",
     "smolscribe.render",
     "smolscribe.process | smolscribe.capture | smolscribe.config",
     "smolscribe.asr | smolscribe.store | smolscribe.writers",
@@ -74,7 +78,9 @@ layers = [
 name = "The TUI uses the library API, not the internal modules"
 type = "forbidden"
 source_modules = ["smolscribe.tui"]
-forbidden_modules = ["smolscribe.capture", "smolscribe.asr", "smolscribe.store", "smolscribe.writers"]
+forbidden_modules = [
+    "smolscribe.capture", "smolscribe.asr", "smolscribe.store", "smolscribe.summary", "smolscribe.writers",
+]
 
 [tool.ty.analysis]
 # These install only on macOS. On Linux, ty cannot see them. On the Mac and in CI, ty checks them.

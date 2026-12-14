@@ -1,3 +1,4 @@
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -7,6 +8,7 @@ import pytest
 import smolscribe
 from smolscribe.config import WriteMode
 from smolscribe.config.file import defaults_text
+from smolscribe.summary.base import Prompt
 
 FIXTURE = Path(__file__).parent / "fixtures" / "2026-12-13_140005"
 GOLDEN = Path(__file__).parent / "render" / "golden" / "default.md"
@@ -124,3 +126,41 @@ def test_a_running_note_needs_a_name(tmp_path: Path):
             settings=settings_for(tmp_path, "append"),
             config_dir=tmp_path,
         )
+
+
+class FakeSummariser:
+    model = "fake"
+    num_ctx = 32768
+
+    def __init__(self) -> None:
+        self.prompts: list[Prompt] = []
+
+    def summarise(self, prompt: Prompt, on_text: object = None) -> smolscribe.Summary:
+        self.prompts.append(prompt)
+        return smolscribe.Summary("  Ship it.  \n\n")
+
+
+def test_summarise_sends_the_dictionary_and_writes_summary_md(tmp_path: Path):
+    config_dir = paul_config(tmp_path / "config")
+    text = (config_dir / "config.toml").read_text(encoding="utf-8")
+    text = text.replace("terms = []", 'terms = ["Kraken"]').replace("replace = {}", 'replace = { "sam" = "Sam" }')
+    (config_dir / "config.toml").write_text(text, encoding="utf-8")
+    session = smolscribe.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    fake = FakeSummariser()
+    summary = smolscribe.summarise(session, "meeting", config_dir=config_dir, summariser=fake)
+    assert summary.text == "  Ship it.  \n\n"
+    assert session.read_summary() == "Ship it.\n"
+    [prompt] = fake.prompts
+    assert "Session type: Meeting\n" in prompt.user
+    assert "Spell these names and terms like this: Kraken, Sam\n" in prompt.user
+
+
+def test_summarise_leaves_out_the_dictionary_when_send_dictionary_is_false(tmp_path: Path):
+    config_dir = paul_config(tmp_path / "config")
+    text = (config_dir / "config.toml").read_text(encoding="utf-8")
+    text = text.replace("terms = []", 'terms = ["Kraken"]').replace("send_dictionary = true", "send_dictionary = false")
+    (config_dir / "config.toml").write_text(text, encoding="utf-8")
+    session = smolscribe.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    fake = FakeSummariser()
+    smolscribe.summarise(session, "meeting", config_dir=config_dir, summariser=fake)
+    assert "Spell" not in fake.prompts[0].user

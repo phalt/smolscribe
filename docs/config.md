@@ -76,7 +76,7 @@ The file must have each key in this example. smolscribe stops with an error if a
 | `asr.model` | The speech model on Hugging Face. |
 | `dictionary.terms` | Names that the speech model must expect. See [Dictionary](notes.md#dictionary). |
 | `dictionary.replace` | Phrases that smolscribe replaces in the transcript. See [Dictionary](notes.md#dictionary). |
-| `llm.enabled` | If `true`, smolscribe makes a summary with Ollama. `llm.model` must then have a model name. |
+| `llm.enabled` | If `true`, smolscribe makes a summary with Ollama. `llm.model` must then have a model name. See [Summarise a session](summary.md). |
 | `llm.base_url` | The Ollama address. |
 | `llm.model` | The Ollama model for the summary. |
 | `llm.num_ctx` | The maximum prompt size in tokens. smolscribe sends this value with each request. |
@@ -84,7 +84,7 @@ The file must have each key in this example. smolscribe stops with an error if a
 | `llm.send_dictionary` | If `true`, the summary prompt includes the dictionary terms. |
 
 !!! note "Pre-alpha"
-    `smolscribe record` and `smolscribe process` use `general.sessions_dir`, `general.user_name`, the `[asr]` settings, the `[dictionary]` settings and the profiles now. The other settings are for the TUI. They have no effect until the TUI is available.
+    `smolscribe record`, `smolscribe process` and `smolscribe summarise` use `general.sessions_dir`, `general.user_name`, the `[asr]` settings, the `[dictionary]` settings, the `[llm]` settings and the profiles now. The other settings are for the TUI. They have no effect until the TUI is available.
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 

@@ -117,6 +117,9 @@ class Session:
     def read_summary(self) -> str | None:
         return self.summary_path.read_text(encoding="utf-8") if self.summary_path.is_file() else None
 
+    def write_summary(self, content: str) -> None:
+        _write_atomic(self.summary_path, content.encode())
+
     def write_note(self, content: str) -> None:
         """Each render replaces this copy. D5 covers only the vault."""
         _write_atomic(self.note_path, content.encode())
