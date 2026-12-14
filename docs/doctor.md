@@ -1,0 +1,63 @@
+# Doctor and models
+
+`smolscribe doctor` checks that your Mac can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads the speech model.
+
+## Run the checks
+
+```sh
+smolscribe doctor
+```
+
+Each line shows a status, the check, and the result. A line with a problem also shows the fix.
+
+| Status | Meaning |
+|---|---|
+| `✓` | The check passed. |
+| `!` | A warning. You can record, but something can go wrong. |
+| `✗` | A failure. Fix it before you record or process. |
+| `·` | Information. smolscribe did not check this item. |
+
+`smolscribe doctor` exits with code 1 when a check fails. Warnings do not change the exit code.
+
+In the app, press `d` on the start screen. Press `r` to check again, `m` to open the Models screen, and `Esc` to go back.
+
+## The checks
+
+| Check | Fails or warns when | Fix |
+|---|---|---|
+| Platform | The computer is not a Mac with Apple silicon. | smolscribe v1 runs only on these Macs. |
+| macOS | The version is earlier than 14.2. System audio capture needs 14.2. | Update macOS. |
+| Microphone | The microphone does not start, or one second of recording is all zeros. macOS sends zeros when the terminal does not have the Microphone permission. | Open System Settings > Privacy & Security > Microphone and turn on your terminal app. |
+| System audio | smolscribe cannot read this permission, so it does not check it. | Open System Settings > Privacy & Security > Screen & System Audio Recording and turn on your terminal app. If the call audio is silent during a recording, the recording screen warns you. |
+| Disk | Less than 1 GB is free for the sessions folder. One hour of a meeting uses about 700 MB. | Free some disk space. |
+| ASR model | The model in `asr.model` is not in the Hugging Face cache. | Download the model on the Models screen, or run the command that `smolscribe doctor` shows. |
+| Ollama | The summary is on (`llm.enabled`), and Ollama does not run or does not have the model. The summary is optional, so this is a warning. | Run `ollama serve`, or `ollama pull` the model. |
+
+The microphone check records one second of audio. smolscribe does not keep this audio.
+
+## Download a model
+
+In the app, press `s` on the start screen, or `m` on the Doctor screen. The Models screen shows each model with its languages and its size. `◆` marks the model in your config. `✓` marks a model that is on your Mac.
+
+| Model | Languages | Size |
+|---|---|---|
+| `parakeet-tdt-0.6b-v3` | 25 European languages | 2.5 GB |
+| `parakeet-tdt-0.6b-v2` | English | 2.5 GB |
+| `parakeet-tdt-1.1b` | English | 4.3 GB |
+| `parakeet-tdt_ctc-110m` | English | 0.5 GB |
+
+The default model is `parakeet-tdt-0.6b-v3`. smolscribe was tested with this model.
+
+1. Select a model with the arrow keys.
+2. Press `Enter`. If the model is not on your Mac, the download starts and a progress bar shows the bytes.
+3. When the download is complete, smolscribe writes the model to `asr.model` in the [config](config.md). The old config goes to a backup file.
+
+To stop a download, press `Esc`. smolscribe deletes the part of the file that it downloaded. The next download starts from zero.
+
+A model goes into the Hugging Face cache, `~/.cache/huggingface/hub/`. smolscribe downloads only `config.json` and `model.safetensors`.
+
+## Privacy
+
+smolscribe connects to Hugging Face only when you start a download. The Models screen does not connect to Hugging Face when it opens. The sizes in the list are part of smolscribe.
+
+During a session, smolscribe sets `HF_HUB_OFFLINE=1`, so recording and processing do not connect to Hugging Face. The download runs in a separate process that turns offline mode off for that process only.

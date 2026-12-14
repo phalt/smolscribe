@@ -41,6 +41,14 @@ class AsrConfig:
 
 
 @dataclass(frozen=True)
+class LiveConfig:
+    """D24: every `chunk_s` seconds, transcribe the last `window_s` seconds again."""
+
+    chunk_s: float = 2.0
+    window_s: float = 12.0
+
+
+@dataclass(frozen=True)
 class DictionaryConfig:
     terms: tuple[str, ...] = ()
     replace: dict[str, str] = field(default_factory=dict)
@@ -78,6 +86,7 @@ class Config:
     dictionary: DictionaryConfig
     llm: LlmConfig
     profiles: dict[str, Profile]
+    live: LiveConfig = field(default_factory=LiveConfig)
 
     def profile(self, name: str) -> Profile:
         try:
@@ -102,13 +111,14 @@ def parse_config(content: str, source: str) -> Config:
         dictionary=_dictionary(root.table("dictionary")),
         llm=_llm(root.table("llm")),
         profiles=_profiles(root.table("profiles")),
+        live=_live(root.opt_table("live")),
     )
     root.done()
     return config
 
 
 def config_to_data(config: Config) -> dict[str, object]:
-    g, c, a, d, llm = config.general, config.capture, config.asr, config.dictionary, config.llm
+    g, c, a, d, llm, live = config.general, config.capture, config.asr, config.dictionary, config.llm, config.live
     return {
         "config_version": CONFIG_VERSION,
         "general": {
@@ -131,6 +141,7 @@ def config_to_data(config: Config) -> dict[str, object]:
             "prompt_file": llm.prompt_file,
             "send_dictionary": llm.send_dictionary,
         },
+        "live": {"chunk_s": live.chunk_s, "window_s": live.window_s},
         "profiles": {
             p.name: {
                 "label": p.label,
@@ -176,6 +187,24 @@ def _dictionary(f: Fields) -> DictionaryConfig:
         if not source.strip():
             raise FormatError(f.where, "'replace' has an empty source phrase")
     f.done()
+    return value
+
+
+def _live(f: Fields | None) -> LiveConfig:
+    """A config file from before P8 has no [live] table, so a missing table gives the defaults."""
+    if f is None:
+        return LiveConfig()
+    value = LiveConfig(chunk_s=_positive(f, "chunk_s"), window_s=_positive(f, "window_s"))
+    f.done()
+    if value.window_s < 3 * value.chunk_s:
+        raise FormatError(f.where, "'window_s' must be at least 3 times 'chunk_s', so two passes hear each word")
+    return value
+
+
+def _positive(f: Fields, key: str) -> float:
+    value = f.number(key)
+    if value <= 0:
+        raise FormatError(f.where, f"{key!r} must be more than 0, got {value}")
     return value
 
 

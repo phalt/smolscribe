@@ -29,6 +29,7 @@ nav:
   - Session files: session-files.md
   - Notes: notes.md
   - Configuration: config.md
+  - Doctor and models: doctor.md
   - Change log: CHANGELOG.md
 
 markdown_extensions:

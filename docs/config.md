@@ -38,6 +38,10 @@ num_ctx = 32768
 prompt_file = "prompts/summary.md"
 send_dictionary = true
 
+[live]
+chunk_s = 2.0
+window_s = 12.0
+
 [profiles.meeting]
 label = "Meeting"
 template = "default.md.j2"
@@ -53,7 +57,7 @@ summary = false
 write = "new"
 ```
 
-The file must have each key in this example. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
+The file must have each key in this example. The one exception is the `[live]` table: a file without it gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
 
 ```text
 ~/.config/smolscribe/config.toml [general]: 'user_name' must be a string, got int
@@ -82,9 +86,11 @@ The file must have each key in this example. smolscribe stops with an error if a
 | `llm.num_ctx` | The maximum prompt size in tokens. smolscribe sends this value with each request. |
 | `llm.prompt_file` | The summary prompt. A relative path starts in `~/.config/smolscribe/`. |
 | `llm.send_dictionary` | If `true`, the summary prompt includes the dictionary terms. |
+| `live.chunk_s` | The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. |
+| `live.window_s` | The seconds of audio that each live pass hears. It must be at least 3 times `live.chunk_s`. |
 
 !!! note "Pre-alpha"
-    `smolscribe record`, `smolscribe process` and `smolscribe summarise` use `general.sessions_dir`, `general.user_name`, the `[asr]` settings, the `[dictionary]` settings, the `[llm]` settings and the profiles now. The other settings are for the TUI. They have no effect until the TUI is available.
+    `smolscribe record`, `smolscribe process`, `smolscribe summarise` and the app use `general.sessions_dir`, `general.user_name`, `general.require_consent`, the `[asr]` settings, the `[dictionary]` settings, the `[live]` settings, the `[llm]` settings and the profiles now. The other settings have no effect yet.
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 

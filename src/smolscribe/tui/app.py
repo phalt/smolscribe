@@ -1,0 +1,88 @@
+from pathlib import Path
+from typing import ClassVar
+
+from textual.app import App
+from textual.binding import Binding, BindingType
+
+from smolscribe.model import Consent
+from smolscribe.tui.backend import Backend, Mode
+from smolscribe.tui.screens.consent import ConsentScreen
+from smolscribe.tui.screens.dialogs import ConfirmStop
+from smolscribe.tui.screens.doctor import DoctorScreen
+from smolscribe.tui.screens.models import ModelsScreen
+from smolscribe.tui.screens.recording import RecordingScreen
+from smolscribe.tui.screens.saved import SavedScreen
+from smolscribe.tui.screens.start import StartScreen
+from smolscribe.tui.theme import THEME
+
+
+class SmolscribeApp(App[None]):
+    TITLE = "smolscribe"
+    ENABLE_COMMAND_PALETTE = False
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("ctrl+q", "quit", "Quit", priority=True),
+        Binding("ctrl+c", "quit", "Quit", show=False, priority=True),
+    ]
+
+    def __init__(self, backend: Backend) -> None:
+        super().__init__()
+        self.backend = backend
+        self.register_theme(THEME)
+        self.theme = THEME.name
+
+    def on_mount(self) -> None:
+        self.show_start()
+
+    def show_start(self) -> None:
+        self.push_screen(StartScreen(self.backend.live_status()), self._picked)
+
+    def _picked(self, mode: Mode | None) -> None:
+        if mode == "meeting" and self.backend.require_consent:
+            self.push_screen(ConsentScreen(), self._consented)
+        else:
+            self._record(mode or "meeting", None)
+
+    def _consented(self, consent: Consent | None) -> None:
+        if consent is None:
+            self.show_start()
+        else:
+            self._record("meeting", consent)
+
+    def _record(self, mode: Mode, consent: Consent | None) -> None:
+        try:
+            recording, warnings = self.backend.start(mode, consent)
+        except RuntimeError as error:
+            self.notify(str(error), severity="error", timeout=30)
+            self.show_start()
+            return
+        self.push_screen(RecordingScreen(recording, self.backend.user_name), self._saved)
+        for warning in warnings:
+            self.notify(warning, severity="warning", timeout=12)
+
+    def _saved(self, path: Path | None) -> None:
+        if path is None:
+            self.show_start()
+        else:
+            self.push_screen(SavedScreen(path), lambda _: self.show_start())
+
+    def action_doctor(self) -> None:
+        self.push_screen(DoctorScreen(self.backend.doctor, self.backend.models), self._refresh_start)
+
+    def action_models(self) -> None:
+        self.push_screen(ModelsScreen(self.backend.models), self._refresh_start)
+
+    def _refresh_start(self, _: object) -> None:
+        if isinstance(self.screen, StartScreen):
+            self.screen.set_live(self.backend.live_status())
+
+    async def action_quit(self) -> None:
+        """During a recording, quit asks the stop question, so the app never quits without `ended_at` (D25)."""
+        recording = next((s for s in self.screen_stack if isinstance(s, RecordingScreen)), None)
+        if recording is None:
+            self.exit()
+            return
+        if isinstance(self.screen, ConfirmStop) or recording.stopping:
+            return
+        while self.screen is not recording:
+            self.pop_screen()
+        recording.action_stop()

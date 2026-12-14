@@ -8,6 +8,7 @@ from typing import Self
 from smolscribe import config
 from smolscribe.asr.base import Transcriber
 from smolscribe.model import Utterance
+from smolscribe.recording import LiveRecording, Recordings
 from smolscribe.render.render import RunningNote, note_stem, render_session
 from smolscribe.store import session as store
 from smolscribe.summary.base import Summariser, Summary, SummaryError, check_fits
@@ -16,6 +17,8 @@ from smolscribe.summary.prompt import build_prompt, instructions
 from smolscribe.writers.file import FileWriter
 
 __all__ = [
+    "LiveRecording",
+    "Recordings",
     "Session",
     "Summariser",
     "Summary",

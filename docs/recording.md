@@ -1,6 +1,6 @@
 # Record a session
 
-`smolscribe record` records your microphone and the system audio into a new session folder. It runs in the terminal and has no screens. The TUI comes in a later version.
+smolscribe records your microphone and the system audio into a new session folder. You can record in the app, or with the `smolscribe record` command.
 
 ## Before you record
 
@@ -13,7 +13,50 @@ Your terminal app needs two permissions. Set them in System Settings, Privacy & 
 
 If the second permission is missing, macOS gives silence and no error. If the system audio has no sound for 10 seconds, smolscribe tells you, and it tells you again when you stop. This is correct when no call or video plays, for example when only you talk.
 
-## Start and stop
+## Record in the app
+
+```sh
+smolscribe
+```
+
+The start screen asks what you want to record:
+
+- Press `m` for a meeting. smolscribe records your microphone and the call audio. First it asks the two consent questions. Press `y` or `n` for each question. If you press `n`, smolscribe records nothing.
+- Press `v` for a voice note. smolscribe records only your microphone and asks no questions.
+
+The recording screen shows the session time at the top right. The live text fills the screen. At the bottom, the meters show the sound level of the microphone (`mic`) and of the call audio (`call`).
+
+| Key | What it does |
+| --- | --- |
+| `n` | Opens a note input. Enter saves the note with the session time. Esc cancels. |
+| `b` | Opens a bookmark input. Type a short label and press Enter. |
+| `s` | Opens a name input. The name is the speaker on the call audio from this time on. Type the start of a name that you used before, and press Tab to complete it. |
+| `p` | Pauses or resumes. See [Pause](#pause). |
+| `space` | Stops the recording. smolscribe asks first. Press `y` to stop or `n` to continue. |
+| `ctrl+q` | Asks the same stop question during a recording. On the start screen, it quits. |
+| `?` | Shows the keys. |
+
+While an input is open, all keys go to the input.
+
+smolscribe writes each note, bookmark, speaker mark and pause to `events.jsonl` when you press the key. Then the screen shows it.
+
+After you stop, the app shows the session folder and the command that makes the note. A later version makes the note in the app.
+
+### Live text
+
+The live text is a preview. After you stop, `smolscribe process` makes the full transcript, and the note uses only that transcript.
+
+Every 2 seconds, smolscribe transcribes the last 12 seconds of each channel again. A word becomes final when two passes in a row agree on it. A final line shows about 3 to 5 seconds after the speech. The dim line at the end shows the words that are not final yet. Your notes, bookmarks and speaker marks show in the live text at their session times.
+
+If a channel is silent for 2 seconds, smolscribe does not transcribe it. This keeps the GPU free when nobody speaks.
+
+smolscribe appends each final line to `live.jsonl` in the session folder. After a crash, the lines up to the crash stay in the file. No step reads `live.jsonl`.
+
+To change the delay, set `live.chunk_s` and `live.window_s` in the [config](config.md).
+
+Live text needs the speech model on your Mac. If the model is not there, the start screen and the recording screen tell you. smolscribe still records, and your notes still work. The [Process a session](processing.md) page tells you how to get the model.
+
+## Record with a command
 
 ```sh
 smolscribe record

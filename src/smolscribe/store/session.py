@@ -8,8 +8,9 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
-from smolscribe.model import Consent, Event, Meta, SessionInfo, Utterance
+from smolscribe.model import Consent, Event, LiveLine, Meta, SessionInfo, Utterance
 from smolscribe.store.events import encode_event, parse_events
+from smolscribe.store.live import encode_line, parse_live
 from smolscribe.store.meta import meta_to_toml, parse_meta
 from smolscribe.store.transcript import encode_transcript, parse_transcript
 
@@ -66,6 +67,10 @@ class Session:
         return self.path / "events.jsonl"
 
     @property
+    def live_path(self) -> Path:
+        return self.path / "live.jsonl"
+
+    @property
     def transcript_path(self) -> Path:
         return self.path / "transcript.jsonl"
 
@@ -108,6 +113,14 @@ class Session:
             return []
         return parse_events(self.events_path.read_bytes(), str(self.events_path))
 
+    def live_log(self) -> "LiveLog":
+        return LiveLog(self.live_path)
+
+    def read_live(self) -> list[LiveLine]:
+        if not self.live_path.exists():
+            return []
+        return parse_live(self.live_path.read_bytes(), str(self.live_path))
+
     def read_transcript(self) -> list[Utterance]:
         return parse_transcript(self.transcript_path.read_bytes(), str(self.transcript_path))
 
@@ -132,16 +145,16 @@ def list_sessions(root: Path) -> list[Session]:
     return [Session(p) for p in sorted(found)]
 
 
-class EventLog:
-    """The log must be new. An append to an old log can join a new event to a line that a crash cut short.
-    Then both events are lost.
+class AppendLog:
+    """One JSON line per write, flushed to disk. The log must be new. An append to an old log can join a new line
+    to a line that a crash cut short. Then both lines are lost.
     """
 
     def __init__(self, path: Path) -> None:
         self._file = path.open("xb")
 
-    def append(self, event: Event) -> None:
-        self._file.write(encode_event(event))
+    def _write(self, line: bytes) -> None:
+        self._file.write(line)
         self._file.flush()
         os.fsync(self._file.fileno())
 
@@ -155,6 +168,16 @@ class EventLog:
         self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None
     ) -> None:
         self.close()
+
+
+class EventLog(AppendLog):
+    def append(self, event: Event) -> None:
+        self._write(encode_event(event))
+
+
+class LiveLog(AppendLog):
+    def append(self, line: LiveLine) -> None:
+        self._write(encode_line(line))
 
 
 def _write_atomic(path: Path, content: bytes) -> None:

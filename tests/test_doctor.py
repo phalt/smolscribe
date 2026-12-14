@@ -1,0 +1,112 @@
+import json
+from dataclasses import replace
+
+import pytest
+from typer.testing import CliRunner
+
+from smolscribe import cli, config, doctor
+from smolscribe.model import Check
+
+LLM = config.load().llm
+
+
+@pytest.mark.parametrize(
+    ("version", "status"), [("27.2.1", "ok"), ("14.2", "ok"), ("14.1.2", "fail"), ("13", "fail"), ("", "fail")]
+)
+def test_macos_needs_14_2_for_the_tap(version: str, status: str):
+    assert doctor.check_macos(version).status == status
+
+
+def test_only_the_supported_mac_passes():
+    assert doctor.check_platform("darwin-arm64").status == "ok"
+    assert doctor.check_platform("darwin-x86_64") == Check(
+        "Platform", "fail", "darwin-x86_64 is not supported", "smolscribe v1 needs a Mac with Apple silicon"
+    )
+
+
+def test_low_disk_space_warns(tmp_path):
+    assert doctor.check_disk(tmp_path, 212_000_000_000) == Check("Disk", "ok", "212 GB free")
+    assert doctor.check_disk(tmp_path, 800_000_000).status == "warn"
+
+
+def test_ollama_is_not_checked_when_the_summary_is_off():
+    def fetch(url: str) -> object:
+        raise AssertionError("no request when the summary is off")
+
+    assert doctor.check_ollama(LLM, fetch) == Check("Ollama", "info", "Off")
+
+
+@pytest.mark.parametrize(
+    ("tags", "expected"),
+    [
+        ({"models": [{"name": "qwen2.5:14b"}]}, Check("Ollama", "ok", "qwen2.5:14b")),
+        (
+            {"models": [{"name": "llama3:latest"}]},
+            Check("Ollama", "warn", "No model qwen2.5:14b", "ollama pull qwen2.5:14b"),
+        ),
+        (
+            OSError("connection refused"),
+            Check("Ollama", "warn", "Not running at http://localhost:11434", "ollama serve"),
+        ),
+    ],
+)
+def test_ollama_needs_the_server_and_the_model(tags, expected):
+    def fetch(url: str) -> object:
+        assert url == "http://localhost:11434/api/tags"
+        if isinstance(tags, Exception):
+            raise tags
+        return json.loads(json.dumps(tags))
+
+    llm = replace(LLM, enabled=True, model="qwen2.5:14b")
+    assert doctor.check_ollama(llm, fetch) == expected
+
+
+def test_a_latest_tag_matches_a_bare_model_name():
+    llm = replace(LLM, enabled=True, model="llama3")
+    assert doctor.check_ollama(llm, lambda url: {"models": [{"name": "llama3:latest"}]}).status == "ok"
+
+
+def test_another_platform_stops_after_the_platform_check(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(doctor.platform, "machine", lambda: "linux-x86_64")
+    checks = doctor.run(config.load())
+    assert [c.name for c in checks] == ["Platform"]
+    assert doctor.blocking(checks)
+
+
+def test_the_mac_runs_each_adapter_check(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(doctor.platform, "machine", lambda: "darwin-arm64")
+    monkeypatch.setattr(doctor.py_platform, "mac_ver", lambda: ("27.2.1", ("", "", ""), "arm64"))
+    monkeypatch.setattr(
+        doctor,
+        "CHECKS",
+        {
+            "sounddevice": lambda: [Check("Microphone", "warn", "Silent")],
+            "coreaudio-tap": lambda: [Check("System audio", "info", "Not checked")],
+        },
+    )
+    monkeypatch.setattr(doctor.cache, "model_on_disk", lambda model: False)
+    checks = doctor.run(config.load())
+    assert [(c.name, c.status) for c in checks] == [
+        ("Platform", "ok"),
+        ("macOS", "ok"),
+        ("Microphone", "warn"),
+        ("System audio", "info"),
+        ("Disk", "ok"),
+        ("ASR model", "fail"),
+        ("Ollama", "info"),
+    ]
+    assert checks[5].fix.startswith("uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3")
+    assert doctor.blocking(checks)
+
+
+def test_the_command_prints_each_check_and_fails_on_a_blocking_one(monkeypatch: pytest.MonkeyPatch):
+    found = [Check("Platform", "ok", "darwin-arm64"), Check("ASR model", "fail", "No model installed", "hf download x")]
+    monkeypatch.setattr(doctor, "run", lambda settings: found)
+    result = CliRunner().invoke(cli.app, ["doctor"])
+    assert result.exit_code == 1
+    assert result.output == ("✓ Platform   darwin-arm64\n✗ ASR model  No model installed\n             hf download x\n")
+
+
+def test_warnings_do_not_fail_the_command(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(doctor, "run", lambda settings: [Check("Microphone", "warn", "Silent", "System Settings")])
+    assert CliRunner().invoke(cli.app, ["doctor"]).exit_code == 0

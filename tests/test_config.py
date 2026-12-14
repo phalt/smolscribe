@@ -161,3 +161,16 @@ def test_write_defaults_to_new_and_can_be_append(tmp_path: Path):
     loaded = config.load(tmp_path)
     assert loaded.profile("meeting").write == "new"
     assert loaded.profile("voice_note").write == "append"
+
+
+def test_a_config_without_a_live_table_gets_the_live_defaults():
+    start = defaults_text().index("[live]")
+    end = defaults_text().index("[profiles.meeting]")
+    text = defaults_text()[:start] + defaults_text()[end:]
+    assert config.parse_config(text, "old.toml").live == config.LiveConfig(2.0, 12.0)
+
+
+def test_a_live_window_shorter_than_three_chunks_fails():
+    text = defaults_text().replace("window_s = 12.0", "window_s = 5.0")
+    with pytest.raises(config.FormatError, match="window_s"):
+        config.parse_config(text, "bad.toml")

@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from smolscribe import __version__, api, config
+from smolscribe import __version__, api, config, doctor
 from smolscribe.asr.base import ModelMissingError, open_transcriber
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import open_source
@@ -28,9 +28,10 @@ HELP = (
     f"speaks on the call audio. {PAUSE_COMMAND} pauses and resumes. Ctrl-C stops."
 )
 POLL_S = 0.5
+SYMBOLS = {"ok": "✓", "warn": "!", "fail": "✗", "info": "·"}
 SESSIONS_HELP = "The folder that holds the session folders. The default is general.sessions_dir in the config."
 
-app = typer.Typer(no_args_is_help=True)
+app = typer.Typer()
 
 
 def _print_version(value: bool) -> None:
@@ -39,14 +40,26 @@ def _print_version(value: bool) -> None:
         raise typer.Exit()
 
 
-@app.callback()
+@app.callback(invoke_without_command=True)
 def main(
+    ctx: typer.Context,
     version: Annotated[
         bool,
         typer.Option("--version", callback=_print_version, is_eager=True, help="Show the version and exit."),
     ] = False,
 ) -> None:
-    """Tiny TUI transcriber that writes templated notes from speech."""
+    """Tiny TUI transcriber that writes templated notes from speech. With no command, it opens the app."""
+    if ctx.invoked_subcommand is not None:
+        return
+    try:
+        backend = api.Recordings()
+    except config.FormatError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    # Textual loads only for the app, so `import smolscribe` and the other commands do not need it.
+    from smolscribe.tui.app import SmolscribeApp
+
+    SmolscribeApp(backend).run()
 
 
 @app.command()
@@ -155,6 +168,23 @@ def process(
             typer.echo(f"Warning: no new summary. {error}", err=True)
     folder.write_note(api.render(folder, settings=settings))
     typer.echo(f"Wrote {folder.note_path}")
+
+
+@app.command(name="doctor")
+def doctor_command() -> None:
+    """Check the Mac, the permissions, the disk, the ASR model and Ollama. Exits with 1 when a check blocks."""
+    try:
+        checks = doctor.run(config.load())
+    except config.FormatError as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(1) from error
+    width = max(len(check.name) for check in checks)
+    for check in checks:
+        typer.echo(f"{SYMBOLS[check.status]} {check.name:<{width}}  {check.value}")
+        if check.fix and check.status != "ok":
+            typer.echo(f"  {'':<{width}}  {check.fix}")
+    if doctor.blocking(checks):
+        raise typer.Exit(1)
 
 
 @app.command()
