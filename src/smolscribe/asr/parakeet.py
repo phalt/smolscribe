@@ -49,9 +49,7 @@ class ParakeetTranscriber:
         return [Segment(t.start, t.end, t.text) for t in result.tokens]
 
     def _chunked(self, audio: mx.array, progress: Progress) -> AlignedResult:
-        """A copy of the chunk loop in `BaseParakeet.transcribe` (parakeet-mlx 0.8.1), with samples as input.
-        `progress` is called before the first chunk and after each chunk.
-        """
+        """A copy of the chunk loop in `BaseParakeet.transcribe` (parakeet-mlx 0.8.1), with samples as input."""
         parakeet = self._parakeet
         progress(0.0)
         if len(audio) <= CHUNK_S * SAMPLE_RATE:

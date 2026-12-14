@@ -96,7 +96,7 @@ class WrapUp(Protocol):
 
     @property
     def summary_ready(self) -> bool:
-        """True when an Ollama model is set in the config."""
+        """True when the summary step can run."""
         ...
 
     def defaults(self) -> Choices: ...

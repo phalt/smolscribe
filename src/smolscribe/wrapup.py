@@ -102,7 +102,6 @@ class WrapUp:
 
     @property
     def summary_ready(self) -> bool:
-        """The summary step arrives with P11."""
         return False
 
     def defaults(self) -> Choices:
