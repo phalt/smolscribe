@@ -64,9 +64,13 @@ def render_note(
     return _environment(template_dirs).get_template(template).render(context)
 
 
-def render_session(session: Session, *, user_name: str) -> str:
+def render_session(
+    session: Session, *, user_name: str, template: str = DEFAULT_TEMPLATE, template_dirs: Sequence[Path] = ()
+) -> str:
     timeline = merge(session.read_transcript(), session.read_events(), user_name=user_name)
-    return render_note(session.read_meta(), timeline, session.read_summary())
+    return render_note(
+        session.read_meta(), timeline, session.read_summary(), template=template, template_dirs=template_dirs
+    )
 
 
 def note_stem(meta: Meta) -> str:

@@ -103,12 +103,14 @@ These items block the TUI steps. Each one names where it is settled.
 
 ## P7. Config, profiles, user templates, library API
 
-- [ ] Files: `config.py` (schema and parser), `config/defaults.toml` in the package, `api.py`, `__init__.py` re-exports, `tests/test_config.py`, `tests/test_api.py`, `docs/config.md`.
-- [ ] Change: load `~/.config/smolscribe/config.toml` with the D23 schema. A missing file means the shipped defaults. A wrong type, a missing key or an unknown key fails with the file, the key and the reason, like the store parsers. Save with `tomlkit`, keep comments, and keep the last 5 backups (`config.toml.bak-YYYYMMDD-HHMMSS`). `record` and `process` read the vault, the sessions folder, the model and the dictionary from config.
-- [ ] Change: a template name in a profile is found in `~/.config/smolscribe/templates/` first, then in the package. A missing template fails at config load, not at render.
-- [ ] Change: `api.py` holds the handoff §18.1 surface: `Session` (create, open, list), `Transcriber`, `Utterance`, `render(session, profile)`, `config.load()`, `config.save()`. The TUI and the CLI call `api.py`. A new import-linter contract stops `smolscribe.tui` from importing `capture`, `asr`, `store` or `writers` directly.
-- [ ] Unit: config round trip keeps comments. A bad file gives a clear error. Backups rotate at 5. Profile lookup, template lookup order.
-- [ ] Unit: `import smolscribe` and render the fixture session to Markdown without Textual imported (§18.6).
+- [x] Files: `config/{schema,file}.py` and `config/defaults.toml` in the package (a `config.py` module and a `config/` folder cannot share a name), `api.py`, `__init__.py` re-exports, `tests/test_config.py`, `tests/test_api.py`, `docs/config.md`.
+- [x] Change: load `~/.config/smolscribe/config.toml` with the D23 schema. A missing file means the shipped defaults. A wrong type, a missing key or an unknown key fails with the file, the key and the reason, like the store parsers. Save with `tomlkit`, keep comments, and keep the last 5 backups (`config.toml.bak-YYYYMMDD-HHMMSS`). `record` and `process` read the sessions folder, the user name, the model and the dictionary from config. Nothing writes to the vault yet, so the vault waits for P10.
+- [x] Change: a template name in a profile is found in `~/.config/smolscribe/templates/` first, then in the package. A missing template fails at config load, not at render.
+- [x] Change: `api.py` holds the handoff §18.1 surface: `Session` (create, open, list), `Transcriber`, `Utterance`, `render(session, profile)`, `config.load()`, `config.save()`. The TUI and the CLI call `api.py`. A new import-linter contract stops `smolscribe.tui` from importing `capture`, `asr`, `store` or `writers` directly.
+- [x] Unit: config round trip keeps comments. A bad file gives a clear error. Backups rotate at 5. Profile lookup, template lookup order.
+- [x] Unit: `import smolscribe` and render the fixture session to Markdown without Textual imported (§18.6).
+- [x] Change (Paul, 2026-12-14): the ASR adapter loads with `HF_HUB_OFFLINE=1` unless the shell sets it, so no session contacts the Hub. Checked in huggingface-hub 2.7.0: `constants.HF_HUB_OFFLINE` is read from the environment at import. Downloads stay a separate step (P9 runs them in a child process with offline mode off).
+- [ ] Next PR (Paul, 2026-12-13): a profile can append each session to one note, for example one 1:1 note per person. Recorded as a decision in that PR.
 
 ## P8a. Live transcript spike
 

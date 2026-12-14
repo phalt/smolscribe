@@ -27,7 +27,7 @@ smolscribe asks two consent questions. If you answer no to a question, smolscrib
 - To pause, type `/p` and press Enter. Type `/p` again to resume.
 - To stop, press Ctrl-C.
 
-Use `--sessions` to save the session in a different folder. The default folder is `~/.local/share/smolscribe/sessions/`.
+smolscribe saves the session in `general.sessions_dir` from the [config](config.md). The default folder is `~/.local/share/smolscribe/sessions/`. Use `--sessions` to save one session in a different folder.
 
 Each note, bookmark and speaker mark goes to `events.jsonl` with the time when you pressed Enter:
 

@@ -283,6 +283,10 @@ class Transcriber(Protocol):
 - A re-run moves a transcript that has labels or edits to `transcript.prev.jsonl` first, as the re-plan's D27 says for review.
 - Dependencies (Paul, 2026-12-13): `parakeet-mlx` and `huggingface-hub` with a darwin marker, `numpy` on all platforms. Both come with parakeet-mlx already.
 
+## D31. Hugging Face offline mode during sessions (Decided by Paul, 2026-12-14)
+
+Amends D18. smolscribe sets `HF_HUB_OFFLINE=1` before it imports the ASR adapter, unless the shell already sets it. So recording and processing never contact the Hub, and the "unauthenticated requests" warning cannot show there. huggingface-hub 2.7.0 reads the variable once, at import (`constants.HF_HUB_OFFLINE`). A model download is an explicit step: today the `hf download` command, and in P9 the model setup screen, which downloads in a child process with offline mode off.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

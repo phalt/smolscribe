@@ -8,7 +8,6 @@ The speech model can hear a name incorrectly. For example, it can write "crack e
 
 ```toml
 [dictionary]
-case_insensitive = true
 terms = ["Kraken"]
 replace = { "crack end" = "Kraken" }
 ```
@@ -20,7 +19,7 @@ replace = { "crack end" = "Kraken" }
 These are the replacement rules:
 
 - smolscribe replaces whole words only. "crack end" does not change "crack ending".
-- Upper case and lower case are the same, unless `case_insensitive` is `false`.
+- Upper case and lower case are the same.
 - A space in a phrase matches one or more spaces or line breaks in the transcript.
 - If two phrases start at the same word, the longer phrase wins.
 - smolscribe does not replace a word that a replacement put in the transcript.
@@ -89,7 +88,7 @@ The note has no "Summary" section if there is no summary. It has no "Key points"
 
 ## Templates
 
-Templates are [Jinja](https://jinja.palletsprojects.com/) files. smolscribe includes `default.md.j2`. To change the note, put a template with the same name in `~/.config/smolscribe/templates/`. smolscribe uses your template, not the included template.
+Templates are [Jinja](https://jinja.palletsprojects.com/) files. smolscribe includes `default.md.j2`. Each profile in the config names its template. To change the note, put a template with the same name in `~/.config/smolscribe/templates/`. smolscribe uses your template, not the included template. To add a template, see [Profiles](config.md#profiles).
 
 ## Writing to the vault
 
