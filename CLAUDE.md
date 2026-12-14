@@ -11,6 +11,7 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 - `make format` formats and fixes lint.
 - `make docs-media` makes the docs screenshots (`docs/screens/`, from `tests/tui/shots.py`) and the zoetty CLI clips (`docs/clips/`) again. `make check` fails when one is out of date.
 - `make docs-serve` serves the docs locally. `make deploy-docs` pushes them to GitHub Pages with `ghp-import`.
+- `PUBLISHING.md` is the release runbook and `SETUP.md` is the one-time setup runbook (domains, Pages, PyPI, Mac permissions). Run them with `rundot`. `make release` builds and publishes to PyPI. Use it only from `PUBLISHING.md`.
 - `uv run spikes/<name>.py` runs a throwaway spike with its own inline dependencies.
 
 ## Rules

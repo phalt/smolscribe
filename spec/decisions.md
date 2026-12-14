@@ -144,7 +144,7 @@ Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the referen
 - **Colours:** themes (Paul, 2026-12-14). `ui.theme` picks one of 7 built-in palettes in `tui/theme.py`: Catppuccin Mocha (default), Macchiato, Frappé, Latte, Rosé Pine, Tokyo Night, and "classic" (the first look: Tailwind 400 tones on `#08090b`, violet `#a78bfa`). Each theme uses a soft purple from its own palette as the accent. Screens read colours from the active palette when they draw, and the Settings screen applies a theme at once. Textual's own Catppuccin themes are not used, because their main colours are Pink and Peach. No user theme files.
 - **Mascot:** "Mochi", a round kawaii pixel blob with feet, in violet. It is drawn in the terminal with Unicode half-blocks (`▀ ▄`) and Rich colours, not an image. It sits in the bottom-right corner and acts out the phase, like a Tamagotchi: listening while someone speaks, asleep when paused, writing while transcribing, thinking while summarising, cheering when the note is saved. A one-line text face (`(˘ᵕ˘)✎`) goes in the status bar.
 - **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
-- The mascot code stays in `spikes/` until P15. The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
+- The mascot code stays in `spikes/` until P15 (now in `tui/widgets/mochi.py`, see D40). The handoff's §20 teal and cream brief is replaced by violet Mochi. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
 
 ## D18. The TUI downloads models on screen, never silently (Decided by Paul, 2026-12-13)
 
@@ -419,18 +419,16 @@ Amends §11.1, D23, D24.
 - **Prompt.** Edits the `llm.prompt_file` file, or the shipped prompt when the file does not exist. Save makes a backup of the old file. The preview is the user message that `build_prompt` makes for the newest session with a transcript.
 - **Help line (Paul, 2026-12-14).** Under the values, a grey line says what the selected value does. Paul asked for it, so it is an exception to the rule of no explanations on a screen.
 
-## D40. The curl installer (Decided, 2026-12-14, Paul can overrule)
+## D40. Mochi in the app (Decided by Paul, 2026-12-14)
 
-Amends §18.2, D1.
+Amends D17. P15 split (Paul, 2026-12-14): this part puts Mochi in the TUI. The installer, release and docs logo are separate work.
 
-- **Python 3.12.** The installer runs `uv tool install --upgrade --python 3.12`. CI tests 3.12 (D16), so a user gets the same Python. `--upgrade` makes a second run upgrade in place.
-- **Source.** The default is `smolscribe` from PyPI. The first argument pins a version (`0.1.0` or `v0.1.0`). `SMOLSCRIBE_SOURCE` takes any source that `uv tool install` accepts. It is the only way to install before the first PyPI release, and the CI `installer` job uses it with the checkout. A version and `SMOLSCRIBE_SOURCE` together is an error.
-- **uv.** If uv is missing, the installer runs the official uv installer with `UV_NO_MODIFY_PATH=1`, so it does not change a shell profile. It then finds uv in `UV_INSTALL_DIR`, `XDG_BIN_HOME` or `~/.local/bin`.
-- **Homebrew** is only checked for the Ollama hint (`brew install ollama`, else the download page). The installer installs nothing with it.
-- **Permissions.** The next steps name Microphone and System Audio Recording, not Screen Recording (D1).
-- **Root.** The installer stops when it runs as root.
-- **Hosting** (Paul, 2026-12-14). `install.sh` lives only in this repo. The smolscribe.dev deploy workflow (phalt/smolscribe.dev) copies it from the latest release tag into the site root. While this repo is private, it reads the file through the GitHub API with a fine-grained token (Contents: read on this repo only). After the repo is public, it reads `raw.githubusercontent.com/phalt/smolscribe/<tag>/install.sh` with no token. The release workflow starts a site deploy with `repository_dispatch`, so the site serves the new script after each release. Contract: `repository_dispatch` to phalt/smolscribe.dev with `event_type: smolscribe-release` and `client_payload: {"tag": "<tag>"}`. The site reads it with the secret `SMOLSCRIBE_READ_TOKEN`, and fails the deploy unless the first line is `#!/bin/sh` and the last line is `main "$@"`.
-- **Upgrade** (Paul, 2026-12-14). `smolscribe upgrade` runs `uv tool upgrade smolscribe`. It works only when `uv-receipt.toml` is in `sys.prefix`, which `uv tool install` writes. smolscribe makes no automatic version check, because that is a network call on each launch (privacy page). A pinned install stays pinned, and uv says so.
+- **Code.** `tui/widgets/mochi.py` holds the Mochi body, the frames and the actions from `spikes/mascot_sprites.py`, with only the half-block renderer. The other spike bodies (Inky, Pip, mini) and palettes are not ported.
+- **Colour (Paul, 2026-12-14).** Mochi is always Catppuccin Mocha Mauve `#cba6f7`, in every theme. The other sprite colours also come from the Mocha palette: highlight and shade = Mauve mixed with white or near-black, blush = Red, pencil and sparkle = Yellow, pencil tip = Green, marks = Lavender.
+- **Where.** Bottom-right corner of the recording, processing and written screens. Not on the "Not written" screen, and not on the start, wizard, review or settings screens.
+- **Actions.** Recording: `listening` while a channel level is above 0.35 (about -39 dBFS), held for 4 ticks (1 s) so short gaps do not flicker, else `idle`. Paused: `sleeping`. Processing: `writing`, and `thinking` while the summary step runs. Written: `done`.
+- **Face.** The recording status bar starts with a one-line face for the action, for example `(˘ᵕ˘)♪`.
+- **Frames.** 10 frames a second with `set_interval`. Screenshots set `mochi.FRAME_S` very high, so each shot shows the first frame of the action and the docs check stays stable.
 
 ## D41. Doctor reads the System Audio Recording permission (Decided, 2026-12-14, Paul can overrule)
 
@@ -445,3 +443,16 @@ Amends D22, D23 and §7.5. Paul asked to keep his templates in his Obsidian vaul
 - **Seed.** `smolscribe templates seed FOLDER` and `s` on the Templates screen. It copies each shipped template without `.j2`, and the templates of the old folder with their names. It opens each file with mode "x", so a file that exists stays (D5). It sets `templates_dir` and moves each profile that uses a shipped template to the copy, then saves the config with a backup. A user template with a shipped name moves with its name and the profile keeps it.
 - **Preview.** A fixed sample session (three speakers, two notes, a bookmark, a pause, a summary, a note before the first words). `smolscribe templates preview [TEMPLATE] --out DIR [--append]` writes `<name> preview.md`, then `<name> preview 2.md` (FileWriter, D5). The Templates screen renders the preview live, shows a Jinja error with its line, `a` shows the append form, and `w` writes the preview to a vault folder.
 - **Modules.** `templates.py` (layer with `summary`) and `templates_cli.py` (layer with `wrapup`). The TUI reaches them through `Settings`.
+
+## D43. The curl installer (Decided, 2026-12-14, Paul can overrule)
+
+Amends §18.2, D1.
+
+- **Python 3.12.** The installer runs `uv tool install --upgrade --python 3.12`. CI tests 3.12 (D16), so a user gets the same Python. `--upgrade` makes a second run upgrade in place.
+- **Source.** The default is `smolscribe` from PyPI. The first argument pins a version (`0.1.0` or `v0.1.0`). `SMOLSCRIBE_SOURCE` takes any source that `uv tool install` accepts. It is the only way to install before the first PyPI release, and the CI `installer` job uses it with the checkout. A version and `SMOLSCRIBE_SOURCE` together is an error.
+- **uv.** If uv is missing, the installer runs the official uv installer with `UV_NO_MODIFY_PATH=1`, so it does not change a shell profile. It then finds uv in `UV_INSTALL_DIR`, `XDG_BIN_HOME` or `~/.local/bin`.
+- **Homebrew** is only checked for the Ollama hint (`brew install ollama`, else the download page). The installer installs nothing with it.
+- **Permissions.** The next steps name Microphone and System Audio Recording, not Screen Recording (D1).
+- **Root.** The installer stops when it runs as root.
+- **Hosting** (Paul, 2026-12-14). `install.sh` lives only in this repo. The smolscribe.dev deploy workflow (phalt/smolscribe.dev) copies it from the latest release tag into the site root. While this repo is private, it reads the file through the GitHub API with a fine-grained token (Contents: read on this repo only). After the repo is public, it reads `raw.githubusercontent.com/phalt/smolscribe/<tag>/install.sh` with no token. The release workflow starts a site deploy with `repository_dispatch`, so the site serves the new script after each release. Contract: `repository_dispatch` to phalt/smolscribe.dev with `event_type: smolscribe-release` and `client_payload: {"tag": "<tag>"}`. The site reads it with the secret `SMOLSCRIBE_READ_TOKEN`, and fails the deploy unless the first line is `#!/bin/sh` and the last line is `main "$@"`.
+- **Upgrade** (Paul, 2026-12-14). `smolscribe upgrade` runs `uv tool upgrade smolscribe`. It works only when `uv-receipt.toml` is in `sys.prefix`, which `uv tool install` writes. smolscribe makes no automatic version check, because that is a network call on each launch (privacy page). A pinned install stays pinned, and uv says so.

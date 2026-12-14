@@ -128,6 +128,8 @@ smolscribe writes each choice to `meta.toml` immediately. If you quit the app, y
 
 Then the processing screen shows a bar for each channel. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. `transcript.jsonl` does not change when you stop processing.
 
+![The processing screen](screens/23-processing.svg)
+
 Then the review screen opens. There you label the speakers, correct the text and move your notes. Press `w` to write the note. See [Review a transcript](review.md).
 
 If the summary is on, smolscribe sends the transcript to Ollama after the transcription. If the summary fails, smolscribe writes the note without it, and the app shows the reason.

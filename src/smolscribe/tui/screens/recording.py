@@ -17,9 +17,13 @@ from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
+from smolscribe.tui.widgets.mochi import Action, Mochi, face
 
 TICK_S = 0.25
 CHECK_EVERY_TICKS = 4
+# Levels map -60..0 dBFS to 0..1, so this is -39 dBFS: speech is above it, a quiet room below it.
+LISTEN_LEVEL = 0.35
+LISTEN_HOLD_TICKS = 4
 
 
 class RecordingScreen(Screen[Path]):
@@ -28,9 +32,8 @@ class RecordingScreen(Screen[Path]):
     DEFAULT_CSS = """
     RecordingScreen { background: $background; layout: vertical; }
     RecordingScreen #body { height: 1fr; padding: 1 0 0 2; }
-    RecordingScreen #side { width: 20; height: 1fr; }
+    RecordingScreen #side { width: auto; height: 1fr; }
     RecordingScreen #gap { height: 1fr; }
-    RecordingScreen #pet { height: 8; }
     RecordingScreen #bar { height: 1; padding: 0 2; background: $surface; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
@@ -48,6 +51,7 @@ class RecordingScreen(Screen[Path]):
         self.user_name = user_name
         self.stopping = False
         self._ticks = 0
+        self._heard = -LISTEN_HOLD_TICKS
         self._meters = {"mic": Meter("mic", colors.accent)}
         if not recording.voice_note:
             self._meters["system"] = Meter("call", colors.muted)
@@ -59,7 +63,7 @@ class RecordingScreen(Screen[Path]):
             yield Timeline(self.user_name, id="timeline")
             with Vertical(id="side"):
                 yield Static(id="gap")
-                yield Static(id="pet")  # Mochi goes here in P15 (D17).
+                yield Mochi(self._mood())
         yield Static(id="bar")
         yield Footer()
 
@@ -90,6 +94,9 @@ class RecordingScreen(Screen[Path]):
         for channel, level in recording.levels().items():
             if channel in self._meters:
                 self._meters[channel].add(level)
+            if level > LISTEN_LEVEL:
+                self._heard = self._ticks
+        self.query_one(Mochi).action = self._mood()
         self.query_one(TopBar).set_status(self._status())
         self.query_one("#bar", Static).update(self._bar(recording.live_status()))
 
@@ -101,8 +108,13 @@ class RecordingScreen(Screen[Path]):
             return Text(f"‖ PAUSED {elapsed}", colors.muted)
         return Text.assemble(("● ", colors.rec), (f"REC {elapsed}", colors.foreground))
 
+    def _mood(self) -> Action:
+        if self.recording.paused:
+            return "sleeping"
+        return "listening" if self._ticks - self._heard < LISTEN_HOLD_TICKS else "idle"
+
     def _bar(self, live: Status) -> Text:
-        parts: list[Text | tuple[str, str]] = []
+        parts: list[Text | tuple[str, str]] = [face(self._mood()), ("   ", "")]
         for meter in self._meters.values():
             parts += [meter.render(), ("   ", "")]
         return Text.assemble(*parts, live_hint(live))
