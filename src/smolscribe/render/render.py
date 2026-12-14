@@ -16,6 +16,12 @@ DEFAULT_TEMPLATE = "default.md.j2"
 
 
 @dataclass(frozen=True)
+class RunningNote:
+    name: str
+    appending: bool
+
+
+@dataclass(frozen=True)
 class Block:
     """One item of the note body. Only notes and bookmarks have a `block_id`, so key points can link to them."""
 
@@ -42,13 +48,15 @@ def render_note(
     *,
     template: str = DEFAULT_TEMPLATE,
     template_dirs: Sequence[Path] = (),
+    running_note: RunningNote | None = None,
 ) -> str:
     """A template in `template_dirs` wins over a shipped template with the same name."""
-    ids = _BlockIds()
+    session = meta.session
+    ids = _BlockIds(None if running_note is None else session.id.replace("_", "-"))
     before = [_annotation_block(a, ids) for a in timeline.before]
     body = [_line_block(e) if isinstance(e, Line) else _annotation_block(e, ids) for e in timeline.entries]
-    session = meta.session
     context = {
+        "running_note": running_note,
         "title": session.title or session.id,
         "date": session.created.strftime("%Y-%m-%d"),
         "time": session.created.strftime("%H:%M"),
@@ -65,11 +73,21 @@ def render_note(
 
 
 def render_session(
-    session: Session, *, user_name: str, template: str = DEFAULT_TEMPLATE, template_dirs: Sequence[Path] = ()
+    session: Session,
+    *,
+    user_name: str,
+    template: str = DEFAULT_TEMPLATE,
+    template_dirs: Sequence[Path] = (),
+    running_note: RunningNote | None = None,
 ) -> str:
     timeline = merge(session.read_transcript(), session.read_events(), user_name=user_name)
     return render_note(
-        session.read_meta(), timeline, session.read_summary(), template=template, template_dirs=template_dirs
+        session.read_meta(),
+        timeline,
+        session.read_summary(),
+        template=template,
+        template_dirs=template_dirs,
+        running_note=running_note,
     )
 
 
@@ -129,11 +147,12 @@ def _annotation_block(annotation: Annotation, ids: "_BlockIds") -> Block:
 class _BlockIds:
     """Obsidian block IDs allow only letters, digits and dashes."""
 
-    def __init__(self) -> None:
+    def __init__(self, prefix: str | None) -> None:
+        self._prefix = "" if prefix is None else f"{prefix}-"
         self._used: set[str] = set()
 
     def next(self, t: float) -> str:
-        base = "t-" + clock(t).replace(":", "-")
+        base = f"{self._prefix}t-" + clock(t).replace(":", "-")
         block_id, count = base, 1
         while block_id in self._used:
             count += 1

@@ -290,6 +290,16 @@ class Transcriber(Protocol):
 
 Amends D18. smolscribe sets `HF_HUB_OFFLINE=1` before it imports the ASR adapter, unless the shell already sets it. So recording and processing never contact the Hub, and the "unauthenticated requests" warning cannot show there. huggingface-hub 2.7.0 reads the variable once, at import (`constants.HF_HUB_OFFLINE`). A model download is an explicit step: today the `hf download` command, and in P9 the model setup screen, which downloads in a child process with offline mode off.
 
+## D32. A profile can append each session to one note (Decided by Paul, 2026-12-13)
+
+Amends D5, D23. Paul wants one note per person for repeated 1:1s, as well as one note per session.
+
+- A profile has `write = "new"` (the default) or `write = "append"`. A config without the key means `new`.
+- `smolscribe.write(session, profile, name=...)` writes to the vault. An `append` profile needs a note name. The P10 wizard lists the notes in the profile folder and lets the user pick one or type a new name. A path template such as `{{ participant }}.md` was not chosen, because speaker names are often unknown or "Them" at write time.
+- The template gets `running_note` (its `name`, and `appending`, which is false when this session creates the note). The default template writes the frontmatter only when it creates the note. Each session is a `## date time title` entry with `###` sections. The frontmatter keeps the values of the first session, because smolscribe never edits it.
+- In a running note, each block ID starts with the session id, for example `^2026-12-13-140005-t-00-15`, so IDs stay unique in one note. New notes keep the D8 IDs.
+- D5 still holds. The writer opens the note in append mode and adds bytes only at the end. It reads only the last byte, to start the entry on a new line. A write of the same session twice adds it twice.
+
 ## P1 spike log
 
 Note, 2026-12-13: a run with audio only in its last few seconds gave `silent_fraction` 0.96 and a false permission warning. The spike now warns only when `captured_only_silence` is true.

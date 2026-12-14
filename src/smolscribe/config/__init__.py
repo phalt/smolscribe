@@ -8,6 +8,7 @@ from smolscribe.config.schema import (
     LiveConfig,
     LlmConfig,
     Profile,
+    WriteMode,
     parse_config,
 )
 from smolscribe.store.fields import FormatError
@@ -22,6 +23,7 @@ __all__ = [
     "LiveConfig",
     "LlmConfig",
     "Profile",
+    "WriteMode",
     "backups",
     "default_dir",
     "load",

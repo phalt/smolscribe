@@ -121,6 +121,7 @@ def test_a_save_that_names_a_missing_template_fails_and_writes_nothing(tmp_path:
         ('label = "Meeting"', "", r"\[profiles\] \[meeting\]: 'label' is missing"),
         ('template = "default.md.j2"', 'template = "standup.md.j2"', r"'template' 'standup.md.j2' is not in"),
         ("[general]", "[general", "not valid TOML"),
+        ('write = "new"', 'write = "replace"', "'write' must be one of new, append, got 'replace'"),
     ],
 )
 def test_a_bad_file_names_the_file_the_key_and_the_reason(tmp_path: Path, old: str, new: str, message: str):
@@ -149,3 +150,14 @@ def test_a_user_template_is_found_before_the_shipped_ones(tmp_path: Path):
     assert config.load(tmp_path).profile("meeting").template == "standup.md.j2"
     assert config.template_exists("default.md.j2", tmp_path)
     assert not config.template_exists("planning.md.j2", tmp_path)
+
+
+def test_write_defaults_to_new_and_can_be_append(tmp_path: Path):
+    text = defaults_text()
+    write(
+        tmp_path,
+        text.replace('write = "new"\n', "", 2).replace("summary = false\n", 'summary = false\nwrite = "append"\n'),
+    )
+    loaded = config.load(tmp_path)
+    assert loaded.profile("meeting").write == "new"
+    assert loaded.profile("voice_note").write == "append"

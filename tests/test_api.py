@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 import smolscribe
+from smolscribe.config import WriteMode
 from smolscribe.config.file import defaults_text
 
 FIXTURE = Path(__file__).parent / "fixtures" / "2026-12-13_140005"
@@ -78,3 +79,48 @@ def test_render_without_a_profile_uses_the_voice_note_profile_without_consent(tm
 
     session = smolscribe.Session.create(tmp_path / "sessions", started, None)
     assert default_profile(session, load(tmp_path)) == "voice_note"
+
+
+def settings_for(tmp_path: Path, write: WriteMode, folder: str = "1-1s"):
+    from dataclasses import replace
+
+    from smolscribe import config
+
+    loaded = config.load(tmp_path)
+    general = replace(loaded.general, vault=str(tmp_path / "vault"), user_name="Paul")
+    profile = config.Profile("one_on_one", "1:1", "default.md.j2", folder, summary=False, write=write)
+    return replace(loaded, general=general, profiles={"one_on_one": profile})
+
+
+def test_write_a_new_note_uses_the_date_and_the_title(tmp_path: Path):
+    session = smolscribe.Session.open(FIXTURE)
+    settings = settings_for(tmp_path, "new", folder="")
+    first = smolscribe.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
+    second = smolscribe.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
+    assert first == tmp_path / "vault" / "Meetings" / "Inbox" / "2026-12-13 Sprint planning Kraken.md"
+    assert second.name == "2026-12-13 Sprint planning Kraken 2.md"
+    assert first.read_text(encoding="utf-8") == GOLDEN.read_text(encoding="utf-8")
+
+
+def test_write_to_a_running_note_creates_it_then_appends(tmp_path: Path):
+    session = smolscribe.Session.open(FIXTURE)
+    settings = settings_for(tmp_path, "append")
+    path = smolscribe.write(session, "one_on_one", name="Sam", settings=settings, config_dir=tmp_path)
+    created = path.read_text(encoding="utf-8")
+    assert created == (Path(__file__).parent / "render" / "golden" / "running.md").read_text(encoding="utf-8")
+    smolscribe.write(session, "one_on_one", name="Sam", settings=settings, config_dir=tmp_path)
+    after = path.read_text(encoding="utf-8")
+    assert after.startswith(created)
+    added = after[len(created) :]
+    assert added.startswith("\n## 2026-12-13 14:00 Sprint planning: Kraken\n")
+    assert "title:" not in added
+
+
+def test_a_running_note_needs_a_name(tmp_path: Path):
+    with pytest.raises(ValueError, match="needs a note name"):
+        smolscribe.write(
+            smolscribe.Session.open(FIXTURE),
+            "one_on_one",
+            settings=settings_for(tmp_path, "append"),
+            config_dir=tmp_path,
+        )

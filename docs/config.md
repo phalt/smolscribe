@@ -43,12 +43,14 @@ label = "Meeting"
 template = "default.md.j2"
 folder = "Meetings/Inbox"
 summary = true
+write = "new"
 
 [profiles.voice_note]
 label = "Voice note"
 template = "default.md.j2"
 folder = "Voice notes"
 summary = false
+write = "new"
 ```
 
 The file must have each key in this example. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
@@ -96,6 +98,7 @@ A profile is a type of session, for example a meeting or a voice note. Each prof
 | `template` | The template file for the note. |
 | `folder` | The vault folder for the note. |
 | `summary` | If `true`, smolscribe makes a summary for this profile. |
+| `write` | `new` writes a new note for each session. `append` adds each session to the end of one note. If you leave out `write`, smolscribe uses `new`. |
 
 To add a profile, add a table. This example adds a standup profile with its own template:
 
@@ -108,6 +111,25 @@ summary = false
 ```
 
 Then put `standup.md.j2` in `~/.config/smolscribe/templates/`. smolscribe looks for a template in that folder first. If the template is not there, smolscribe uses the template that it includes. A template with the same name as an included template replaces the included template. For the values that a template can use, see [Templates](notes.md#templates).
+
+### One note for many sessions
+
+Some sessions repeat, for example a 1:1 with the same person each week. To keep all of these sessions in one note, set `write = "append"`:
+
+```toml
+[profiles.one_on_one]
+label = "1:1"
+template = "default.md.j2"
+folder = "1-1s"
+summary = true
+write = "append"
+```
+
+When you write a session, you give the note name, for example `Sam`. If `1-1s/Sam.md` does not exist, smolscribe creates it. If it exists, smolscribe adds the session at the end of the note. smolscribe never changes the text that is already in the note, so your edits stay.
+
+The default template writes the frontmatter only when it creates the note. Each session gets a heading with its date, time and title, for example `## 2026-12-13 14:00 Sprint planning`. The sections of the session use `###` headings. Each block ID starts with the session id, for example `^2026-12-13-140005-t-00-15`, so a link goes to the correct session.
+
+If you write the same session two times, the note has that session two times.
 
 smolscribe checks each template when it loads the config. If a profile names a template that does not exist, smolscribe stops with an error before you record.
 
@@ -134,6 +156,7 @@ note = smolscribe.render(sessions[-1], "meeting")
 - `smolscribe.config.load()` and `smolscribe.config.save(config)` read and write the config file.
 - `smolscribe.Session` has `create`, `open` and `list`. `list` uses `general.sessions_dir` when you do not give a folder.
 - `smolscribe.render(session, profile)` returns the Markdown note for a session that has a transcript. It uses the template of the profile and your `user_name`. If you do not give a profile, smolscribe uses the profile in `meta.toml`. If `meta.toml` has no profile, a session with consent uses `meeting`, and a session without consent uses `voice_note`.
+- `smolscribe.write(session, profile, name=None)` writes the note into your vault and returns its path. A profile with `write = "append"` needs `name`.
 - `smolscribe.Transcriber` is the interface of a speech model adapter.
 - `smolscribe.Utterance` is one line of the transcript.
 
