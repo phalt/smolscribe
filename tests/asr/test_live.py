@@ -59,9 +59,9 @@ def test_a_silent_chunk_gets_a_pass_only_while_words_are_pending():
     live = LiveChannel("mic", window_s=12.0, origin=0.0)
     live.add(chunk(True), backend)
     assert live.draft == "w0 w1 w2 w3"
-    live.add(chunk(False), backend)  # confirms the pending words
+    live.add(chunk(False), backend)
     assert backend.passes == 2
-    lines = live.add(chunk(False), backend)  # nothing pending: no pass, and the open line ends
+    lines = live.add(chunk(False), backend)
     assert backend.passes == 2
     assert lines == [LiveLine("mic", 0.0, 1.9, "w0 w1 w2 w3")]
     live.add(chunk(False), backend)

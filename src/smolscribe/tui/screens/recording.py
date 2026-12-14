@@ -18,7 +18,7 @@ from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
 
 TICK_S = 0.25
-CHECK_EVERY = 4  # ticks
+CHECK_EVERY_TICKS = 4
 
 
 class RecordingScreen(Screen[Path]):
@@ -75,7 +75,7 @@ class RecordingScreen(Screen[Path]):
             return
         recording = self.recording
         self._ticks += 1
-        if self._ticks % CHECK_EVERY == 1:
+        if self._ticks % CHECK_EVERY_TICKS == 1:
             try:
                 for warning in recording.check():
                     self.notify(warning, severity="warning", timeout=12)

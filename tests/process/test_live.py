@@ -26,7 +26,7 @@ def test_a_feed_gives_16k_chunks_and_keeps_the_rest():
     assert feed.take(2.0) is None
     last = feed.take(2.0, last=True)
     assert last is not None and len(last) == 32000
-    assert np.abs(last[16000:]).max() == 0  # padded with silence
+    assert np.abs(last[16000:]).max() == 0
     assert feed.take(2.0, last=True) is None
 
 

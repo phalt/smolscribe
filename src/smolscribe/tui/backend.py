@@ -7,6 +7,7 @@ from typing import Literal, Protocol
 from smolscribe.model import Bookmark, Channel, Consent, LiveLine, Note, Pause, SpeakerMark
 
 Mode = Literal["meeting", "voice_note"]
+LiveState = Literal["loading", "on", "off", "failed"]
 
 
 class Status(Protocol):
@@ -21,7 +22,7 @@ class Status(Protocol):
 
 @dataclass(frozen=True)
 class LiveStatus:
-    state: str
+    state: LiveState
     message: str = ""
 
 

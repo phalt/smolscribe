@@ -2,7 +2,7 @@
 
 from smolscribe.tui.app import SmolscribeApp
 from tests.tui import scenes
-from tests.tui.fakes import FakeBackend, FakeRecording
+from tests.tui.fakes import FakeBackend
 
 
 class DemoBackend(FakeBackend):
@@ -14,5 +14,4 @@ class DemoBackend(FakeBackend):
 
 
 if __name__ == "__main__":
-    FakeRecording.elapsed = lambda self: self.now  # the clock stays on the sample time
     SmolscribeApp(DemoBackend(scenes.ROOT)).run()

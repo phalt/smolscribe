@@ -7,6 +7,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 
@@ -17,6 +18,7 @@ from smolscribe.model import Channel, LiveLine
 from smolscribe.store.session import LiveLog
 
 IDLE_S = 0.05
+LiveState = Literal["loading", "on", "off", "failed"]
 LEVEL_FLOOR_DB = -60.0
 
 
@@ -84,7 +86,7 @@ def level(pcm: bytes) -> float:
 
 @dataclass(frozen=True)
 class EngineState:
-    state: str  # "loading", "on", "off" or "failed"
+    state: LiveState
     message: str = ""
 
 
