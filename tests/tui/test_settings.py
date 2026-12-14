@@ -1,0 +1,214 @@
+import io
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+from rich.console import Console
+from textual.widgets import OptionList, Static, TextArea
+
+from smolscribe.tui.screens.dialogs import Confirm, TextPrompt
+from smolscribe.tui.screens.dictionary import DictionaryScreen
+from smolscribe.tui.screens.picker import Picker
+from smolscribe.tui.screens.prompts import PromptScreen
+from smolscribe.tui.screens.settings import SettingsScreen
+from smolscribe.tui.screens.start import StartScreen
+from smolscribe.tui.widgets.bar import TopBar
+from tests.tui import scenes
+from tests.tui.fakes import FakeBackend
+from tests.tui.test_app import run
+
+GENERAL, CAPTURE, ASR, LLM, PROFILES, DICTIONARY, PROMPT = range(7)
+
+
+@pytest.fixture
+def backend(tmp_path: Path) -> FakeBackend:
+    backend = FakeBackend(tmp_path)
+    scenes.settings(backend.editor)
+    return backend
+
+
+def text(widget: Static) -> str:
+    console = Console(width=120, record=True, file=io.StringIO())
+    console.print(widget.content)
+    return console.export_text().strip()
+
+
+async def open_section(pilot, section: int) -> None:
+    await pilot.press("c")
+    await pilot.pause()
+    await pilot.press(*["down"] * section, "enter")
+    await pilot.pause()
+
+
+def status(app) -> str:
+    return text(app.screen.query_one(TopBar).query_one("#status", Static))
+
+
+def test_a_flag_flips_and_ctrl_s_saves(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, GENERAL)
+        await pilot.press("down", "down", "down", "down", "down", "down", "enter")
+        assert status(app) == "Unsaved"
+        assert backend.editor.saved == []
+        await pilot.press("ctrl+s")
+        await pilot.pause()
+        assert status(app) == ""
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.general.require_consent is False
+
+
+def test_the_live_values_take_numbers_only(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, ASR)
+        await pilot.press("down", "enter")
+        assert isinstance(app.screen, TextPrompt)
+        await pilot.press("backspace", *"1.5", "enter")
+        await pilot.press("down", "enter", "ctrl+a", *"x", "enter")
+        await pilot.pause()
+        assert any("not a number" in str(n.message) for n in app._notifications)
+        await pilot.press("ctrl+s")
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert (saved.live.chunk_s, saved.live.window_s) == (1.5, 12.0)
+
+
+def test_a_rejected_config_stays_unsaved(backend: FakeBackend):
+    backend.editor.reject = "'window_s' must be at least 3 times 'chunk_s'"
+
+    async def steps(pilot, app):
+        await open_section(pilot, ASR)
+        await pilot.press("down", "enter", "backspace", *"9", "enter", "ctrl+s")
+        await pilot.pause()
+        assert status(app) == "Unsaved"
+        assert any("window_s" in str(n.message) for n in app._notifications)
+
+    run(backend, steps)
+
+
+def test_esc_with_changes_asks_first(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, CAPTURE)
+        await pilot.press("down", "enter", "escape")
+        assert isinstance(app.screen, Confirm)
+        await pilot.press("n")
+        assert isinstance(app.screen, SettingsScreen)
+        await pilot.press("escape", "y")
+        await pilot.pause()
+        assert isinstance(app.screen, StartScreen)
+
+    run(backend, steps)
+    assert backend.editor.saved == []
+
+
+def test_picking_an_ollama_model_turns_the_summary_on(backend: FakeBackend):
+    settings = backend.editor.settings
+    backend.editor.settings = replace(settings, llm=replace(settings.llm, enabled=False, model=""))
+
+    async def steps(pilot, app):
+        await open_section(pilot, LLM)
+        await pilot.press("enter")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert isinstance(app.screen, Picker)
+        await pilot.press(*"qwen3", "enter", "ctrl+s")
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert (saved.llm.enabled, saved.llm.model) == (True, "qwen3:8b")
+
+
+def test_ollama_down_still_lets_you_type_a_model(backend: FakeBackend):
+    backend.editor.ollama = None
+
+    async def steps(pilot, app):
+        await open_section(pilot, LLM)
+        await pilot.press("down", "enter")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert isinstance(app.screen, Picker)
+        await pilot.press(*"mistral", "enter", "ctrl+s")
+
+    run(backend, steps)
+    assert backend.editor.saved[0].llm.model == "mistral"
+
+
+def test_profiles_can_be_added_and_deleted(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, PROFILES)
+        await pilot.press("x", "y")
+        await pilot.pause()
+        await pilot.press("a", *"Stand-up", "enter")
+        await pilot.pause()
+        await pilot.press("ctrl+s")
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert list(saved.profiles) == ["one_on_one", "voice_note", "stand_up"]
+    assert saved.profiles["stand_up"].label == "Stand-up"
+
+
+def test_the_dictionary_tests_a_sentence_and_saves(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, DICTIONARY)
+        await pilot.press("enter")
+        await pilot.pause()
+        assert isinstance(app.screen, DictionaryScreen)
+        await pilot.press("tab", "a", *"cube cuddle = Kubernetes", "enter")
+        await pilot.press("down", "down", "x")
+        await pilot.press("tab", *"the cube cuddle pod")
+        await pilot.pause()
+        assert text(app.screen.query_one("#result", Static)) == "the Kubernetes pod"
+        await pilot.press("ctrl+s")
+        await pilot.pause()
+        assert isinstance(app.screen, SettingsScreen)
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.dictionary.replace == {"crack end": "Kraken", "pria": "Priya", "cube cuddle": "Kubernetes"}
+
+
+def test_the_dictionary_marks_a_one_word_source(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, DICTIONARY)
+        await pilot.press("enter")
+        await pilot.pause()
+        options = app.screen.query_one("#replace", OptionList)
+        rows = [str(options.get_option_at_index(i).prompt) for i in range(options.option_count)]
+        assert [row.endswith("⚠ one word") for row in rows] == [False, True, False]
+
+    run(backend, steps)
+
+
+def test_the_prompt_saves_and_shows_a_preview(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, PROMPT)
+        await pilot.press("enter")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert isinstance(app.screen, PromptScreen)
+        assert "Title: Release sync" in text(app.screen.query_one("#preview", Static))
+        app.screen.query_one(TextArea).text = "Be brief."
+        await pilot.pause()
+        assert status(app) == "Unsaved"
+        await pilot.press("ctrl+s", "escape")
+        await pilot.pause()
+        assert isinstance(app.screen, SettingsScreen)
+
+    run(backend, steps)
+    assert backend.editor.saved_prompts == ["Be brief."]
+
+
+def test_the_prompt_without_a_session_says_so(backend: FakeBackend):
+    backend.editor.session = None
+
+    async def steps(pilot, app):
+        await open_section(pilot, PROMPT)
+        await pilot.press("enter")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        assert text(app.screen.query_one("#preview", Static)) == "No session with a transcript"
+
+    run(backend, steps)

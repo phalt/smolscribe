@@ -1,10 +1,11 @@
 """What the screens need from the library. `api.Recordings` is the real one, and the tests give a fake."""
 
-from collections.abc import Callable, Collection, Iterator
+from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
+from smolscribe.config import Config
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.review import Timeline
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
@@ -197,6 +198,44 @@ class Models(Protocol):
     def download(self, repo: str) -> Download: ...
 
 
+class Editor(Protocol):
+    """The settings, dictionary and prompt screens (P14). A saved config is used from the next session."""
+
+    def load(self) -> Config:
+        """Reads the config file again. Raises FormatError."""
+        ...
+
+    def save(self, settings: Config) -> None:
+        """Checks and writes the config, with a backup. Raises FormatError."""
+        ...
+
+    def templates(self) -> list[str]: ...
+
+    def folders(self, settings: Config) -> list[str]:
+        """The folders in the vault, relative to it."""
+        ...
+
+    def ollama_models(self, settings: Config) -> list[str]:
+        """Raises RuntimeError when Ollama does not answer. Slow: call it on a worker thread."""
+        ...
+
+    def test_sentence(self, replace: Mapping[str, str], text: str) -> list[tuple[str, bool]]:
+        """The text after replacement, in parts. True marks a replaced part."""
+        ...
+
+    def one_word_sources(self, replace: Mapping[str, str]) -> list[str]: ...
+
+    def prompt_file(self, settings: Config) -> Path: ...
+
+    def prompt(self, settings: Config) -> str: ...
+
+    def save_prompt(self, settings: Config, text: str) -> Path | None: ...
+
+    def preview(self, settings: Config, text: str) -> tuple[str, str] | None:
+        """The session title and the filled user message, or None with no transcript."""
+        ...
+
+
 class Backend(Protocol):
     @property
     def user_name(self) -> str: ...
@@ -216,6 +255,9 @@ class Backend(Protocol):
 
     @property
     def models(self) -> Models: ...
+
+    @property
+    def editor(self) -> Editor: ...
 
     def doctor(self) -> list[Check]:
         """Slow: it records the mic for one second. Call it on a worker thread."""
