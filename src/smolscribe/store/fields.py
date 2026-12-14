@@ -41,6 +41,9 @@ class Fields:
             raise self._error(key, "is missing")
         return value
 
+    def opt_choice[T: str](self, key: str, options: tuple[T, ...], default: T) -> T:
+        return default if self.opt_text(key) is None else self.choice(key, options)
+
     def choice[T: str](self, key: str, options: tuple[T, ...]) -> T:
         value = self.text(key)
         for option in options:

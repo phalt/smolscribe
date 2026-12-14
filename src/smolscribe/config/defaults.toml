@@ -35,9 +35,11 @@ label = "Meeting"
 template = "default.md.j2"         # found in the templates folder first, then in smolscribe
 folder = "Meetings/Inbox"
 summary = true
+write = "new"                      # "new": one note per session. "append": add each session to one note
 
 [profiles.voice_note]
 label = "Voice note"
 template = "default.md.j2"
 folder = "Voice notes"
 summary = false
+write = "new"

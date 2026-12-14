@@ -1,6 +1,7 @@
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 from smolscribe.asr.base import TRANSCRIBERS
 from smolscribe.store.fields import Fields, FormatError
@@ -55,6 +56,10 @@ class LlmConfig:
     send_dictionary: bool
 
 
+WriteMode = Literal["new", "append"]
+WRITE_MODES: tuple[WriteMode, ...] = ("new", "append")
+
+
 @dataclass(frozen=True)
 class Profile:
     name: str
@@ -62,6 +67,7 @@ class Profile:
     template: str
     folder: str
     summary: bool
+    write: WriteMode = "new"
 
 
 @dataclass(frozen=True)
@@ -126,7 +132,13 @@ def config_to_data(config: Config) -> dict[str, object]:
             "send_dictionary": llm.send_dictionary,
         },
         "profiles": {
-            p.name: {"label": p.label, "template": p.template, "folder": p.folder, "summary": p.summary}
+            p.name: {
+                "label": p.label,
+                "template": p.template,
+                "folder": p.folder,
+                "summary": p.summary,
+                "write": p.write,
+            }
             for p in config.profiles.values()
         },
     }
@@ -196,6 +208,7 @@ def _profile(name: str, f: Fields) -> Profile:
         template=_filled(f, "template"),
         folder=f.text("folder"),
         summary=f.flag("summary"),
+        write=f.opt_choice("write", WRITE_MODES, "new"),
     )
     f.done()
     return value
