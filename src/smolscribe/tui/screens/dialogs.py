@@ -6,6 +6,7 @@ from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Vertical
 from textual.screen import ModalScreen
+from textual.suggester import SuggestFromList
 from textual.widgets import Input, Static
 
 from smolscribe.tui.theme import ACCENT, FOREGROUND, MUTED
@@ -28,18 +29,30 @@ class TextPrompt(ModalScreen[str | None]):
     TextPrompt .hint { color: $text-muted; }
     TextPrompt Input, TextPrompt Input:focus { border: none; padding: 0; height: 1; background: $panel; margin: 1 0; }
     """
-    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("escape", "cancel", "Cancel"),
+        Binding("tab", "complete", "Complete", show=False, priority=True),
+    ]
 
-    def __init__(self, label: str, placeholder: str) -> None:
+    def __init__(self, label: str, placeholder: str, suggestions: list[str] | None = None) -> None:
         super().__init__()
         self.label = label
         self.placeholder = placeholder
+        self.suggestions = suggestions or []
 
     def compose(self) -> ComposeResult:
+        suggester = SuggestFromList(self.suggestions, case_sensitive=False) if self.suggestions else None
+        hints = [("Tab", "complete")] if self.suggestions else []
         with Vertical():
             yield Static(self.label, classes="label")
-            yield Input(placeholder=self.placeholder)
-            yield Static(keys(("Enter", "save"), ("Esc", "cancel")), classes="hint")
+            yield Input(placeholder=self.placeholder, suggester=suggester)
+            yield Static(keys(*hints, ("Enter", "save"), ("Esc", "cancel")), classes="hint")
+
+    def action_complete(self) -> None:
+        """Input takes a suggestion on the right arrow. Tab does the same here."""
+        field = self.query_one(Input)
+        if field.cursor_at_end:
+            field.action_cursor_right()
 
     def on_input_submitted(self, event: Input.Submitted) -> None:
         self.dismiss(event.value.strip() or None)

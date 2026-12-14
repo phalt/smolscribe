@@ -30,7 +30,7 @@ The recording screen shows the session time at the top right. The live text fill
 | --- | --- |
 | `n` | Opens a note input. Enter saves the note with the session time. Esc cancels. |
 | `b` | Opens a bookmark input. Type a short label and press Enter. |
-| `s` | Opens a name input. The name is the speaker on the call audio from this time on. |
+| `s` | Opens a name input. The name is the speaker on the call audio from this time on. Type the start of a name that you used before, and press Tab to complete it. |
 | `p` | Pauses or resumes. See [Pause](#pause). |
 | `space` | Stops the recording. smolscribe asks first. Press `y` to stop or `n` to continue. |
 | `ctrl+q` | Asks the same stop question during a recording. On the start screen, it quits. |

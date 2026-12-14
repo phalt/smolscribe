@@ -57,6 +57,15 @@ async def note_input(pilot, app) -> None:
     await pilot.press("n", *"Sam owns the Safari bug")
 
 
+async def speaker_complete(pilot, app) -> None:
+    await _recording(pilot, app)
+    recording = cast(FakeBackend, app.backend).recording
+    assert recording is not None
+    recording.past_speakers = ["Charlie", "Priya", "Dee"]
+    await pilot.press("s", "c", "h")
+    await pilot.pause(0.3)
+
+
 async def paused(pilot, app) -> None:
     screen = await _recording(pilot, app)
     recording = cast(FakeBackend, app.backend).recording
@@ -126,6 +135,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("14-doctor-problems", doctor, {"checks": scenes.PROBLEMS}),
     ("15-models", models, {}),
     ("16-models-downloading", models_downloading, {}),
+    ("17-speaker-complete", speaker_complete, {}),
 ]
 
 
