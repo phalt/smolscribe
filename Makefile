@@ -45,8 +45,7 @@ docs-media-check: ## Fail if a docs screenshot or CLI clip is out of date
 docs-serve:  ## Run a local documentation server
 	uv run zensical serve
 
-deploy-docs: docs  ## Build and deploy the documentation, with install.sh at the site root
-	cp install.sh site/install.sh
+deploy-docs: docs  ## Build and deploy the documentation
 	uv run ghp-import --no-jekyll --push --force --message "Deploy docs" site
 
 format: ## Format the code correctly
