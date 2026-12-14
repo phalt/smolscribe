@@ -231,11 +231,14 @@ summary = false
 
 Amends §1 (non-goals), §11.1, D17. Paul chose live text on the recording screen. This is new v1 scope.
 
-- **The live text is a preview.** The batch `process` stage still makes `transcript.jsonl`, with full attention, the dictionary and the chunk merge from P6. Live text uses local attention, so it can differ. The note always comes from the batch transcript.
+- **The live text is a preview.** The batch `process` stage still makes `transcript.jsonl`, with the dictionary and the chunk merge from P6. Live text can differ. The note always comes from the batch transcript.
 - **Live text is kept.** Each final live line is appended to `live.jsonl` in the session folder, flushed like `events.jsonl`. After a crash, the text up to the crash survives. No stage reads it, so every stage still re-runs from the audio.
-- **The engine.** parakeet-mlx 0.8.1 has `model.transcribe_stream(context_size, depth)`, which returns a `StreamingParakeet` with `add_audio(mx.array)` and a `result` of finalized and draft tokens (checked in the 0.8.1 wheel). No new dependency.
-- **Risk: one model, two channels.** `StreamingParakeet.__enter__` and `__exit__` change the attention of the shared model (`set_attention_model`). Two streams on one model in parallel would break each other. The spike must prove one of these: one worker that feeds both streams in turn, inside one attention switch; or two model copies (about twice the memory).
-- **Risk: load during a call.** The ASR runs on the GPU while the call app runs. The spike measures latency, memory and CPU and GPU load over 10 minutes.
+- **The engine is a sliding window with LocalAgreement-2 (P8a, 2026-12-14).** Every `chunk_s` seconds, one worker thread runs the batch `model.generate` on the last `window_s` seconds of each channel, in turn. A token is final when two passes in a row agree on it. This is the policy of ufal/whisper_streaming (Macháček et al. 2023). The model keeps full attention and is never switched, so one model serves both channels and the shared-model risk is gone. No new dependency.
+- **Defaults: `chunk_s = 2`, `window_s = 12`.** Paul's 3-minute live run on the built-in mic: delay from speech to final text p50 3.3 s, p90 4.8 s; WER against the batch transcript 0.055; RTF 0.09; MLX peak 2.2 GB; GPU p50 69% (idle 0%). Paul judged the text 95% right, with the errors from his accent.
+- **Config.** Paul wants the live latency tunable. P7's schema gets a `[live]` table with `chunk_s` and `window_s`, and the settings screen (P14) shows them.
+- **Streaming was rejected.** parakeet-mlx 0.8.1 `transcribe_stream` with local attention dropped whole sentences (gaps of 15 to 25 s in 3 minutes). Its best setting (4 s chunks, right context 32) gave WER 0.40 and p50 4.9 s. Smaller chunks were worse, and so was per-window mel normalization. Other facts found: its token times restart at each `add_audio` call, its local attention runs only as a Metal kernel, and with the default context `(256, 256)` a word is final only after about 20 s.
+- **GPU load.** The window engine keeps the GPU busy (p50 69% with one silent channel). Proposed for P8: skip a pass when the new chunk of a channel is silent. Fast replays at full speed made Paul's Mac hot. In the live run, the mic had no input overflows. The run had no call, so call stutter is not checked yet.
+- **MLX threads.** MLX streams are thread-local, so the worker loads the model on its own thread and does all MLX work there.
 - **No model, no live text.** If the model is not cached, the recording screen shows the notes only, with a hint to open model setup. Recording never waits for a model.
 - Notes, bookmarks and speaker marks show inline in the live text at their session times.
 

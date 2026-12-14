@@ -123,8 +123,8 @@ These items block the TUI steps. Each one names where it is settled.
   - `--engine window` uses no streaming attention. At each chunk it runs batch `generate` on the last `--window` seconds and keeps the tokens that two passes in a row agree on (LocalAgreement-2). The model keeps full attention, so the shared-model risk goes away. On CPU, on a 7-second clip, its mic line matched the batch text word for word.
   - At stop, the rest of each feed is padded to a whole chunk, so the last words are not lost.
   - Local attention runs only as a Metal kernel, so the streaming path cannot run on Linux. MLX streams are thread-local, so each worker loads its model on its own thread.
-- [ ] Live: Paul runs it on the Mac during a real or test call. `report.json` gives, per channel, the delay from speech to final text, the real-time factor, peak memory, and the word difference from the batch transcript of the same audio.
-- [ ] Decision recorded in decisions.md D24: one model or two, `context_size`, `depth`, chunk size. If the delay is over about 5 s or the call stutters, stop and ask Paul.
+- [x] Live: Paul runs it on the Mac during a real or test call (2026-12-14, mic only, 1 to 3 minutes per run). `report.json` gives, per channel, the delay from speech to final text, the real-time factor, peak memory, and the word difference from the batch transcript of the same audio.
+- [x] Decision recorded in decisions.md D24: the sliding-window engine on one model, `chunk_s = 2`, `window_s = 12`. Streaming is rejected.
 
 ## P8. TUI: start screen, consent, recording
 
