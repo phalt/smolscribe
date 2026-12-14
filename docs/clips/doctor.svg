@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="574" viewBox="0 0 888 574" role="img" aria-label="smolscribe doctor --help shows that doctor takes no options">
+<title>smolscribe doctor --help shows that doctor takes no options</title>
+<style>
+text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre}
+.a{animation-duration:7.44s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.blink{animation:zt-doctor-blink 1s step-end infinite}
+@keyframes zt-doctor-blink{50%{opacity:0}}
+@keyframes zt-doctor-l0{0%{opacity:0}5.376%,100%{opacity:1}}
+@keyframes zt-doctor-t0-2{0%,7.392%{transform:translateX(0);animation-timing-function:steps(24,end)}18.952%,100%{transform:translateX(201.6px)}}
+@keyframes zt-doctor-k0{0%{opacity:0}5.376%{opacity:1}25.632%,100%{opacity:0}}
+@keyframes zt-doctor-l1{0%{opacity:0}25.632%,100%{opacity:1}}
+@keyframes zt-doctor-l2{0%{opacity:0}26.573%,100%{opacity:1}}
+@keyframes zt-doctor-l3{0%{opacity:0}27.513%,100%{opacity:1}}
+@keyframes zt-doctor-l4{0%{opacity:0}28.454%,100%{opacity:1}}
+@keyframes zt-doctor-l5{0%{opacity:0}29.395%,100%{opacity:1}}
+@keyframes zt-doctor-l6{0%{opacity:0}30.336%,100%{opacity:1}}
+@keyframes zt-doctor-l7{0%{opacity:0}31.277%,100%{opacity:1}}
+@keyframes zt-doctor-l8{0%{opacity:0}32.218%,100%{opacity:1}}
+@keyframes zt-doctor-l9{0%{opacity:0}33.159%,100%{opacity:1}}
+@keyframes zt-doctor-l10{0%{opacity:0}46.196%,100%{opacity:1}}
+@keyframes zt-doctor-k10{0%{opacity:0}46.196%{opacity:1}100.000%,100%{opacity:0}}
+@keyframes zt-doctor-scroll{0%{transform:translateY(0)}100%{transform:translateY(-0px)}}
+@keyframes zt-doctor-fade{0%{opacity:1}91.935%{opacity:1;animation-timing-function:ease}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.blink{animation:none!important}.cover,.caret{display:none}.scroll{transform:translateY(-0px)}}
+</style>
+<defs><clipPath id="zt-doctor-screen"><rect x="0" y="52" width="888" height="504"/></clipPath></defs>
+<rect width="888" height="574" rx="10" fill="#1c1c1c"/>
+<path d="M0 10a10 10 0 0 1 10-10h868a10 10 0 0 1 10 10v24h-888z" fill="#2a2a2a"/><circle cx="18" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="36" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="54" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><text x="444.0" y="22.0" text-anchor="middle" opacity=".5" fill="#d0d0d0" style="font-size:13px">smolscribe doctor</text>
+<g clip-path="url(#zt-doctor-screen)" fill="#d0d0d0"><g class="a" style="animation-name:zt-doctor-fade"><g class="a scroll" style="animation-name:zt-doctor-scroll">
+<g class="a" style="animation-name:zt-doctor-l0"><text x="24.0" y="67.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="67.8" textLength="201.6" lengthAdjust="spacingAndGlyphs">smolscribe doctor --help</text>
+<g class="a cover" style="animation-name:zt-doctor-t0-2"><rect x="40.8" y="52.0" width="210.0" height="21" fill="#1c1c1c"/></g>
+</g>
+<g class="a caret" style="animation-name:zt-doctor-k0"><g class="a" style="animation-name:zt-doctor-t0-2"><rect class="blink" x="40.8" y="54.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-doctor-l1">
+</g>
+<g class="a" style="animation-name:zt-doctor-l2"><text x="32.4" y="109.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">Usage:</text><text x="91.2" y="109.8" textLength="226.8" lengthAdjust="spacingAndGlyphs" font-weight="700">smolscribe doctor [OPTIONS]</text>
+</g>
+<g class="a" style="animation-name:zt-doctor-l3">
+</g>
+<g class="a" style="animation-name:zt-doctor-l4"><text x="32.4" y="151.8" textLength="781.2" lengthAdjust="spacingAndGlyphs">Check the Mac, the permissions, the disk, the ASR model and Ollama. Exits with 1 when a check</text>
+</g>
+<g class="a" style="animation-name:zt-doctor-l5"><text x="32.4" y="172.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">blocks.</text>
+</g>
+<g class="a" style="animation-name:zt-doctor-l6">
+</g>
+<g class="a" style="animation-name:zt-doctor-l7"><text x="24.0" y="214.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">╭─</text><text x="49.2" y="214.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" opacity=".55">Options</text><text x="116.4" y="214.8" textLength="730.8" lengthAdjust="spacingAndGlyphs" opacity=".55">───────────────────────────────────────────────────────────────────────────────────────</text><text x="847.2" y="214.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">─╮</text>
+</g>
+<g class="a" style="animation-name:zt-doctor-l8"><text x="24.0" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="235.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-help</text><text x="158.4" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="166.8" y="235.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">bool</text><text x="200.4" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="225.6" y="235.8" textLength="226.8" lengthAdjust="spacingAndGlyphs">Show this message and exit.</text><text x="855.6" y="235.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-doctor-l9"><text x="24.0" y="256.8" textLength="840.0" lengthAdjust="spacingAndGlyphs" opacity=".55">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+</g>
+<g class="a" style="animation-name:zt-doctor-l10"><text x="24.0" y="277.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text>
+</g>
+<g class="a caret" style="animation-name:zt-doctor-k10"><g><rect class="blink" x="40.8" y="264.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+</g></g></g>
+</svg>

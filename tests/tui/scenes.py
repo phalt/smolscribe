@@ -156,3 +156,45 @@ SESSIONS = [
         _at(8, 9, 30), "transcribed", title="Design review with the platform team", duration=3320.0, audio_deleted=True
     ),
 ]
+
+
+PREVIEW = (
+    "Session type: Meeting\n"
+    "Title: Release sync\n"
+    "Spell these names and terms like this: Kraken, Priya, Samson\n\n"
+    "Each transcript line starts with the session time. A line with a name is speech. "
+    "A Note or Bookmark line is text that the user typed at that time.\n\n"
+    "Transcript:\n"
+    + "\n".join(
+        f"[00:{int(line.start):02}] {'Paul' if line.channel == 'mic' else 'Sam'}: {line.text}" for line in MEETING
+    )
+    + "\n"
+)
+
+
+def settings(editor) -> None:
+    from dataclasses import replace
+
+    from smolscribe.config import Profile
+
+    s = editor.settings
+    profiles = dict(s.profiles)
+    profiles = {
+        "meeting": profiles["meeting"],
+        "one_on_one": Profile("one_on_one", "1:1", "one-on-one.md.j2", "People", summary=True, write="append"),
+        "voice_note": profiles["voice_note"],
+    }
+    editor.settings = replace(
+        s,
+        general=replace(s.general, user_name="Paul"),
+        dictionary=replace(
+            s.dictionary,
+            terms=("Kraken", "Priya", "Samson"),
+            replace={"crack end": "Kraken", "pria": "Priya", "sam son": "Samson"},
+        ),
+        llm=replace(s.llm, enabled=True, model="qwen2.5:14b"),
+        profiles=profiles,
+    )
+    editor.vault_folders = list(VAULT_FOLDERS)
+    editor.prompt_text = Path(__file__).parents[2].joinpath("src/smolscribe/summary/prompts/summary.md").read_text()
+    editor.session = ("Release sync", PREVIEW)

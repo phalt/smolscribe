@@ -1,6 +1,5 @@
 """After stop: the wizard choices, processing with progress, and the write to the vault (P10)."""
 
-import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -17,9 +16,9 @@ from smolscribe.asr.dictionary import Dictionary
 from smolscribe.model import Channel, Retention
 from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
 from smolscribe.review import Review
+from smolscribe.settings import Settings, vault_folders
 
 Step = Literal["mic", "system", "summary", "write"]
-MAX_FOLDERS = 2000
 
 
 @dataclass(frozen=True)
@@ -129,15 +128,7 @@ class WrapUp:
         )
 
     def folders(self) -> list[str]:
-        """Every folder in the vault, except hidden ones such as `.obsidian` and `.trash`, sorted by path."""
-        vault = self.settings.general.vault_path
-        found: list[str] = []
-        for root, dirs, _ in os.walk(vault):
-            dirs[:] = sorted(d for d in dirs if not d.startswith("."))
-            found += [Path(root, d).relative_to(vault).as_posix() for d in dirs]
-            if len(found) >= MAX_FOLDERS:
-                break
-        return sorted(found[:MAX_FOLDERS])
+        return vault_folders(self.settings.general.vault_path)
 
     def notes(self, folder: str) -> list[str]:
         """The Markdown notes in a vault folder, newest first, without `.md`."""
@@ -225,6 +216,10 @@ class Backend(api.Recordings):
 
     def expire_audio(self) -> session_list.Expired:
         return session_list.expire(self.settings.general.sessions_path, datetime.now().astimezone())
+
+    @property
+    def editor(self) -> Settings:
+        return Settings(on_change=self._use_settings)
 
 
 def slug(title: str) -> str:

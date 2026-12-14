@@ -1,6 +1,6 @@
 # Configuration
 
-smolscribe reads its settings from `~/.config/smolscribe/config.toml`. If the file does not exist, smolscribe uses its default settings. This page tells you what each setting does, how to add a profile, and how smolscribe saves the file.
+smolscribe reads its settings from `~/.config/smolscribe/config.toml`. If the file does not exist, smolscribe uses its default settings. This page tells you what each setting does, how to add a profile, and how smolscribe saves the file. To change the settings in the app, see [Settings in the app](settings.md).
 
 ## The config file
 

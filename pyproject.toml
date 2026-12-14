@@ -29,6 +29,7 @@ dev = [
     "ruff>=0.17.7",
     "ty>=1.4.0",
     "zensical>=0.1.6,<0.2",
+    "zoetty>=0.3.0",
 ]
 
 [build-system]
@@ -70,7 +71,7 @@ type = "layers"
 layers = [
     "smolscribe.cli",
     "smolscribe.wrapup",
-    "smolscribe.api | smolscribe.review | smolscribe.sessions",
+    "smolscribe.api | smolscribe.review | smolscribe.sessions | smolscribe.settings",
     "smolscribe.summary",
     "smolscribe.recording | smolscribe.render",
     "smolscribe.doctor | smolscribe.modelsetup",

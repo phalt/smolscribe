@@ -1,12 +1,15 @@
 """A backend for the screens with no audio and no model. The time is set by the test."""
 
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from smolscribe import config
 from smolscribe.asr.catalog import MODELS
+from smolscribe.asr.dictionary import Dictionary
 from smolscribe.asr.download import Progress
+from smolscribe.config.file import defaults_text
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, Event, LiveLine, Note, Pause, SpeakerMark
 from smolscribe.review import Review
 from smolscribe.sessions import Expired, SessionRow
@@ -202,6 +205,62 @@ class FakeModels:
         return download
 
 
+def default_settings() -> config.Config:
+    return config.parse_config(defaults_text(), "test")
+
+
+@dataclass
+class FakeEditor:
+    settings: config.Config = field(default_factory=default_settings)
+    saved: list[config.Config] = field(default_factory=list)
+    ollama: list[str] | None = field(default_factory=lambda: ["llama3.2:3b", "qwen2.5:14b", "qwen3:8b"])
+    vault_folders: list[str] = field(default_factory=list)
+    prompt_text: str = "Summarise the session."
+    saved_prompts: list[str] = field(default_factory=list)
+    session: tuple[str, str] | None = None
+    reject: str | None = None
+
+    def load(self) -> config.Config:
+        return self.settings
+
+    def save(self, settings: config.Config) -> None:
+        if self.reject:
+            raise config.FormatError("config.toml", self.reject)
+        self.settings = settings
+        self.saved.append(settings)
+
+    def templates(self) -> list[str]:
+        return ["default.md.j2", "one-on-one.md.j2"]
+
+    def folders(self, settings: config.Config) -> list[str]:
+        return self.vault_folders
+
+    def ollama_models(self, settings: config.Config) -> list[str]:
+        if self.ollama is None:
+            raise RuntimeError(f"Ollama is not running at {settings.llm.base_url}")
+        return self.ollama
+
+    def test_sentence(self, replace: Mapping[str, str], text: str) -> list[tuple[str, bool]]:
+        return Dictionary(replace=replace).spans(text)
+
+    def one_word_sources(self, replace: Mapping[str, str]) -> list[str]:
+        return Dictionary(replace=replace).one_word_sources()
+
+    def prompt_file(self, settings: config.Config) -> Path:
+        return Path("~/.config/smolscribe/prompts/summary.md")
+
+    def prompt(self, settings: config.Config) -> str:
+        return self.prompt_text
+
+    def save_prompt(self, settings: config.Config, text: str) -> Path | None:
+        self.prompt_text = text
+        self.saved_prompts.append(text)
+        return None
+
+    def preview(self, settings: config.Config, text: str) -> tuple[str, str] | None:
+        return self.session
+
+
 OK_CHECKS = [
     Check("Platform", "ok", "darwin-arm64"),
     Check("macOS", "ok", "27.2.1"),
@@ -234,6 +293,8 @@ class FakeBackend:
 
     def __post_init__(self) -> None:
         self.rows = list(self.rows)
+
+    editor: FakeEditor = field(default_factory=FakeEditor)
 
     def doctor(self) -> list[Check]:
         return self.checks

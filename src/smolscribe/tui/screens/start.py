@@ -42,6 +42,7 @@ class StartScreen(Screen[Mode]):
         Binding("d", "app.doctor", "Doctor"),
         Binding("s", "app.models", "Models"),
         Binding("l", "app.sessions", "Sessions"),
+        Binding("c", "app.settings", "Settings"),
     ]
 
     def __init__(self, live: Status, unprocessed: int = 0) -> None:

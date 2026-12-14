@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="888" height="616" viewBox="0 0 888 616" role="img" aria-label="smolscribe --version prints the version, and smolscribe --help lists the four commands">
+<title>smolscribe --version prints the version, and smolscribe --help lists the four commands</title>
+<style>
+text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:14px;white-space:pre}
+.a{animation-duration:10.29s;animation-iteration-count:infinite;animation-timing-function:step-end}
+.blink{animation:zt-help-blink 1s step-end infinite}
+@keyframes zt-help-blink{50%{opacity:0}}
+@keyframes zt-help-l0{0%{opacity:0}3.887%,100%{opacity:1}}
+@keyframes zt-help-t0-2{0%,5.345%{transform:translateX(0);animation-timing-function:steps(20,end)}12.245%,100%{transform:translateX(168.0px)}}
+@keyframes zt-help-k0{0%{opacity:0}3.887%{opacity:1}17.143%,100%{opacity:0}}
+@keyframes zt-help-l1{0%{opacity:0}17.143%,100%{opacity:1}}
+@keyframes zt-help-l2{0%{opacity:0}26.572%,100%{opacity:1}}
+@keyframes zt-help-t2-2{0%,28.030%{transform:translateX(0);animation-timing-function:steps(17,end)}33.958%,100%{transform:translateX(142.8px)}}
+@keyframes zt-help-k2{0%{opacity:0}26.572%{opacity:1}38.785%,100%{opacity:0}}
+@keyframes zt-help-l3{0%{opacity:0}38.785%,100%{opacity:1}}
+@keyframes zt-help-l4{0%{opacity:0}39.466%,100%{opacity:1}}
+@keyframes zt-help-l5{0%{opacity:0}40.146%,100%{opacity:1}}
+@keyframes zt-help-l6{0%{opacity:0}40.826%,100%{opacity:1}}
+@keyframes zt-help-l7{0%{opacity:0}41.506%,100%{opacity:1}}
+@keyframes zt-help-l8{0%{opacity:0}42.187%,100%{opacity:1}}
+@keyframes zt-help-l9{0%{opacity:0}42.867%,100%{opacity:1}}
+@keyframes zt-help-l10{0%{opacity:0}43.547%,100%{opacity:1}}
+@keyframes zt-help-l11{0%{opacity:0}44.227%,100%{opacity:1}}
+@keyframes zt-help-l12{0%{opacity:0}44.908%,100%{opacity:1}}
+@keyframes zt-help-l13{0%{opacity:0}45.588%,100%{opacity:1}}
+@keyframes zt-help-l14{0%{opacity:0}46.268%,100%{opacity:1}}
+@keyframes zt-help-l15{0%{opacity:0}46.948%,100%{opacity:1}}
+@keyframes zt-help-l16{0%{opacity:0}47.629%,100%{opacity:1}}
+@keyframes zt-help-l17{0%{opacity:0}48.309%,100%{opacity:1}}
+@keyframes zt-help-l18{0%{opacity:0}48.989%,100%{opacity:1}}
+@keyframes zt-help-l19{0%{opacity:0}49.670%,100%{opacity:1}}
+@keyframes zt-help-l20{0%{opacity:0}50.350%,100%{opacity:1}}
+@keyframes zt-help-l21{0%{opacity:0}51.030%,100%{opacity:1}}
+@keyframes zt-help-l22{0%{opacity:0}51.710%,100%{opacity:1}}
+@keyframes zt-help-l23{0%{opacity:0}61.137%,100%{opacity:1}}
+@keyframes zt-help-k23{0%{opacity:0}61.137%{opacity:1}100.000%,100%{opacity:0}}
+@keyframes zt-help-scroll{0%{transform:translateY(0)}100%{transform:translateY(-0px)}}
+@keyframes zt-help-fade{0%{opacity:1}94.169%{opacity:1;animation-timing-function:ease}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.a,.blink{animation:none!important}.cover,.caret{display:none}.scroll{transform:translateY(-0px)}}
+</style>
+<defs><clipPath id="zt-help-screen"><rect x="0" y="52" width="888" height="546"/></clipPath></defs>
+<rect width="888" height="616" rx="10" fill="#1c1c1c"/>
+<path d="M0 10a10 10 0 0 1 10-10h868a10 10 0 0 1 10 10v24h-888z" fill="#2a2a2a"/><circle cx="18" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="36" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><circle cx="54" cy="17.0" r="5.5" fill="#d0d0d0" opacity=".3"/><text x="444.0" y="22.0" text-anchor="middle" opacity=".5" fill="#d0d0d0" style="font-size:13px">smolscribe</text>
+<g clip-path="url(#zt-help-screen)" fill="#d0d0d0"><g class="a" style="animation-name:zt-help-fade"><g class="a scroll" style="animation-name:zt-help-scroll">
+<g class="a" style="animation-name:zt-help-l0"><text x="24.0" y="67.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="67.8" textLength="168.0" lengthAdjust="spacingAndGlyphs">smolscribe --version</text>
+<g class="a cover" style="animation-name:zt-help-t0-2"><rect x="40.8" y="52.0" width="176.4" height="21" fill="#1c1c1c"/></g>
+</g>
+<g class="a caret" style="animation-name:zt-help-k0"><g class="a" style="animation-name:zt-help-t0-2"><rect class="blink" x="40.8" y="54.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-help-l1"><text x="24.0" y="88.8" textLength="134.4" lengthAdjust="spacingAndGlyphs">smolscribe 0.1.0</text>
+</g>
+<g class="a" style="animation-name:zt-help-l2"><text x="24.0" y="109.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="109.8" textLength="142.8" lengthAdjust="spacingAndGlyphs">smolscribe --help</text>
+<g class="a cover" style="animation-name:zt-help-t2-2"><rect x="40.8" y="94.0" width="151.2" height="21" fill="#1c1c1c"/></g>
+</g>
+<g class="a caret" style="animation-name:zt-help-k2"><g class="a" style="animation-name:zt-help-t2-2"><rect class="blink" x="40.8" y="96.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+<g class="a" style="animation-name:zt-help-l3">
+</g>
+<g class="a" style="animation-name:zt-help-l4"><text x="32.4" y="151.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">Usage:</text><text x="91.2" y="151.8" textLength="319.2" lengthAdjust="spacingAndGlyphs" font-weight="700">smolscribe [OPTIONS] COMMAND [ARGS]...</text>
+</g>
+<g class="a" style="animation-name:zt-help-l5">
+</g>
+<g class="a" style="animation-name:zt-help-l6"><text x="32.4" y="193.8" textLength="806.4" lengthAdjust="spacingAndGlyphs">Tiny TUI transcriber that writes templated notes from speech. With no command, it opens the app.</text>
+</g>
+<g class="a" style="animation-name:zt-help-l7">
+</g>
+<g class="a" style="animation-name:zt-help-l8"><text x="24.0" y="235.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">╭─</text><text x="49.2" y="235.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" opacity=".55">Options</text><text x="116.4" y="235.8" textLength="730.8" lengthAdjust="spacingAndGlyphs" opacity=".55">───────────────────────────────────────────────────────────────────────────────────────</text><text x="847.2" y="235.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">─╮</text>
+</g>
+<g class="a" style="animation-name:zt-help-l9"><text x="24.0" y="256.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="256.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="256.8" textLength="67.2" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-version</text><text x="276.0" y="256.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="284.4" y="256.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">bool</text><text x="318.0" y="256.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="343.2" y="256.8" textLength="218.4" lengthAdjust="spacingAndGlyphs">Show the version and exit.</text><text x="855.6" y="256.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l10"><text x="24.0" y="277.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="277.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="277.8" textLength="67.2" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-install</text><text x="116.4" y="277.8" textLength="92.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-completion</text><text x="276.0" y="277.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="284.4" y="277.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">bool</text><text x="318.0" y="277.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="343.2" y="277.8" textLength="344.4" lengthAdjust="spacingAndGlyphs">Install completion for the current shell.</text><text x="855.6" y="277.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l11"><text x="24.0" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="298.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-show</text><text x="91.2" y="298.8" textLength="92.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-completion</text><text x="276.0" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="284.4" y="298.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">bool</text><text x="318.0" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="343.2" y="298.8" textLength="436.8" lengthAdjust="spacingAndGlyphs">Show completion for the current shell, to copy it or</text><text x="855.6" y="298.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l12"><text x="24.0" y="319.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="343.2" y="319.8" textLength="226.8" lengthAdjust="spacingAndGlyphs">customize the installation.</text><text x="855.6" y="319.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l13"><text x="24.0" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-</text><text x="49.2" y="340.8" textLength="42.0" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">-help</text><text x="276.0" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&lt;</text><text x="284.4" y="340.8" textLength="33.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#e6e04a">bool</text><text x="318.0" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" font-weight="700" opacity=".55" fill="#e6e04a">&gt;</text><text x="343.2" y="340.8" textLength="226.8" lengthAdjust="spacingAndGlyphs">Show this message and exit.</text><text x="855.6" y="340.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l14"><text x="24.0" y="361.8" textLength="840.0" lengthAdjust="spacingAndGlyphs" opacity=".55">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+</g>
+<g class="a" style="animation-name:zt-help-l15"><text x="24.0" y="382.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">╭─</text><text x="49.2" y="382.8" textLength="67.2" lengthAdjust="spacingAndGlyphs" opacity=".55">Commands</text><text x="124.8" y="382.8" textLength="722.4" lengthAdjust="spacingAndGlyphs" opacity=".55">──────────────────────────────────────────────────────────────────────────────────────</text><text x="847.2" y="382.8" textLength="16.8" lengthAdjust="spacingAndGlyphs" opacity=".55">─╮</text>
+</g>
+<g class="a" style="animation-name:zt-help-l16"><text x="24.0" y="403.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="403.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">record</text><text x="133.2" y="403.8" textLength="470.4" lengthAdjust="spacingAndGlyphs">Record the microphone and the system audio until Ctrl-C.</text><text x="855.6" y="403.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l17"><text x="24.0" y="424.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="424.8" textLength="58.8" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">process</text><text x="133.2" y="424.8" textLength="705.6" lengthAdjust="spacingAndGlyphs">Transcribe a session, then write transcript.jsonl and note.md in the session folder.</text><text x="855.6" y="424.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l18"><text x="24.0" y="445.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="445.8" textLength="50.4" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">doctor</text><text x="133.2" y="445.8" textLength="714.0" lengthAdjust="spacingAndGlyphs">Check the Mac, the permissions, the disk, the ASR model and Ollama. Exits with 1 when</text><text x="855.6" y="445.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l19"><text x="24.0" y="466.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="133.2" y="466.8" textLength="126.0" lengthAdjust="spacingAndGlyphs">a check blocks.</text><text x="855.6" y="466.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l20"><text x="24.0" y="487.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="40.8" y="487.8" textLength="75.6" lengthAdjust="spacingAndGlyphs" font-weight="700" fill="#4fc6d6">summarise</text><text x="133.2" y="487.8" textLength="697.2" lengthAdjust="spacingAndGlyphs">Summarise a processed session with Ollama, then write summary.md and note.md in the</text><text x="855.6" y="487.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l21"><text x="24.0" y="508.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text><text x="133.2" y="508.8" textLength="126.0" lengthAdjust="spacingAndGlyphs">session folder.</text><text x="855.6" y="508.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">│</text>
+</g>
+<g class="a" style="animation-name:zt-help-l22"><text x="24.0" y="529.8" textLength="840.0" lengthAdjust="spacingAndGlyphs" opacity=".55">╰──────────────────────────────────────────────────────────────────────────────────────────────────╯</text>
+</g>
+<g class="a" style="animation-name:zt-help-l23"><text x="24.0" y="550.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text>
+</g>
+<g class="a caret" style="animation-name:zt-help-k23"><g><rect class="blink" x="40.8" y="537.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
+</g></g></g>
+</svg>

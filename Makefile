@@ -1,4 +1,4 @@
-.PHONY: help install test ty lint lint-imports docs docs-serve deploy-docs format check clean
+.PHONY: help install test ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check clean
 
 help:
 	@echo Developer commands for smolscribe
@@ -23,7 +23,24 @@ lint-imports: ## Check the import contracts in pyproject.toml
 	uv run lint-imports
 
 docs: ## Build the documentation and fail on warnings
+	cmp CHANGELOG.md docs/CHANGELOG.md
 	uv run zensical build --clean --strict
+
+docs-media: ## Make the docs screenshots and CLI clips again
+	uv run python -m tests.tui.shots docs/screens
+	uv run zoetty record docs/clips/*.toml
+	uv run zoetty build docs/clips/*.toml
+
+docs-media-check: ## Fail if a docs screenshot or CLI clip is out of date
+	rm -rf .media-check
+	mkdir .media-check
+	cp -R docs/clips .media-check/clips
+	uv run python -m tests.tui.shots .media-check/screens > /dev/null
+	uv run zoetty record .media-check/clips/*.toml > /dev/null
+	diff -rq docs/screens .media-check/screens || (echo "Screenshots are out of date. Run: make docs-media" && exit 1)
+	diff -rq docs/clips/captures .media-check/clips/captures || (echo "CLI clips are out of date. Run: make docs-media" && exit 1)
+	uv run zoetty check docs/clips/*.toml
+	rm -rf .media-check
 
 docs-serve:  ## Run a local documentation server
 	uv run zensical serve
@@ -35,7 +52,7 @@ format: ## Format the code correctly
 	uv run ruff format .
 	uv run ruff check --fix .
 
-check: lint ty lint-imports docs test ## Run every check. CI runs this.
+check: lint ty lint-imports docs docs-media-check test ## Run every check. CI runs this.
 
 clean:  ## Clear tool caches
-	rm -rf .ty_cache .pytest_cache .ruff_cache site
+	rm -rf .ty_cache .pytest_cache .ruff_cache site .media-check

@@ -4,14 +4,19 @@ import asyncio
 import sys
 import tempfile
 import threading
+import time
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import cast
 
 from textual.pilot import Pilot
+from textual.widgets import Input, TextArea
 
 from smolscribe.sessions import Expired
 from smolscribe.tui.app import SmolscribeApp
+from smolscribe.tui.screens import processing as processing_screen
+from smolscribe.tui.screens import recording as recording_screen
+from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.wrapup import Written
 from tests.tui import scenes
@@ -134,9 +139,15 @@ async def wizard_voice(pilot, app) -> None:
 
 
 async def processing(pilot, app) -> None:
-    await _wizard(pilot, app, script=[("mic", 0.4), ("mic", 1.0), ("system", 0.52)], gate=threading.Event())
+    wrap = await _wizard(pilot, app, script=[("mic", 0.4), ("mic", 1.0), ("system", 0.52)], gate=threading.Event())
+    # shoot() opens the gate after the shot, and the review screen can open before the app exits.
+    scenes.transcript(wrap, Path(tempfile.mkdtemp()))
     await pilot.press(*"Release sync", "ctrl+s")
     await pilot.pause(0.5)
+    screen = app.screen
+    assert isinstance(screen, ProcessingScreen)
+    screen.started = time.monotonic()
+    screen.tick()
 
 
 async def written(pilot, app) -> None:
@@ -258,6 +269,57 @@ async def sessions_deleted(pilot, app) -> None:
     await pilot.press("y")
 
 
+async def _settings(pilot: Pilot, app: SmolscribeApp) -> None:
+    scenes.settings(cast(FakeBackend, app.backend).editor)
+    await pilot.press("c")
+    await pilot.pause(0.2)
+
+
+async def settings(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("enter", "down")
+
+
+async def settings_live(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "enter", "down", "enter", "backspace", *"1.5", "enter", "down")
+    await pilot.pause(0.2)
+
+
+async def settings_ollama(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "down", "enter", "down", "enter")
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
+async def settings_profiles(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "down", "down", "enter", *["down"] * 6)
+
+
+async def dictionary(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 5, "enter", "enter")
+    await pilot.pause(0.2)
+    await pilot.press("tab", "tab", *"we need to ship crack end before pria gets back", "shift+tab", "down")
+    await pilot.pause(0.2)
+
+
+async def dictionary_edit(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 5, "enter", "enter")
+    await pilot.pause(0.2)
+    await pilot.press("tab", "a")
+
+
+async def prompt(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 6, "enter", "enter")
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
 SHOTS: list[tuple[str, Steps, dict]] = [
     ("01-start", start, {}),
     ("02-start-no-model", start, {"live": scenes.NO_MODEL}),
@@ -299,6 +361,13 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("39-sessions-delete", sessions_delete, {"rows": scenes.SESSIONS}),
     ("40-sessions-deleted", sessions_deleted, {"rows": scenes.SESSIONS}),
     ("41-sessions-none", sessions, {}),
+    ("50-settings", settings, {}),
+    ("51-settings-live", settings_live, {}),
+    ("52-settings-ollama", settings_ollama, {}),
+    ("53-settings-profiles", settings_profiles, {}),
+    ("54-dictionary", dictionary, {}),
+    ("55-dictionary-edit", dictionary_edit, {}),
+    ("56-prompt", prompt, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
@@ -306,6 +375,9 @@ TOASTS = {"36-start-unprocessed", "40-sessions-deleted"}
 
 
 async def shoot(out: Path) -> None:
+    # Each shot calls tick() itself. A timer tick at a random moment would change the screen, and the docs check fails.
+    recording_screen.TICK_S = 3600.0
+    processing_screen.TICK_S = 3600.0
     out.mkdir(parents=True, exist_ok=True)
     wanted = sys.argv[2:]
     for name, steps, options in SHOTS:
@@ -315,6 +387,8 @@ async def shoot(out: Path) -> None:
         async with app.run_test(size=SIZE, notifications=name in TOASTS) as pilot:
             await pilot.pause()
             await steps(pilot, app)
+            for field in [*app.screen.query(Input), *app.screen.query(TextArea)]:
+                field.cursor_blink = False
             await pilot.pause(0.3)
             (out / f"{name}.svg").write_text(app.export_screenshot(title=name), encoding="utf-8")
             wrap = cast(FakeBackend, app.backend).wrap

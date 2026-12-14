@@ -96,3 +96,18 @@ class OllamaSummariser:
         if "context length" in message:
             text += ". Set a larger llm.num_ctx."
         return text
+
+
+TAGS_TIMEOUT_S = 3.0
+
+
+def list_models(base_url: str, timeout_s: float = TAGS_TIMEOUT_S) -> list[str]:
+    """Raises SummaryError when Ollama does not answer."""
+    url = f"{base_url.rstrip('/')}/api/tags"
+    try:
+        with _OPENER.open(url, timeout=timeout_s) as response:
+            tags = json.load(response)
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        raise SummaryError(f"Ollama is not running at {base_url}") from error
+    models = tags.get("models", []) if isinstance(tags, dict) else []
+    return sorted({entry["name"] for entry in models if isinstance(entry, dict) and isinstance(entry.get("name"), str)})

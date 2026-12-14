@@ -1,6 +1,6 @@
 site_name: smolscribe
 site_description: "Tiny TUI transcriber that writes templated notes from speech."
-site_url: https://smolscribe.dev/
+site_url: https://docs.smolscribe.dev/
 repo_url: https://github.com/phalt/smolscribe
 theme:
   name: material
@@ -23,15 +23,23 @@ theme:
         name: Switch to dark mode
 nav:
   - Home: index.md
-  - Record a session: recording.md
-  - Process a session: processing.md
-  - Summarise a session: summary.md
-  - Session files: session-files.md
-  - Notes: notes.md
-  - Review a transcript: review.md
-  - Sessions and audio: sessions.md
-  - Configuration: config.md
-  - Doctor and models: doctor.md
+  - Get started:
+      - Install: install.md
+      - Quick start: quickstart.md
+  - Guide:
+      - Record a session: recording.md
+      - Process a session: processing.md
+      - Summarise a session: summary.md
+      - Notes: notes.md
+      - Review a transcript: review.md
+      - Sessions and audio: sessions.md
+      - Configuration: config.md
+      - Settings in the app: settings.md
+      - Doctor and models: doctor.md
+  - Reference:
+      - Commands: cli.md
+      - Session files: session-files.md
+      - Privacy: privacy.md
   - Change log: CHANGELOG.md
 
 markdown_extensions:

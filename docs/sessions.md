@@ -4,7 +4,7 @@ The sessions list shows each session in the sessions folder, newest first. Use i
 
 Press `l` on the start screen to open the list.
 
-![The sessions list](assets/screens/sessions.png)
+![The sessions list](screens/37-sessions.svg)
 
 ## Columns
 
@@ -50,7 +50,7 @@ The footer shows only the keys that you can use on the session under the cursor.
 
 `x` asks before it deletes. Press `y` to delete the audio, or `n` to keep it.
 
-![The delete question](assets/screens/sessions-delete.png)
+![The delete question](screens/39-sessions-delete.svg)
 
 smolscribe deletes only `mic.wav` and `system.wav` in the session folder. It keeps the transcript, the notes, the summary and `meta.toml`. Then it writes the time to `audio_deleted_at` in `meta.toml`.
 

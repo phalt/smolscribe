@@ -5,6 +5,7 @@ from typing import ClassVar
 from textual.app import App
 from textual.binding import Binding, BindingType
 
+from smolscribe.config import FormatError
 from smolscribe.model import Consent
 from smolscribe.tui.backend import Backend, Mode, WrapUp
 from smolscribe.tui.screens.consent import ConsentScreen
@@ -16,6 +17,7 @@ from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.review import ReviewScreen
 from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.sessions import Action, SessionsScreen, size
+from smolscribe.tui.screens.settings import SettingsScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
 from smolscribe.tui.theme import THEME
@@ -25,6 +27,15 @@ from smolscribe.wrapup import Choices, Written
 class SmolscribeApp(App[None]):
     TITLE = "smolscribe"
     ENABLE_COMMAND_PALETTE = False
+    CSS = """
+    .thin-scroll {
+        scrollbar-size-vertical: 1;
+        scrollbar-color: $primary 40%;
+        scrollbar-color-hover: $primary 60%;
+        scrollbar-background: $background;
+        scrollbar-background-hover: $background;
+    }
+    """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("ctrl+q", "quit", "Quit", priority=True),
         Binding("ctrl+c", "quit", "Quit", show=False, priority=True),
@@ -162,6 +173,14 @@ class SmolscribeApp(App[None]):
 
     def action_models(self) -> None:
         self.push_screen(ModelsScreen(self.backend.models), self._refresh_start)
+
+    def action_settings(self) -> None:
+        try:
+            settings = self.backend.editor.load()
+        except FormatError as error:
+            self.notify(str(error), severity="error", timeout=30)
+            return
+        self.push_screen(SettingsScreen(self.backend.editor, self.backend.models, settings), self._refresh_start)
 
     def _refresh_start(self, _: object) -> None:
         if isinstance(self.screen, StartScreen):
