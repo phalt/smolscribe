@@ -1,5 +1,6 @@
 import re
 from dataclasses import replace
+from pathlib import Path
 from typing import ClassVar
 
 from rich.text import Text
@@ -139,7 +140,7 @@ class SettingsScreen(Screen[None]):
                 d = self.draft.dictionary
                 return str(len(d.terms) if field.label == "Terms" else len(d.replace)), False
             case "prompt":
-                return str(self.editor.prompt_file(self.draft)), False
+                return home_relative(self.editor.prompt_file(self.draft)), False
             case "templates":
                 return str(len(self.editor.template_list(self.draft))), False
             case "seed":
@@ -339,3 +340,8 @@ class SettingsScreen(Screen[None]):
             self.dismiss(None)
             return
         self.app.push_screen(Confirm("Discard changes?", "", "discard", "keep editing"), self._discard)
+
+
+def home_relative(path: Path) -> str:
+    home = Path.home()
+    return f"~/{path.relative_to(home).as_posix()}" if path.is_relative_to(home) else str(path)

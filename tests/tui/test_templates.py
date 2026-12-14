@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -7,6 +8,7 @@ from smolscribe.tui.screens.dialogs import Confirm, TextPrompt
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.screens.settings import SettingsScreen
 from smolscribe.tui.screens.templates import TemplatesScreen
+from smolscribe.tui.widgets.field import Field
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend
 from tests.tui.test_app import run
@@ -108,5 +110,18 @@ def test_a_path_field_completes_folders_with_tab(backend: FakeBackend, tmp_path:
         await pilot.pause(0.3)
         await pilot.press("tab")
         assert field.value == f"{tmp_path}/Vault/Templates/"
+
+    run(backend, steps)
+
+
+def test_a_long_folder_shows_its_end_on_one_line(backend: FakeBackend):
+    general = replace(backend.editor.settings.general, templates_dir="~/Documents/main/templates/transcriptions")
+    backend.editor.settings = replace(backend.editor.settings, general=general)
+
+    async def steps(pilot, app):
+        await open_section(pilot, TEMPLATES)
+        folder = app.screen.query(Field).first()
+        assert folder.render().plain.rstrip().endswith("templates/transcriptions")
+        assert folder.render().cell_len <= folder.content_size.width
 
     run(backend, steps)
