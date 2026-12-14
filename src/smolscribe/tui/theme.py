@@ -1,19 +1,17 @@
-"""Colours from D17: Tailwind 400 tones on #08090b, with violet as the accent."""
-
 from textual.theme import Theme
 
-BACKGROUND = "#08090b"
-SURFACE = "#0e1013"
-PANEL = "#121418"
-FOREGROUND = "#eceef1"
-MUTED = "#a3a9b3"
-DIM = "#6b717c"
-ACCENT = "#a78bfa"
-ACCENT_LIGHT = "#c4b5fd"
-REC = "#fb7185"
-BOOKMARK = "#fbbf24"
-SPEAKER = "#38bdf8"
-WARNING = "#fbbf24"
+BACKGROUND = "#1e1e2e"
+SURFACE = "#181825"
+PANEL = "#313244"
+FOREGROUND = "#cdd6f4"
+MUTED = "#a6adc8"
+DIM = "#6c7086"
+ACCENT = "#cba6f7"
+ACCENT_LIGHT = "#b4befe"
+REC = "#f38ba8"
+BOOKMARK = "#f9e2af"
+SPEAKER = "#74c7ec"
+WARNING = "#f9e2af"
 
 THEME = Theme(
     name="smolscribe",
@@ -22,7 +20,7 @@ THEME = Theme(
     accent=ACCENT,
     warning=WARNING,
     error=REC,
-    success="#34d399",
+    success="#a6e3a1",
     foreground=FOREGROUND,
     background=BACKGROUND,
     surface=SURFACE,
