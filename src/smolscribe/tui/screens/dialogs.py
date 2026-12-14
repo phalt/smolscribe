@@ -34,18 +34,19 @@ class TextPrompt(ModalScreen[str | None]):
         Binding("tab", "complete", "Complete", show=False, priority=True),
     ]
 
-    def __init__(self, label: str, placeholder: str, suggestions: list[str] | None = None) -> None:
+    def __init__(self, label: str, placeholder: str, suggestions: list[str] | None = None, *, value: str = "") -> None:
         super().__init__()
         self.label = label
         self.placeholder = placeholder
         self.suggestions = suggestions or []
+        self.value = value
 
     def compose(self) -> ComposeResult:
         suggester = SuggestFromList(self.suggestions, case_sensitive=False) if self.suggestions else None
         hints = [("Tab", "complete")] if self.suggestions else []
         with Vertical():
             yield Static(self.label, classes="label")
-            yield Input(placeholder=self.placeholder, suggester=suggester)
+            yield Input(self.value, placeholder=self.placeholder, suggester=suggester)
             yield Static(keys(*hints, ("Enter", "save"), ("Esc", "cancel")), classes="hint")
 
     def action_complete(self) -> None:
@@ -61,31 +62,44 @@ class TextPrompt(ModalScreen[str | None]):
         self.dismiss(None)
 
 
-class ConfirmStop(ModalScreen[bool]):
-    """`space` is easy to hit, so stop always asks first (D25)."""
-
+class Confirm(ModalScreen[bool]):
     DEFAULT_CSS = """
-    ConfirmStop { align: center middle; background: $background 60%; }
-    ConfirmStop > Vertical { width: 44; height: auto; background: $panel; border: round $primary; padding: 1 3; }
-    ConfirmStop .title { text-style: bold; color: $foreground; }
-    ConfirmStop .body { color: $text-muted; padding: 1 0; }
+    Confirm { align: center middle; background: $background 60%; }
+    Confirm > Vertical {
+        width: auto; min-width: 44; max-width: 72; height: auto;
+        background: $panel; border: round $primary; padding: 1 3;
+    }
+    Confirm .title { text-style: bold; color: $foreground; }
+    Confirm .body { color: $text-muted; padding: 1 0; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("y,enter", "answer(True)", "Stop", priority=True),
-        Binding("n,escape", "answer(False)", "Keep recording", priority=True),
+        Binding("y,enter", "answer(True)", "Yes", priority=True),
+        Binding("n,escape", "answer(False)", "No", priority=True),
     ]
+
+    def __init__(self, title: str, body: str, yes: str, no: str) -> None:
+        super().__init__()
+        self.title_text = title
+        self.body = body
+        self.yes = yes
+        self.no = no
 
     def compose(self) -> ComposeResult:
         with Vertical():
-            yield Static("Stop recording?", classes="title")
-            yield Static("Save the audio and notes.", classes="body")
-            yield Static(keys(("y", "stop"), ("n", "keep recording")))
+            yield Static(self.title_text, classes="title")
+            yield Static(self.body, classes="body")
+            yield Static(keys(("y", self.yes), ("n", self.no)))
 
-    def action_answer(self, stop: bool) -> None:
-        self.dismiss(stop)
+    def action_answer(self, yes: bool) -> None:
+        self.dismiss(yes)
 
 
-KEYS = [
+class ConfirmStop(Confirm):
+    def __init__(self) -> None:
+        super().__init__("Stop recording?", "Save the audio and notes.", "stop", "keep recording")
+
+
+RECORDING_KEYS = [
     ("n", "Add a note at the session time"),
     ("b", "Add a bookmark with a short label"),
     ("s", "Update who is speaking right now"),
@@ -94,6 +108,7 @@ KEYS = [
     ("ctrl+q", "Stop the recording (asks first)"),
     ("?", "Show this help"),
 ]
+RECORDING_HINT = "Live text is a preview. The note uses a full transcript after you stop."
 
 
 class Help(ModalScreen[None]):
@@ -105,14 +120,21 @@ class Help(ModalScreen[None]):
     """
     BINDINGS: ClassVar[list[BindingType]] = [Binding("escape,question_mark,q", "app.pop_screen", "Close")]
 
+    def __init__(
+        self, title: str = "Recording keys", rows: list[tuple[str, str]] = RECORDING_KEYS, hint: str = RECORDING_HINT
+    ) -> None:
+        super().__init__()
+        self.title_text = title
+        self.rows = rows
+        self.hint = hint
+
     def compose(self) -> ComposeResult:
         table = Table.grid(padding=(0, 3))
-        for key, text in KEYS:
+        for key, text in self.rows:
             table.add_row(Text(key, style=f"bold {ACCENT}"), Text(text, style=FOREGROUND))
         with Vertical():
-            yield Static("Recording keys", classes="title")
+            yield Static(self.title_text, classes="title")
             yield Static(table)
-            yield Static(
-                Text("Live text is a preview. The note uses a full transcript after you stop.", MUTED), classes="hint"
-            )
+            if self.hint:
+                yield Static(Text(self.hint, MUTED), classes="hint")
             yield Static(keys(("Esc", "close")), classes="hint")

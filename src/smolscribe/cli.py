@@ -152,7 +152,7 @@ def process(
         typer.echo(f"Transcribing {', '.join(p.name for p in channel_wavs(folder).values())}.")
         kept = keep_reviewed_transcript(folder)
         if kept is not None:
-            typer.echo(f"Warning: the transcript had review edits. smolscribe moved it to {kept}.", err=True)
+            typer.echo(f"Warning: the transcript had review edits. smolscribe copied it to {kept}.", err=True)
         started = time.monotonic()
         utterances = transcribe_session(folder, transcriber, dictionary, datetime.now().astimezone())
     except (FileNotFoundError, ValueError, UnsupportedPlatformError, ModelMissingError, NoAudioError) as error:

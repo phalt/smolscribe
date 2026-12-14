@@ -2,6 +2,7 @@
 
 import asyncio
 import sys
+import tempfile
 import threading
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -138,24 +139,67 @@ async def processing(pilot, app) -> None:
 
 
 async def written(pilot, app) -> None:
-    await _wizard(pilot, app)
-    await pilot.press(*"Release sync", "ctrl+s")
+    await _review(pilot, app)
+    await pilot.press("w")
     await pilot.pause(0.5)
 
 
 async def written_no_summary(pilot, app) -> None:
     path = Path("~/Vault/Meetings/Inbox/2026-12-14 Release sync.md").expanduser()
-    await _wizard(pilot, app, result=Written(path, summary_error="Ollama is not running"))
-    await pilot.press(*"Release sync", "ctrl+s")
+    await _review(pilot, app, result=Written(path, summary_error="Ollama is not running"))
+    await pilot.press("w")
     await pilot.pause(0.5)
 
 
 async def not_written(pilot, app) -> None:
     fallback = scenes.ROOT / "2026-12-14_093000" / "note.md"
     error = "Permission denied: ~/Vault/Meetings/Inbox"
-    await _wizard(pilot, app, result=Written(None, fallback=fallback, error=error))
+    await _review(pilot, app, result=Written(None, fallback=fallback, error=error))
+    await pilot.press("w")
+    await pilot.pause(0.5)
+
+
+async def _review(pilot: Pilot, app: SmolscribeApp, **options) -> None:
+    wrap = await _wizard(pilot, app, **options)
+    scenes.transcript(wrap, Path(tempfile.mkdtemp()))
     await pilot.press(*"Release sync", "ctrl+s")
     await pilot.pause(0.5)
+
+
+async def review(pilot, app) -> None:
+    await _review(pilot, app)
+    await pilot.press("down", "down")
+
+
+async def review_label(pilot, app) -> None:
+    await _review(pilot, app)
+    await pilot.press("L", "S")
+
+
+async def review_labelled(pilot, app) -> None:
+    await review_label(pilot, app)
+    await pilot.press("tab", "enter")
+
+
+async def review_edit(pilot, app) -> None:
+    await review_labelled(pilot, app)
+    await pilot.press(*["down"] * 10, "enter")
+
+
+async def review_move(pilot, app) -> None:
+    await review_edit(pilot, app)
+    await pilot.press("ctrl+a", "ctrl+k", *"Can I add one thing about the Kraken migration?", "enter")
+    await pilot.press(*["up"] * 6, "m", "down", "down")
+
+
+async def review_rerun(pilot, app) -> None:
+    await review_labelled(pilot, app)
+    await pilot.press("r")
+
+
+async def review_help(pilot, app) -> None:
+    await review_labelled(pilot, app)
+    await pilot.press("question_mark")
 
 
 async def doctor(pilot, app) -> None:
@@ -221,6 +265,13 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("26-not-written", not_written, {}),
     ("27-models-downloaded", models_downloaded, {}),
     ("28-models-cancelled", models_cancelled, {}),
+    ("29-review", review, {}),
+    ("30-review-label", review_label, {}),
+    ("31-review-labelled", review_labelled, {}),
+    ("32-review-edit", review_edit, {}),
+    ("33-review-move", review_move, {}),
+    ("34-review-rerun", review_rerun, {}),
+    ("35-review-help", review_help, {}),
 ]
 
 

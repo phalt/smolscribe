@@ -8,7 +8,8 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
-from smolscribe.model import Consent, Event, LiveLine, Meta, SessionInfo, Utterance
+from smolscribe.model import Bookmark, Consent, Event, LiveLine, Meta, Note, SessionInfo, Utterance
+from smolscribe.store.annotations import Annotation, encode_annotations, parse_annotations
 from smolscribe.store.events import encode_event, parse_events
 from smolscribe.store.live import encode_line, parse_live
 from smolscribe.store.meta import meta_to_toml, parse_meta
@@ -67,6 +68,10 @@ class Session:
         return self.path / "events.jsonl"
 
     @property
+    def annotations_path(self) -> Path:
+        return self.path / "annotations.jsonl"
+
+    @property
     def live_path(self) -> Path:
         return self.path / "live.jsonl"
 
@@ -112,6 +117,20 @@ class Session:
         if not self.events_path.exists():
             return []
         return parse_events(self.events_path.read_bytes(), str(self.events_path))
+
+    def read_annotations(self) -> list[Annotation]:
+        """The notes and bookmarks: from `annotations.jsonl` when review changed them, else from the events (D27)."""
+        if self.annotations_path.exists():
+            return parse_annotations(self.annotations_path.read_bytes(), str(self.annotations_path))
+        return [e for e in self.read_events() if isinstance(e, Note | Bookmark)]
+
+    def write_annotations(self, annotations: Iterable[Annotation]) -> None:
+        _write_atomic(self.annotations_path, encode_annotations(annotations))
+
+    def read_timeline_events(self) -> list[Event]:
+        """The events for merge: speaker marks and pauses from `events.jsonl`, notes from `read_annotations`."""
+        kept: list[Event] = [e for e in self.read_events() if not isinstance(e, Note | Bookmark)]
+        return kept + self.read_annotations()
 
     def live_log(self) -> "LiveLog":
         return LiveLog(self.live_path)

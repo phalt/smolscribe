@@ -7,6 +7,7 @@ from textual.widgets import Static
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.screens.processing import ProcessingScreen
+from smolscribe.tui.screens.review import ReviewScreen
 from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
@@ -21,6 +22,7 @@ def backend(tmp_path: Path) -> FakeBackend:
     backend = FakeBackend(tmp_path, require_consent=False)
     backend.wrap = FakeWrapUp(tmp_path / "2026-12-14_093000")
     scenes.wrap_up(backend.wrap)
+    scenes.transcript(backend.wrap, tmp_path / "review")
     return backend
 
 
@@ -44,6 +46,9 @@ def test_a_meeting_processes_with_the_defaults_and_the_title(backend: FakeBacken
         assert isinstance(app.screen, WizardScreen)
         await pilot.press(*"Release sync", "ctrl+s")
         await pilot.pause(0.3)
+        assert isinstance(app.screen, ReviewScreen)
+        await pilot.press("w")
+        await pilot.pause(0.3)
         assert isinstance(app.screen, SavedScreen)
         assert "2026-12-14 Release sync.md" in card_text(app)
         await pilot.press("enter")
@@ -62,6 +67,7 @@ def test_a_meeting_processes_with_the_defaults_and_the_title(backend: FakeBacken
 
 def test_a_voice_note_defaults_to_the_voice_note_profile(backend: FakeBackend):
     backend.wrap = FakeWrapUp(backend.root / "x", voice_note=True)
+    scenes.transcript(backend.wrap, backend.root / "voice")
 
     async def steps(pilot, app):
         await to_wizard(pilot, "v")
@@ -189,7 +195,7 @@ def test_processing_starts_once_the_models_screen_has_a_model(backend: FakeBacke
         wrap_of(backend).model = True
         await pilot.press("escape")
         await pilot.pause(0.3)
-        assert isinstance(app.screen, SavedScreen)
+        assert isinstance(app.screen, ReviewScreen)
 
     run(backend, steps)
     assert len(wrap_of(backend).processed) == 1
@@ -202,6 +208,8 @@ def test_a_writer_error_shows_the_note_in_the_session_folder(backend: FakeBacken
     async def steps(pilot, app):
         await to_wizard(pilot)
         await pilot.press("ctrl+s")
+        await pilot.pause(0.3)
+        await pilot.press("w")
         await pilot.pause(0.3)
         text = card_text(app)
         assert "Not written" in text and "Permission denied" in text and "note.md" in text

@@ -1,11 +1,12 @@
 """What the screens need from the library. `api.Recordings` is the real one, and the tests give a fake."""
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Collection, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.review import Timeline
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
 Mode = Literal["meeting", "voice_note"]
@@ -119,8 +120,41 @@ class WrapUp(Protocol):
         """Writes the choices to `meta.toml`."""
         ...
 
-    def process(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+    def transcribe(self, choices: Choices, progress: Callable[[Step, float], None]) -> None:
         """Runs in a thread. `progress` gets a fraction from 0.0 to 1.0, and raises `Cancelled` to stop."""
+        ...
+
+    def review(self) -> "Review": ...
+
+    def write(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+        """Runs in a thread, after `transcribe`."""
+        ...
+
+
+class Review(Protocol):
+    """Labels, text edits and notes of one transcribed session (D27). Each change goes to disk at once."""
+
+    @property
+    def user_name(self) -> str: ...
+
+    def timeline(self) -> Timeline: ...
+
+    def names(self) -> list[str]:
+        """Names for the label prompt, this session first."""
+        ...
+
+    def label(self, ids: Collection[str], speaker: str) -> None: ...
+
+    def edit(self, id: str, text: str) -> None: ...
+
+    def run(self, id: str) -> list[str]:
+        """The ids of the same speaker's lines next to `id` on its channel."""
+        ...
+
+    def add_note(self, after: str, text: str) -> Note: ...
+
+    def move_note(self, annotation: Note | Bookmark, after: str | None) -> Note | Bookmark:
+        """`after` None puts the note before the first line."""
         ...
 
 

@@ -1,0 +1,79 @@
+"""The review stage (P12, D27). Labels and text edits go to `transcript.jsonl`. Added and moved notes go to
+`annotations.jsonl`. `events.jsonl` never changes.
+"""
+
+from collections.abc import Callable, Collection
+from dataclasses import replace
+
+from smolscribe.model import Bookmark, Note, Utterance
+from smolscribe.process.merge import Line, Paused, Timeline, merge
+from smolscribe.recording import recent_speakers, session_speakers
+from smolscribe.store.session import Session
+
+__all__ = ["Line", "Paused", "Review", "Timeline"]
+
+Annotation = Note | Bookmark
+
+
+class Review:
+    """Every call reads the session files again."""
+
+    def __init__(self, session: Session, user_name: str) -> None:
+        self.session = session
+        self.user_name = user_name
+
+    def timeline(self) -> Timeline:
+        return merge(self.session.read_transcript(), self.session.read_timeline_events(), user_name=self.user_name)
+
+    def names(self) -> list[str]:
+        """Names for the label prompt: this session first, then past sessions, without case duplicates."""
+        found: dict[str, str] = {}
+        here = [*session_speakers(self.session), self.user_name]
+        for name in here + recent_speakers(self.session.path.parent):
+            found.setdefault(name.casefold(), name)
+        return list(found.values())
+
+    def label(self, ids: Collection[str], speaker: str) -> None:
+        self._change(ids, lambda u: replace(u, speaker=speaker))
+
+    def edit(self, id: str, text: str) -> None:
+        self._change([id], lambda u: u if u.text == text else replace(u, text=text, edited=True))
+
+    def run(self, id: str) -> list[str]:
+        """The utterance and its neighbours on the same channel with the same speaker. Lines of the other channel
+        between them do not end the run.
+        """
+        lines = [e for e in self.timeline().entries if isinstance(e, Line)]
+        index = next(i for i, line in enumerate(lines) if line.utterance.id == id)
+        own = lines[index]
+        same = [line for line in lines if line.utterance.channel == own.utterance.channel]
+        at = same.index(own)
+        first = at
+        while first > 0 and same[first - 1].speaker == own.speaker:
+            first -= 1
+        last = at
+        while last < len(same) - 1 and same[last + 1].speaker == own.speaker:
+            last += 1
+        return [line.utterance.id for line in same[first : last + 1]]
+
+    def add_note(self, after: str, text: str) -> Note:
+        note = Note(self._utterance(after).start, text)
+        self.session.write_annotations([*self.session.read_annotations(), note])
+        return note
+
+    def move_note(self, annotation: Annotation, after: str | None) -> Annotation:
+        """Moves the note to after the utterance `after`, or to before the first utterance when `after` is None."""
+        t = 0.0 if after is None else self._utterance(after).start
+        moved = replace(annotation, t=t)
+        annotations = self.session.read_annotations()
+        annotations[annotations.index(annotation)] = moved
+        self.session.write_annotations(annotations)
+        return moved
+
+    def _utterance(self, id: str) -> Utterance:
+        return next(u for u in self.session.read_transcript() if u.id == id)
+
+    def _change(self, ids: Collection[str], change: Callable[[Utterance], Utterance]) -> None:
+        wanted = set(ids)
+        utterances = self.session.read_transcript()
+        self.session.write_transcript([change(u) if u.id in wanted else u for u in utterances])

@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from pathlib import Path
 from typing import ClassVar
 
@@ -12,6 +13,7 @@ from smolscribe.tui.screens.doctor import DoctorScreen
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
+from smolscribe.tui.screens.review import ReviewScreen
 from smolscribe.tui.screens.saved import SavedScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
@@ -74,23 +76,42 @@ class SmolscribeApp(App[None]):
     def _chosen(self, wrap: WrapUp, choices: Choices | None) -> None:
         if choices is None:
             self.show_start()
-        elif not wrap.model_ready():
-            self.push_screen(ModelsScreen(self.backend.models), lambda ready: self._model_set(wrap, choices, ready))
         else:
-            self.push_screen(ProcessingScreen(wrap, choices), lambda written: self._processed(wrap, written))
+            self._transcribe(wrap, choices, lambda: self.wrap_up(wrap))
 
-    def _model_set(self, wrap: WrapUp, choices: Choices, ready: bool | None) -> None:
+    def _transcribe(self, wrap: WrapUp, choices: Choices, on_cancel: Callable[[], None]) -> None:
+        if not wrap.model_ready():
+            models = ModelsScreen(self.backend.models)
+            self.push_screen(models, lambda ready: self._model_set(wrap, choices, ready, on_cancel))
+            return
+        screen = ProcessingScreen(wrap, choices, "transcribe")
+        self.push_screen(screen, lambda done: self._review(wrap, choices) if done else on_cancel())
+
+    def _model_set(self, wrap: WrapUp, choices: Choices, ready: bool | None, on_cancel: Callable[[], None]) -> None:
         """The models screen can change `asr.model`, so the wrap-up starts again with the new config."""
         if ready:
-            self._chosen(self.backend.wrap_up(wrap.path), choices)
+            self._transcribe(self.backend.wrap_up(wrap.path), choices, on_cancel)
         else:
-            self.wrap_up(wrap)
+            on_cancel()
 
-    def _processed(self, wrap: WrapUp, written: Written | None) -> None:
-        if written is None:
-            self.wrap_up(wrap)
+    def _review(self, wrap: WrapUp, choices: Choices) -> None:
+        screen = ReviewScreen(wrap.review(), choices.title or wrap.path.name)
+        self.push_screen(screen, lambda done: self._reviewed(wrap, choices, done))
+
+    def _reviewed(self, wrap: WrapUp, choices: Choices, done: str | None) -> None:
+        if done == "write":
+            screen = ProcessingScreen(wrap, choices, "write")
+            self.push_screen(screen, lambda written: self._written(wrap, choices, written))
+        elif done == "rerun":
+            self._transcribe(wrap, choices, lambda: self._review(wrap, choices))
         else:
+            self.show_start()
+
+    def _written(self, wrap: WrapUp, choices: Choices, written: object) -> None:
+        if isinstance(written, Written):
             self.push_screen(SavedScreen(written), lambda _: self.show_start())
+        else:
+            self._review(wrap, choices)
 
     def action_doctor(self) -> None:
         self.push_screen(DoctorScreen(self.backend.doctor, self.backend.models), self._refresh_start)

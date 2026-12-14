@@ -25,14 +25,12 @@ def channel_wavs(session: Session) -> dict[Channel, Path]:
 
 
 def keep_reviewed_transcript(session: Session) -> Path | None:
-    """A new ASR run gives new utterances, so review labels and edits cannot carry over (D27). Moves a reviewed
-    transcript to `transcript.prev.jsonl` and returns that path.
-    """
+    """Copies a reviewed transcript to `transcript.prev.jsonl` and returns that path, else None."""
     if not session.transcript_path.is_file():
         return None
     if not any(u.edited or u.speaker is not None for u in session.read_transcript()):
         return None
-    session.transcript_path.replace(session.previous_transcript_path)
+    session.previous_transcript_path.write_bytes(session.transcript_path.read_bytes())
     return session.previous_transcript_path
 
 

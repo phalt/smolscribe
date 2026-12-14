@@ -28,6 +28,7 @@ nav:
   - Summarise a session: summary.md
   - Session files: session-files.md
   - Notes: notes.md
+  - Review a transcript: review.md
   - Configuration: config.md
   - Doctor and models: doctor.md
   - Change log: CHANGELOG.md

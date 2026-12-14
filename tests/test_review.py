@@ -1,0 +1,93 @@
+from pathlib import Path
+
+import pytest
+
+from smolscribe.model import Bookmark, Note, SpeakerMark
+from smolscribe.process.merge import Line
+from smolscribe.render.render import render_session
+from smolscribe.review import Review
+from smolscribe.store.session import Session
+from tests.tui import scenes
+
+
+class Wrap:
+    review_path: Path | None = None
+
+
+def make(root: Path) -> Session:
+    wrap = Wrap()
+    scenes.transcript(wrap, root)
+    assert wrap.review_path is not None
+    return Session(wrap.review_path)
+
+
+@pytest.fixture
+def session(tmp_path: Path) -> Session:
+    return make(tmp_path / "sessions")
+
+
+@pytest.fixture
+def review(session: Session) -> Review:
+    return Review(session, "Paul")
+
+
+def speakers(review: Review) -> dict[str, str]:
+    return {e.utterance.id: e.speaker for e in review.timeline().entries if isinstance(e, Line)}
+
+
+def test_a_label_goes_to_the_transcript_and_the_rendered_note(review: Review, session: Session):
+    review.label(["u0001"], "Alex")
+    (first, *_) = session.read_transcript()
+    assert first.speaker == "Alex" and not first.edited
+    assert speakers(review)["u0001"] == "Alex"
+    assert "Alex" in render_session(session, user_name="Paul")
+
+
+def test_an_edit_keeps_the_raw_text(review: Review, session: Session):
+    review.edit("u0009", "Can I add one thing about the Kraken migration?")
+    changed = next(u for u in session.read_transcript() if u.id == "u0009")
+    assert changed.text == "Can I add one thing about the Kraken migration?"
+    assert changed.raw == "Can I add one thing about the crack end migration?"
+    assert changed.edited
+
+
+def test_the_same_text_is_not_an_edit(review: Review, session: Session):
+    review.edit("u0002", "Yes. The export fix is merged, it just needs a review.")
+    assert not any(u.edited for u in session.read_transcript())
+
+
+def test_a_run_is_one_speaker_on_one_channel(review: Review):
+    assert review.run("u0001") == ["u0001", "u0003"]
+    assert review.run("u0009") == ["u0009", "u0011", "u0012"]
+    assert review.run("u0002") == ["u0002", "u0004", "u0007", "u0010", "u0013", "u0015", "u0018"]
+
+
+def test_a_label_on_a_run_then_ends_the_run(review: Review):
+    review.label(review.run("u0001"), "Sam")
+    assert review.run("u0001") == ["u0001", "u0003", "u0005", "u0006", "u0008"]
+
+
+def test_add_and_move_notes_go_to_annotations_and_events_stay(review: Review, session: Session):
+    events = session.events_path.read_bytes()
+    note = review.add_note("u0010", "Kraken date")
+    assert note == Note(44.8, "Kraken date")
+    moved = review.move_note(Note(16.2, "Ask Sam for the review"), "u0006")
+    assert moved == Note(27.9, "Ask Sam for the review")
+    first = review.move_note(Bookmark(34.5, "Ship on Thursday"), None)
+    assert session.read_annotations() == [Note(27.9, "Ask Sam for the review"), Bookmark(0.0, "Ship on Thursday"), note]
+    assert session.events_path.read_bytes() == events
+    timeline = review.timeline()
+    assert timeline.before == (first,)
+    after = [e for e in timeline.entries if not isinstance(e, Line)]
+    assert after == [moved, note]
+
+
+def test_names_come_from_this_session_first_then_past_sessions(tmp_path: Path, session: Session, review: Review):
+    from datetime import timedelta
+
+    older = Session.create(session.path.parent, scenes.CREATED - timedelta(days=1), None)
+    with older.event_log() as log:
+        log.append(SpeakerMark(1.0, "Dee", "system"))
+        log.append(SpeakerMark(2.0, "priya", "system"))
+    review.label(["u0001"], "Alex")
+    assert review.names() == ["Alex", "Sam", "Priya", "Paul", "Dee"]

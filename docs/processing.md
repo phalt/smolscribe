@@ -46,7 +46,7 @@ The note uses the template of a profile. A session with consent uses the `meetin
 
 ## Run it again
 
-You can process a session again at any time. smolscribe transcribes the audio again and replaces `transcript.jsonl` and `note.md`. The same audio and the same model give the same `transcript.jsonl`. A new run cannot keep speaker labels or text edits, because the utterances are new. If `transcript.jsonl` has labels or edits, smolscribe moves it to `transcript.prev.jsonl` before it writes the new file, and tells you.
+You can process a session again at any time. smolscribe transcribes the audio again and replaces `transcript.jsonl` and `note.md`. The same audio and the same model give the same `transcript.jsonl`. A new run cannot keep speaker labels or text edits, because the utterances are new. If `transcript.jsonl` has labels or edits, smolscribe copies it to `transcript.prev.jsonl` before it writes the new file, and tells you.
 
 The note in the session folder is not the note in your vault. smolscribe never replaces a note in your vault.
 
