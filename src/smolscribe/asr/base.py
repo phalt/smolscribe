@@ -1,3 +1,4 @@
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
@@ -32,6 +33,8 @@ class Transcriber(Protocol):
 
 
 def _parakeet(model: str | None) -> Transcriber:
+    # huggingface_hub reads this when it is imported.
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
     from smolscribe.asr.parakeet import ParakeetTranscriber
 
     return ParakeetTranscriber() if model is None else ParakeetTranscriber(model)

@@ -111,7 +111,12 @@ def test_a_save_that_names_a_missing_template_fails_and_writes_nothing(tmp_path:
         ("replace = {}", 'replace = { "a" = 1 }', "'replace' must be a table of strings"),
         ("replace = {}", 'replace = { " " = "b" }', "'replace' has an empty source phrase"),
         ("enabled = false", "enabled = true", "'model' must name an Ollama model"),
-        ('backend = "parakeet-mlx"', 'backend = ""', "'backend' must not be empty"),
+        (
+            'backend = "parakeet-mlx"',
+            'backend = "mlx-whisper"',
+            "'backend' must be one of parakeet-mlx, got 'mlx-whisper'",
+        ),
+        ('model = "mlx-community/parakeet-tdt-0.6b-v3"', 'model = " "', "'model' must not be empty"),
         ("config_version = 1", "config_version = 2", "'config_version' must be 1, got 2"),
         ('label = "Meeting"', "", r"\[profiles\] \[meeting\]: 'label' is missing"),
         ('template = "default.md.j2"', 'template = "standup.md.j2"', r"'template' 'standup.md.j2' is not in"),

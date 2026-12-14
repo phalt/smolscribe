@@ -10,7 +10,9 @@ smolscribe uses the parakeet-mlx speech model `mlx-community/parakeet-tdt-0.6b-v
 uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3 config.json model.safetensors
 ```
 
-The model goes to the Hugging Face cache, `~/.cache/huggingface/hub/`. If the model is not there, `smolscribe process` stops and shows this command.
+The model goes to the Hugging Face cache, `~/.cache/huggingface/hub/`. If the model is not there, `smolscribe process` stops and shows this command. To use a different model, set `asr.model` in the [config](config.md).
+
+smolscribe sets `HF_HUB_OFFLINE=1` before it loads the model, so it does not connect to Hugging Face while it records or processes. If you set `HF_HUB_OFFLINE` in your shell, smolscribe uses your value. The download command above connects to Hugging Face, so it can show a warning about unauthenticated requests. You can ignore this warning. A Hugging Face token only gives higher download limits.
 
 ## Run it
 
@@ -33,9 +35,13 @@ In the P2 tests on an Apple Silicon Mac, the model needed 0.01 to 0.07 seconds f
 
 ## Options
 
-- `--user-name` sets your name for the microphone channel. The default is `Me`. The call audio is `Them` until you add a speaker mark with `/s`.
-- `--replace` adds a dictionary replacement, for example `--replace "crack end=Kraken"`. Use it again for each replacement. A replacement matches whole words and ignores case. See [Notes](notes.md).
-- `--sessions` sets the folder that holds the session folders, if you use a session id.
+smolscribe reads your name, the dictionary, the model and the sessions folder from the [config](config.md). These options change them for one run:
+
+- `--user-name` sets your name for the microphone channel. The default is `general.user_name`. The call audio is `Them` until you add a speaker mark with `/s`.
+- `--replace` adds a dictionary replacement to the replacements in the config, for example `--replace "crack end=Kraken"`. Use it again for each replacement. A replacement matches whole words and ignores case. See [Notes](notes.md).
+- `--sessions` sets the folder that holds the session folders, if you use a session id. The default is `general.sessions_dir`.
+
+The note uses the template of a profile. A session with consent uses the `meeting` profile. A voice note uses the `voice_note` profile. See [Profiles](config.md#profiles).
 
 ## Run it again
 

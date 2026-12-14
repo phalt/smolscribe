@@ -70,7 +70,7 @@ The file must have each key in this example. smolscribe stops with an error if a
 | `general.require_consent` | If `true`, smolscribe asks the consent questions before a meeting records. |
 | `capture.mic_device` | The microphone. `default` is the macOS input device. |
 | `capture.warn_speakers` | If `true`, smolscribe shows a warning when you record a meeting through speakers. |
-| `asr.backend` | The speech model library. v1 has `parakeet-mlx` only. |
+| `asr.backend` | The speech model library. v1 has `parakeet-mlx` only. Other values are an error. |
 | `asr.model` | The speech model on Hugging Face. |
 | `dictionary.terms` | Names that the speech model must expect. See [Dictionary](notes.md#dictionary). |
 | `dictionary.replace` | Phrases that smolscribe replaces in the transcript. See [Dictionary](notes.md#dictionary). |
@@ -82,7 +82,7 @@ The file must have each key in this example. smolscribe stops with an error if a
 | `llm.send_dictionary` | If `true`, the summary prompt includes the dictionary terms. |
 
 !!! note "Pre-alpha"
-    The commands use `general.sessions_dir`, `general.user_name`, the `[asr]` settings, the `[dictionary]` settings and the profiles now. The other settings are for the TUI. They have no effect until the TUI is available.
+    `smolscribe record` and `smolscribe process` use `general.sessions_dir`, `general.user_name`, the `[asr]` settings, the `[dictionary]` settings and the profiles now. The other settings are for the TUI. They have no effect until the TUI is available.
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 
@@ -133,7 +133,8 @@ note = smolscribe.render(sessions[-1], "meeting")
 
 - `smolscribe.config.load()` and `smolscribe.config.save(config)` read and write the config file.
 - `smolscribe.Session` has `create`, `open` and `list`. `list` uses `general.sessions_dir` when you do not give a folder.
-- `smolscribe.render(session, profile)` returns the Markdown note for a session that has a transcript. It uses the template of the profile and your `user_name`.
+- `smolscribe.render(session, profile)` returns the Markdown note for a session that has a transcript. It uses the template of the profile and your `user_name`. If you do not give a profile, smolscribe uses the profile in `meta.toml`. If `meta.toml` has no profile, a session with consent uses `meeting`, and a session without consent uses `voice_note`.
+- `smolscribe.Transcriber` is the interface of a speech model adapter.
 - `smolscribe.Utterance` is one line of the transcript.
 
 All other modules are internal. They can change in each version.

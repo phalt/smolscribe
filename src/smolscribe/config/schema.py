@@ -2,6 +2,7 @@ import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from smolscribe.asr.base import TRANSCRIBERS
 from smolscribe.store.fields import Fields, FormatError
 
 CONFIG_VERSION = 1
@@ -152,7 +153,7 @@ def _capture(f: Fields) -> CaptureConfig:
 
 
 def _asr(f: Fields) -> AsrConfig:
-    value = AsrConfig(backend=_filled(f, "backend"), model=_filled(f, "model"))
+    value = AsrConfig(backend=f.choice("backend", tuple(TRANSCRIBERS)), model=_filled(f, "model"))
     f.done()
     return value
 

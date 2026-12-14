@@ -7,6 +7,7 @@ from typer.testing import CliRunner
 from smolscribe import cli, platform
 from smolscribe.capture.base import AudioSource
 from smolscribe.capture.recorder import NamedSource, Recorder
+from smolscribe.config.file import defaults_text
 from smolscribe.model import Bookmark, Note, Pause, SpeakerMark
 from smolscribe.store.session import Session, list_sessions
 from tests.capture.fakes import FakeSource
@@ -116,3 +117,14 @@ def test_record_refuses_an_unsupported_machine(tmp_path: Path, monkeypatch: pyte
     result = CliRunner().invoke(cli.app, ["record", "--sessions", str(tmp_path)])
     assert result.exit_code == 1
     assert "smolscribe v1 runs only on darwin-arm64" in result.output
+
+
+def test_record_saves_in_the_config_sessions_folder(home: Path, fake_mac: None, monkeypatch: pytest.MonkeyPatch):
+    config_dir = home / ".config" / "smolscribe"
+    config_dir.mkdir(parents=True)
+    text = defaults_text().replace("~/.local/share/smolscribe/sessions", "~/Recordings")
+    (config_dir / "config.toml").write_text(text, encoding="utf-8")
+    monkeypatch.setattr(cli, "_stdin_lines", lambda: Typed(""))
+    result = CliRunner().invoke(cli.app, ["record", "--mic-only"])
+    assert result.exit_code == 0, result.output
+    assert len(list_sessions(home / "Recordings")) == 1

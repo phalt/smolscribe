@@ -56,3 +56,25 @@ def test_import_and_render_without_textual(tmp_path: Path):
         "assert 'textual' not in sys.modules\n"
     )
     subprocess.run([sys.executable, "-c", script], check=True, env={"HOME": str(tmp_path)})
+
+
+def test_render_without_a_profile_uses_the_meeting_profile_for_a_session_with_consent(tmp_path: Path):
+    templates = paul_config(tmp_path) / "templates"
+    templates.mkdir()
+    (templates / "voice.md.j2").write_text("voice\n", encoding="utf-8")
+    text = (tmp_path / "config.toml").read_text(encoding="utf-8")
+    text = text.replace(
+        'template = "default.md.j2"\nfolder = "Voice notes"', 'template = "voice.md.j2"\nfolder = "Voice notes"'
+    )
+    (tmp_path / "config.toml").write_text(text, encoding="utf-8")
+    session = smolscribe.Session.open(FIXTURE)
+    assert smolscribe.render(session, config_dir=tmp_path) == GOLDEN.read_text(encoding="utf-8")
+    assert smolscribe.render(session, "voice_note", config_dir=tmp_path) == "voice\n"
+
+
+def test_render_without_a_profile_uses_the_voice_note_profile_without_consent(tmp_path: Path, started):
+    from smolscribe.api import default_profile
+    from smolscribe.config import load
+
+    session = smolscribe.Session.create(tmp_path / "sessions", started, None)
+    assert default_profile(session, load(tmp_path)) == "voice_note"
