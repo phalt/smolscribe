@@ -50,8 +50,48 @@ BATCH_OVERLAP_S = 15.0
 DELAY_LIMIT_S = 5.0
 
 
+_window = threading.local()
+
+
+class WindowedStream:
+    """A StreamingParakeet that normalizes each chunk's mel over the last --norm-window seconds of audio.
+
+    parakeet's get_logmel normalizes each mel band over its own input (per_feature), and add_audio passes it one
+    chunk. So each chunk gets its own scale. This feeds the chunk with its history, and keeps the chunk's frames.
+    """
+
+    def __init__(self, stream, window_s: float) -> None:
+        self.stream, self.size = stream, round(window_s * RATE)
+        self.history = np.zeros(0, dtype=np.float32)
+
+    def __getattr__(self, name: str):
+        return getattr(self.stream, name)
+
+    def add_audio(self, audio) -> None:
+        _window.history = self.history
+        try:
+            self.stream.add_audio(audio)
+        finally:
+            _window.history = None
+        self.history = np.concatenate([self.history, np.asarray(audio, dtype=np.float32)])[-self.size :]
+
+
+def windowed_logmel(original):
+    import mlx.core as mx
+
+    def get_logmel(x, config):
+        history = getattr(_window, "history", None)
+        if history is None:
+            return original(x, config)
+        mel = original(mx.concatenate([mx.array(history, dtype=x.dtype), x]) if len(history) else x, config)
+        return mel[:, -(x.shape[0] // HOP) :, :]
+
+    return get_logmel
+
+
 def parakeet_streams(names, args):
     import mlx.core as mx
+    import parakeet_mlx.parakeet
     from parakeet_mlx import from_pretrained
     from parakeet_mlx.audio import get_logmel
 
@@ -63,6 +103,12 @@ def parakeet_streams(names, args):
     streams = {n: model.transcribe_stream(context, args.depth, keep_original_attention=True) for n in names}
     chunk = mx.zeros(round(RATE * args.chunk), dtype=mx.float32)
     frames_per_chunk = get_logmel(chunk, model.preprocessor_config).shape[1]
+    if args.norm_window:
+        # add_audio looks up get_logmel in parakeet_mlx.parakeet at call time. The patch acts only while a
+        # WindowedStream sets this thread's history, so other callers get the original.
+        parakeet_mlx.parakeet.get_logmel = windowed_logmel(get_logmel)
+        streams = {n: WindowedStream(stream, args.norm_window) for n, stream in streams.items()}
+        frames_per_chunk = chunk.shape[0] // HOP
 
     def close() -> None:
         model.encoder.set_attention_model("rel_pos")
@@ -207,6 +253,7 @@ def main() -> None:
     parser.add_argument("--left", type=int, default=256, help="Left attention context, in encoder frames (80 ms).")
     parser.add_argument("--right", type=int, default=16, help="Right attention context, in encoder frames.")
     parser.add_argument("--depth", type=int, default=1)
+    parser.add_argument("--norm-window", type=float, default=0.0, help="Normalize the mel over this many seconds.")
     parser.add_argument("--replay", type=Path, help="Folder with mic.wav and system.wav from an earlier run.")
     parser.add_argument(
         "--fast", action="store_true", help="Replay with no pacing. Word errors stay valid, delays do not."
@@ -217,7 +264,7 @@ def main() -> None:
         parser.error(f"--chunk must be a multiple of {HOP / RATE} s, or add_audio drops the rest")
     if args.fast and not args.replay:
         parser.error("--fast needs --replay")
-    settings = f"c{args.chunk:g}-l{args.left}-r{args.right}-d{args.depth}"
+    settings = f"c{args.chunk:g}-l{args.left}-r{args.right}-d{args.depth}-n{args.norm_window:g}"
     name = f"{args.engine}-replay-{settings}" if args.replay else args.engine
     out = Path(__file__).parent / "out" / "live" / name
     out.mkdir(parents=True, exist_ok=True)
@@ -244,7 +291,11 @@ def main() -> None:
     for ready in readies:
         ready.wait()
     report: dict = {"engine": args.engine, "context_size": [args.left, args.right], "depth": args.depth}
-    report |= {"chunk_s": args.chunk, "replay": str(args.replay) if args.replay else None}
+    report |= {
+        "chunk_s": args.chunk,
+        "norm_window_s": args.norm_window,
+        "replay": str(args.replay) if args.replay else None,
+    }
     report |= {"macos": platform.mac_ver()[0], "machine": platform.machine(), "mlx": version("mlx")}
     report["model_load_s"] = round(clock(), 1)
     report["fast"] = args.fast
