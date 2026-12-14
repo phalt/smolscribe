@@ -32,6 +32,7 @@ class FakeRecording:
     warnings: list[str] = field(default_factory=list)
     error: str | None = None
     stopped: bool = False
+    past_speakers: list[str] = field(default_factory=list)
 
     def elapsed(self) -> float:
         return self.now
@@ -52,6 +53,10 @@ class FakeRecording:
 
     def speaker(self, name: str) -> SpeakerMark:
         return self._add(SpeakerMark(self.now, name, "system"))
+
+    def recent_speakers(self) -> list[str]:
+        marked = [e.speaker for e in reversed(self.events) if isinstance(e, SpeakerMark)]
+        return list(dict.fromkeys([*marked, *self.past_speakers]))
 
     def pause(self) -> Pause:
         self.paused = True

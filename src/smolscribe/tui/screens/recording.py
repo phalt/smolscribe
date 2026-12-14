@@ -128,7 +128,8 @@ class RecordingScreen(Screen[Path]):
         if self.recording.voice_note:
             self.notify("A voice note has no other speakers.", timeout=5)
             return
-        self.app.push_screen(TextPrompt("Who is speaking right now?", "Name"), self._save_speaker)
+        names = self.recording.recent_speakers()
+        self.app.push_screen(TextPrompt("Who is speaking right now?", "Name", names), self._save_speaker)
 
     def _save_speaker(self, name: str | None) -> None:
         if name:

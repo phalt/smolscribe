@@ -230,3 +230,27 @@ def test_a_recording_error_stops_the_recording(backend: FakeBackend):
 
     run(backend, steps)
     assert recording_of(backend).stopped
+
+
+def test_tab_completes_a_speaker_name_from_earlier_names(backend: FakeBackend):
+    async def steps(pilot, app):
+        await pilot.press("m", "y", "y")
+        recording_of(backend).past_speakers = ["Charlie", "Sam"]
+        await pilot.press("s", "c", "h")
+        await pilot.pause(0.2)
+        await pilot.press("tab", "enter")
+
+    run(backend, steps)
+    assert recording_of(backend).events == [SpeakerMark(0.0, "Charlie", "system")]
+
+
+def test_tab_without_a_match_keeps_the_typed_name(backend: FakeBackend):
+    async def steps(pilot, app):
+        await pilot.press("m", "y", "y")
+        recording_of(backend).past_speakers = ["Charlie"]
+        await pilot.press("s", *"Dee")
+        await pilot.pause(0.2)
+        await pilot.press("tab", "enter")
+
+    run(backend, steps)
+    assert recording_of(backend).events == [SpeakerMark(0.0, "Dee", "system")]

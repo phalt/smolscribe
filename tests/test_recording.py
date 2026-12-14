@@ -87,3 +87,20 @@ def test_the_status_before_a_recording_says_when_the_model_is_missing(tmp_path: 
     status = backend.live_status()
     assert status.state == "off"
     assert status.message == "No model installed"
+
+
+def test_recent_speakers_come_from_past_sessions_newest_first(tmp_path: Path, started):
+    from datetime import timedelta
+
+    from smolscribe.model import SpeakerMark
+    from smolscribe.recording import recent_speakers
+
+    root = tmp_path / "sessions"
+    for minutes, names in [(0, ["Sam", "Charlie"]), (10, ["charlie", "Dee"])]:
+        session = api.Session.create(root, started + timedelta(minutes=minutes), None)
+        with session.event_log() as log:
+            for t, name in enumerate(names):
+                log.append(SpeakerMark(float(t), name, "system"))
+    broken = api.Session.create(root, started + timedelta(minutes=20), None)
+    broken.events_path.write_text("not json\n{}\n")
+    assert recent_speakers(root) == ["Dee", "charlie", "Sam"]

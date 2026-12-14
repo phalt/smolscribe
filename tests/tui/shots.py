@@ -59,6 +59,15 @@ async def note_input(pilot, app) -> None:
     await pilot.press("n", *"Sam owns the Safari bug")
 
 
+async def speaker_complete(pilot, app) -> None:
+    await _recording(pilot, app)
+    recording = cast(FakeBackend, app.backend).recording
+    assert recording is not None
+    recording.past_speakers = ["Charlie", "Priya", "Dee"]
+    await pilot.press("s", "c", "h")
+    await pilot.pause(0.3)
+
+
 async def paused(pilot, app) -> None:
     screen = await _recording(pilot, app)
     recording = cast(FakeBackend, app.backend).recording
@@ -186,15 +195,16 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("14-doctor-problems", doctor, {"checks": scenes.PROBLEMS}),
     ("15-models", models, {}),
     ("16-models-downloading", models_downloading, {}),
-    ("17-wizard", wizard, {}),
-    ("18-wizard-folder", wizard_folder, {}),
-    ("19-wizard-append", wizard_append, {}),
-    ("20-wizard-note", wizard_note, {}),
-    ("21-wizard-voice-note", wizard_voice, {}),
-    ("22-processing", processing, {}),
-    ("23-written", written, {}),
-    ("24-written-no-summary", written_no_summary, {}),
-    ("25-not-written", not_written, {}),
+    ("17-speaker-complete", speaker_complete, {}),
+    ("18-wizard", wizard, {}),
+    ("19-wizard-folder", wizard_folder, {}),
+    ("20-wizard-append", wizard_append, {}),
+    ("21-wizard-note", wizard_note, {}),
+    ("22-wizard-voice-note", wizard_voice, {}),
+    ("23-processing", processing, {}),
+    ("24-written", written, {}),
+    ("25-written-no-summary", written_no_summary, {}),
+    ("26-not-written", not_written, {}),
 ]
 
 

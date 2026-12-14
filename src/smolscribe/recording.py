@@ -15,7 +15,8 @@ from smolscribe.model import Bookmark, Channel, Check, Consent, LiveLine, Note, 
 from smolscribe.modelsetup import ModelSetup
 from smolscribe.platform import default_sources
 from smolscribe.process.live import NO_MODEL, ChannelFeed, EngineState, LiveEngine
-from smolscribe.store.session import Session
+from smolscribe.store.fields import FormatError
+from smolscribe.store.session import Session, list_sessions
 
 Sources = Callable[[bool], Mapping[Channel, NamedSource]]
 """Takes `voice_note` and gives the sources to record."""
@@ -52,6 +53,9 @@ class LiveRecording:
 
     def speaker(self, name: str) -> SpeakerMark:
         return self._recorder.speaker(name)
+
+    def recent_speakers(self) -> list[str]:
+        return recent_speakers(self.session.path.parent)
 
     def pause(self) -> Pause:
         event = self._recorder.pause()
@@ -149,6 +153,21 @@ class Recordings:
         if not isinstance(backend, LiveTranscriber):
             raise ValueError(f"the {backend.backend} backend has no live mode")
         return backend
+
+
+def recent_speakers(root: Path, limit: int = 50) -> list[str]:
+    names: dict[str, str] = {}
+    for session in reversed(list_sessions(root)):
+        try:
+            events = session.read_events()
+        except (OSError, FormatError):
+            continue
+        for event in reversed(events):
+            if isinstance(event, SpeakerMark):
+                names.setdefault(event.speaker.casefold(), event.speaker)
+        if len(names) >= limit:
+            break
+    return list(names.values())[:limit]
 
 
 def _platform_sources(voice_note: bool) -> dict[Channel, NamedSource]:
