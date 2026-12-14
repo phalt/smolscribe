@@ -24,7 +24,7 @@ class SavedScreen(Screen[None]):
     SavedScreen #corner { height: auto; align-horizontal: right; }
     SavedScreen Mochi { margin-right: 2; }
     """
-    BINDINGS: ClassVar[list[BindingType]] = [Binding("enter", "done", "New recording")]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("enter", "done", "Return")]
 
     def __init__(self, written: Written) -> None:
         super().__init__()
