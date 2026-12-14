@@ -15,7 +15,8 @@ from smolscribe.tui.widgets.bar import TopBar
 
 
 def _option(key: str, title: str) -> Text:
-    return Text.assemble((f"{key}  ", f"bold {ACCENT}"), (title, f"bold {FOREGROUND}"))
+    """A blank line above and below makes each option three rows tall."""
+    return Text.assemble("\n", (f"{key}  ", f"bold {ACCENT}"), (title, f"bold {FOREGROUND}"), "\n")
 
 
 class StartScreen(Screen[Mode]):
@@ -23,16 +24,16 @@ class StartScreen(Screen[Mode]):
 
     DEFAULT_CSS = """
     StartScreen { background: $background; }
-    StartScreen #card { width: 64; height: auto; border: round $primary; padding: 1 2; background: $background; }
-    StartScreen #ask { text-style: bold; padding: 0 1 1 1; }
+    StartScreen #card { width: 64; height: auto; border: round $primary; padding: 2 3; background: $background; }
+    StartScreen #ask { text-style: bold; padding: 0 2 1 2; }
     StartScreen OptionList, StartScreen OptionList:focus {
         height: auto; border: none; background: $background; padding: 0;
     }
-    StartScreen OptionList > .option-list--option { padding: 0 1; }
+    StartScreen OptionList > .option-list--option { padding: 0 2; background: $background; }
     StartScreen OptionList > .option-list--option-highlighted,
     StartScreen OptionList:focus > .option-list--option-highlighted { background: $panel; text-style: none; }
     StartScreen OptionList > .option-list--separator { color: $background; }
-    StartScreen #live { width: 64; padding: 1 1 0 1; }
+    StartScreen #live { width: 64; padding: 1 3 0 3; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("m", "pick('meeting')", "Meeting"),
