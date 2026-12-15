@@ -167,8 +167,8 @@ def test_summarise_leaves_out_the_dictionary_when_send_dictionary_is_false(tmp_p
 
 
 def test_write_fills_the_folder_placeholders_and_makes_the_folders(tmp_path: Path):
-    session = smolscribe.Session.open(FIXTURE)
+    session = api.Session.open(FIXTURE)
     settings = settings_for(tmp_path, "new", folder="meetings/{{ date }}/{{ slug }}")
-    path = smolscribe.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
+    path = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
     folder = tmp_path / "vault" / "meetings" / "2026-12-13" / "sprint-planning-kraken"
     assert path == folder / "2026-12-13 Sprint planning Kraken.md"
