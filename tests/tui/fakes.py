@@ -7,7 +7,7 @@ from pathlib import Path
 
 from smolscribe import config
 from smolscribe import templates as note_templates
-from smolscribe.asr.catalog import MODELS
+from smolscribe.asr.catalog import CATALOG
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.asr.download import Progress
 from smolscribe.config.file import defaults_text
@@ -29,6 +29,8 @@ from smolscribe.sessions import Expired, SessionRow
 from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus, Mode
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
+
+MODELS = CATALOG["parakeet-mlx"]
 
 PROFILES = [
     ProfileChoice("meeting", "Meeting", "Meetings/Inbox", append=False, summary=True),

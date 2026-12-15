@@ -11,6 +11,7 @@ dependencies = [
     "huggingface-hub>=2.7.0 ; sys_platform == 'darwin'",
     "jinja2>=3.1.6",
     "numpy>=2.2.5",
+    "onnx-asr[cpu,hub]>=0.13.0 ; sys_platform == 'linux'",
     "parakeet-mlx>=0.8.1 ; sys_platform == 'darwin'",
     "sounddevice>=0.5.6",
     "textual>=8.2.8",
@@ -52,13 +53,15 @@ name = "Platform and network libraries stay inside adapter modules"
 type = "forbidden"
 source_modules = ["smolscribe"]
 forbidden_modules = [
-    "catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "huggingface_hub", "urllib", "http",
+    "catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "onnx_asr", "huggingface_hub", "urllib",
+    "http",
 ]
 ignore_imports = [
     "smolscribe.capture.mic -> sounddevice",
     "smolscribe.capture.system_tap -> catap",
     "smolscribe.asr.parakeet -> mlx",
     "smolscribe.asr.parakeet -> parakeet_mlx",
+    "smolscribe.asr.onnx -> onnx_asr",
     "smolscribe.asr.cache -> huggingface_hub",
     "smolscribe.asr.download -> huggingface_hub",
     "smolscribe.doctor -> urllib",
@@ -91,5 +94,5 @@ forbidden_modules = [
 allow_indirect_imports = true
 
 [tool.ty.analysis]
-# These install only on macOS. On Linux, ty cannot see them. On the Mac and in CI, ty checks them.
-allowed-unresolved-imports = ["catap", "mlx.**", "parakeet_mlx.**", "huggingface_hub", "huggingface_hub.**"]
+# Each of these installs on one platform only. ty checks it where it installs.
+allowed-unresolved-imports = ["catap", "mlx.**", "parakeet_mlx.**", "onnx_asr", "onnx_asr.**", "huggingface_hub", "huggingface_hub.**"]

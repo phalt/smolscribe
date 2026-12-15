@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
-from smolscribe.asr.cache import MODEL_FILES
+from smolscribe.asr.catalog import model_files
 
 REPORT_EVERY_S = 0.2
 BYTES_RECEIVED = "Downloading"
@@ -111,7 +111,7 @@ def main(repo: str, out: IO[str] = sys.stdout) -> None:
     from huggingface_hub.utils import tqdm
 
     _report(out, folder=str(Path(constants.HF_HUB_CACHE) / repo_folder_name(repo_id=repo, repo_type="model")))
-    files = list(MODEL_FILES)
+    files = list(model_files(repo))
     plan = snapshot_download(repo, allow_patterns=files, dry_run=True)
     _report(out, total=sum(info.file_size or 0 for info in plan if info.will_download))
 

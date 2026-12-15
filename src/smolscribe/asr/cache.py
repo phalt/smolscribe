@@ -1,12 +1,11 @@
-"""Finds a model in the Hugging Face cache. It never downloads (D18), and it does not load MLX."""
+"""Finds a model in the Hugging Face cache. It never downloads (D18), and it does not load a model library."""
 
 import os
 from pathlib import Path
 
 from smolscribe.asr.base import ModelMissingError
+from smolscribe.asr.catalog import model_files
 from smolscribe.model import Check
-
-MODEL_FILES = ("config.json", "model.safetensors")
 
 
 def cached_model_dir(model: str) -> Path:
@@ -15,11 +14,12 @@ def cached_model_dir(model: str) -> Path:
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     from huggingface_hub import try_to_load_from_cache
 
-    paths = [try_to_load_from_cache(model, name) for name in MODEL_FILES]
+    files = model_files(model)
+    paths = [try_to_load_from_cache(model, name) for name in files]
     found = [Path(p) for p in paths if isinstance(p, str)]
-    if len(found) != len(MODEL_FILES):
+    if len(found) != len(files):
         raise ModelMissingError(
-            f"The ASR model {model} is not on this Mac. Download it once with:\n  {download_command(model)}"
+            f"The ASR model {model} is not on this computer. Download it once with:\n  {download_command(model)}"
         )
     return found[0].parent
 
@@ -33,7 +33,7 @@ def model_on_disk(model: str) -> bool:
 
 
 def download_command(model: str) -> str:
-    return f"uvx --from huggingface-hub hf download {model} {' '.join(MODEL_FILES)}"
+    return f"uvx --from huggingface-hub hf download {model} {' '.join(model_files(model))}"
 
 
 def checks(model: str) -> list[Check]:
