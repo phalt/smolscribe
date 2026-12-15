@@ -13,7 +13,7 @@ import typer
 from smolscribe import __version__, api, config, doctor, templates_cli, upgrade, wrapup
 from smolscribe.asr.base import ModelMissingError, open_transcriber
 from smolscribe.asr.dictionary import Dictionary
-from smolscribe.capture.base import open_source
+from smolscribe.capture.base import SPEAKERS_WARNING, open_source, speakers_on
 from smolscribe.capture.recorder import PERMISSION_HINT, NamedSource, Recorder, RecordError
 from smolscribe.model import Consent
 from smolscribe.platform import UnsupportedPlatformError, default_sources, require_supported
@@ -76,7 +76,8 @@ def record(
     """
     try:
         names = default_sources()
-        root = sessions or config.load().general.sessions_path
+        settings = config.load()
+        root = sessions or settings.general.sessions_path
     except (UnsupportedPlatformError, config.FormatError) as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error
@@ -90,9 +91,11 @@ def record(
             raise typer.Exit(1)
         consent = Consent(confirmed_at=datetime.now().astimezone(), participants_consent=True, self_confirmed=True)
     session = api.Session.create(root, datetime.now().astimezone(), consent)
-    recorder = Recorder(session, {channel: NamedSource(name, open_source(name)) for channel, name in names.items()})
+    device = settings.capture.mic_device
+    recorder = Recorder(session, {ch: NamedSource(name, open_source(name, device)) for ch, name in names.items()})
+    warnings = [SPEAKERS_WARNING] if not mic_only and settings.capture.warn_speakers and speakers_on() else []
     try:
-        for warning in recorder.start():
+        for warning in warnings + recorder.start():
             typer.echo(f"Warning: {warning}", err=True)
     except RecordError as error:
         typer.echo(f"Error: {error}", err=True)

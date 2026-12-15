@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-import smolscribe
+from smolscribe import api
 from smolscribe.config import WriteMode
 from smolscribe.config.file import defaults_text
 from smolscribe.summary.base import Prompt
@@ -21,7 +21,7 @@ def paul_config(config_dir: Path) -> Path:
 
 
 def test_render_uses_the_profile_template_and_the_config_user_name(tmp_path: Path):
-    note = smolscribe.render(smolscribe.Session.open(FIXTURE), "meeting", config_dir=paul_config(tmp_path))
+    note = api.render(api.Session.open(FIXTURE), "meeting", config_dir=paul_config(tmp_path))
     assert note == GOLDEN.read_text(encoding="utf-8")
 
 
@@ -29,32 +29,32 @@ def test_render_finds_a_user_template_first(tmp_path: Path):
     templates = paul_config(tmp_path) / "templates"
     templates.mkdir()
     (templates / "default.md.j2").write_text("{{ title }}: {{ participants | join(', ') }}\n", encoding="utf-8")
-    note = smolscribe.render(smolscribe.Session.open(FIXTURE), "voice_note", config_dir=tmp_path)
+    note = api.render(api.Session.open(FIXTURE), "voice_note", config_dir=tmp_path)
     assert note == "Sprint planning: Kraken: Them, Paul, Sam, Alex\n"
 
 
 def test_render_with_an_unknown_profile_fails(tmp_path: Path):
     with pytest.raises(KeyError, match="no profile 'standup'"):
-        smolscribe.render(smolscribe.Session.open(FIXTURE), "standup", config_dir=tmp_path)
+        api.render(api.Session.open(FIXTURE), "standup", config_dir=tmp_path)
 
 
 def test_session_create_open_and_list(tmp_path: Path, started):
-    created = smolscribe.Session.create(tmp_path, started, None)
-    assert isinstance(created, smolscribe.Session)
-    assert smolscribe.Session.open(created.path) == created
-    assert smolscribe.Session.list(tmp_path) == [created]
+    created = api.Session.create(tmp_path, started, None)
+    assert isinstance(created, api.Session)
+    assert api.Session.open(created.path) == created
+    assert api.Session.list(tmp_path) == [created]
 
 
 def test_session_list_defaults_to_the_config_sessions_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, started):
     monkeypatch.setenv("HOME", str(tmp_path))
-    created = smolscribe.Session.create(tmp_path / ".local/share/smolscribe/sessions", started, None)
-    assert smolscribe.Session.list() == [created]
+    created = api.Session.create(tmp_path / ".local/share/smolscribe/sessions", started, None)
+    assert api.Session.list() == [created]
 
 
-def test_import_and_render_without_textual(tmp_path: Path):
+def test_the_api_layer_renders_without_textual(tmp_path: Path):
     script = (
-        "import sys, pathlib, smolscribe\n"
-        f"note = smolscribe.render(smolscribe.Session.open(pathlib.Path({str(FIXTURE)!r})), 'meeting')\n"
+        "import sys, pathlib\nfrom smolscribe import api\n"
+        f"note = api.render(api.Session.open(pathlib.Path({str(FIXTURE)!r})), 'meeting')\n"
         "assert note.startswith('---')\n"
         "assert 'textual' not in sys.modules\n"
     )
@@ -70,16 +70,16 @@ def test_render_without_a_profile_uses_the_meeting_profile_for_a_session_with_co
         'template = "default.md.j2"\nfolder = "Voice notes"', 'template = "voice.md.j2"\nfolder = "Voice notes"'
     )
     (tmp_path / "config.toml").write_text(text, encoding="utf-8")
-    session = smolscribe.Session.open(FIXTURE)
-    assert smolscribe.render(session, config_dir=tmp_path) == GOLDEN.read_text(encoding="utf-8")
-    assert smolscribe.render(session, "voice_note", config_dir=tmp_path) == "voice\n"
+    session = api.Session.open(FIXTURE)
+    assert api.render(session, config_dir=tmp_path) == GOLDEN.read_text(encoding="utf-8")
+    assert api.render(session, "voice_note", config_dir=tmp_path) == "voice\n"
 
 
 def test_render_without_a_profile_uses_the_voice_note_profile_without_consent(tmp_path: Path, started):
     from smolscribe.api import default_profile
     from smolscribe.config import load
 
-    session = smolscribe.Session.create(tmp_path / "sessions", started, None)
+    session = api.Session.create(tmp_path / "sessions", started, None)
     assert default_profile(session, load(tmp_path)) == "voice_note"
 
 
@@ -95,22 +95,22 @@ def settings_for(tmp_path: Path, write: WriteMode, folder: str = "1-1s"):
 
 
 def test_write_a_new_note_uses_the_date_and_the_title(tmp_path: Path):
-    session = smolscribe.Session.open(FIXTURE)
+    session = api.Session.open(FIXTURE)
     settings = settings_for(tmp_path, "new", folder="")
-    first = smolscribe.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
-    second = smolscribe.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
+    first = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
+    second = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
     assert first == tmp_path / "vault" / "Meetings" / "Inbox" / "2026-12-13 Sprint planning Kraken.md"
     assert second.name == "2026-12-13 Sprint planning Kraken 2.md"
     assert first.read_text(encoding="utf-8") == GOLDEN.read_text(encoding="utf-8")
 
 
 def test_write_to_a_running_note_creates_it_then_appends(tmp_path: Path):
-    session = smolscribe.Session.open(FIXTURE)
+    session = api.Session.open(FIXTURE)
     settings = settings_for(tmp_path, "append")
-    path = smolscribe.write(session, "one_on_one", name="Sam", settings=settings, config_dir=tmp_path)
+    path = api.write(session, "one_on_one", name="Sam", settings=settings, config_dir=tmp_path)
     created = path.read_text(encoding="utf-8")
     assert created == (Path(__file__).parent / "render" / "golden" / "running.md").read_text(encoding="utf-8")
-    smolscribe.write(session, "one_on_one", name="Sam", settings=settings, config_dir=tmp_path)
+    api.write(session, "one_on_one", name="Sam", settings=settings, config_dir=tmp_path)
     after = path.read_text(encoding="utf-8")
     assert after.startswith(created)
     added = after[len(created) :]
@@ -120,8 +120,8 @@ def test_write_to_a_running_note_creates_it_then_appends(tmp_path: Path):
 
 def test_a_running_note_needs_a_name(tmp_path: Path):
     with pytest.raises(ValueError, match="needs a note name"):
-        smolscribe.write(
-            smolscribe.Session.open(FIXTURE),
+        api.write(
+            api.Session.open(FIXTURE),
             "one_on_one",
             settings=settings_for(tmp_path, "append"),
             config_dir=tmp_path,
@@ -135,9 +135,9 @@ class FakeSummariser:
     def __init__(self) -> None:
         self.prompts: list[Prompt] = []
 
-    def summarise(self, prompt: Prompt, on_text: object = None) -> smolscribe.Summary:
+    def summarise(self, prompt: Prompt, on_text: object = None) -> api.Summary:
         self.prompts.append(prompt)
-        return smolscribe.Summary("  Ship it.  \n\n")
+        return api.Summary("  Ship it.  \n\n")
 
 
 def test_summarise_sends_the_dictionary_and_writes_summary_md(tmp_path: Path):
@@ -145,9 +145,9 @@ def test_summarise_sends_the_dictionary_and_writes_summary_md(tmp_path: Path):
     text = (config_dir / "config.toml").read_text(encoding="utf-8")
     text = text.replace("terms = []", 'terms = ["Kraken"]').replace("replace = {}", 'replace = { "sam" = "Sam" }')
     (config_dir / "config.toml").write_text(text, encoding="utf-8")
-    session = smolscribe.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
     fake = FakeSummariser()
-    summary = smolscribe.summarise(session, "meeting", config_dir=config_dir, summariser=fake)
+    summary = api.summarise(session, "meeting", config_dir=config_dir, summariser=fake)
     assert summary.text == "  Ship it.  \n\n"
     assert session.read_summary() == "Ship it.\n"
     [prompt] = fake.prompts
@@ -160,7 +160,7 @@ def test_summarise_leaves_out_the_dictionary_when_send_dictionary_is_false(tmp_p
     text = (config_dir / "config.toml").read_text(encoding="utf-8")
     text = text.replace("terms = []", 'terms = ["Kraken"]').replace("send_dictionary = true", "send_dictionary = false")
     (config_dir / "config.toml").write_text(text, encoding="utf-8")
-    session = smolscribe.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
     fake = FakeSummariser()
-    smolscribe.summarise(session, "meeting", config_dir=config_dir, summariser=fake)
+    api.summarise(session, "meeting", config_dir=config_dir, summariser=fake)
     assert "Spell" not in fake.prompts[0].user

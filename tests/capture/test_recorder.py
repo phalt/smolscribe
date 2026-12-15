@@ -89,6 +89,15 @@ def test_a_pause_writes_silence_and_logs_both_ends(session: Session):
     assert len(mic) / 2 / rate > 0.6
 
 
+def test_a_source_warning_is_a_start_warning(session: Session):
+    recorder = make(session, mic=FakeSource(24000, device="Built-in", warning="No mic Studio. Recording Built-in."))
+    warnings = recorder.start()
+    recorder.stop()
+    assert warnings == ["No mic Studio. Recording Built-in."]
+    capture = session.read_meta().capture
+    assert capture is not None and capture.mic_device == "Built-in"
+
+
 def test_without_system_audio_the_mic_records_alone(session: Session):
     recorder = make(session, system=FakeSource(fail=True))
     [warning] = recorder.start()
