@@ -15,6 +15,12 @@ SENTENCE_END = (".", "?", "!")
 GAP_S = 1.0
 MAX_LINE_S = 12.0
 REPEAT_TOKENS = 5
+EDGE_S = 0.5
+"""A full window cuts into speech at its start, so a pass gives wrong or no words there (L4 spike)."""
+MOVED_S = 0.3
+"""A token can move this much between two passes over the same audio."""
+EMPTY_PASSES = 2
+"""A pass on speech can come back empty (L4 spike). The pending words wait this many passes."""
 SILENCE_RMS = 10 ** (-50 / 20)
 """Below -50 dBFS, a chunk is silent and gets no pass (Paul, 2026-12-14). The tap gives exact zeros."""
 
@@ -36,8 +42,12 @@ class Agreement:
         self.pending: list[Segment] = []
         self._tail: list[str] = []
 
-    def update(self, hypothesis: list[Segment]) -> list[Segment]:
-        fresh = [token for token in hypothesis if token.start >= self.final_until - 0.2]
+    def update(self, hypothesis: list[Segment], edge: float = 0.0) -> list[Segment]:
+        fresh = [token for token in hypothesis if token.start >= max(self.final_until - 0.2, edge)]
+        if edge > self.final_until:
+            fresh = _drop_word_pieces(fresh)
+        if fresh:
+            self.pending = _in_window(self.pending, max(edge, fresh[0].start - MOVED_S))
         for k in range(min(REPEAT_TOKENS, len(self._tail), len(fresh)), 0, -1):
             if [token.text for token in fresh[:k]] == self._tail[-k:]:
                 fresh = fresh[k:]
@@ -99,6 +109,7 @@ class LiveChannel:
         self._total = 0
         self._agreement = Agreement()
         self._lines = LineBuilder(channel)
+        self._empty = 0
         self.passes = 0
 
     def add(self, chunk: Audio, backend: LiveTranscriber) -> list[LiveLine]:
@@ -109,7 +120,12 @@ class LiveChannel:
         self.passes += 1
         start = self.origin + (self._total - len(self._audio)) / SAMPLE_RATE
         hypothesis = [Segment(start + t.start, start + t.end, t.text) for t in backend.tokens(self._audio)]
-        return self._lines.add(self._agreement.update(hypothesis))
+        if not hypothesis and self._agreement.pending and self._empty < EMPTY_PASSES:
+            self._empty += 1
+            return []
+        self._empty = 0
+        edge = start + EDGE_S if len(self._audio) == self._size else 0.0
+        return self._lines.add(self._agreement.update(hypothesis, edge))
 
     def finish(self) -> list[LiveLine]:
         return self._lines.add(self._agreement.flush()) + self._lines.flush()
@@ -118,6 +134,17 @@ class LiveChannel:
     def draft(self) -> str:
         """Final words that wait for the end of their line, then the words that the next pass can change."""
         return "".join(token.text for token in [*self._lines.tokens, *self._agreement.pending]).strip()
+
+
+def _in_window(pending: list[Segment], start: float) -> list[Segment]:
+    return [token for token in pending if token.start >= start]
+
+
+def _drop_word_pieces(tokens: list[Segment]) -> list[Segment]:
+    for i, token in enumerate(tokens):
+        if token.text.startswith(" "):
+            return tokens[i:]
+    return []
 
 
 def is_silent(chunk: Audio) -> bool:

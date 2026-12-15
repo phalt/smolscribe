@@ -5,7 +5,14 @@ Hub, so opening it sends nothing.
 
 from smolscribe.model import MLX_FILES, AsrModel
 
-ONNX_INT8_FILES = ("config.json", "encoder-model.int8.onnx", "decoder_joint-model.int8.onnx", "vocab.txt")
+ONNX_FILES = (
+    "config.json",
+    "encoder-model.onnx",
+    "encoder-model.onnx.data",
+    "decoder_joint-model.onnx",
+    "vocab.txt",
+)
+"""Full precision. The int8 encoder drops whole sentences (L4 spike, D52)."""
 
 CATALOG: dict[str, tuple[AsrModel, ...]] = {
     "parakeet-mlx": (
@@ -15,7 +22,7 @@ CATALOG: dict[str, tuple[AsrModel, ...]] = {
         AsrModel("mlx-community/parakeet-tdt_ctc-110m", 458_690_629, "English"),
     ),
     "onnx-parakeet": (
-        AsrModel("istupakov/parakeet-tdt-0.6b-v3-onnx", 670_480_073, "25 languages", files=ONNX_INT8_FILES),
+        AsrModel("istupakov/parakeet-tdt-0.6b-v3-onnx", 2_549_805_989, "25 languages", files=ONNX_FILES),
     ),
 }
 

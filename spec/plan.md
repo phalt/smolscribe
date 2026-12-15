@@ -236,7 +236,8 @@ Each PR passes `make check` on its own and changes nothing for Mac users until L
 
 ### L4 to L9
 
-- [ ] L4: two live channels on Paul's CPU. Tune ONNX Runtime threads, and `chunk_s` per backend if needed.
+- [x] L4: two live channels on Paul's CPU. Tune ONNX Runtime threads, and `chunk_s` per backend if needed. Done in the container (D52 addendum): full-precision model, threads = cores - 1, live engine stall fixed, defaults stay.
+- [ ] Live: Paul runs `uv run spikes/live_cpu.py --bench` and `uv run spikes/live_cpu.py --mode both` on his Lenovo.
 - [ ] L5: `install.sh` Linux branch, package hints, `~/.bashrc` PATH hint, Linux next steps.
 - [ ] L6: CI job with PulseAudio null sinks and the cached model, and an Ubuntu installer job.
 - [ ] L7: docs pages (install, recording, doctor, processing, settings, config-reference, index, privacy, quickstart, README), changelog, Linux Doctor shot, zoetty clip.
