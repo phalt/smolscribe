@@ -259,3 +259,26 @@ def test_discarded_changes_put_the_saved_theme_back(backend: FakeBackend):
 
 def test_each_config_theme_has_a_palette():
     assert list(THEMES) == list(config.THEMES)
+
+
+def test_the_mic_row_lists_the_connected_mics(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, CAPTURE)
+        await pilot.press("enter")
+        assert isinstance(app.screen, Picker)
+        await pilot.press(*"airpods", "enter")
+        await pilot.press("ctrl+s")
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.capture.mic_device == "Paul's AirPods Pro"
+
+
+def test_settings_lists_the_input_devices():
+    from smolscribe.settings import Settings
+
+    def no_portaudio() -> list[str]:
+        raise OSError("PortAudio library not found")
+
+    assert Settings(inputs=lambda: ["Built-in"]).mics() == ["Built-in"]
+    assert Settings(inputs=no_portaudio).mics() == []

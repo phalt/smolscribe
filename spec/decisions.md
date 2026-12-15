@@ -458,6 +458,13 @@ Amends §18.2, D1.
 - **Hosting** (Paul, 2026-12-14). `install.sh` lives only in this repo. The smolscribe.dev deploy workflow (phalt/smolscribe.dev) copies it from the latest release tag into the site root. While this repo is private, it reads the file through the GitHub API with a fine-grained token (Contents: read on this repo only). After the repo is public, it reads `raw.githubusercontent.com/phalt/smolscribe/<tag>/install.sh` with no token. The release workflow starts a site deploy with `repository_dispatch`, so the site serves the new script after each release. Contract: `repository_dispatch` to phalt/smolscribe.dev with `event_type: smolscribe-release` and `client_payload: {"tag": "<tag>"}`. The site reads it with the secret `SMOLSCRIBE_READ_TOKEN`, and fails the deploy unless the first line is `#!/bin/sh` and the last line is `main "$@"`.
 - **Upgrade** (Paul, 2026-12-14). `smolscribe upgrade` runs `uv tool upgrade smolscribe`. It works only when `uv-receipt.toml` is in `sys.prefix`, which `uv tool install` writes. smolscribe makes no automatic version check, because that is a network call on each launch (privacy page). A pinned install stays pinned, and uv says so.
 
+## D44. Capture settings (Decided, 2026-12-14, Paul can overrule)
+
+Amends §11.4 and the config in §16. Paul asked for the `[capture]` settings before release.
+
+- **Mic.** `capture.mic_device` is a device name from PortAudio (`sounddevice.query_devices`), or `default` for the macOS input device. Settings, Capture, Mic lists the connected input devices. A name that is not connected does not stop a meeting: smolscribe records the macOS input device, warns, and `meta.toml` keeps the device that it recorded. PortAudio reads the device list once, so a new device shows after a restart.
+- **Speaker warning.** When a meeting starts (not a voice note) and `capture.warn_speakers` is true, smolscribe warns if the macOS output device name contains "speaker" ("MacBook Pro Speakers"). Wired headphones are "External Headphones", and AirPods have their own name, so they do not warn. A monitor or USB speaker without "speaker" in its name does not warn: a false warning on each meeting is worse than a missed one. `doctor` adds an Output warning with the same rule. No echo suppression in v1.
+
 ## D45. No public library API in v1 (Decided by Paul, 2026-12-15)
 
 Amends D11, D22, §2, §11, §18.1, §18.4, §18.5, §18.6.
