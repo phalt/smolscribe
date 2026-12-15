@@ -7,6 +7,7 @@ import tomlkit
 from tomlkit.items import InlineTable, Item, Table
 from tomlkit.toml_document import TOMLDocument
 
+from smolscribe import platform
 from smolscribe.config.schema import Config, General, config_to_data, parse_config
 from smolscribe.store.fields import FormatError
 from smolscribe.writers.folder import folder_error
@@ -29,7 +30,15 @@ def templates_dir(general: General, config_dir: Path | None = None) -> Path:
 
 
 def defaults_text() -> str:
-    return resources.files("smolscribe.config").joinpath("defaults.toml").read_text(encoding="utf-8")
+    text = resources.files("smolscribe.config").joinpath("defaults.toml").read_text(encoding="utf-8")
+    here = platform.config_profile()
+    if here is platform.MAC:
+        return text
+    document = tomlkit.parse(text)
+    asr = document["asr"]
+    assert isinstance(asr, Table)
+    asr["backend"], asr["model"] = here.backend, here.default_model
+    return tomlkit.dumps(document)
 
 
 def load(config_dir: Path | None = None) -> Config:
