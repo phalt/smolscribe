@@ -68,7 +68,7 @@ fi
 
 ## Run the checks
 
-`make check` is the same gate as CI: ruff, ty, import-linter, the strict docs build, the docs media check and pytest.
+`make check` runs every check: ruff, ty, import-linter, the strict docs build, the docs media check and pytest. CI runs only `make check-fast`.
 
 ```sh run
 make check

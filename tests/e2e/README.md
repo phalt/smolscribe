@@ -25,7 +25,7 @@ blank for a long path in a real config (PR 36). These tests find that type of pr
 
 ## Commands
 
-- `make e2e` runs these tests. `make test` and `make check` run them too.
+- `make e2e` runs these tests. `make test`, `make check-slow` and `make check` run them too. CI does not run them. The pre-push hook runs `make check`.
 - `make e2e-mine` also runs them with a copy of `~/.config/smolscribe`. Your own files do not change.
 - `uv run python -m tests.e2e.drive --home lived-in --size 100x30 c down` prints each screen.
 
