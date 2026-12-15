@@ -5,7 +5,7 @@ Read this before you drive the app. Each file is a recipe for one feature.
 ## Baseline
 
 - Home `lived-in`, size 100x30, unless a recipe says otherwise.
-- The app opens on the start screen: `What do you want to record?`.
+- The app opens on the start screen: `Record`, the session totals and `Recorded time, last 7 days`.
 - Every recipe starts from the start screen.
 
 ## Features

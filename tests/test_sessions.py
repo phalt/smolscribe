@@ -51,3 +51,37 @@ def test_delete_audio_then_the_row_says_deleted(tmp_path: Path):
     (row,) = sessions.rows(tmp_path)
     assert (row.audio_size, row.audio_deleted, row.can_delete_audio) == (0, True, False)
     assert session.transcript_path.is_file()
+
+
+def test_a_transcribed_row_counts_its_words(tmp_path: Path):
+    make(tmp_path, 0, transcript=True)
+    make(tmp_path, 1)
+    assert [r.words for r in sessions.rows(tmp_path)] == [0, 1]
+
+
+def _at(day: int, state: sessions.State = "transcribed", **fields) -> sessions.SessionRow:
+    created = datetime(2026, 12, day, 9, 0, tzinfo=UTC)
+    return sessions.SessionRow(Path(f"{day}"), state, created=created, **fields)
+
+
+def test_stats_sum_the_last_7_days_and_count_notes_per_day():
+    rows = [
+        _at(15, duration=600.0, words=100),
+        _at(15, "unprocessed", duration=60.0),
+        _at(9, duration=1200.0, words=50),
+        _at(8, duration=300.0, words=10),
+        _at(1, duration=999.0, words=5),
+        _at(14, "empty", duration=0.0),
+    ]
+
+    totals = sessions.stats(rows, date(2026, 12, 15))
+
+    assert totals.last_7_days == [1200.0, 0.0, 0.0, 0.0, 0.0, 0.0, 660.0]
+    assert (totals.week, totals.previous_week) == (1860.0, 300.0)
+    assert (totals.sessions, totals.words) == (5, 165)
+    assert totals.notes_per_day == {
+        date(2026, 12, 15): 1,
+        date(2026, 12, 9): 1,
+        date(2026, 12, 8): 1,
+        date(2026, 12, 1): 1,
+    }

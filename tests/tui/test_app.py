@@ -1,5 +1,6 @@
 import asyncio
 import io
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -18,10 +19,12 @@ from smolscribe.tui.widgets.events import Timeline
 from tests.tui.fakes import FakeBackend, FakeRecording
 
 
-def run(backend: FakeBackend, steps) -> None:
+def run(backend: FakeBackend, steps, size: tuple[int, int] = (100, 30), today: date | None = None) -> None:
     async def main() -> None:
         app = SmolscribeApp(backend)
-        async with app.run_test(size=(100, 30)) as pilot:
+        if today is not None:
+            app.today = lambda: today
+        async with app.run_test(size=size) as pilot:
             await pilot.pause()
             await steps(pilot, app)
 
