@@ -200,3 +200,19 @@ def test_an_unknown_mascot_fails():
     text = defaults_text().replace('body = "blob"', 'body = "dragon"')
     with pytest.raises(config.FormatError, match="body"):
         config.parse_config(text, "bad.toml")
+
+
+def test_a_folder_with_an_unknown_placeholder_fails_and_writes_nothing(tmp_path: Path):
+    loaded = config.load(tmp_path)
+    broken = replace(loaded.profile("meeting"), folder="Meetings/{{ week }}")
+    with pytest.raises(config.FormatError, match=r"\[profiles.meeting\]: 'folder' 'Meetings/\{\{ week \}\}': 'week'"):
+        config.save(replace(loaded, profiles={"meeting": broken}), tmp_path)
+    assert not (tmp_path / "config.toml").exists()
+
+
+def test_a_folder_placeholder_in_the_default_folder_is_checked(tmp_path: Path):
+    (tmp_path / "config.toml").write_text(
+        defaults_text().replace('"Meetings/Inbox"  #', '"Meetings/{{ date"  #', 1), encoding="utf-8"
+    )
+    with pytest.raises(config.FormatError, match=r"\[general\]: 'default_folder'"):
+        config.load(tmp_path)

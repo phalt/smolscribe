@@ -55,7 +55,7 @@ In the General section, `Enter` on **Theme** opens a list of themes. When you se
 
 ### Mascot
 
-![The Mascot section with the cat in peach](screens/80-settings-mascot-cat.svg)
+![The Mascot section with the cat in peach](screens/84-settings-mascot-cat.svg)
 
 The Mascot section changes Smol. Below the values, Smol shows each change at once. Press `^s` to keep the change.
 
