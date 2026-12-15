@@ -22,6 +22,7 @@ from smolscribe.tui.screens.settings import SettingsScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
 from smolscribe.tui.theme import THEMES, textual_theme, use_theme
+from smolscribe.tui.widgets.smol import use_mascot
 from smolscribe.wrapup import Choices, Written
 
 
@@ -48,6 +49,7 @@ class SmolscribeApp(App[None]):
         for name in THEMES:
             self.register_theme(textual_theme(name))
         use_theme(self, backend.theme)
+        use_mascot(backend.mascot)
 
     def on_mount(self) -> None:
         expired = self.backend.expire_audio()

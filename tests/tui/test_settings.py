@@ -14,12 +14,14 @@ from smolscribe.tui.screens.prompts import PromptScreen
 from smolscribe.tui.screens.settings import SettingsScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.theme import THEMES, colors
+from smolscribe.tui.widgets import smol
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.widgets.smol import Smol
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend
 from tests.tui.test_app import run
 
-GENERAL, CAPTURE, ASR, LLM, PROFILES, TEMPLATES, DICTIONARY, PROMPT = range(8)
+GENERAL, CAPTURE, ASR, LLM, PROFILES, TEMPLATES, DICTIONARY, PROMPT, MASCOT = range(9)
 
 
 @pytest.fixture
@@ -282,3 +284,33 @@ def test_settings_lists_the_input_devices():
 
     assert Settings(inputs=lambda: ["Built-in"]).mics() == ["Built-in"]
     assert Settings(inputs=no_portaudio).mics() == []
+
+
+def test_the_mascot_section_previews_and_saves(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, MASCOT)
+        assert app.screen.query(Smol)
+        await pilot.press("enter", *"cat", "enter", "down", "enter", *"peach", "enter")
+        await pilot.press("down", "enter", "down", "enter", "down", "enter")
+        expected = config.MascotConfig(body="cat", colour="peach", size="mini", animate=False, recording=True)
+        assert smol.look == expected
+        assert app.screen.query_one(Smol).size.height == 5
+        assert smol.palette()["B"].lower() == "#fab387"
+        await pilot.press("ctrl+s")
+        await pilot.pause()
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.mascot == config.MascotConfig(body="cat", colour="peach", size="mini", animate=False, recording=True)
+
+
+def test_discarding_mascot_changes_restores_the_mascot(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, MASCOT)
+        await pilot.press("enter", *"cat", "enter")
+        assert smol.look.body == "cat"
+        await pilot.press("escape", "y")
+        await pilot.pause()
+        assert smol.look == config.MascotConfig()
+
+    run(backend, steps)

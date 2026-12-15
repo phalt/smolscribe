@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
-from smolscribe.config import Config
+from smolscribe.config import Config, MascotConfig
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
 from smolscribe.review import Timeline
 from smolscribe.sessions import Expired, SessionRow
@@ -278,6 +278,9 @@ class Backend(Protocol):
 
     @property
     def theme(self) -> str: ...
+
+    @property
+    def mascot(self) -> MascotConfig: ...
 
     def live_status(self) -> Status:
         """Before a recording: "on" when the model is on disk, else "off" with a hint."""

@@ -39,6 +39,31 @@ def meeting(recording: FakeRecording) -> None:
     recording.level = {"mic": 0.7, "system": 0.15}
 
 
+LONG_TALK = [
+    "Next item is the onboarding survey. The results came in on Friday.",
+    "How many answers did we get?",
+    "About four hundred. Most people liked the new welcome screen.",
+    "And the drop-off at the team step?",
+    "Still high. Solo users skip it or close the app.",
+    "Then we should make that step optional for them.",
+    "Design has a mock for that. I'll share it after this call.",
+    "Good. Who owns the copy changes?",
+    "Priya said she can take them this sprint.",
+]
+
+
+def long_meeting(recording: FakeRecording) -> None:
+    meeting(recording)
+    start = 40.0
+    for n in range(24):
+        channel: Channel = "mic" if n % 2 else "system"
+        text = LONG_TALK[n % len(LONG_TALK)]
+        recording.pending_lines.append(LiveLine(channel, start, start + 3.5, text))
+        start += 5.0
+    recording.now = start
+    recording.drafts = {}
+
+
 VOICE_NOTE = [
     LiveLine("mic", 1.4, 6.8, "Idea for the onboarding flow: skip the team step for solo users."),
     LiveLine("mic", 7.9, 12.5, "They can add a team later from settings, so nothing is lost."),

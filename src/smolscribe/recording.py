@@ -137,6 +137,10 @@ class Recordings:
     def theme(self) -> str:
         return self.settings.ui.theme
 
+    @property
+    def mascot(self) -> config.MascotConfig:
+        return self.settings.mascot
+
     def live_status(self) -> EngineState:
         """Before a recording: is the model on disk?"""
         if self.open_live is not None or model_on_disk(self.settings.asr.model):
