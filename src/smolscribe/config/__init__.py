@@ -10,6 +10,9 @@ from smolscribe.config.file import (
     user_templates,
 )
 from smolscribe.config.schema import (
+    MASCOT_BODIES,
+    MASCOT_COLOURS,
+    MASCOT_SIZES,
     THEMES,
     AsrConfig,
     CaptureConfig,
@@ -18,6 +21,7 @@ from smolscribe.config.schema import (
     General,
     LiveConfig,
     LlmConfig,
+    MascotConfig,
     Profile,
     UiConfig,
     WriteMode,
@@ -34,6 +38,10 @@ __all__ = [
     "General",
     "LiveConfig",
     "LlmConfig",
+    "MascotConfig",
+    "MASCOT_BODIES",
+    "MASCOT_COLOURS",
+    "MASCOT_SIZES",
     "SHIPPED_TEMPLATES",
     "THEMES",
     "Profile",
