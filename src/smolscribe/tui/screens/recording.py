@@ -40,6 +40,7 @@ class RecordingScreen(Screen[Path]):
         Binding("n", "note", "Note"),
         Binding("b", "bookmark", "Bookmark"),
         Binding("s", "speaker", "Speaker"),
+        Binding("m", "mute", "Mute"),
         Binding("p", "pause", "Pause"),
         Binding("space", "stop", "Stop"),
         Binding("question_mark", "help", "Help"),
@@ -106,7 +107,8 @@ class RecordingScreen(Screen[Path]):
             return Text(f"■ stopping {elapsed}", colors.muted)
         if self.recording.paused:
             return Text(f"‖ PAUSED {elapsed}", colors.muted)
-        return Text.assemble(("● ", colors.rec), (f"REC {elapsed}", colors.foreground))
+        rec = Text.assemble(("● ", colors.rec), (f"REC {elapsed}", colors.foreground))
+        return Text.assemble(rec, ("   MIC MUTED", colors.rec)) if self.recording.muted else rec
 
     def _mood(self) -> Action:
         if self.recording.paused:
@@ -149,6 +151,10 @@ class RecordingScreen(Screen[Path]):
 
     def action_pause(self) -> None:
         self._record(self.recording.resume() if self.recording.paused else self.recording.pause())
+        self.tick()
+
+    def action_mute(self) -> None:
+        self._record(self.recording.unmute() if self.recording.muted else self.recording.mute())
         self.tick()
 
     def action_help(self) -> None:

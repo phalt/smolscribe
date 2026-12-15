@@ -116,6 +116,7 @@ RECORDING_KEYS = [
     ("n", "Add a note at the session time"),
     ("b", "Add a bookmark with a short label"),
     ("s", "Update who is speaking right now"),
+    ("m", "Mute or unmute the mic (call audio continues)"),
     ("p", "Pause or resume"),
     ("space", "Stop the recording (asks first)"),
     ("ctrl+q", "Stop the recording (asks first)"),

@@ -11,7 +11,19 @@ from smolscribe.asr.catalog import MODELS
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.asr.download import Progress
 from smolscribe.config.file import defaults_text
-from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, Event, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.model import (
+    AsrModel,
+    Bookmark,
+    Channel,
+    Check,
+    Consent,
+    Event,
+    LiveLine,
+    Mute,
+    Note,
+    Pause,
+    SpeakerMark,
+)
 from smolscribe.review import Review
 from smolscribe.sessions import Expired, SessionRow
 from smolscribe.store.session import Session
@@ -31,6 +43,7 @@ class FakeRecording:
     voice_note: bool
     live: LiveStatus = field(default_factory=lambda: LiveStatus("on", "parakeet-tdt-0.6b-v3"))
     paused: bool = False
+    muted: bool = False
     now: float = 0.0
     events: list[Event] = field(default_factory=list)
     pending_lines: list[LiveLine] = field(default_factory=list)
@@ -46,7 +59,8 @@ class FakeRecording:
 
     def levels(self) -> dict[Channel, float]:
         channels: tuple[Channel, ...] = ("mic",) if self.voice_note else ("mic", "system")
-        return {c: 0.0 if self.paused else self.level.get(c, 0.0) for c in channels}
+        silent = {c for c in channels if self.paused or (self.muted and c == "mic")}
+        return {c: 0.0 if c in silent else self.level.get(c, 0.0) for c in channels}
 
     def _add[E: Event](self, event: E) -> E:
         self.events.append(event)
@@ -72,6 +86,14 @@ class FakeRecording:
     def resume(self) -> Pause:
         self.paused = False
         return self._add(Pause(self.now, "end"))
+
+    def mute(self) -> Mute:
+        self.muted = True
+        return self._add(Mute(self.now, "start"))
+
+    def unmute(self) -> Mute:
+        self.muted = False
+        return self._add(Mute(self.now, "end"))
 
     def check(self) -> list[str]:
         if self.error:

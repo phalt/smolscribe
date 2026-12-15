@@ -1,6 +1,4 @@
-"""The main panel of the recording screen: live lines, with notes, bookmarks, speaker marks and pauses at their
-session times (D24).
-"""
+"""The main panel of the recording screen: live lines and session events at their session times (D24)."""
 
 import bisect
 from dataclasses import dataclass
@@ -11,7 +9,7 @@ from rich.text import Text
 from textual.containers import VerticalScroll
 from textual.widgets import Static
 
-from smolscribe.model import Bookmark, Channel, Event, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.model import Bookmark, Channel, Event, LiveLine, Mute, Note, Pause, SpeakerMark
 from smolscribe.tui.theme import clock, colors
 
 SYSTEM_SPEAKER = "Them"
@@ -60,6 +58,10 @@ class Timeline(VerticalScroll):
                 row = Row(t, Text("‖ pause", style=colors.dim), Text("Paused", colors.dim))
             case Pause(t=t):
                 row = Row(t, Text("▶ resume", style=colors.dim), Text("Resumed", colors.dim))
+            case Mute(t=t, action="start"):
+                row = Row(t, Text("✕ mic", style=colors.dim), Text("Mic muted", colors.dim))
+            case Mute(t=t):
+                row = Row(t, Text("● mic", style=colors.dim), Text("Mic on", colors.dim))
         self._insert(row)
 
     def set_drafts(self, drafts: dict[Channel, str]) -> None:

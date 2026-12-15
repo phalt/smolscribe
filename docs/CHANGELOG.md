@@ -33,3 +33,4 @@
 - Smol also waits and blinks on the start screen.
 - Settings: `Tab` completes folder names in the Vault, Sessions, Prompt file and templates Folder inputs. The Templates section has a **Seed** row that copies the templates into Folder. A long value in a Settings row shows its end, for example `…templates/transcriptions`. Before, it was hidden.
 - Note folders can have placeholders: `{{ date }}`, `{{ year }}`, `{{ month }}`, `{{ day }}`, `{{ title }}`, `{{ slug }}` and `{{ profile }}`. For example, `folder = "Meetings/{{ date }}/{{ slug }}"` writes the note to `Meetings/2026-12-15/decomposition-meeting/`. smolscribe makes each folder that does not exist. The Notes docs page tells you how.
+- The app: press `m` during a recording to mute your microphone. smolscribe writes silence to `mic.wav`, and the call audio continues. The top bar shows `MIC MUTED`, and `events.jsonl` gets a `mute` event. The Record a session docs page tells you how.
