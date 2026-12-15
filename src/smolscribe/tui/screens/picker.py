@@ -43,7 +43,7 @@ class Picker(ModalScreen[str | None]):
     def __init__(self, title: str, items: list[str], value: str = "", *, new: bool = False, labels=None) -> None:
         super().__init__()
         self.title_text = title
-        self.items = items
+        self.items = _with_current_first(value, items) if new else items
         self.value = value
         self.new = new
         self.labels: dict[str, str] = labels or {}
@@ -102,3 +102,7 @@ class Picker(ModalScreen[str | None]):
 
     def action_cancel(self) -> None:
         self.dismiss(None)
+
+
+def _with_current_first(value: str, items: list[str]) -> list[str]:
+    return [value, *items] if value and value not in items else items

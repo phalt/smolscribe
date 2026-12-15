@@ -67,7 +67,7 @@ SCREENS: dict[str, list[Step] | str] = {
     "RecordingScreen": "needs a microphone",
     "Help": "opens from the recording and review screens, which need audio",
     "ProcessingScreen": "needs a speech model",
-    "WizardScreen": "opens after a recording",
+    "WizardScreen": [Step(("l", "enter", "w"), "Wrap up", "smolscribe · Wrap up")],
     "SavedScreen": "opens after a recording",
     "ReviewScreen": "needs a processed session with audio",
     "MoveNote": "opens from the review screen",
@@ -150,6 +150,29 @@ def test_templates_screen_lists_every_template(user_home: Path) -> None:
             term.wait_for(step.wait)
         for name in names:
             assert name in term.text(), f"template {name!r} is not on the screen:\n{term.text()}"
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_wrap_up_folder_keeps_the_profile_folder(user_home: Path) -> None:
+    folder = wrapup.Backend().editor.load().profile("meeting").folder
+    assert "{{" in folder
+    with Terminal(user_home, (100, 30)) as term:
+        term.wait_for(START)
+        term.press("l", "enter", "w")
+        term.wait_for("smolscribe · Wrap up")
+        term.settle()
+        assert folder_row(term.lines()) == folder, term.text()
+        term.press("tab", "enter")
+        term.wait_for("Type to filter or add")
+        term.press("enter")
+        term.wait_for("▶ Process")
+        term.settle()
+        assert folder_row(term.lines()) == folder, term.text()
+
+
+def folder_row(lines: list[str]) -> str:
+    row = next(line for line in lines if "Folder  " in line)
+    return row.split("Folder", 1)[1].strip(" │")
 
 
 def test_help_lists_every_command() -> None:

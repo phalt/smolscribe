@@ -9,6 +9,7 @@ from tomlkit.toml_document import TOMLDocument
 
 from smolscribe.config.schema import Config, General, config_to_data, parse_config
 from smolscribe.store.fields import FormatError
+from smolscribe.writers.folder import folder_error
 
 CONFIG_NAME = "config.toml"
 BACKUP_PREFIX = f"{CONFIG_NAME}.bak-"
@@ -92,6 +93,10 @@ def check_templates(config: Config, config_dir: Path | None, source: str) -> Non
                 f"{source} [profiles.{profile.name}]",
                 f"'template' {profile.template!r} is not in {folder} or in the shipped templates",
             )
+        if error := folder_error(profile.folder):
+            raise FormatError(f"{source} [profiles.{profile.name}]", f"'folder' {error}")
+    if error := folder_error(config.general.default_folder):
+        raise FormatError(f"{source} [general]", f"'default_folder' {error}")
 
 
 def _sync(container: TOMLDocument | Table, data: dict[str, object], at: tuple[str, ...]) -> None:

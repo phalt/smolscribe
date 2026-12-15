@@ -28,7 +28,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 | --- | --- | --- | --- | --- |
 | `user_name` | text, not empty | `"Me"` | General > Name | Your name in the transcript. smolscribe uses it for the microphone channel. |
 | `vault` | path, not empty | `"~/Vault"` | General > Vault | The folder of your Obsidian vault. |
-| `default_folder` | text | `"Meetings/Inbox"` | General > Default folder | The vault folder for a note when the profile has an empty `folder`. |
+| `default_folder` | text | `"Meetings/Inbox"` | General > Default folder | The vault folder for a note when the profile has an empty `folder`. It can have [placeholders](notes.md#folders-from-the-date-and-the-title). |
 | `sessions_dir` | path, not empty | `"~/.local/share/smolscribe/sessions"` | General > Sessions | The folder for the session folders. |
 | `audio_retention_days` | whole number, 0 or more | `7` | General > Delete audio after | The number of days that smolscribe keeps the audio of a processed session. See [Audio retention](sessions.md#audio-retention). |
 | `ask_keep_audio` | `true` or `false` | `true` | General > Ask to keep audio | If `true`, the wrap-up screen asks if you want to keep the audio. |
@@ -109,7 +109,7 @@ Each profile is a table in `[profiles]`. `NAME` is the profile name, for example
 | --- | --- | --- | --- |
 | `label` | text, not empty | - | The name that smolscribe shows. |
 | `template` | text, not empty | `"default.md.j2"` | The template file for the note. smolscribe looks in `general.templates_dir` first. See [Templates](templates.md). |
-| `folder` | text | - | The vault folder for the note. If it is empty, smolscribe uses `general.default_folder`. |
+| `folder` | text | - | The vault folder for the note. If it is empty, smolscribe uses `general.default_folder`. It can have placeholders, for example `Meetings/{{ date }}`. See [Folders from the date and the title](notes.md#folders-from-the-date-and-the-title). |
 | `summary` | `true` or `false` | - | If `true` and `llm.enabled` is `true`, smolscribe makes a summary for this profile. |
 | `write` | `"new"` or `"append"` | `"new"` | `new` writes a new note for each session. `append` adds each session to the end of one note. See [One note for many sessions](config.md#one-note-for-many-sessions). |
 
