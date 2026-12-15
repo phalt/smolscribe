@@ -14,6 +14,7 @@ from smolscribe.tui.theme import colors
 
 NEW = "\0new"
 WIDTH = 64
+BORDER_AND_PADDING = 6
 
 
 class Picker(ModalScreen[str | None]):
@@ -59,7 +60,7 @@ class Picker(ModalScreen[str | None]):
 
     def on_mount(self) -> None:
         longest = max((len(self.labels.get(item, item)) for item in self.items), default=0)
-        self.query_one(Vertical).styles.width = max(WIDTH, longest + 6)  # A long PulseAudio mic name, one line.
+        self.query_one(Vertical).styles.width = max(WIDTH, longest + BORDER_AND_PADDING)
         self._fill("")
         options = self.query_one(OptionList)
         for index in range(options.option_count):

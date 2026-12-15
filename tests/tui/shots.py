@@ -370,7 +370,6 @@ LINUX_MICS = [
 
 
 async def settings_mic_linux(pilot, app, *keys: str) -> None:
-    """Linux mics are PulseAudio source names, from `pactl list sources short`."""
     from dataclasses import replace
 
     editor = cast(FakeBackend, app.backend).editor

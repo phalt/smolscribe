@@ -127,16 +127,13 @@ def _pulse_speakers() -> bool:
     return speakers_on()
 
 
+# Keyed by Profile.sources["mic"].
 INPUTS: dict[str, Callable[[], list[str]]] = {"sounddevice": _sounddevice_inputs, "pulse": _pulse_inputs}
-"""Mic names for the Settings picker, by the mic source name in the platform profile."""
 SPEAKERS: dict[str, Callable[[], bool]] = {"sounddevice": _sounddevice_speakers, "pulse": _pulse_speakers}
-"""True when the output is the speakers, by the mic source name in the platform profile."""
 
 
 def _mic_source() -> str:
-    """The platform's mic source, supported or not, so a Linux machine never asks PortAudio. An unknown platform
-    gets the Mac's.
-    """
+    """Supported or not, so a Linux machine never asks PortAudio."""
     return (platform.profile() or platform.MAC).sources["mic"]
 
 
