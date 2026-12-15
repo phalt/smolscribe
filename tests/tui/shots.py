@@ -13,6 +13,7 @@ from typing import cast
 from textual.pilot import Pilot
 from textual.widgets import Input, TextArea
 
+from smolscribe.config import MascotConfig
 from smolscribe.sessions import Expired
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens import processing as processing_screen
@@ -63,6 +64,10 @@ async def consent_2(pilot, app) -> None:
 
 async def meeting(pilot, app) -> None:
     await _recording(pilot, app)
+
+
+async def meeting_long(pilot, app) -> None:
+    await _recording(pilot, app, fill=scenes.long_meeting)
 
 
 async def note_input(pilot, app) -> None:
@@ -330,6 +335,25 @@ async def settings_theme(pilot, app) -> None:
     await pilot.press("enter", *["down"] * 7, "enter")
 
 
+async def settings_mascot(pilot, app, *keys: str) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 8, "enter", *keys)
+    await pilot.pause(0.2)
+
+
+async def settings_mascot_shape(pilot, app) -> None:
+    await settings_mascot(pilot, app, "enter")
+
+
+async def settings_mascot_cat(pilot, app) -> None:
+    await settings_mascot(pilot, app, "enter", *"cat", "enter", "down", "enter", *"peach", "enter")
+
+
+async def settings_mascot_octopus(pilot, app) -> None:
+    keys = ("enter", *"octo", "enter", "down", "enter", *"teal", "enter", "down", "enter", "down", "down")
+    await settings_mascot(pilot, app, *keys)
+
+
 async def settings_mic(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press("down", "enter", "enter")
@@ -479,6 +503,13 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("78-wizard-folder-placeholders", wizard_folder_placeholders, {}),
     ("79-meeting-muted", muted, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
+    ("61-meeting-long", meeting_long, {}),
+    ("62-meeting-mascot", meeting, {"mascot": MascotConfig(recording=True)}),
+    ("63-meeting-mascot-mini", meeting, {"mascot": MascotConfig(size="mini", recording=True)}),
+    ("82-settings-mascot", settings_mascot, {}),
+    ("83-settings-mascot-shape", settings_mascot_shape, {}),
+    ("84-settings-mascot-cat", settings_mascot_cat, {}),
+    ("85-settings-mascot-octopus", settings_mascot_octopus, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.

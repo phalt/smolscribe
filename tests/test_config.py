@@ -189,6 +189,19 @@ def test_an_unknown_theme_fails():
         config.parse_config(text, "bad.toml")
 
 
+def test_a_config_without_a_mascot_table_gets_the_defaults():
+    start = defaults_text().index("[mascot]")
+    end = defaults_text().index("[profiles.meeting]")
+    text = defaults_text()[:start] + defaults_text()[end:]
+    assert config.parse_config(text, "old.toml").mascot == config.MascotConfig()
+
+
+def test_an_unknown_mascot_fails():
+    text = defaults_text().replace('body = "blob"', 'body = "dragon"')
+    with pytest.raises(config.FormatError, match="body"):
+        config.parse_config(text, "bad.toml")
+
+
 def test_a_folder_with_an_unknown_placeholder_fails_and_writes_nothing(tmp_path: Path):
     loaded = config.load(tmp_path)
     broken = replace(loaded.profile("meeting"), folder="Meetings/{{ week }}")

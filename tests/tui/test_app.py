@@ -276,3 +276,20 @@ def test_tab_without_a_match_keeps_the_typed_name(backend: FakeBackend):
 
     run(backend, steps)
     assert recording_of(backend).events == [SpeakerMark(0.0, "Dee", "system")]
+
+
+def test_long_live_text_keeps_two_blank_rows_under_the_last_line(backend: FakeBackend):
+    async def steps(pilot, app):
+        await pilot.press("v")
+        recording = recording_of(backend)
+        recording.pending_lines = [LiveLine("mic", 2.0 * n, 2.0 * n + 1, f"Line {n}.") for n in range(80)]
+        app.screen.tick()
+        await pilot.pause()
+        await pilot.pause()
+        timeline = app.screen.query_one(Timeline)
+        assert timeline.max_scroll_y > 0
+        assert timeline.scroll_y == timeline.max_scroll_y
+        body = timeline.query_one(Static)
+        assert timeline.content_region.bottom - body.content_region.bottom == 2
+
+    run(backend, steps)

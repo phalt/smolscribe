@@ -51,3 +51,10 @@ write = "new"
 
 [ui]
 theme = "catppuccin-macchiato"
+
+[mascot]
+body = "octopus"
+colour = "lavender"
+size = "mini"
+animate = false
+recording = true
