@@ -91,3 +91,13 @@ def test_names_come_from_this_session_first_then_past_sessions(tmp_path: Path, s
         log.append(SpeakerMark(2.0, "priya", "system"))
     review.label(["u0001"], "Alex")
     assert review.names() == ["Alex", "Sam", "Priya", "Paul", "Dee"]
+
+
+def test_delete_line_and_note_keep_the_rest_and_events_stay(review: Review, session: Session):
+    events = session.events_path.read_bytes()
+    review.delete_line("u0003")
+    review.delete_note(Note(16.2, "Ask Sam for the review"))
+    ids = [u.id for u in session.read_transcript()]
+    assert "u0003" not in ids and len(ids) == 17
+    assert session.read_annotations() == [Bookmark(34.5, "Ship on Thursday")]
+    assert session.events_path.read_bytes() == events

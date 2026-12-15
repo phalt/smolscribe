@@ -475,3 +475,12 @@ smolscribe is a TUI tool. The TUI is the main interface. The CLI commands stay. 
 - `api.py` stays as an internal layer. The CLI, `wrapup.py` and the TUI backend call it, and the import-linter contract still stops `smolscribe.tui` from importing `capture`, `asr`, `store`, `summary` or `writers` directly. `api.py` is not a stable surface and can change in each version.
 - The docs have no "Use smolscribe from Python" section and P15 has no `api.md` page.
 - §18.6 drops "A Python script can `import smolscribe` and render a session to Markdown without starting the TUI". `smolscribe.api` still loads without Textual, and a test keeps that.
+
+## D46. Delete lines in review (Decided by Paul, 2026-12-15)
+
+Amends D27, D37.
+
+- `d` on the review screen deletes the line under the cursor after "Delete line?" (`y` delete, `n` keep). Paul asked for "any line".
+- A transcript line goes out of `transcript.jsonl`. A note or bookmark goes out of `annotations.jsonl` (D27), so D37's "No note delete in v1" no longer holds. `events.jsonl` still never changes.
+- A pause cannot be deleted. Pauses come from `events.jsonl` only, and the note must show the off-the-record gap.
+- There is no undo. A re-run (`r`) gives the deleted utterances back, with new ids.

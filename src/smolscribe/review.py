@@ -1,5 +1,5 @@
-"""The review stage (P12, D27). Labels and text edits go to `transcript.jsonl`. Added and moved notes go to
-`annotations.jsonl`. `events.jsonl` never changes.
+"""The review stage (P12, D27, D46). Labels, text edits and deleted lines go to `transcript.jsonl`. Added, moved
+and deleted notes go to `annotations.jsonl`. `events.jsonl` never changes.
 """
 
 from collections.abc import Callable, Collection
@@ -69,6 +69,14 @@ class Review:
         annotations[annotations.index(annotation)] = moved
         self.session.write_annotations(annotations)
         return moved
+
+    def delete_line(self, id: str) -> None:
+        self.session.write_transcript([u for u in self.session.read_transcript() if u.id != id])
+
+    def delete_note(self, annotation: Annotation) -> None:
+        annotations = self.session.read_annotations()
+        annotations.remove(annotation)
+        self.session.write_annotations(annotations)
 
     def _utterance(self, id: str) -> Utterance:
         return next(u for u in self.session.read_transcript() if u.id == id)

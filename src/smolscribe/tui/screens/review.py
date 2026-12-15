@@ -30,6 +30,7 @@ KEYS = [
     ("L", "Label the speaker of the line and its neighbours"),
     ("a", "Add a note after the line"),
     ("m", "Move the note to a different line"),
+    ("d", "Delete the line, note or bookmark (asks first)"),
     ("r", "Transcribe again (asks first)"),
     ("w", "Write the note"),
     ("esc", "Leave the session for later"),
@@ -62,6 +63,7 @@ class ReviewScreen(Screen[Done | None]):
         Binding("L", "label_run", "Label all"),
         Binding("a", "note", "Note"),
         Binding("m", "move_note", "Move"),
+        Binding("d", "delete", "Delete", show=False),
         Binding("w", "write", "Write"),
         Binding("r", "rerun", "Re-run", show=False),
         Binding("escape", "later", "Later"),
@@ -195,6 +197,21 @@ class ReviewScreen(Screen[Done | None]):
             self.reload(self.review.move_note(moving.annotation, after))
         else:
             self.reload(moving.annotation)
+
+    def action_delete(self) -> None:
+        entry = self.current
+        if isinstance(entry, Paused) or entry is None:
+            return
+        self.app.push_screen(Confirm("Delete line?", "", "delete", "keep"), lambda yes: self._deleted(entry, yes))
+
+    def _deleted(self, entry: Line | Note | Bookmark, yes: bool | None) -> None:
+        if not yes:
+            return
+        if isinstance(entry, Line):
+            self.review.delete_line(entry.utterance.id)
+        else:
+            self.review.delete_note(entry)
+        self.reload()
 
     def action_rerun(self) -> None:
         confirm = Confirm("Transcribe again?", "Labels and edits go to transcript.prev.jsonl.", "transcribe", "keep")

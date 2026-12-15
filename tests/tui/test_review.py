@@ -92,6 +92,24 @@ def test_m_on_a_line_does_nothing(backend: FakeBackend):
     assert not session_of(backend).annotations_path.exists()
 
 
+def test_d_asks_then_deletes_a_line_or_a_note(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        await pilot.press("d")
+        assert isinstance(app.screen, Confirm)
+        await pilot.press("n", "down", "d", "y")
+        assert isinstance(app.screen, ReviewScreen)
+        note = next(i for i, e in enumerate(app.screen.entries) if isinstance(e, Note))
+        app.screen.options.highlighted = note
+        await pilot.press("d", "y")
+
+    run(backend, steps)
+    session = session_of(backend)
+    ids = [u.id for u in session.read_transcript()]
+    assert ids[0] == "u0001" and "u0002" not in ids
+    assert all(not isinstance(a, Note) for a in session.read_annotations())
+
+
 def test_r_asks_then_transcribes_again_and_comes_back(backend: FakeBackend):
     async def steps(pilot, app):
         await to_review(pilot)

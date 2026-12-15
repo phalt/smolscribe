@@ -135,7 +135,7 @@ class WrapUp(Protocol):
 
 
 class Review(Protocol):
-    """Labels, text edits and notes of one transcribed session (D27). Each change goes to disk at once."""
+    """Labels, text edits, notes and deletes of one transcribed session (D27). Each change goes to disk at once."""
 
     @property
     def user_name(self) -> str: ...
@@ -159,6 +159,10 @@ class Review(Protocol):
     def move_note(self, annotation: Note | Bookmark, after: str | None) -> Note | Bookmark:
         """`after` None puts the note before the first line."""
         ...
+
+    def delete_line(self, id: str) -> None: ...
+
+    def delete_note(self, annotation: Note | Bookmark) -> None: ...
 
 
 class Progress(Protocol):

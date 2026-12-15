@@ -32,3 +32,4 @@
 - `smolscribe upgrade`: upgrades smolscribe with `uv tool upgrade smolscribe`. It stops with a message when smolscribe was not installed with uv tool. The Install docs page tells you how.
 - Smol also waits and blinks on the start screen.
 - Settings: `Tab` completes folder names in the Vault, Sessions, Prompt file and templates Folder inputs. The Templates section has a **Seed** row that copies the templates into Folder. A long value in a Settings row shows its end, for example `…templates/transcriptions`. Before, it was hidden.
+- Review: `d` deletes the line, note or bookmark under the cursor, after a question. A deleted line goes out of `transcript.jsonl`, and a deleted note goes out of `annotations.jsonl`. The Review a transcript docs page tells you how.
