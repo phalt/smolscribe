@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Protocol
 
 from smolscribe import platform
@@ -103,46 +104,23 @@ def _pulse_monitor_checks(device: str) -> list[Check]:
     return monitor_checks()
 
 
-def _sounddevice_inputs() -> list[str]:
-    from smolscribe.capture.mic import input_devices
-
-    return input_devices()
-
-
-def _sounddevice_speakers() -> bool:
-    from smolscribe.capture.mic import speakers_on
-
-    return speakers_on()
-
-
-def _pulse_inputs() -> list[str]:
-    from smolscribe.capture.pulse import input_devices
-
-    return input_devices()
-
-
-def _pulse_speakers() -> bool:
-    from smolscribe.capture.pulse import speakers_on
-
-    return speakers_on()
-
-
-# Keyed by Profile.sources["mic"].
-INPUTS: dict[str, Callable[[], list[str]]] = {"sounddevice": _sounddevice_inputs, "pulse": _pulse_inputs}
-SPEAKERS: dict[str, Callable[[], bool]] = {"sounddevice": _sounddevice_speakers, "pulse": _pulse_speakers}
-
-
-def _mic_source() -> str:
-    """Supported or not, so a Linux machine never asks PortAudio."""
-    return (platform.profile() or platform.MAC).sources["mic"]
-
-
 def input_devices() -> list[str]:
-    return INPUTS[_mic_source()]()
+    return _mic_adapter().input_devices()
 
 
 def speakers_on() -> bool:
-    return SPEAKERS[_mic_source()]()
+    return _mic_adapter().speakers_on()
+
+
+def _mic_adapter() -> ModuleType:
+    """The mic adapter also lists the mics and finds speakers. Linux uses the Mac one until L8 turns Linux on."""
+    if platform.config_profile().sources["mic"] == "pulse":
+        from smolscribe.capture import pulse
+
+        return pulse
+    from smolscribe.capture import mic
+
+    return mic
 
 
 CHECKS: dict[str, Callable[[str], list[Check]]] = {
