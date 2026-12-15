@@ -136,8 +136,11 @@ def test_still_mascot_keeps_the_first_frame_and_face(backend: FakeBackend):
 
 
 def test_every_body_has_every_frame_and_every_colour_is_known():
-    assert set(SPRITES) == set(config.MASCOT_BODIES)
+    assert set(SPRITES) == {(body, size) for body in config.MASCOT_BODIES for size in config.MASCOT_SIZES}
     assert set(MOCHA_COLOURS) == set(config.MASCOT_COLOURS)
     for frames in SPRITES.values():
         assert frames.keys() == FRAMES.keys()
-        assert all(len(grid) == HEIGHT and {len(row) for row in grid} == {WIDTH} for grid in frames.values())
+        first = frames["idle"]
+        for grid in frames.values():
+            assert len(grid) == len(first) and {len(row) for row in grid} == {len(first[0])}
+        assert frames["blink"] != frames["idle"]

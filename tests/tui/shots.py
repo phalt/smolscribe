@@ -340,7 +340,8 @@ async def settings_mascot_cat(pilot, app) -> None:
 
 
 async def settings_mascot_octopus(pilot, app) -> None:
-    await settings_mascot(pilot, app, "enter", *"octo", "enter", "down", "enter", *"teal", "enter", "down", "down")
+    keys = ("enter", *"octo", "enter", "down", "enter", *"teal", "enter", "down", "enter", "down", "down")
+    await settings_mascot(pilot, app, *keys)
 
 
 async def settings_mic(pilot, app) -> None:
@@ -493,6 +494,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
     ("61-meeting-long", meeting_long, {}),
     ("62-meeting-mascot", meeting, {"mascot": MascotConfig(recording=True)}),
+    ("63-meeting-mascot-mini", meeting, {"mascot": MascotConfig(size="mini", recording=True)}),
     ("82-settings-mascot", settings_mascot, {}),
     ("83-settings-mascot-shape", settings_mascot_shape, {}),
     ("84-settings-mascot-cat", settings_mascot_cat, {}),

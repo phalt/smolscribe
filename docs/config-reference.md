@@ -76,6 +76,7 @@ Smol, the mascot. If the table or a key is missing, smolscribe uses the default 
 | --- | --- | --- | --- | --- |
 | `body` | `"blob"`, `"cat"` or `"octopus"` | `"blob"` | Mascot > Mascot | The shape of Smol. |
 | `colour` | one of the values below | `"mauve"` | Mascot > Colour | The colour of Smol. It is the same in every theme. |
+| `size` | `"normal"` or `"mini"` | `"normal"` | Mascot > Size | The size of Smol in the corner of a screen. |
 | `animate` | true or false | `true` | Mascot > Animation | `false`: Smol does not move. |
 | `recording` | true or false | `false` | Mascot > Recording screen | `true`: Smol sits in the corner of the recording screen. `false`: the recording screen shows only the face in the bottom bar. |
 

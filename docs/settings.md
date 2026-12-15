@@ -63,6 +63,7 @@ The Mascot section changes Smol. Below the values, Smol shows each change at onc
 | --- | --- |
 | Mascot | Blob, Cat or Octopus. `Enter` opens a list. |
 | Colour | A Catppuccin Mocha colour. `Enter` opens a list. |
+| Size | Normal or Mini. Mini is half the height. |
 | Animation | On or Off. Off: Smol does not move. |
 | Recording screen | Face: the recording screen shows only the small face in the bottom bar. Full: Smol also sits in the bottom-right corner. |
 

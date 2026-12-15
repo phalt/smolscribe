@@ -192,6 +192,8 @@ class SettingsScreen(Screen[None]):
                 self._set(key, not value)
             case "mascot_recording":
                 self._set(key, not value)
+            case "mascot_size":
+                self._set(key, "normal" if value == "mini" else "mini")
             case "mascot_body" | "mascot_colour":
                 picker = Picker(label, list(CHOICES[focused.kind]), str(value), labels=CHOICES[focused.kind])
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))

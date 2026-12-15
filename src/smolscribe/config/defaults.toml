@@ -41,6 +41,7 @@ theme = "catppuccin-mocha"         # see the Configuration docs page for the lis
 [mascot]                           # Smol, the mascot
 body = "blob"                      # "blob", "cat" or "octopus"
 colour = "mauve"                   # a Catppuccin Mocha colour name
+size = "normal"                    # "normal" or "mini"
 animate = true
 recording = false                  # true: Smol in the corner of the recording screen; false: only the face in the bar
 

@@ -53,6 +53,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
     "mascot": [
         ("mascot.body", "Mascot", "mascot_body"),
         ("mascot.colour", "Colour", "mascot_colour"),
+        ("mascot.size", "Size", "mascot_size"),
         ("mascot.animate", "Animation", "flag"),
         ("mascot.recording", "Recording screen", "mascot_recording"),
     ],
@@ -97,6 +98,7 @@ HELP = {
     "templates": "Enter shows each template with a sample session.",
     "mascot.body": "The shape of Smol.",
     "mascot.colour": "The colour of Smol, in every theme.",
+    "mascot.size": "The size of Smol in the corner of a screen.",
     "mascot.animate": "Off: Smol stays still.",
     "mascot.recording": "Full: Smol sits in the corner of the recording screen. Face: only the face in the bottom bar.",
     "dictionary": "Names that the speech model must expect, and phrases that smolscribe replaces.",
@@ -159,6 +161,8 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return THEMES[str(value)].label, False
         case "mascot_body" | "mascot_colour":
             return CHOICES[kind][str(value)], False
+        case "mascot_size":
+            return str(value).capitalize(), False
         case "mascot_recording":
             return ("Full" if value else "Face"), False
     return str(value), not value

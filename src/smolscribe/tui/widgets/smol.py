@@ -64,6 +64,11 @@ BODIES: dict[str, Grid] = {
         ".O.O.O..O.O.O.",
     ],
 }
+MINI_BODIES: dict[str, Grid] = {
+    "blob": ["..OOOO..", ".OHBBBO.", "OBEBBEBO", "ORBEEBRO", ".OSSSSO.", "..O..O.."],
+    "cat": [".O....O.", "OHO..OBO", "OBBOOBBO", "OBEBBEBO", "ORBEEBRO", ".OSSSSO."],
+    "octopus": ["..OOOO..", ".OHBBBO.", "OBEBBEBO", "ORBEEBRO", "OSBSSBSO", "O.O..O.O"],
+}
 OCTOPUS_SQUASH = ["OSSOSBSOSBSOSO", ".OO.O.OO.O.OO."]
 MOCHA_COLOURS = {
     "mauve": "#cba6f7",
@@ -111,8 +116,12 @@ def _eye_rows(body: Grid) -> list[int]:
 
 
 def _closed_eyes(body: Grid) -> Grid:
+    """A flat line on the lowest eye row. A mini body has one eye row, so its eyes turn to shade."""
+    rows = _eye_rows(body)
     out = list(body)
-    for row in _eye_rows(body)[:-1]:
+    if len(rows) == 1:
+        out[rows[0]] = body[rows[0]].replace("E", "S")
+    for row in rows[:-1]:
         out[row] = body[row].replace("E", "B")
     return out
 
@@ -132,12 +141,17 @@ def _squash(body: Grid) -> Grid:
     return ["." * len(body[0]), *body[:mid], *body[mid + 1 :]]
 
 
+def _size(body: Grid) -> tuple[int, int]:
+    return len(body[0]) + 2 * PAD_X, len(body) + PAD_Y + 1
+
+
 def _stage(body: Grid, dy: int = 0) -> Grid:
-    return _paste(["." * WIDTH] * HEIGHT, body, PAD_Y + dy, PAD_X)
+    width, height = _size(body)
+    return _paste(["." * width] * height, body, PAD_Y + dy, PAD_X)
 
 
-def _arcs(grid: Grid, top: int, outer: bool) -> Grid:
-    left, right = PAD_X, PAD_X + WIDTH - 2 * PAD_X
+def _arcs(grid: Grid, top: int, right: int, outer: bool) -> Grid:
+    left = PAD_X
     inner = [(top, right + 1), (top + 1, right + 2), (top + 2, right + 2), (top + 3, right + 1)]
     points = inner + [(y, left + right - 1 - x) for y, x in inner]
     if outer:
@@ -146,23 +160,24 @@ def _arcs(grid: Grid, top: int, outer: bool) -> Grid:
     return _dots(grid, "L", points)
 
 
-def _frames(body: Grid) -> dict[str, Grid]:
+def _frames(body: Grid, octopus: bool = False) -> dict[str, Grid]:
+    width, height = _size(body)
     base = _stage(body)
     asleep = _stage(_closed_eyes(body))
     eyes = PAD_Y + _eye_rows(body)[0]
-    right, bottom = PAD_X + len(body[0]), HEIGHT - 1
-    paper = _paste(["." * WIDTH] * HEIGHT, ["C" * (PAD_X + 2)], bottom, right - 2)
+    right, bottom = PAD_X + len(body[0]), height - 1
+    paper = _paste(["." * width] * height, ["C" * (PAD_X + 2)], bottom, right - 2)
     frames = {
         "idle": base,
         "blink": asleep,
         "squash": _stage(_squash(body)),
-        "listen1": _arcs(base, eyes, outer=False),
-        "listen2": _arcs(base, eyes, outer=True),
+        "listen1": _arcs(base, eyes, right, outer=False),
+        "listen2": _arcs(base, eyes, right, outer=True),
         "sleep1": _paste(asleep, ZED, 0, right - 1),
         "sleep2": _paste(asleep, ZED, 1, right + 1),
         "cheer": _paste(_paste(_stage(_happy_eyes(body), dy=-2), SPARKLE, 1, PAD_X - 4), SPARKLE, 3, right + 1),
     }
-    if body is BODIES["octopus"]:
+    if octopus and len(body) > len(OCTOPUS_SQUASH) + 4:
         frames["squash"] = _paste(base, OCTOPUS_SQUASH, PAD_Y + len(body) - 2, PAD_X)
     for n in range(1, 4):
         frames[f"think{n}"] = _dots(base, "L", [(1, right - 3 + 2 * i) for i in range(n)])
@@ -171,8 +186,9 @@ def _frames(body: Grid) -> dict[str, Grid]:
     return frames
 
 
-SPRITES = {name: _frames(body) for name, body in BODIES.items()}
-FRAMES = SPRITES["blob"]
+SPRITES = {(name, "normal"): _frames(body, name == "octopus") for name, body in BODIES.items()}
+SPRITES |= {(name, "mini"): _frames(body) for name, body in MINI_BODIES.items()}
+FRAMES = SPRITES["blob", "normal"]
 
 # Each action is a list of (frame, ticks), one tick per FRAME_S.
 ACTIONS: dict[Action, Script] = {
@@ -229,7 +245,7 @@ def palette() -> dict[str, str]:
 def render(frame: str) -> Text:
     """Two pixels per cell: the top pixel is the foreground of `▀`, the bottom one its background."""
     pal = palette()
-    grid = SPRITES[look.body][frame]
+    grid = SPRITES[look.body, look.size][frame]
     text = Text()
     for y in range(0, len(grid), 2):
         for top, bottom in zip(grid[y], grid[y + 1], strict=True):
@@ -252,10 +268,6 @@ def bar_face(action: Action, tick: int = 0) -> Text:
 
 
 class Smol(Static):
-    DEFAULT_CSS = f"""
-    Smol {{ width: {WIDTH}; height: {HEIGHT // 2}; }}
-    """
-
     def __init__(self, action: Action = "idle", id: str | None = None) -> None:
         super().__init__(id=id)
         self._action: Action = action
@@ -281,4 +293,6 @@ class Smol(Static):
         self.redraw()
 
     def redraw(self) -> None:
+        width, height = _size((MINI_BODIES if look.size == "mini" else BODIES)[look.body])
+        self.styles.width, self.styles.height = width, height // 2
         self.update(render(frame_at(self._action, self._tick)))
