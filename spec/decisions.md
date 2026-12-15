@@ -480,7 +480,8 @@ smolscribe is a TUI tool. The TUI is the main interface. The CLI commands stay. 
 
 Amends D27, D37.
 
-- `d` on the review screen deletes the line under the cursor after "Delete line?" (`y` delete, `n` keep). Paul asked for "any line".
+- `d` on the review screen deletes the line under the cursor at once, with no question. Paul asked for "any line", and a question on each line was too slow.
+- `u` undoes the last delete and puts the line back at its old place in its file. The screen keeps a stack of deletes, so `u` again undoes the one before. The stack ends when the review screen closes.
 - A transcript line goes out of `transcript.jsonl`. A note or bookmark goes out of `annotations.jsonl` (D27), so D37's "No note delete in v1" no longer holds. `events.jsonl` still never changes.
 - A pause cannot be deleted. Pauses come from `events.jsonl` only, and the note must show the off-the-record gap.
-- There is no undo. A re-run (`r`) gives the deleted utterances back, with new ids.
+- After the review screen closes, only a re-run (`r`) gives the deleted utterances back, with new ids.

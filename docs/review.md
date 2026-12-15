@@ -16,7 +16,8 @@ Each change goes to the session folder immediately. If you quit the app, you kee
 | `L` | Labels the speaker of the line and of the lines next to it. See [Label many lines](#label-many-lines). |
 | `a` | Adds a note after the line. |
 | `m` | Moves the note under the cursor. See [Move a note](#move-a-note). |
-| `d` | Deletes the line, note or bookmark under the cursor, after a question. See [Delete a line](#delete-a-line). |
+| `d` | Deletes the line, note or bookmark under the cursor. See [Delete a line](#delete-a-line). |
+| `u` | Puts back the last line, note or bookmark that you deleted. |
 | `r` | Transcribes the session again, after a question. See [Transcribe again](#transcribe-again). |
 | `w` | Makes the summary if it is on, then writes the note into the vault. |
 | `Esc` | Closes the review screen. The session stays in the sessions folder. |
@@ -44,15 +45,15 @@ smolscribe writes the new text to the `text` field and sets `edited` to `true`. 
 
 ## Delete a line
 
-`d` asks "Delete line?". Press `y` to delete the line, or `n` to keep it. You can delete a transcript line, a note or a bookmark. You cannot delete a pause.
+`d` deletes the line under the cursor immediately. You can delete a transcript line, a note or a bookmark. You cannot delete a pause.
 
-![Delete a line](screens/42-review-delete.svg)
+`u` puts back the last line that you deleted, in its old place. Press `u` again to put back the line that you deleted before that. `u` works until you close the review screen.
 
 smolscribe removes a deleted transcript line from `transcript.jsonl`. The note and the summary do not use it. A note after a deleted line stays at its time, so it goes after the line before.
 
 smolscribe removes a deleted note or bookmark from `annotations.jsonl`. The recording log `events.jsonl` does not change.
 
-To get the deleted transcript lines back, transcribe the session again with `r`. This also removes your labels and edits.
+After you close the review screen, you can get the deleted transcript lines back only if you transcribe the session again with `r`. This also removes your labels and edits.
 
 ## Notes
 

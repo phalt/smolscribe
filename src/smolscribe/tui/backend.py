@@ -7,7 +7,7 @@ from typing import Literal, Protocol
 
 from smolscribe.config import Config
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
-from smolscribe.review import Timeline
+from smolscribe.review import Deleted, Timeline
 from smolscribe.sessions import Expired, SessionRow
 from smolscribe.templates import Seeded
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
@@ -160,9 +160,11 @@ class Review(Protocol):
         """`after` None puts the note before the first line."""
         ...
 
-    def delete_line(self, id: str) -> None: ...
+    def delete_line(self, id: str) -> Deleted: ...
 
-    def delete_note(self, annotation: Note | Bookmark) -> None: ...
+    def delete_note(self, annotation: Note | Bookmark) -> Deleted: ...
+
+    def undo(self, deleted: Deleted) -> None: ...
 
 
 class Progress(Protocol):

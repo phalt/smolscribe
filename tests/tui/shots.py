@@ -236,11 +236,6 @@ async def review_help(pilot, app) -> None:
     await pilot.press("question_mark")
 
 
-async def review_delete(pilot, app) -> None:
-    await review_labelled(pilot, app)
-    await pilot.press("down", "down", "down", "d")
-
-
 async def doctor(pilot, app) -> None:
     await pilot.press("d")
     await pilot.pause()
@@ -447,7 +442,6 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("33-review-move", review_move, {}),
     ("34-review-rerun", review_rerun, {}),
     ("35-review-help", review_help, {}),
-    ("42-review-delete", review_delete, {}),
     ("36-start-unprocessed", start, {"rows": scenes.SESSIONS, "expired": Expired(2, 905_000_000)}),
     ("37-sessions", sessions, {"rows": scenes.SESSIONS}),
     ("38-sessions-unprocessed", sessions_unprocessed, {"rows": scenes.SESSIONS}),
