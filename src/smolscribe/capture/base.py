@@ -2,6 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
+from smolscribe import platform
 from smolscribe.model import Check
 
 DEFAULT_DEVICE = "default"
@@ -102,16 +103,49 @@ def _pulse_monitor_checks(device: str) -> list[Check]:
     return monitor_checks()
 
 
-def input_devices() -> list[str]:
+def _sounddevice_inputs() -> list[str]:
     from smolscribe.capture.mic import input_devices
 
     return input_devices()
 
 
-def speakers_on() -> bool:
+def _sounddevice_speakers() -> bool:
     from smolscribe.capture.mic import speakers_on
 
     return speakers_on()
+
+
+def _pulse_inputs() -> list[str]:
+    from smolscribe.capture.pulse import input_devices
+
+    return input_devices()
+
+
+def _pulse_speakers() -> bool:
+    from smolscribe.capture.pulse import speakers_on
+
+    return speakers_on()
+
+
+INPUTS: dict[str, Callable[[], list[str]]] = {"sounddevice": _sounddevice_inputs, "pulse": _pulse_inputs}
+"""Mic names for the Settings picker, by the mic source name in the platform profile."""
+SPEAKERS: dict[str, Callable[[], bool]] = {"sounddevice": _sounddevice_speakers, "pulse": _pulse_speakers}
+"""True when the output is the speakers, by the mic source name in the platform profile."""
+
+
+def _mic_source() -> str:
+    """The platform's mic source, supported or not, so a Linux machine never asks PortAudio. An unknown platform
+    gets the Mac's.
+    """
+    return (platform.profile() or platform.MAC).sources["mic"]
+
+
+def input_devices() -> list[str]:
+    return INPUTS[_mic_source()]()
+
+
+def speakers_on() -> bool:
+    return SPEAKERS[_mic_source()]()
 
 
 CHECKS: dict[str, Callable[[str], list[Check]]] = {

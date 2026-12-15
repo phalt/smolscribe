@@ -4,7 +4,8 @@ import pytest
 
 from smolscribe import platform
 from smolscribe.asr.base import TRANSCRIBERS
-from smolscribe.capture.base import CHECKS, SOURCES
+from smolscribe.capture import base
+from smolscribe.capture.base import CHECKS, INPUTS, SOURCES, SPEAKERS
 
 
 def test_the_supported_mac_gets_the_mic_and_the_tap(monkeypatch: pytest.MonkeyPatch):
@@ -48,9 +49,28 @@ def test_the_mac_names_are_in_the_registries():
     assert set(platform.MAC.backends) <= set(TRANSCRIBERS)
 
 
-@pytest.mark.xfail(strict=True, reason="L2 adds pulse and pulse-monitor. Remove this mark in L2.")
 def test_the_linux_sources_are_in_the_registries():
     assert set(platform.LINUX.sources.values()) <= set(SOURCES) & set(CHECKS)
+
+
+@pytest.mark.parametrize("profile", [platform.MAC, platform.LINUX])
+def test_each_mic_source_lists_inputs_and_finds_speakers(profile: platform.Profile):
+    assert profile.sources["mic"] in set(INPUTS) & set(SPEAKERS)
+
+
+@pytest.mark.parametrize(
+    ("machine", "adapter"),
+    [("darwin-arm64", "sounddevice"), ("linux-x86_64", "pulse"), ("linux-aarch64", "sounddevice")],
+)
+def test_the_mic_list_and_speakers_come_from_the_platform_adapter(
+    monkeypatch: pytest.MonkeyPatch, machine: str, adapter: str
+):
+    """Linux is not supported yet, but its mic list still comes from PulseAudio, never from PortAudio."""
+    monkeypatch.setattr(platform, "machine", lambda: machine)
+    monkeypatch.setattr(base, "INPUTS", {name: (lambda n=name: [n]) for name in INPUTS})
+    monkeypatch.setattr(base, "SPEAKERS", {name: (lambda n=name: n == adapter) for name in SPEAKERS})
+    assert base.input_devices() == [adapter]
+    assert base.speakers_on()
 
 
 @pytest.mark.xfail(strict=True, reason="L3 adds onnx-parakeet. Remove this mark in L3.")

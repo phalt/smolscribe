@@ -82,7 +82,7 @@ HELP = {
     "general.ask_keep_audio": "On: after each session, smolscribe asks if it must keep the audio.",
     "general.require_consent": "On: smolscribe asks the consent questions before a meeting records.",
     "ui.theme": "The colours of the app. The change shows at once.",
-    "capture.mic_device": "The microphone. Default is the macOS input device.",
+    "capture.mic_device": "The microphone. Default is the input device that the system uses.",
     "capture.warn_speakers": "On: a warning shows when a meeting records through speakers, not headphones.",
     "asr.model": "The speech model that makes the transcript. Enter opens the Models screen.",
     "live.chunk_s": "Seconds between two live text passes. Less shows text sooner and uses more GPU.",

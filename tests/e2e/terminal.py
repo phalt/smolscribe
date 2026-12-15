@@ -32,23 +32,26 @@ def command() -> Path:
 
 
 class Terminal:
-    def __init__(self, home: Path, size: tuple[int, int], args: tuple[str, ...] = ()) -> None:
+    def __init__(
+        self, home: Path, size: tuple[int, int], args: tuple[str, ...] = (), env: Mapping[str, str] | None = None
+    ) -> None:
         self.cols, self.rows = size
         self.grid = [[" "] * self.cols for _ in range(self.rows)]
         self.row = self.col = 0
         self.pending = b""
         master, slave = os.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", self.rows, self.cols, 0, 0))
-        env: Mapping[str, str] = {
+        environ = {
             "HOME": str(home),
             "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
             "TERM": "xterm-256color",
             "COLORTERM": "truecolor",
             "LANG": "en_US.UTF-8",
+            **(env or {}),
         }
         self.master = master
         self.process = subprocess.Popen(
-            [str(command()), *args], stdin=slave, stdout=slave, stderr=slave, env=env, start_new_session=True
+            [str(command()), *args], stdin=slave, stdout=slave, stderr=slave, env=environ, start_new_session=True
         )
         os.close(slave)
 

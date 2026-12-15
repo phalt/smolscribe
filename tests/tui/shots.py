@@ -363,6 +363,29 @@ async def settings_mic(pilot, app) -> None:
     await pilot.press("down", "enter", "enter")
 
 
+LINUX_MICS = [
+    "alsa_input.usb-Generic_Blue_Microphones_2021-00.analog-stereo",
+    "alsa_input.pci-0000_00_1f.3.analog-stereo",
+]
+
+
+async def settings_mic_linux(pilot, app, *keys: str) -> None:
+    """Linux mics are PulseAudio source names, from `pactl list sources short`."""
+    from dataclasses import replace
+
+    editor = cast(FakeBackend, app.backend).editor
+    editor.mic_devices = LINUX_MICS
+    scenes.settings(editor)
+    editor.settings = replace(editor.settings, capture=replace(editor.settings.capture, mic_device=LINUX_MICS[0]))
+    await pilot.press("c")
+    await pilot.pause(0.2)
+    await pilot.press("down", "right", *keys)
+
+
+async def settings_mic_linux_picker(pilot, app) -> None:
+    await settings_mic_linux(pilot, app, "enter")
+
+
 async def settings_profiles(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press("down", "down", "down", "down", "enter", *["down"] * 6)
@@ -516,6 +539,8 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("84-settings-mascot-cat", settings_mascot_cat, {}),
     ("85-settings-mascot-octopus", settings_mascot_octopus, {}),
     ("86-start-history", start, {"rows": scenes.HISTORY}),
+    ("87-settings-mic-linux", settings_mic_linux, {}),
+    ("88-settings-mic-linux-picker", settings_mic_linux_picker, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
