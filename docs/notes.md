@@ -126,7 +126,7 @@ In a list, type some letters to filter it. The letters must be in the same order
 
 smolscribe writes each choice to `meta.toml` immediately. If you quit the app, you keep your choices.
 
-Then the processing screen shows a bar for each channel. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. `transcript.jsonl` does not change when you stop processing.
+Then the processing screen shows a bar for each channel. A spinner turns beside the step that runs, so you can see that the summary is not stuck. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. `transcript.jsonl` does not change when you stop processing.
 
 ![The processing screen](screens/23-processing.svg)
 

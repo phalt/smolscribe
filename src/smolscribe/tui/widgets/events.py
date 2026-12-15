@@ -27,7 +27,7 @@ class Row:
 class Timeline(VerticalScroll):
     DEFAULT_CSS = """
     Timeline { background: $background; scrollbar-size: 1 1; }
-    Timeline > Static { width: 1fr; }
+    Timeline > Static { width: 1fr; padding-bottom: 2; }
     """
 
     def __init__(self, user_name: str, *, id: str | None = None) -> None:

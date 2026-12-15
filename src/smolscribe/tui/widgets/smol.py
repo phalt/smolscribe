@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from rich.cells import cell_len
 from rich.style import Style
 from rich.text import Text
 from textual.color import Color
@@ -123,18 +124,23 @@ ACTIONS: dict[Action, list[tuple[str, int]]] = {
     "done": [("cheer", 4), ("idle", 3), ("cheer", 4), ("squash", 3)],
 }
 
-FACES: dict[Action, str] = {
-    "idle": "(˘ᵕ˘)",
-    "listening": "(˘ᵕ˘)♪",
-    "sleeping": "(-ᵕ-)zZ",
-    "writing": "(˘ᵕ˘)✎",
-    "thinking": "(˘ᵕ˘)…",
-    "done": "(^ᵕ^)✧",
+# The status bar face. Each action is a list of (face, ticks), one tick per recording screen tick (0.25 s).
+FACES: dict[Action, list[tuple[str, int]]] = {
+    "idle": [("(˘ᵕ˘)", 16), ("(-ᵕ-)", 1)],
+    "listening": [("(˘ᵕ˘)♪", 2), ("(˘ᵕ˘)♫", 2), ("(˘ᵕ˘)♪", 2), ("(-ᵕ-)♫", 1), ("(˘ᵕ˘)♫", 1)],
+    "sleeping": [("(-ᵕ-)z", 4), ("(-ᵕ-)zZ", 4), ("(-ᵕ-)zZz", 4)],
+    "writing": [("(˘ᵕ˘)✎", 1)],
+    "thinking": [("(˘ᵕ˘)…", 1)],
+    "done": [("(^ᵕ^)✧", 1)],
 }
+FACE_WIDTH = max(cell_len(text) for script in FACES.values() for text, _ in script)
 
 
 def frame_at(action: Action, tick: int) -> str:
-    script = ACTIONS[action]
+    return _at(ACTIONS[action], tick)
+
+
+def _at(script: list[tuple[str, int]], tick: int) -> str:
     t = tick % sum(n for _, n in script)
     for name, n in script:
         if t < n:
@@ -181,8 +187,11 @@ def render(frame: str) -> Text:
     return text
 
 
-def face(action: Action) -> Text:
-    return Text(FACES[action], Style(color=THEMES["catppuccin-mocha"].accent, bold=True))
+def face(action: Action, tick: int = 0) -> Text:
+    """A fixed width, so the meters after the face do not move when the face changes."""
+    text = _at(FACES[action], tick)
+    pad = " " * (FACE_WIDTH - cell_len(text))
+    return Text(text + pad, Style(color=THEMES["catppuccin-mocha"].accent, bold=True))
 
 
 class Smol(Static):

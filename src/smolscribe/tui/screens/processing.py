@@ -19,7 +19,8 @@ from smolscribe.wrapup import Cancelled, Choices, Step, Written
 
 BAR = 30
 LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "summary": "Summary", "write": "Write"}
-TICK_S = 0.25
+TICK_S = 0.1
+SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
 
 Stage = Literal["transcribe", "write"]
@@ -49,6 +50,7 @@ class ProcessingScreen(Screen[Written | bool | None]):
             self.done.update(dict.fromkeys(wrap.channels, 1.0))
         self.cancelled = False
         self.started = time.monotonic()
+        self._ticks = 0
 
     def compose(self) -> ComposeResult:
         yield TopBar("smolscribe · Processing", Text(clock(0), colors.muted))
@@ -60,15 +62,19 @@ class ProcessingScreen(Screen[Written | bool | None]):
         yield Footer()
 
     def on_mount(self) -> None:
-        self.set_interval(TICK_S, self.tick)
+        self.set_interval(TICK_S, self._advance)
         self.tick()
         self.run()
+
+    def _advance(self) -> None:
+        self._ticks += 1
+        self.tick()
 
     def tick(self) -> None:
         self.query_one(TopBar).set_status(Text(clock(time.monotonic() - self.started), colors.muted))
         table = Table.grid(padding=(0, 2))
         for step, fraction in self.done.items():
-            table.add_row(*_row(step, fraction))
+            table.add_row(*_row(step, fraction, self._ticks))
         self.query_one("#steps", Static).update(table)
         self.query_one(Smol).action = self._mood()
 
@@ -105,13 +111,14 @@ class ProcessingScreen(Screen[Written | bool | None]):
         self.query_one(TopBar).set_status(Text("cancelling", colors.rec))
 
 
-def _row(step: Step, fraction: float | None) -> tuple[Text, Text, Text, Text]:
+def _row(step: Step, fraction: float | None, tick: int = 0) -> tuple[Text, Text, Text, Text]:
     if fraction is None:
         icon, label, done = Text("○", colors.dim), Text(LABELS[step], colors.muted), 0.0
     elif fraction >= 1:
         icon, label, done = Text("✓", colors.accent), Text(LABELS[step], colors.foreground), 1.0
     else:
-        icon, label, done = Text("◆", colors.accent), Text(LABELS[step], f"bold {colors.foreground}"), fraction
+        spin = Text(SPINNER[tick % len(SPINNER)], colors.accent)
+        icon, label, done = spin, Text(LABELS[step], f"bold {colors.foreground}"), fraction
     if step not in ("mic", "system"):
         # Ollama and the writer give no fraction, so these steps show only their state.
         return icon, label, Text(), Text()

@@ -425,9 +425,10 @@ Amends D17. The mascot is called Smol (Paul, 2026-12-14). Its first name was Moc
 
 - **Code.** `tui/widgets/smol.py` holds the Smol body, the frames and the actions from `spikes/mascot_sprites.py`, with only the half-block renderer. The other spike bodies (Inky, Pip, mini) and palettes are not ported.
 - **Colour (Paul, 2026-12-14).** Smol is always Catppuccin Mocha Mauve `#cba6f7`, in every theme. The other sprite colours also come from the Mocha palette: highlight and shade = Mauve mixed with white or near-black, blush = Red, pencil and sparkle = Yellow, pencil tip = Green, marks = Lavender.
-- **Where.** Bottom-right corner of the start, recording, processing and written screens. The start screen shows `idle` (Paul, 2026-12-14). Not on the "Not written" screen, and not on the wizard, review or settings screens.
+- **Where.** Bottom-right corner of the start, processing and written screens (not recording, see below). The start screen shows `idle` (Paul, 2026-12-14). Not on the "Not written" screen, and not on the wizard, review or settings screens.
 - **Actions.** Recording: `listening` while a channel level is above 0.35 (about -39 dBFS), held for 4 ticks (1 s) so short gaps do not flicker, else `idle`. Paused: `sleeping`. Processing: `writing`, and `thinking` while the summary step runs. Written: `done`.
 - **Face.** The recording status bar starts with a one-line face for the action, for example `(˘ᵕ˘)♪`.
+- **Calm recording screen (Paul, 2026-12-15).** After two real meetings, Paul said the big Smol on the recording screen takes attention. The recording screen now has no big Smol, only the face in the status bar. The face moves with the recording tick (0.25 s): idle blinks about every 4 s, listening swaps `♪` and `♫`, sleeping grows `z`, `zZ`, `zZz`. Every face has the same width, so the meters do not move. The live text keeps two empty lines under the last line. The processing screen shows a spinner beside the step that runs (10 frames a second), because Ollama gives no progress for the summary.
 - **Frames.** 10 frames a second with `set_interval`. Screenshots set `smol.FRAME_S` very high, so each shot shows the first frame of the action and the docs check stays stable.
 
 ## D41. Doctor reads the System Audio Recording permission (Decided, 2026-12-14, Paul can overrule)

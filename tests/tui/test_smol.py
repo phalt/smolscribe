@@ -2,13 +2,14 @@ import asyncio
 from pathlib import Path
 
 import pytest
+from rich.cells import cell_len
 
 from smolscribe.tui.app import SmolscribeApp
-from smolscribe.tui.screens.processing import ProcessingScreen
+from smolscribe.tui.screens.processing import ProcessingScreen, _row
 from smolscribe.tui.screens.recording import LISTEN_HOLD_TICKS, RecordingScreen
 from smolscribe.tui.theme import THEMES, use_theme
 from smolscribe.tui.widgets import smol
-from smolscribe.tui.widgets.smol import ACTIONS, FRAMES, HEIGHT, WIDTH, Smol, frame_at
+from smolscribe.tui.widgets.smol import ACTIONS, FACE_WIDTH, FACES, FRAMES, HEIGHT, WIDTH, Smol, face, frame_at
 from tests.tui.fakes import FakeBackend
 
 
@@ -49,27 +50,36 @@ def test_smol_stays_mauve_in_every_theme(backend: FakeBackend):
     run(backend, steps)
 
 
-def test_smol_listens_to_sound_and_sleeps_when_paused(backend: FakeBackend):
+def test_recording_has_no_big_smol_and_the_bar_face_listens_and_sleeps(backend: FakeBackend):
     async def steps(pilot, app):
         await pilot.press("v")
         screen = app.screen
         assert isinstance(screen, RecordingScreen)
-        pet = screen.query_one(Smol)
+        assert not screen.query(Smol)
         recording = backend.recording
         assert recording is not None
         screen.tick()
-        assert pet.action == "idle"
+        assert screen._mood() == "idle"
         recording.level = {"mic": 0.6}
         screen.tick()
-        assert pet.action == "listening"
+        assert screen._mood() == "listening"
         recording.level = {"mic": 0.1}
         for _ in range(LISTEN_HOLD_TICKS):
             screen.tick()
-        assert pet.action == "idle"
+        assert screen._mood() == "idle"
         await pilot.press("p")
-        assert pet.action == "sleeping"
+        assert screen._mood() == "sleeping"
 
     run(backend, steps)
+
+
+def test_bar_face_moves_and_keeps_its_width():
+    for action, script in FACES.items():
+        length = sum(ticks for _, ticks in script)
+        shown = {face(action, tick).plain for tick in range(length)}
+        assert {cell_len(text) for text in shown} == {FACE_WIDTH}, action
+        if action in ("idle", "listening", "sleeping"):
+            assert len(shown) > 1, action
 
 
 def test_smol_writes_while_transcribing_and_thinks_while_summarising():
@@ -80,3 +90,11 @@ def test_smol_writes_while_transcribing_and_thinks_while_summarising():
     assert screen._mood() == "thinking"
     screen.done = {"mic": 1.0, "system": 1.0, "summary": 1.0, "write": None}
     assert screen._mood() == "writing"
+
+
+def test_active_step_spins():
+    first = _row("summary", 0.0, 0)[0].plain
+    second = _row("summary", 0.0, 1)[0].plain
+    assert first != second
+    assert _row("summary", 1.0, 1)[0].plain == "✓"
+    assert _row("summary", None, 1)[0].plain == "○"

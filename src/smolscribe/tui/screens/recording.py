@@ -5,7 +5,6 @@ from rich.text import Text
 from textual import work
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
-from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
@@ -17,7 +16,7 @@ from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
-from smolscribe.tui.widgets.smol import Action, Smol, face
+from smolscribe.tui.widgets.smol import Action, face
 
 TICK_S = 0.25
 CHECK_EVERY_TICKS = 4
@@ -31,9 +30,7 @@ class RecordingScreen(Screen[Path]):
 
     DEFAULT_CSS = """
     RecordingScreen { background: $background; layout: vertical; }
-    RecordingScreen #body { height: 1fr; padding: 1 0 0 2; }
-    RecordingScreen #side { width: auto; height: 1fr; }
-    RecordingScreen #gap { height: 1fr; }
+    RecordingScreen #timeline { height: 1fr; padding: 1 2 0 2; }
     RecordingScreen #bar { height: 1; padding: 0 2; background: $surface; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
@@ -59,11 +56,7 @@ class RecordingScreen(Screen[Path]):
     def compose(self) -> ComposeResult:
         kind = "Voice note" if self.recording.voice_note else "Meeting"
         yield TopBar(f"smolscribe · {kind}", self._status())
-        with Horizontal(id="body"):
-            yield Timeline(self.user_name, id="timeline")
-            with Vertical(id="side"):
-                yield Static(id="gap")
-                yield Smol(self._mood())
+        yield Timeline(self.user_name, id="timeline")
         yield Static(id="bar")
         yield Footer()
 
@@ -96,7 +89,6 @@ class RecordingScreen(Screen[Path]):
                 self._meters[channel].add(level)
             if level > LISTEN_LEVEL:
                 self._heard = self._ticks
-        self.query_one(Smol).action = self._mood()
         self.query_one(TopBar).set_status(self._status())
         self.query_one("#bar", Static).update(self._bar(recording.live_status()))
 
@@ -114,7 +106,7 @@ class RecordingScreen(Screen[Path]):
         return "listening" if self._ticks - self._heard < LISTEN_HOLD_TICKS else "idle"
 
     def _bar(self, live: Status) -> Text:
-        parts: list[Text | tuple[str, str]] = [face(self._mood()), ("   ", "")]
+        parts: list[Text | tuple[str, str]] = [face(self._mood(), self._ticks), ("   ", "")]
         for meter in self._meters.values():
             parts += [meter.render(), ("   ", "")]
         return Text.assemble(*parts, live_hint(live))

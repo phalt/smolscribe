@@ -65,6 +65,10 @@ async def meeting(pilot, app) -> None:
     await _recording(pilot, app)
 
 
+async def meeting_long(pilot, app) -> None:
+    await _recording(pilot, app, fill=scenes.long_meeting)
+
+
 async def note_input(pilot, app) -> None:
     await _recording(pilot, app)
     await pilot.press("n", *"Sam owns the Safari bug")
@@ -454,6 +458,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("76-settings-seed", settings_seed, {}),
     ("77-settings-path", settings_path, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
+    ("61-meeting-long", meeting_long, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
