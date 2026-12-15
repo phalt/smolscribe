@@ -2,9 +2,10 @@ from dataclasses import replace
 from pathlib import Path
 
 from smolscribe import api, config
-from smolscribe.asr.catalog import MODELS
+from smolscribe.asr.catalog import CATALOG
 from smolscribe.modelsetup import ModelSetup
 
+MODELS = CATALOG["parakeet-mlx"]
 V3, V2 = MODELS[0].repo, MODELS[1].repo
 
 
@@ -22,6 +23,13 @@ def test_a_model_from_the_config_that_the_catalog_lacks_is_listed_last():
     assert options[-1].repo == "me/my-parakeet"
     assert options[-1].name == "my-parakeet"
     assert options[-1].size == 0
+
+
+def test_options_come_from_the_catalog_of_the_configured_backend():
+    settings = config.load()
+    onnx = CATALOG["onnx-parakeet"][0].repo
+    settings = replace(settings, asr=replace(settings.asr, backend="onnx-parakeet", model=onnx))
+    assert [m.repo for m in ModelSetup(settings, on_disk=lambda repo: False).options()] == [onnx]
 
 
 def test_use_saves_the_model_to_the_config(tmp_path: Path):

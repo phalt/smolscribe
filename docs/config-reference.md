@@ -46,7 +46,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 
 | Key | Type | Default | Settings | What it does |
 | --- | --- | --- | --- | --- |
-| `backend` | text | `"parakeet-mlx"` | - | The speech model library. v1 has `parakeet-mlx` only. Other values are an error. |
+| `backend` | text | `"parakeet-mlx"` | - | The speech model library. On the Mac, use `parakeet-mlx`. `onnx-parakeet` is for Linux, and Linux support is not ready yet. Other values are an error. |
 | `model` | text, not empty | `"mlx-community/parakeet-tdt-0.6b-v3"` | Transcription > Model | The speech model on Hugging Face. The Models screen sets this key when you download a model. See [Doctor and models](doctor.md). |
 
 ## `[live]`

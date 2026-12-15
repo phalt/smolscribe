@@ -114,7 +114,7 @@ def test_a_save_that_names_a_missing_template_fails_and_writes_nothing(tmp_path:
         (
             'backend = "parakeet-mlx"',
             'backend = "mlx-whisper"',
-            "'backend' must be one of parakeet-mlx, got 'mlx-whisper'",
+            "'backend' must be one of parakeet-mlx.*, got 'mlx-whisper'",
         ),
         ('model = "mlx-community/parakeet-tdt-0.6b-v3"', 'model = " "', "'model' must not be empty"),
         ("config_version = 1", "config_version = 2", "'config_version' must be 1, got 2"),
