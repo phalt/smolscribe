@@ -30,7 +30,7 @@ SIZES = [(80, 24), (100, 30), (160, 45)]
 HOME_SIZES = [("clean", (100, 30))] + [("lived-in", size) for size in SIZES]
 if os.environ.get(MINE):
     HOME_SIZES += [("mine", size) for size in SIZES]
-START = "What do you want to record?"
+START = "Recorded time, last 7 days"
 SETTINGS = "smolscribe · Settings"
 REVIEW = "smolscribe · Review"
 
@@ -165,6 +165,18 @@ def test_start_screen_shows_every_key(user_home: Path) -> None:
         for binding in StartScreen.BINDINGS:
             description = getattr(binding, "description", "")
             assert description in term.text(), f"{description!r} is not on the start screen:\n{term.text()}"
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_start_screen_shows_the_session_totals(user_home: Path, size: tuple[int, int]) -> None:
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.settle()
+        text = term.text()
+        assert "Sprint planning: Kraken" in text, text
+        assert "Sessions" in text and "Words" in text, text
+        assert ("Notes per day" in text) == (size[1] >= 30), text
 
 
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)

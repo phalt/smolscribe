@@ -170,7 +170,7 @@ def _row(row: SessionRow, today: date) -> Text:
     return Text.assemble(
         "  ",
         (started.ljust(STARTED), colors.foreground),
-        (_fit(title(row), TITLE), colors.foreground if named else colors.dim),
+        (fit(title(row), TITLE), colors.foreground if named else colors.dim),
         ((clock(row.duration) if row.duration else "").ljust(LENGTH), colors.muted),
         (label.ljust(STATE), getattr(colors, tone)),
         _audio(row),
@@ -194,7 +194,7 @@ def _delete(row: SessionRow, today: date) -> str:
     return "Today" if row.delete_after <= today else row.delete_after.strftime("%d %b")
 
 
-def _fit(text: str, width: int) -> str:
+def fit(text: str, width: int) -> str:
     return (text if len(text) < width else text[: width - 2] + "…").ljust(width)
 
 

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import ClassVar
 
@@ -59,8 +60,10 @@ class SmolscribeApp(App[None]):
             self.call_after_refresh(self.notify, message, timeout=8)
 
     def show_start(self) -> None:
-        unprocessed = sum(row.can_process for row in self.backend.sessions())
-        self.push_screen(StartScreen(self.backend.live_status(), unprocessed), self._picked)
+        self.push_screen(StartScreen(self.backend.live_status(), self.backend.sessions(), self.today()), self._picked)
+
+    def today(self) -> date:
+        return date.today()
 
     def _picked(self, mode: Mode | None) -> None:
         if mode == "meeting" and self.backend.require_consent:
