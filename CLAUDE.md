@@ -26,7 +26,7 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 - No plugin system and no speculative features.
 - Keep modules under about 300 lines.
 - Verify every external API against current docs or source before you code against it.
-- Do not write Linux adapters in v1.
+- Linux support follows D52 and section L of `spec/plan.md`. Do not call Linux supported until Paul tests it end to end.
 - Never overwrite a file in the user's vault.
 - Docs are Zensical (`mkdocs.yml`, `docs/`), the same layout as Paul's rundot and zoetty repos. Keep `CHANGELOG.md` and `docs/CHANGELOG.md` the same (`make docs` checks it). A feature PR updates the docs page for that feature. The `docs` workflow fails a PR that changes `src/` but no page in `docs/`. Add the `no-docs` label only to a PR with no user-visible change.
 - UI text is terse. A screen shows labels, values and key hints only: no subtitles, no explanations, no reassurance. Write "No model installed", not "The model is not on this Mac. Notes still work." Write "Paused", not "Paused. This part is off the record." Key hints use the form `Enter: save  Esc: cancel`. Explanations go in the docs or the `?` help screen. Every TUI screen change gets screenshots of the real screens for Paul to approve before it merges. Add a new screen to `SHOTS` in `tests/tui/shots.py`, run `make docs-media`, and commit `docs/screens/`. Show new CLI output with a zoetty clip in `docs/clips/`, not a hand-written code block.
