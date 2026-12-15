@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from datetime import date
 from pathlib import Path
 from typing import ClassVar
 
@@ -13,6 +14,7 @@ from smolscribe.tui.screens.dialogs import ConfirmStop
 from smolscribe.tui.screens.doctor import DoctorScreen
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.processing import ProcessingScreen
+from smolscribe.tui.screens.ready import ReadyScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.review import ReviewScreen
 from smolscribe.tui.screens.saved import SavedScreen
@@ -58,8 +60,10 @@ class SmolscribeApp(App[None]):
             self.call_after_refresh(self.notify, message, timeout=8)
 
     def show_start(self) -> None:
-        unprocessed = sum(row.can_process for row in self.backend.sessions())
-        self.push_screen(StartScreen(self.backend.live_status(), unprocessed), self._picked)
+        self.push_screen(StartScreen(self.backend.live_status(), self.backend.sessions(), self.today()), self._picked)
+
+    def today(self) -> date:
+        return date.today()
 
     def _picked(self, mode: Mode | None) -> None:
         if mode == "meeting" and self.backend.require_consent:
@@ -71,7 +75,7 @@ class SmolscribeApp(App[None]):
         if consent is None:
             self.show_start()
         else:
-            self._record("meeting", consent)
+            self.push_screen(ReadyScreen(), lambda go: self._record("meeting", consent) if go else self.show_start())
 
     def _record(self, mode: Mode, consent: Consent | None) -> None:
         try:

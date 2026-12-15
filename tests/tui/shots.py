@@ -34,7 +34,7 @@ Steps = Callable[[Pilot, SmolscribeApp], Awaitable[None]]
 async def _recording(pilot: Pilot, app: SmolscribeApp, mode: str = "m", fill=scenes.meeting) -> RecordingScreen:
     await pilot.press(mode)
     if mode == "m" and app.backend.require_consent:
-        await pilot.press("y", "y")
+        await pilot.press("y", "y", "enter")
     recording = cast(FakeBackend, app.backend).recording
     assert recording is not None
     screen = app.screen
@@ -60,6 +60,10 @@ async def consent_1(pilot, app) -> None:
 
 async def consent_2(pilot, app) -> None:
     await pilot.press("m", "y")
+
+
+async def ready(pilot, app) -> None:
+    await pilot.press("m", "y", "y")
 
 
 async def meeting(pilot, app) -> None:
@@ -502,6 +506,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("77-settings-path", settings_path, {}),
     ("78-wizard-folder-placeholders", wizard_folder_placeholders, {}),
     ("79-meeting-muted", muted, {}),
+    ("80-ready", ready, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
     ("61-meeting-long", meeting_long, {}),
     ("62-meeting-mascot", meeting, {"mascot": MascotConfig(recording=True)}),
@@ -510,6 +515,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("83-settings-mascot-shape", settings_mascot_shape, {}),
     ("84-settings-mascot-cat", settings_mascot_cat, {}),
     ("85-settings-mascot-octopus", settings_mascot_octopus, {}),
+    ("86-start-history", start, {"rows": scenes.HISTORY}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
@@ -528,6 +534,7 @@ async def shoot(out: Path) -> None:
         if wanted and not any(name.startswith(w) for w in wanted):
             continue
         app = SmolscribeApp(scenes.backend(**options))
+        app.today = lambda: scenes.TODAY
         async with app.run_test(size=SIZE, notifications=name in TOASTS) as pilot:
             await pilot.pause()
             await steps(pilot, app)
