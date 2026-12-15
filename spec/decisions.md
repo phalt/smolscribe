@@ -506,3 +506,15 @@ Amends D27, D37.
 - A transcript line goes out of `transcript.jsonl`. A note or bookmark goes out of `annotations.jsonl` (D27), so D37's "No note delete in v1" no longer holds. `events.jsonl` still never changes.
 - A pause cannot be deleted. Pauses come from `events.jsonl` only, and the note must show the off-the-record gap.
 - After the review screen closes, only a re-run (`r`) gives the deleted utterances back, with new ids.
+
+## D51. Slow checks run before a push, not in CI (Decided by Paul, 2026-12-15)
+
+Amends D13.
+
+CI ran `make check` on a macOS runner for each PR and for each push to `main`. GitHub bills macOS minutes at 10 times the Linux rate. One run took about 10 minutes, or about 97 billed minutes. From 13 to 15 December, CI used about 6,700 billed minutes. The free plan has 2,000 a month. Of the 10 minutes, the lint, type, import and docs checks took 4 s. The docs media check took about 3 minutes, the tests in `tests/tui/` about 2.5 minutes, and the real-app tests about 3 minutes. The other tests took about 25 s. All of them also pass on Linux.
+
+- `make check-fast` runs the lint, type, import and docs checks and the tests that do not start the app. CI runs it on `ubuntu-latest`, only for pull requests. A new push to a PR cancels the old run.
+- `make check-slow` runs the docs media check, `tests/tui/` and `tests/e2e/`. `make check` runs both.
+- The git pre-push hook in `scripts/hooks/` runs `make check`. `make install` and `make hooks` turn it on. A SessionStart hook in `.claude/settings.json` turns it on in cloud sessions. CLAUDE.md tells agents never to skip it and to put its output in the PR body.
+- The installer job runs on `macos-15` only when `install.sh`, `upgrade.py` or its workflow changes. `install.sh` supports only Apple Silicon.
+- Risk: `git push --no-verify` skips the hook, and CI does not catch it. A PR can merge with an out-of-date screenshot or a failing real-app test. Paul chose this risk over the cost.

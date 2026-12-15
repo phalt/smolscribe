@@ -1,4 +1,4 @@
-.PHONY: help install test e2e e2e-mine ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check release clean
+.PHONY: help install hooks test test-fast test-slow e2e e2e-mine ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check check-fast check-slow release clean
 
 help:
 	@echo Developer commands for smolscribe
@@ -6,11 +6,20 @@ help:
 	@grep -E '^[ .a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 	@echo
 
-install:  ## Install requirements ready for development
+install: hooks  ## Install requirements ready for development
 	uv sync
+
+hooks:  ## Turn on the pre-push hook that runs make check
+	git config core.hooksPath scripts/hooks
 
 test:  ## Run tests
 	uv run pytest -vvv -x
+
+test-fast:  ## Run the tests that do not start the app
+	uv run pytest -q -x --ignore=tests/e2e --ignore=tests/tui
+
+test-slow:  ## Run the app tests and the real-app tests
+	uv run pytest -q -x tests/tui tests/e2e
 
 e2e:  ## Run the real app in a terminal with lived-in home folders
 	uv run pytest -q tests/e2e
@@ -58,7 +67,11 @@ format: ## Format the code correctly
 	uv run ruff format .
 	uv run ruff check --fix .
 
-check: lint ty lint-imports docs docs-media-check test ## Run every check. CI runs this.
+check-fast: lint ty lint-imports docs test-fast ## Run the fast checks. CI runs this.
+
+check-slow: docs-media-check test-slow ## Run the slow checks. The pre-push hook runs these.
+
+check: check-fast check-slow ## Run every check. The pre-push hook runs this.
 
 release:  ## Build and publish to PyPI
 	uv build

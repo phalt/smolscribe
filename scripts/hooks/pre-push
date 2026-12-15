@@ -1,0 +1,11 @@
+#!/bin/sh
+# CI runs only `make check-fast`. The slow checks (app tests, real-app tests,
+# docs media) run here, on the commits that you push.
+set -e
+
+if ! git diff --quiet HEAD; then
+    echo "pre-push: commit or stash your changes first. make check tests the working tree." >&2
+    exit 1
+fi
+
+make check
