@@ -1,6 +1,4 @@
-"""The main panel of the recording screen: live lines, with notes, bookmarks, speaker marks and pauses at their
-session times (D24). Mic mutes show here only (D46).
-"""
+"""The main panel of the recording screen: live lines and session events at their session times (D24)."""
 
 import bisect
 from dataclasses import dataclass

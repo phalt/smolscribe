@@ -2,7 +2,7 @@
 
 import json
 
-from smolscribe.model import CHANNELS, PAUSE_ACTIONS, Bookmark, Event, Mute, Note, Pause, SpeakerMark
+from smolscribe.model import CHANNELS, TOGGLES, Bookmark, Event, Mute, Note, Pause, SpeakerMark
 from smolscribe.store.fields import Fields, FormatError
 
 
@@ -32,9 +32,9 @@ def event_from_json(data: object, where: str) -> Event:
         case "speaker_mark":
             event = SpeakerMark(t=t, speaker=fields.text("speaker"), channel=fields.choice("channel", CHANNELS))
         case "pause":
-            event = Pause(t=t, action=fields.choice("action", PAUSE_ACTIONS))
+            event = Pause(t=t, action=fields.choice("action", TOGGLES))
         case "mute":
-            event = Mute(t=t, action=fields.choice("action", PAUSE_ACTIONS))
+            event = Mute(t=t, action=fields.choice("action", TOGGLES))
     fields.done()
     return event
 

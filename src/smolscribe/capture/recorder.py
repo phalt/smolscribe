@@ -110,11 +110,11 @@ class Recorder:
         return event
 
     def mute(self) -> Mute | None:
-        """None when the mic is muted already. A pause does not change the mute."""
+        """None when the mic is muted already."""
         if self.muted:
             return None
         self.muted = True
-        self._silence()
+        self._apply_silence()
         return self._append(Mute(t=self._clock.now(), action="start"))
 
     def unmute(self) -> Mute | None:
@@ -122,7 +122,7 @@ class Recorder:
             return None
         event = self._append(Mute(t=self._clock.now(), action="end"))
         self.muted = False
-        self._silence()
+        self._apply_silence()
         return event
 
     def check(self) -> list[str]:
@@ -173,11 +173,11 @@ class Recorder:
 
     def _set_paused(self, paused: bool) -> None:
         self.paused = paused
-        self._silence()
+        self._apply_silence()
 
-    def _silence(self) -> None:
+    def _apply_silence(self) -> None:
         for channel, track in self._tracks.items():
-            track.paused = self.paused or (self.muted and channel == "mic")
+            track.silent = self.paused or (self.muted and channel == "mic")
 
     def _append[E: Event](self, event: E) -> E:
         if self._log is None:
