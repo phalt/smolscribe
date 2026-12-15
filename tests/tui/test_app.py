@@ -12,6 +12,7 @@ from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.backend import LiveStatus
 from smolscribe.tui.screens.consent import ConsentScreen
 from smolscribe.tui.screens.dialogs import ConfirmStop, TextPrompt
+from smolscribe.tui.screens.ready import ReadyScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
@@ -58,6 +59,9 @@ def test_a_meeting_asks_both_consent_questions_first(backend: FakeBackend):
         await pilot.press("y")
         assert backend.started == []
         await pilot.press("y")
+        assert isinstance(app.screen, ReadyScreen)
+        assert backend.started == []
+        await pilot.press("enter")
         assert isinstance(app.screen, RecordingScreen)
 
     run(backend, steps)
@@ -65,7 +69,7 @@ def test_a_meeting_asks_both_consent_questions_first(backend: FakeBackend):
     assert mode == "meeting" and consent is not None and consent.participants_consent and consent.self_confirmed
 
 
-@pytest.mark.parametrize("answers", [("n",), ("y", "n"), ("escape",)])
+@pytest.mark.parametrize("answers", [("n",), ("y", "n"), ("escape",), ("y", "y", "escape")])
 def test_a_no_records_nothing_and_returns_to_start(backend: FakeBackend, answers):
     async def steps(pilot, app):
         await pilot.press("m", *answers)
@@ -122,7 +126,7 @@ def test_each_key_writes_its_event_before_the_screen_shows_it(backend: FakeBacke
 
 def test_m_mutes_the_mic_and_shows_it(backend: FakeBackend):
     async def steps(pilot, app):
-        await pilot.press("m", "y", "y")
+        await pilot.press("m", "y", "y", "enter")
         recording = recording_of(backend)
         recording.now = 7.0
         await pilot.press("m")
@@ -154,7 +158,7 @@ def test_keys_go_to_the_input_while_it_is_open(backend: FakeBackend):
 
 def test_a_speaker_mark_names_the_later_call_lines(backend: FakeBackend):
     async def steps(pilot, app):
-        await pilot.press("m", "y", "y")
+        await pilot.press("m", "y", "y", "enter")
         recording = recording_of(backend)
         recording.now = 10.0
         await pilot.press("s", *"Sam", "enter")
@@ -259,7 +263,7 @@ def test_a_recording_error_stops_the_recording(backend: FakeBackend):
 
 def test_tab_completes_a_speaker_name_from_earlier_names(backend: FakeBackend):
     async def steps(pilot, app):
-        await pilot.press("m", "y", "y")
+        await pilot.press("m", "y", "y", "enter")
         recording_of(backend).past_speakers = ["Charlie", "Sam"]
         await pilot.press("s", "c", "h")
         await pilot.pause(0.2)
@@ -271,7 +275,7 @@ def test_tab_completes_a_speaker_name_from_earlier_names(backend: FakeBackend):
 
 def test_tab_without_a_match_keeps_the_typed_name(backend: FakeBackend):
     async def steps(pilot, app):
-        await pilot.press("m", "y", "y")
+        await pilot.press("m", "y", "y", "enter")
         recording_of(backend).past_speakers = ["Charlie"]
         await pilot.press("s", *"Dee")
         await pilot.pause(0.2)

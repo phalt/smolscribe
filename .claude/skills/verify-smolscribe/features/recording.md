@@ -10,11 +10,13 @@ Press `m` or `v` on the start screen.
 
 ## Driving it with tests.e2e.drive
 
-Only the consent screen runs without a microphone:
+Only the consent and ready screens run without a microphone:
 
     uv run python -m tests.e2e.drive --home lived-in m
+    uv run python -m tests.e2e.drive --home lived-in m y y
 
-Proof: the top bar shows `smolscribe · Meeting` and `consent`.
+Proof: the top bar shows `smolscribe · Meeting` and `consent`, then `ready` and `Ready?`. `Enter` on the ready
+screen starts the recording, so it needs the Mac.
 
 ## Gotchas
 

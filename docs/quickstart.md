@@ -18,7 +18,7 @@ Press `c` to open the settings. In **General**, set **Name** and **Vault**. Pres
 
 ## 2. Start a meeting
 
-Press `m` for a meeting. Answer the two consent questions with `y`. If you answer `n`, smolscribe records nothing.
+Press `m` for a meeting. Answer the two consent questions with `y`. If you answer `n`, smolscribe records nothing. Then press `Enter` on the ready screen to start the recording.
 
 For a voice note, press `v`. A voice note records only your microphone and asks no questions.
 
