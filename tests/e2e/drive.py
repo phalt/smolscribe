@@ -15,7 +15,7 @@ from pathlib import Path
 from tests.e2e.conftest import HOMES
 from tests.e2e.terminal import Terminal
 
-START = "What do you want to record?"
+START = "Recorded time, last 7 days"
 
 
 def make_home(name: str) -> Path:

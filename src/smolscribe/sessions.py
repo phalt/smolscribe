@@ -1,3 +1,4 @@
+from collections import Counter
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
@@ -22,6 +23,7 @@ class SessionRow:
     keep_audio: bool = False
     delete_after: date | None = None
     audio_deleted: bool = False
+    words: int = 0
 
     @property
     def can_process(self) -> bool:
@@ -48,6 +50,7 @@ def row(session: Session) -> SessionRow:
     return SessionRow(
         path=session.path,
         state=state,
+        words=_words(session) if state == "transcribed" else 0,
         created=meta.session.created,
         title=meta.session.title,
         voice_note=meta.consent is None,
@@ -57,6 +60,13 @@ def row(session: Session) -> SessionRow:
         delete_after=None if kept is None or kept.keep_audio else kept.delete_after,
         audio_deleted=kept is not None and kept.audio_deleted_at is not None,
     )
+
+
+def _words(session: Session) -> int:
+    try:
+        return sum(len(u.text.split()) for u in session.read_transcript())
+    except (FormatError, OSError):
+        return 0
 
 
 def rows(root: Path) -> list[SessionRow]:
@@ -75,3 +85,36 @@ class Expired(NamedTuple):
 def expire(root: Path, now: datetime) -> Expired:
     deleted = retention.expire(root, now)
     return Expired(len(deleted), sum(d.size for d in deleted))
+
+
+@dataclass(frozen=True)
+class Stats:
+    week: float
+    previous_week: float
+    sessions: int
+    words: int
+    last_7_days: list[float]
+    notes_per_day: Counter[date]
+
+
+def stats(rows: list[SessionRow], today: date) -> Stats:
+    days = [0.0] * 14
+    notes: Counter[date] = Counter()
+    for r in rows:
+        if r.created is None:
+            continue
+        day = r.created.date()
+        ago = (today - day).days
+        if 0 <= ago < 14:
+            days[13 - ago] += r.duration or 0.0
+        if r.state == "transcribed":
+            notes[day] += 1
+    counted = [r for r in rows if r.state not in ("empty", "broken")]
+    return Stats(
+        week=sum(days[7:]),
+        previous_week=sum(days[:7]),
+        sessions=len(counted),
+        words=sum(r.words for r in counted),
+        last_7_days=days[7:],
+        notes_per_day=notes,
+    )
