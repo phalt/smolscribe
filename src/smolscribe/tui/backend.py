@@ -1,4 +1,4 @@
-"""What the screens need from the library. `api.Recordings` is the real one, and the tests give a fake."""
+"""What the screens need from `smolscribe.api`. `api.Recordings` is the real one, and the tests give a fake."""
 
 from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
