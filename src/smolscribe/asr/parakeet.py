@@ -18,6 +18,8 @@ from smolscribe.asr.base import SAMPLE_RATE, Audio, Progress, Segment
 from smolscribe.asr.cache import cached_model_dir
 
 MODEL = "mlx-community/parakeet-tdt-0.6b-v3"
+CACHE_LIMIT = 256 * 2**20
+"""MLX keeps freed buffers for reuse, by default up to about 1.5 times the GPU working set (D47)."""
 # The defaults of the parakeet-mlx command line.
 CHUNK_S = 120.0
 OVERLAP_S = 15.0
@@ -32,6 +34,10 @@ class ParakeetTranscriber:
         if self._parakeet.preprocessor_config.sample_rate != SAMPLE_RATE:
             raise ValueError(f"{model} expects {self._parakeet.preprocessor_config.sample_rate} Hz audio")
         self._config = DecodingConfig(decoding=Greedy())
+        mx.set_cache_limit(CACHE_LIMIT)
+        # The weights load as float32 and become bfloat16, so the cache holds 2.5 GB that is not used again.
+        mx.eval(self._parakeet.parameters())
+        mx.clear_cache()
 
     def transcribe(self, audio: Audio, progress: Progress | None = None) -> list[Segment]:
         if len(audio) < self._parakeet.preprocessor_config.hop_length:

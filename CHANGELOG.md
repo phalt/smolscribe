@@ -32,5 +32,6 @@
 - `smolscribe upgrade`: upgrades smolscribe with `uv tool upgrade smolscribe`. It stops with a message when smolscribe was not installed with uv tool. The Install docs page tells you how.
 - Smol also waits and blinks on the start screen.
 - Settings: `Tab` completes folder names in the Vault, Sessions, Prompt file and templates Folder inputs. The Templates section has a **Seed** row that copies the templates into Folder. A long value in a Settings row shows its end, for example `…templates/transcriptions`. Before, it was hidden.
+- smolscribe uses less memory. It used to keep up to 7 GB of unused speech model memory after 10 minutes of a meeting. Now it uses about 2 GB while it records or transcribes.
 - Note folders can have placeholders: `{{ date }}`, `{{ year }}`, `{{ month }}`, `{{ day }}`, `{{ title }}`, `{{ slug }}` and `{{ profile }}`. For example, `folder = "Meetings/{{ date }}/{{ slug }}"` writes the note to `Meetings/2026-12-15/decomposition-meeting/`. smolscribe makes each folder that does not exist. The Notes docs page tells you how.
 - The app: press `m` during a recording to mute your microphone. smolscribe writes silence to `mic.wav`, and the call audio continues. The top bar shows `MIC MUTED`, and `events.jsonl` gets a `mute` event. The Record a session docs page tells you how.

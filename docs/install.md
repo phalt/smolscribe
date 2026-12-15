@@ -6,6 +6,7 @@
 - macOS 14.2 or later. System audio capture needs 14.2.
 - [uv](https://docs.astral.sh/uv/). The installer installs uv if it is not on your Mac. uv gets the correct Python version for you.
 - About 3 GB of disk space for the speech model, and about 700 MB for each hour of a meeting.
+- About 2 GB of free memory while smolscribe records or transcribes. Ollama needs more memory for its model.
 - [Ollama](https://ollama.com), only if you want summaries.
 
 ## Install smolscribe
