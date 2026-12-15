@@ -71,9 +71,6 @@ The file must have each key in this example. The exceptions are `general.templat
 
 The [Config reference](config-reference.md) gives the type, the default value and the Settings screen row of each key.
 
-!!! note "Pre-alpha"
-    The `[capture]` settings have no effect yet. smolscribe always records the macOS input device.
-
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 
 ## Profiles

@@ -25,7 +25,7 @@ def run(settings: config.Config) -> list[Check]:
         return found
     found.append(check_macos(py_platform.mac_ver()[0]))
     for name in platform.default_sources().values():
-        found += CHECKS[name]()
+        found += CHECKS[name](settings.capture.mic_device)
     found.append(check_disk(settings.general.sessions_path, _free_bytes_near(settings.general.sessions_path)))
     found += cache.checks(settings.asr.model)
     found.append(check_ollama(settings.llm, _fetch_json))
