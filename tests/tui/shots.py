@@ -90,6 +90,16 @@ async def paused(pilot, app) -> None:
         screen.tick()
 
 
+async def muted(pilot, app) -> None:
+    screen = await _recording(pilot, app)
+    recording = cast(FakeBackend, app.backend).recording
+    assert recording is not None
+    recording.drafts = {}
+    await pilot.press("m")
+    for _ in range(8):
+        screen.tick()
+
+
 async def stop_confirm(pilot, app) -> None:
     await _recording(pilot, app)
     await pilot.press("space")
@@ -460,6 +470,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("75-templates-seed", templates_seed, {}),
     ("76-settings-seed", settings_seed, {}),
     ("77-settings-path", settings_path, {}),
+    ("78-meeting-muted", muted, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
 ]
 

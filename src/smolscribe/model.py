@@ -38,7 +38,15 @@ class Pause:
     action: PauseAction
 
 
-Event = Note | Bookmark | SpeakerMark | Pause
+@dataclass(frozen=True)
+class Mute:
+    """The mic is muted (D46). The mic track gets zeros, the call audio continues, and the note does not show it."""
+
+    t: float
+    action: PauseAction
+
+
+Event = Note | Bookmark | SpeakerMark | Pause | Mute
 
 
 @dataclass(frozen=True)

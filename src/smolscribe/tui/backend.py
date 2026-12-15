@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal, Protocol
 
 from smolscribe.config import Config
-from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
 from smolscribe.review import Timeline
 from smolscribe.sessions import Expired, SessionRow
 from smolscribe.templates import Seeded
@@ -42,6 +42,9 @@ class Recording(Protocol):
     @property
     def paused(self) -> bool: ...
 
+    @property
+    def muted(self) -> bool: ...
+
     def elapsed(self) -> float: ...
 
     def levels(self) -> dict[Channel, float]:
@@ -61,6 +64,10 @@ class Recording(Protocol):
     def pause(self) -> Pause: ...
 
     def resume(self) -> Pause: ...
+
+    def mute(self) -> Mute: ...
+
+    def unmute(self) -> Mute: ...
 
     def check(self) -> list[str]:
         """New warnings. Raises RuntimeError when the recording cannot continue."""

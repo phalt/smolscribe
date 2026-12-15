@@ -7,7 +7,7 @@ import pytest
 from smolscribe.capture import recorder as recorder_module
 from smolscribe.capture.recorder import NamedSource, Recorder, RecordError
 from smolscribe.capture.wav import WavWriter
-from smolscribe.model import Note, Pause
+from smolscribe.model import Mute, Note, Pause
 from smolscribe.store.session import Session
 from tests.capture.fakes import FakeSource
 
@@ -87,6 +87,32 @@ def test_a_pause_writes_silence_and_logs_both_ends(session: Session):
     assert paused.count(0) == len(paused)
     assert mic[int(0.05 * rate) * 2 : int(0.15 * rate) * 2].count(0) < 0.1 * rate
     assert len(mic) / 2 / rate > 0.6
+
+
+def test_a_mute_silences_the_mic_only_and_a_pause_keeps_it(session: Session):
+    recorder = make(session)
+    recorder.start()
+    time.sleep(0.2)
+    recorder.mute()
+    assert recorder.mute() is None
+    time.sleep(0.1)
+    recorder.pause()
+    recorder.resume()
+    time.sleep(0.3)
+    recorder.unmute()
+    assert recorder.unmute() is None
+    time.sleep(0.2)
+    recorder.stop()
+
+    muted, _, resumed, unmuted = session.read_events()
+    assert muted == Mute(t=muted.t, action="start") and unmuted == Mute(t=unmuted.t, action="end")
+    rate, mic = frames(session.mic_wav)
+    silent = mic[int((resumed.t + SWITCH_SLACK_S) * rate) * 2 : int((unmuted.t - SWITCH_SLACK_S) * rate) * 2]
+    assert len(silent) > 0.1 * rate * 2
+    assert silent.count(0) == len(silent)
+    rate, system = frames(session.system_wav)
+    heard = system[int((resumed.t + SWITCH_SLACK_S) * rate) * 2 : int((unmuted.t - SWITCH_SLACK_S) * rate) * 2]
+    assert heard.count(0) < len(heard) / 2
 
 
 def test_a_source_warning_is_a_start_warning(session: Session):

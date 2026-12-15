@@ -5,7 +5,7 @@ from datetime import datetime
 from smolscribe.capture.base import AudioSource, Listener, SourceInfo
 from smolscribe.capture.clock import SessionClock
 from smolscribe.capture.track import Track
-from smolscribe.model import Bookmark, Capture, Channel, Event, Note, Pause, SpeakerMark
+from smolscribe.model import Bookmark, Capture, Channel, Event, Mute, Note, Pause, SpeakerMark
 from smolscribe.store.session import EventLog, Session
 
 SILENCE_WARNING_S = 10.0
@@ -39,6 +39,7 @@ class Recorder:
         self.session = session
         self._listeners = listeners or {}
         self.paused = False
+        self.muted = False
         self._sources = sources
         self._clock = SessionClock()
         self._tracks: dict[Channel, Track] = {}
@@ -108,6 +109,22 @@ class Recorder:
         self._set_paused(False)
         return event
 
+    def mute(self) -> Mute | None:
+        """None when the mic is muted already. A pause does not change the mute."""
+        if self.muted:
+            return None
+        self.muted = True
+        self._silence()
+        return self._append(Mute(t=self._clock.now(), action="start"))
+
+    def unmute(self) -> Mute | None:
+        if not self.muted:
+            return None
+        event = self._append(Mute(t=self._clock.now(), action="end"))
+        self.muted = False
+        self._silence()
+        return event
+
     def check(self) -> list[str]:
         """Raises RecordError when a WAV cannot be written. Returns new warnings."""
         for channel, track in self._tracks.items():
@@ -156,8 +173,11 @@ class Recorder:
 
     def _set_paused(self, paused: bool) -> None:
         self.paused = paused
-        for track in self._tracks.values():
-            track.paused = paused
+        self._silence()
+
+    def _silence(self) -> None:
+        for channel, track in self._tracks.items():
+            track.paused = self.paused or (self.muted and channel == "mic")
 
     def _append[E: Event](self, event: E) -> E:
         if self._log is None:

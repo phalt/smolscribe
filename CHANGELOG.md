@@ -32,3 +32,4 @@
 - `smolscribe upgrade`: upgrades smolscribe with `uv tool upgrade smolscribe`. It stops with a message when smolscribe was not installed with uv tool. The Install docs page tells you how.
 - Smol also waits and blinks on the start screen.
 - Settings: `Tab` completes folder names in the Vault, Sessions, Prompt file and templates Folder inputs. The Templates section has a **Seed** row that copies the templates into Folder. A long value in a Settings row shows its end, for example `…templates/transcriptions`. Before, it was hidden.
+- The app: press `m` during a recording to mute your microphone. smolscribe writes silence to `mic.wav`, and the call audio continues. The top bar shows `MIC MUTED`, and `events.jsonl` gets a `mute` event. The Record a session docs page tells you how.
