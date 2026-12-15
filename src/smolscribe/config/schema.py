@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from smolscribe.asr.base import TRANSCRIBERS
+from smolscribe import platform
 from smolscribe.store.fields import Fields, FormatError
 
 CONFIG_VERSION = 1
@@ -216,7 +216,14 @@ def _capture(f: Fields) -> CaptureConfig:
 
 
 def _asr(f: Fields) -> AsrConfig:
-    value = AsrConfig(backend=f.choice("backend", tuple(TRANSCRIBERS)), model=_filled(f, "model"))
+    here = platform.config_profile()
+    backend = f.text("backend")
+    others = [p.machine for p in platform.PROFILES.values() if p is not here and backend in p.backends]
+    if backend not in here.backends and others:
+        raise FormatError(
+            f.where, f"'backend' {backend!r} runs only on {', '.join(others)}. Use {here.backend!r} on {here.machine}"
+        )
+    value = AsrConfig(backend=f.choice("backend", here.backends), model=_filled(f, "model"))
     f.done()
     return value
 

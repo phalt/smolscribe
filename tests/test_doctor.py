@@ -4,7 +4,7 @@ from dataclasses import replace
 import pytest
 from typer.testing import CliRunner
 
-from smolscribe import cli, config, doctor
+from smolscribe import cli, config, doctor, platform
 from smolscribe.model import Check
 
 LLM = config.load().llm
@@ -18,9 +18,15 @@ def test_macos_needs_14_2_for_the_tap(version: str, status: str):
 
 
 def test_only_the_supported_mac_passes():
-    assert doctor.check_platform("darwin-arm64").status == "ok"
-    assert doctor.check_platform("darwin-x86_64") == Check(
+    assert doctor.check_platform("darwin-arm64", platform.MAC).status == "ok"
+    assert doctor.check_platform("darwin-x86_64", None) == Check(
         "Platform", "fail", "darwin-x86_64 is not supported", "smolscribe v1 needs a Mac with Apple silicon"
+    )
+
+
+def test_linux_is_not_supported_yet():
+    assert doctor.check_platform("linux-x86_64", platform.LINUX) == Check(
+        "Platform", "fail", "linux-x86_64 is not supported yet", "smolscribe v1 needs a Mac with Apple silicon"
     )
 
 
@@ -71,6 +77,23 @@ def test_another_platform_stops_after_the_platform_check(monkeypatch: pytest.Mon
     checks = doctor.run(config.load())
     assert [c.name for c in checks] == ["Platform"]
     assert doctor.blocking(checks)
+
+
+def test_a_supported_linux_skips_the_macos_check(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(doctor.platform, "machine", lambda: "linux-x86_64")
+    monkeypatch.setitem(platform.PROFILES, "linux-x86_64", replace(platform.LINUX, supported=True))
+    monkeypatch.setattr(
+        doctor,
+        "CHECKS",
+        {
+            "pulse": lambda device: [Check("Microphone", "ok", device)],
+            "pulse-monitor": lambda device: [Check("Call audio", "ok", "Monitor")],
+        },
+    )
+    monkeypatch.setattr(doctor.cache, "model_on_disk", lambda model: True)
+    names = [c.name for c in doctor.run(config.load())]
+    assert names[:3] == ["Platform", "Microphone", "Call audio"]
+    assert "macOS" not in names
 
 
 def test_the_mac_runs_each_adapter_check(monkeypatch: pytest.MonkeyPatch):
