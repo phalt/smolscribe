@@ -1,4 +1,4 @@
-"""What the screens need from the library. `api.Recordings` is the real one, and the tests give a fake."""
+"""What the screens need from `smolscribe.api`. `api.Recordings` is the real one, and the tests give a fake."""
 
 from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
@@ -238,6 +238,8 @@ class Editor(Protocol):
     def folders(self, settings: Config) -> list[str]:
         """The folders in the vault, relative to it."""
         ...
+
+    def mics(self) -> list[str]: ...
 
     def ollama_models(self, settings: Config) -> list[str]:
         """Raises RuntimeError when Ollama does not answer. Slow: call it on a worker thread."""

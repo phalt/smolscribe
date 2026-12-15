@@ -11,6 +11,12 @@ Your terminal app needs two permissions. Set them in System Settings, Privacy & 
 - **Microphone**. macOS asks for this permission the first time you record.
 - **Screen & System Audio Recording**, under **System Audio Recording Only**. macOS does not always ask for this permission. Add your terminal app by hand, then quit the terminal and open it again.
 
+Use headphones for a meeting. With speakers, the microphone hears the call, and the transcript has the call twice. When a meeting starts and the macOS output is speakers, smolscribe shows a warning. To turn off the warning, set **Speaker warning** to Off in Settings, Capture.
+
+![The speaker warning](screens/12-meeting-speakers.svg)
+
+To record a microphone that is not the macOS input device, set **Mic** in Settings, Capture. See [Settings in the app](settings.md#microphone).
+
 If the second permission is missing, macOS gives silence and no error. If the system audio has no sound for 10 seconds, smolscribe tells you, and it tells you again when you stop. This is correct when no call or video plays, for example when only you talk.
 
 ## Record in the app

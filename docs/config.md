@@ -71,9 +71,6 @@ The file must have each key in this example. The exceptions are `general.templat
 
 The [Config reference](config-reference.md) gives the type, the default value and the Settings screen row of each key.
 
-!!! note "Pre-alpha"
-    The `[capture]` settings have no effect yet. smolscribe always records the macOS input device.
-
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 
 ## Profiles
@@ -123,29 +120,8 @@ smolscribe checks each template when it loads the config. If a profile names a t
 
 ## Saving
 
-A program can change the config with `smolscribe.config.save()`. The [Settings screen](settings.md) uses it too. When smolscribe saves the file:
+The [Settings screen](settings.md) saves the config file. When smolscribe saves the file:
 
 - It changes only the values that are different. Your comments stay in the file.
 - It checks the new file with the same rules as a load. If the check fails, smolscribe does not change the file.
 - It copies the old file to `config.toml.bak-YYYYMMDD-HHMMSS` first. smolscribe keeps the last 5 copies and deletes older copies.
-
-## Use smolscribe from Python
-
-You can use smolscribe as a Python library. These names are the public API:
-
-```python
-import smolscribe
-
-config = smolscribe.config.load()
-sessions = smolscribe.Session.list()
-note = smolscribe.render(sessions[-1], "meeting")
-```
-
-- `smolscribe.config.load()` and `smolscribe.config.save(config)` read and write the config file.
-- `smolscribe.Session` has `create`, `open` and `list`. `list` uses `general.sessions_dir` when you do not give a folder.
-- `smolscribe.render(session, profile)` returns the Markdown note for a session that has a transcript. It uses the template of the profile and your `user_name`. If you do not give a profile, smolscribe uses the profile in `meta.toml`. If `meta.toml` has no profile, a session with consent uses `meeting`, and a session without consent uses `voice_note`.
-- `smolscribe.write(session, profile, name=None)` writes the note into your vault and returns its path. A profile with `write = "append"` needs `name`.
-- `smolscribe.Transcriber` is the interface of a speech model adapter.
-- `smolscribe.Utterance` is one line of the transcript.
-
-All other modules are internal. They can change in each version.

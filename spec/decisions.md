@@ -111,7 +111,7 @@ Amends §6.1, §8. Write each WAV at the rate the source gives and resample to 1
 
 ## D11. v1 keeps the full handoff scope (Decided by Paul, 2026-12-13)
 
-The installer, release workflow, library API, docs site, mascot, and the Settings, Dictionary and Prompts screens all stay in v1. They land after the core pipeline, as P12 to P15 in [plan.md](plan.md). If D1 holds, `install.sh` has no helper binary to fetch, and §18.3 drops out.
+The installer, release workflow, library API, docs site, mascot, and the Settings, Dictionary and Prompts screens all stay in v1. They land after the core pipeline, as P12 to P15 in [plan.md](plan.md). If D1 holds, `install.sh` has no helper binary to fetch, and §18.3 drops out. D45 later removed the library API.
 
 ## D12. `p` pauses the recording (Decided by Paul, 2026-12-13)
 
@@ -458,3 +458,21 @@ Amends §18.2, D1.
 - **Root.** The installer stops when it runs as root.
 - **Hosting** (Paul, 2026-12-14). `install.sh` lives only in this repo. The smolscribe.dev deploy workflow (phalt/smolscribe.dev) copies it from the latest release tag into the site root. While this repo is private, it reads the file through the GitHub API with a fine-grained token (Contents: read on this repo only). After the repo is public, it reads `raw.githubusercontent.com/phalt/smolscribe/<tag>/install.sh` with no token. The release workflow starts a site deploy with `repository_dispatch`, so the site serves the new script after each release. Contract: `repository_dispatch` to phalt/smolscribe.dev with `event_type: smolscribe-release` and `client_payload: {"tag": "<tag>"}`. The site reads it with the secret `SMOLSCRIBE_READ_TOKEN`, and fails the deploy unless the first line is `#!/bin/sh` and the last line is `main "$@"`.
 - **Upgrade** (Paul, 2026-12-14). `smolscribe upgrade` runs `uv tool upgrade smolscribe`. It works only when `uv-receipt.toml` is in `sys.prefix`, which `uv tool install` writes. smolscribe makes no automatic version check, because that is a network call on each launch (privacy page). A pinned install stays pinned, and uv says so.
+
+## D44. Capture settings (Decided, 2026-12-14, Paul can overrule)
+
+Amends §11.4 and the config in §16. Paul asked for the `[capture]` settings before release.
+
+- **Mic.** `capture.mic_device` is a device name from PortAudio (`sounddevice.query_devices`), or `default` for the macOS input device. Settings, Capture, Mic lists the connected input devices. A name that is not connected does not stop a meeting: smolscribe records the macOS input device, warns, and `meta.toml` keeps the device that it recorded. PortAudio reads the device list once, so a new device shows after a restart.
+- **Speaker warning.** When a meeting starts (not a voice note) and `capture.warn_speakers` is true, smolscribe warns if the macOS output device name contains "speaker" ("MacBook Pro Speakers"). Wired headphones are "External Headphones", and AirPods have their own name, so they do not warn. A monitor or USB speaker without "speaker" in its name does not warn: a false warning on each meeting is worse than a missed one. `doctor` adds an Output warning with the same rule. No echo suppression in v1.
+
+## D45. No public library API in v1 (Decided by Paul, 2026-12-15)
+
+Amends D11, D22, §2, §11, §18.1, §18.4, §18.5, §18.6.
+
+smolscribe is a TUI tool. The TUI is the main interface. The CLI commands stay. A public Python library API is not in v1.
+
+- `smolscribe/__init__.py` exports only `__version__`. `smolscribe.Session`, `render`, `write`, `summarise`, `Transcriber`, `Utterance`, `Summary`, `Summariser`, `SummaryError` and `config` are no longer re-exported.
+- `api.py` stays as an internal layer. The CLI, `wrapup.py` and the TUI backend call it, and the import-linter contract still stops `smolscribe.tui` from importing `capture`, `asr`, `store`, `summary` or `writers` directly. `api.py` is not a stable surface and can change in each version.
+- The docs have no "Use smolscribe from Python" section and P15 has no `api.md` page.
+- §18.6 drops "A Python script can `import smolscribe` and render a session to Markdown without starting the TUI". `smolscribe.api` still loads without Textual, and a test keeps that.

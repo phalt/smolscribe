@@ -14,18 +14,35 @@ class PortAudioError(Exception):
     pass
 
 
-def fake_sounddevice(samples: np.ndarray | None) -> SimpleNamespace:
-    def rec(frames, samplerate, channels, dtype, blocking):
-        assert (frames, samplerate, channels, dtype, blocking) == (48000, 48000, 1, "int16", True)
+DEVICES = [
+    {"index": 0, "name": "MacBook Pro Microphone", "max_input_channels": 1, "default_samplerate": 48000.0},
+    {"index": 1, "name": "MacBook Pro Speakers", "max_input_channels": 0, "default_samplerate": 48000.0},
+    {"index": 2, "name": "Paul's AirPods Pro", "max_input_channels": 1, "default_samplerate": 24000.0},
+]
+
+
+def fake_sounddevice(samples: np.ndarray | None, output: str = "External Headphones") -> SimpleNamespace:
+    def rec(frames, samplerate, channels, dtype, device, blocking):
+        assert (channels, dtype, blocking) == (1, "int16", True)
+        assert frames == samplerate == DEVICES[device]["default_samplerate"]
         if samples is None:
             raise PortAudioError("Error opening InputStream")
         return samples
 
-    return SimpleNamespace(
-        query_devices=lambda kind: {"name": "MacBook Pro Microphone", "default_samplerate": 48000.0},
-        rec=rec,
-        PortAudioError=PortAudioError,
-    )
+    def query_devices(device=None, kind=None):
+        if kind == "input":
+            return DEVICES[0]
+        if kind == "output":
+            return {"index": 1, "name": output, "max_input_channels": 0}
+        return DEVICES
+
+    return SimpleNamespace(query_devices=query_devices, rec=rec, PortAudioError=PortAudioError)
+
+
+def load_mic(monkeypatch: pytest.MonkeyPatch, fake: SimpleNamespace):
+    monkeypatch.setitem(sys.modules, "sounddevice", fake)
+    monkeypatch.delitem(sys.modules, "smolscribe.capture.mic", raising=False)
+    return importlib.import_module("smolscribe.capture.mic")
 
 
 @pytest.mark.parametrize(
@@ -49,12 +66,45 @@ def fake_sounddevice(samples: np.ndarray | None) -> SimpleNamespace:
 )
 def test_the_mic_check_reads_exact_zeros_as_no_permission(monkeypatch: pytest.MonkeyPatch, samples, expected):
     """D29: without the permission, macOS gives zeros and no error."""
-    monkeypatch.setitem(sys.modules, "sounddevice", fake_sounddevice(samples))
-    monkeypatch.delitem(sys.modules, "smolscribe.capture.mic", raising=False)
     try:
-        assert importlib.import_module("smolscribe.capture.mic").checks() == [expected]
+        assert load_mic(monkeypatch, fake_sounddevice(samples)).checks() == [expected]
     finally:
         sys.modules.pop("smolscribe.capture.mic", None)
+
+
+SOUND = np.array([[0], [3], [-2]], dtype=np.int16)
+
+
+@pytest.fixture
+def unload_mic():
+    yield
+    sys.modules.pop("smolscribe.capture.mic", None)
+
+
+def test_the_mic_check_records_the_named_mic(monkeypatch: pytest.MonkeyPatch, unload_mic: None):
+    mic = load_mic(monkeypatch, fake_sounddevice(SOUND))
+    assert mic.checks("Paul's AirPods Pro") == [Check("Microphone", "ok", "Paul's AirPods Pro")]
+
+
+def test_a_mic_that_is_not_connected_warns_and_uses_the_macos_input(monkeypatch: pytest.MonkeyPatch, unload_mic: None):
+    mic = load_mic(monkeypatch, fake_sounddevice(SOUND))
+    warning = "No mic Studio Mic. Recording MacBook Pro Microphone."
+    assert mic.checks("Studio Mic") == [Check("Microphone", "warn", warning, "Settings > Capture > Mic")]
+
+
+def test_speakers_add_an_output_warning(monkeypatch: pytest.MonkeyPatch, unload_mic: None):
+    mic = load_mic(monkeypatch, fake_sounddevice(SOUND, output="MacBook Pro Speakers"))
+    assert mic.speakers_on()
+    assert mic.checks()[1] == Check("Output", "warn", "Speakers", "Use headphones")
+
+
+def test_headphones_are_not_speakers(monkeypatch: pytest.MonkeyPatch, unload_mic: None):
+    assert not load_mic(monkeypatch, fake_sounddevice(SOUND)).speakers_on()
+
+
+def test_input_devices_lists_only_devices_with_inputs(monkeypatch: pytest.MonkeyPatch, unload_mic: None):
+    mic = load_mic(monkeypatch, fake_sounddevice(SOUND))
+    assert mic.input_devices() == ["MacBook Pro Microphone", "Paul's AirPods Pro"]
 
 
 @pytest.mark.parametrize(

@@ -318,6 +318,11 @@ async def settings_theme(pilot, app) -> None:
     await pilot.press("enter", *["down"] * 7, "enter")
 
 
+async def settings_mic(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "enter", "enter")
+
+
 async def settings_profiles(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press("down", "down", "down", "down", "enter", *["down"] * 6)
@@ -411,6 +416,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("09-help", help_keys, {}),
     ("10-voice-note", voice_note, {}),
     ("11-meeting-no-model", meeting, {"live": scenes.NO_MODEL}),
+    ("12-meeting-speakers", meeting, {"start_warnings": ["Speakers on. Use headphones."]}),
     ("13-doctor", doctor, {}),
     ("14-doctor-problems", doctor, {"checks": scenes.PROBLEMS}),
     ("15-models", models, {}),
@@ -449,6 +455,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("56-prompt", prompt, {}),
     ("57-settings-theme", settings_theme, {}),
     ("58-summarising", summarising, {}),
+    ("59-settings-mic", settings_mic, {}),
     ("70-settings-templates", settings_templates, {}),
     ("71-templates", templates, {}),
     ("72-templates-append", templates_append, {}),
@@ -462,7 +469,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
-TOASTS = {"36-start-unprocessed", "40-sessions-deleted"}
+TOASTS = {"12-meeting-speakers", "36-start-unprocessed", "40-sessions-deleted"}
 
 
 async def shoot(out: Path) -> None:

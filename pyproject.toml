@@ -81,7 +81,7 @@ layers = [
 ]
 
 [[tool.importlinter.contracts]]
-name = "The TUI uses the library API, not the internal modules"
+name = "The TUI uses smolscribe.api, not the internal modules"
 type = "forbidden"
 source_modules = ["smolscribe.tui"]
 forbidden_modules = [
