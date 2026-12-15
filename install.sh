@@ -27,10 +27,14 @@ fail() {
 check_platform() {
     os=$(uname -s)
     arch=$(uname -m)
-    if [ "$os" != Darwin ] || [ "$arch" != arm64 ]; then
-        fail "smolscribe needs a Mac with Apple silicon. This system is $os $arch. Linux support is planned for 2.0. Windows is not supported."
-    fi
+    case "$os $arch" in
+        "Darwin arm64") check_macos ;;
+        "Linux x86_64") check_audio_tools ;;
+        *) fail "smolscribe needs a Mac with Apple silicon or Linux on x86_64. This system is $os $arch." ;;
+    esac
+}
 
+check_macos() {
     macos=$(sw_vers -productVersion)
     major=${macos%%.*}
     rest=${macos#"$major"}
@@ -40,6 +44,32 @@ check_platform() {
     if [ "$major" -lt 14 ] || { [ "$major" -eq 14 ] && [ "$minor" -lt 2 ]; }; then
         fail "smolscribe needs macOS 14.2 or later. This Mac has macOS $macos."
     fi
+}
+
+check_audio_tools() {
+    missing=""
+    for tool in parec pactl; do
+        command -v "$tool" > /dev/null 2>&1 || missing="$missing $tool"
+    done
+    [ -z "$missing" ] && return
+    fail "smolscribe needs parec and pactl to record audio. Missing:$missing. Install them with:
+  $(audio_tools_command)
+Then run this installer again."
+}
+
+audio_tools_command() {
+    ids=""
+    if [ -r "${OS_RELEASE:-/etc/os-release}" ]; then
+        ids=$(. "${OS_RELEASE:-/etc/os-release}" && printf '%s %s' "${ID:-}" "${ID_LIKE:-}")
+    fi
+    for id in $ids; do
+        case $id in
+            debian | ubuntu) say "sudo apt install pulseaudio-utils"; return ;;
+            fedora | rhel) say "sudo dnf install pulseaudio-utils"; return ;;
+            arch) say "sudo pacman -S libpulse"; return ;;
+        esac
+    done
+    say "the pulseaudio-utils package (libpulse on Arch) from your package manager"
 }
 
 check_user() {
@@ -96,7 +126,7 @@ path_hint() {
             say "  fish_add_path \"$shown\""
             ;;
         */bash)
-            say "Add this line to ~/.bash_profile, then open a new terminal:"
+            say "Add this line to $(bash_profile), then open a new terminal:"
             say "  export PATH=\"$shown:\$PATH\""
             ;;
         *)
@@ -106,9 +136,34 @@ path_hint() {
     esac
 }
 
+bash_profile() {
+    if [ "$(uname -s)" = Linux ]; then
+        say "~/.bashrc"
+    else
+        say "~/.bash_profile"
+    fi
+}
+
 next_steps() {
     say ""
     say "Next steps:"
+    if [ "$(uname -s)" = Linux ]; then
+        next_steps_linux
+    else
+        next_steps_macos
+    fi
+    say ""
+    say "Docs: https://docs.smolscribe.dev"
+}
+
+next_steps_linux() {
+    say "  1. Run: smolscribe doctor"
+    say "  2. Use headphones on calls."
+    say "  3. Run smolscribe and press s to download the speech model."
+    say "  4. For summaries, install Ollama: curl -fsSL https://ollama.com/install.sh | sh"
+}
+
+next_steps_macos() {
     say "  1. Run: smolscribe doctor"
     say "  2. In System Settings > Privacy & Security, give your terminal app:"
     say "     - Microphone"
@@ -119,8 +174,6 @@ next_steps() {
     else
         say "  4. For summaries, install Ollama: https://ollama.com/download"
     fi
-    say ""
-    say "Docs: https://docs.smolscribe.dev"
 }
 
 main() {
