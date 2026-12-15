@@ -11,7 +11,7 @@ from textual.widgets import Footer, OptionList
 from textual.widgets.option_list import Option
 
 from smolscribe.model import Bookmark, Note
-from smolscribe.review import Line, Paused, Timeline
+from smolscribe.review import Deleted, Line, Paused, Timeline
 from smolscribe.tui.backend import Review
 from smolscribe.tui.screens.dialogs import Confirm, Help, TextPrompt
 from smolscribe.tui.theme import clock, colors
@@ -30,6 +30,8 @@ KEYS = [
     ("L", "Label the speaker of the line and its neighbours"),
     ("a", "Add a note after the line"),
     ("m", "Move the note to a different line"),
+    ("d", "Delete the line, note or bookmark"),
+    ("u", "Undo the last delete"),
     ("r", "Transcribe again (asks first)"),
     ("w", "Write the note"),
     ("esc", "Leave the session for later"),
@@ -62,6 +64,8 @@ class ReviewScreen(Screen[Done | None]):
         Binding("L", "label_run", "Label all"),
         Binding("a", "note", "Note"),
         Binding("m", "move_note", "Move"),
+        Binding("d", "delete", "Delete", show=False),
+        Binding("u", "undo", "Undo", show=False),
         Binding("w", "write", "Write"),
         Binding("r", "rerun", "Re-run", show=False),
         Binding("escape", "later", "Later"),
@@ -73,6 +77,7 @@ class ReviewScreen(Screen[Done | None]):
         self.review = review
         self.title_text = title
         self.moving: Moving | None = None
+        self.deleted: list[Deleted] = []
         self.entries: list[Entry] = []
 
     def compose(self) -> ComposeResult:
@@ -195,6 +200,24 @@ class ReviewScreen(Screen[Done | None]):
             self.reload(self.review.move_note(moving.annotation, after))
         else:
             self.reload(moving.annotation)
+
+    def action_delete(self) -> None:
+        entry = self.current
+        if isinstance(entry, Line):
+            self.deleted.append(self.review.delete_line(entry.utterance.id))
+        elif isinstance(entry, Note | Bookmark):
+            self.deleted.append(self.review.delete_note(entry))
+        else:
+            return
+        self.reload()
+
+    def action_undo(self) -> None:
+        if not self.deleted:
+            return
+        deleted = self.deleted.pop()
+        self.review.undo(deleted)
+        item = deleted.item
+        self.reload(item if isinstance(item, Note | Bookmark) else Line(item, ""))
 
     def action_rerun(self) -> None:
         confirm = Confirm("Transcribe again?", "Labels and edits go to transcript.prev.jsonl.", "transcribe", "keep")

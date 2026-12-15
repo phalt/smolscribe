@@ -103,13 +103,13 @@ One utterance per line. The process stage writes this file, and each run replace
 {"id": "u0001", "start": 14.2, "end": 17.8, "channel": "system", "speaker": null, "text": "So for Kraken we need to…", "raw": "So for crack end we need to…", "edited": false}
 ```
 
-`start` and `end` are seconds from the start of the session, the same clock as `events.jsonl`. `raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand.
+`start` and `end` are seconds from the start of the session, the same clock as `events.jsonl`. `raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand. When you delete a line in review, smolscribe removes it from the file.
 
 If `transcript.jsonl` has labels or edits, a new process run first copies it to `transcript.prev.jsonl`. The new run has new utterances, so it cannot keep the labels and edits. The copy keeps them for you. Each copy replaces the copy before it.
 
 ## `annotations.jsonl`
 
-The review screen writes this file when you add or move a note. It holds all the notes and bookmarks of the session, in the same format as `events.jsonl`. Speaker marks, pauses and mutes stay in `events.jsonl` only.
+The review screen writes this file when you add, move or delete a note. It holds all the notes and bookmarks of the session, in the same format as `events.jsonl`. Speaker marks, pauses and mutes stay in `events.jsonl` only.
 
 ```json
 {"t": 27.9, "type": "note", "text": "Ask Sam for the review"}

@@ -32,6 +32,7 @@ if os.environ.get(MINE):
     HOME_SIZES += [("mine", size) for size in SIZES]
 START = "What do you want to record?"
 SETTINGS = "smolscribe · Settings"
+REVIEW = "smolscribe · Review"
 
 
 def to_section(key: str) -> tuple[str, ...]:
@@ -65,12 +66,12 @@ SCREENS: dict[str, list[Step] | str] = {
     "DictionaryScreen": [Step((*to_section("dictionary"), "right", "enter"), "Dictionary", "smolscribe · Dictionary")],
     "PromptScreen": [Step((*to_section("prompt"), "right", "enter"), "Prompt", "smolscribe · Prompt")],
     "RecordingScreen": "needs a microphone",
-    "Help": "opens from the recording and review screens, which need audio",
+    "Help": [Step(("l", "enter"), "Review", REVIEW), Step(("question_mark",), "Review keys", "Review keys")],
     "ProcessingScreen": "needs a speech model",
     "WizardScreen": [Step(("l", "enter", "w"), "Wrap up", "smolscribe · Wrap up")],
     "SavedScreen": "opens after a recording",
-    "ReviewScreen": "needs a processed session with audio",
-    "MoveNote": "opens from the review screen",
+    "ReviewScreen": [Step(("l", "enter"), "Review", REVIEW)],
+    "MoveNote": [Step(("l", "enter"), "Review", REVIEW), Step(("m",), "Move note", "Moving note")],
     "ConfirmDelete": "needs a session with audio",
     "ConfirmStop": "opens from the recording screen",
 }
@@ -125,6 +126,35 @@ def test_screen_shows_every_value(user_home: Path, screen: str) -> None:
     visited, problems = drive(user_home, (100, 30), steps)
     assert visited[-1] == screen
     assert not problems, "\n".join(problems)
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size: tuple[int, int]) -> None:
+    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    events = (session / "events.jsonl").read_bytes()
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.press("l", "enter")
+        term.wait_for(REVIEW)
+        assert "Sam joins late" in term.text()
+        term.press("d")
+        term.settle()
+        assert "Sam joins late" not in term.text()
+        term.press("u")
+        term.settle()
+        assert "Sam joins late" in term.text()
+        term.press("d", "d")
+        term.settle()
+        assert "So for Kraken we need to ship." not in term.text()
+        term.press(*["down"] * 4, "d")
+        term.settle()
+        assert "Paused" in term.text()
+    transcript = (session / "transcript.jsonl").read_text()
+    annotations = (session / "annotations.jsonl").read_text()
+    assert "So for Kraken" not in transcript and "Agreed." in transcript
+    assert "Sam joins late" not in annotations and "Check quarterly targets" in annotations
+    assert (session / "events.jsonl").read_bytes() == events
 
 
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
