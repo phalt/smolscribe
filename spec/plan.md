@@ -15,7 +15,7 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P4 | Merge, dictionary, render, file writer | P3 | P1, P2 |
 | P5 | `smolscribe record` with mic and tap adapters | P1, P3 | P4 |
 | P6 | `smolscribe process` with the chosen transcriber | P2, P4, P5 | none |
-| P7 | Config, profiles, user templates, library API (D22, D23) | P6 | P11 |
+| P7 | Config, profiles, user templates, `api.py` layer (D22, D23, D45) | P6 | P11 |
 | P8a | Live transcript spike (`spikes/live.py`, D24) | P6 | P7 |
 | P8 | TUI: start screen, consent, recording with live text (meeting and voice note) | P7, P8a | P11 |
 | P9 | TUI: doctor and model setup (D18, D29) | P8 | P11 |
@@ -26,7 +26,7 @@ This plan turns [handoff.md](handoff.md) and [decisions.md](decisions.md) into P
 | P14 | TUI: settings, dictionary and prompts screens | P10, P11 | P12, P13 |
 | P15 | Installer, release workflow, docs site, domain, mascot | P14 | none |
 
-The order changed on 2026-12-13 (D22). The old P13 (library API) moved into P7, because the handoff says the TUI talks only to the API (§11). The old P7 split into P8 and P9, so the recording screen lands first.
+The order changed on 2026-12-13 (D22). The old P13 (library API) moved into P7, because the handoff says the TUI talks only to the API (§11). The old P7 split into P8 and P9, so the recording screen lands first. On 2026-12-15 Paul removed the public library API from v1 (D45). `api.py` stays as the internal layer that the CLI and the TUI call.
 
 All of handoff §18 and §20 is in v1 (decisions.md D11).
 
@@ -101,14 +101,14 @@ These items block the TUI steps. Each one names where it is settled.
 - Paul: an example note, for the first custom template. P7 builds the template folder and the profiles. The template itself is a small PR after P7, when the example arrives.
 - P6 must land first. P7 replaces any flags P6 adds for the vault or the model with config values.
 
-## P7. Config, profiles, user templates, library API
+## P7. Config, profiles, user templates, `api.py` layer
 
 - [x] Files: `config/{schema,file}.py` and `config/defaults.toml` in the package (a `config.py` module and a `config/` folder cannot share a name), `api.py`, `__init__.py` re-exports, `tests/test_config.py`, `tests/test_api.py`, `docs/config.md`.
 - [x] Change: load `~/.config/smolscribe/config.toml` with the D23 schema. A missing file means the shipped defaults. A wrong type, a missing key or an unknown key fails with the file, the key and the reason, like the store parsers. Save with `tomlkit`, keep comments, and keep the last 5 backups (`config.toml.bak-YYYYMMDD-HHMMSS`). `record` and `process` read the sessions folder, the user name, the model and the dictionary from config. Nothing writes to the vault yet, so the vault waits for P10.
 - [x] Change: a template name in a profile is found in `~/.config/smolscribe/templates/` first, then in the package. A missing template fails at config load, not at render.
 - [x] Change: `api.py` holds the handoff §18.1 surface: `Session` (create, open, list), `Transcriber`, `Utterance`, `render(session, profile)`, `config.load()`, `config.save()`. The TUI and the CLI call `api.py`. A new import-linter contract stops `smolscribe.tui` from importing `capture`, `asr`, `store` or `writers` directly.
 - [x] Unit: config round trip keeps comments. A bad file gives a clear error. Backups rotate at 5. Profile lookup, template lookup order.
-- [x] Unit: `import smolscribe` and render the fixture session to Markdown without Textual imported (§18.6).
+- [x] Unit: render the fixture session through `smolscribe.api` without Textual imported (§18.6, D45).
 - [x] Change (Paul, 2026-12-14): the ASR adapter loads with `HF_HUB_OFFLINE=1` unless the shell sets it, so no session contacts the Hub. Checked in huggingface-hub 2.7.0: `constants.HF_HUB_OFFLINE` is read from the environment at import. Downloads stay a separate step (P9 runs them in a child process with offline mode off).
 - [x] Follow-up PR (Paul, 2026-12-13): a profile can append each session to one note, for example one 1:1 note per person (D32).
 
@@ -192,8 +192,8 @@ These items block the TUI steps. Each one names where it is settled.
 
 This can land as two PRs: release and installer first, then the site and mascot.
 
-- [ ] Files: `install.sh`, `.github/workflows/release.yml`, `docs/{index,install,quickstart,faq,api}.md`, `docs/assets/` mascot SVG and PNG, `docs/CNAME`.
+- [ ] Files: `install.sh`, `.github/workflows/release.yml`, `docs/{index,install,quickstart,faq}.md`, `docs/assets/` mascot SVG and PNG, `docs/CNAME`.
 - [x] Change (D43): `install.sh` follows §18.2, and also refuses macOS before 14.2 (D1 floor). The installer test runs on a fresh `macos-15` runner (CI `installer` job).
 - [ ] Change: the release workflow builds on a `v*` tag and publishes with PyPI trusted publishing. Paul must add the pending publisher on pypi.org first. The installer test runs on a fresh `macos-15` runner.
 - [ ] Change: the mascot SVG and favicon come from the Smol sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs are already on GitHub Pages (D14). P15 adds `docs/CNAME` and the Cloudflare DNS record for `smolscribe.dev`.
-- [ ] Live: §18.6 on a clean Mac user account.
+- [ ] Live: §18.6 on a clean Mac user account, without the library criterion (D45).
