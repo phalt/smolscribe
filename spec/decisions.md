@@ -475,3 +475,10 @@ smolscribe is a TUI tool. The TUI is the main interface. The CLI commands stay. 
 - `api.py` stays as an internal layer. The CLI, `wrapup.py` and the TUI backend call it, and the import-linter contract still stops `smolscribe.tui` from importing `capture`, `asr`, `store`, `summary` or `writers` directly. `api.py` is not a stable surface and can change in each version.
 - The docs have no "Use smolscribe from Python" section and P15 has no `api.md` page.
 - §18.6 drops "A Python script can `import smolscribe` and render a session to Markdown without starting the TUI". `smolscribe.api` still loads without Textual, and a test keeps that.
+
+## D46. Cap the MLX cache (Decided, 2026-12-15, Paul can overrule)
+
+Paul saw smolscribe use about 11 GB in real meetings. `spikes/memory.py` measured 10 minutes of a real session on Paul's Mac. The MLX arrays were 1.3 GB (the bfloat16 weights), with a peak of 3.3 GB while processing. The MLX cache of freed buffers grew to 7.0 GB, and the footprint to 7.2 GB. MLX caches freed buffers up to about 1.5 times the GPU working set. The parakeet-mlx loader also reads the 2.5 GB float32 weights and casts them to bfloat16, and the float32 buffers go to the cache.
+
+- The parakeet adapter sets `mx.set_cache_limit` to 256 MB, evaluates the weights, and calls `mx.clear_cache` once the model loads.
+- With the cap and cache clears, the same run stayed at a footprint of 1.2 to 1.8 GB.
