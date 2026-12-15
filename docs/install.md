@@ -12,7 +12,7 @@
 ### Linux requirements
 
 !!! warning "Linux is not supported yet"
-    The installer installs smolscribe on Linux, but `smolscribe doctor` shows `linux-x86_64 is not supported yet`. Linux support is not complete.
+    Linux support is not complete. On Linux, the installer stops with `smolscribe does not support Linux yet.` To test smolscribe on Linux, set `SMOLSCRIBE_SOURCE`. See [Install from a different source](#install-from-a-different-source). `smolscribe doctor` then shows `linux-x86_64 is not supported yet`.
 
 - Linux on x86_64. smolscribe does not run on Linux on ARM.
 - PipeWire with `pipewire-pulse`, or PulseAudio. Ubuntu has PipeWire.
@@ -36,7 +36,7 @@ curl -fsSL https://smolscribe.dev/install.sh | sh
 
 The installer does these steps:
 
-1. It stops if the computer is not a Mac with Apple silicon or Linux on x86_64. On a Mac, it stops if macOS is before 14.2.
+1. It stops if the computer is not a Mac with Apple silicon or Linux on x86_64. On a Mac, it stops if macOS is before 14.2. On Linux, it stops if `SMOLSCRIBE_SOURCE` is not set.
 2. On Linux, it stops if `parec` or `pactl` is missing. It shows the command that installs them for your distribution, for example `sudo apt install pulseaudio-utils` on Ubuntu.
 3. It installs [uv](https://docs.astral.sh/uv/) with the official uv installer, if uv is not on your computer. It shows the command before it runs it.
 4. It runs `uv tool install --upgrade --python 3.12 smolscribe`. The `smolscribe` command goes in `~/.local/bin`.
