@@ -19,7 +19,7 @@ from smolscribe.asr.cache import cached_model_dir
 
 MODEL = "mlx-community/parakeet-tdt-0.6b-v3"
 CACHE_LIMIT = 256 * 2**20
-"""MLX keeps freed buffers for reuse, by default up to about 1.5 times the GPU working set (D46)."""
+"""MLX keeps freed buffers for reuse, by default up to about 1.5 times the GPU working set (D47)."""
 # The defaults of the parakeet-mlx command line.
 CHUNK_S = 120.0
 OVERLAP_S = 15.0

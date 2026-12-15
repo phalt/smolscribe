@@ -476,7 +476,19 @@ smolscribe is a TUI tool. The TUI is the main interface. The CLI commands stay. 
 - The docs have no "Use smolscribe from Python" section and P15 has no `api.md` page.
 - §18.6 drops "A Python script can `import smolscribe` and render a session to Markdown without starting the TUI". `smolscribe.api` still loads without Textual, and a test keeps that.
 
-## D46. Cap the MLX cache (Decided, 2026-12-15, Paul can overrule)
+## D46. Mute the microphone during a recording (Decided, 2026-12-15, Paul asked, details can be overruled)
+
+Paul asked for a mute key: a person next to him spoke in a different meeting, and his mic recorded them.
+
+- **Key.** `m` on the recording screen mutes and unmutes the microphone. It is a toggle, like `p`. The help screen lists it.
+- **Audio.** While muted, the mic track writes zeros, the same as in a pause (D19), so `mic.wav` stays aligned with the session clock. `system.wav` continues. The live text gets the zeros too, so no mic lines show.
+- **Events.** `events.jsonl` gets `{"type": "mute", "action": "start" | "end"}`. Files stay the truth of what was recorded.
+- **Pause and mute are separate.** Resume does not unmute. The mic is silent while `paused or muted`.
+- **Note.** The note and the review do not show a mute. The mute hides a voice that is not part of the meeting, so a "muted" line in the note gives no value. `merge` ignores the event.
+- **Screen.** The top bar shows `MIC MUTED` in the record colour next to `REC`. The timeline shows `✕ mic  Mic muted` and `● mic  Mic on`.
+- **CLI.** `smolscribe record` has no mute command in v1. Paul uses the TUI.
+
+## D47. Cap the MLX cache (Decided, 2026-12-15, Paul can overrule)
 
 Paul saw smolscribe use about 11 GB in real meetings. `spikes/memory.py` measured 10 minutes of a real session on Paul's Mac. The MLX arrays were 1.3 GB (the bfloat16 weights), with a peak of 3.3 GB while processing. The MLX cache of freed buffers grew to 7.0 GB, and the footprint to 7.2 GB. MLX caches freed buffers up to about 1.5 times the GPU working set. The parakeet-mlx loader also reads the 2.5 GB float32 weights and casts them to bfloat16, and the float32 buffers go to the cache.
 

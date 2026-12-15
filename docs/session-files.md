@@ -9,7 +9,7 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 ├── meta.toml           # written at consent, updated by each stage
 ├── mic.wav             # your microphone
 ├── system.wav          # the call audio
-├── events.jsonl        # notes, bookmarks, speaker marks and pauses, written live
+├── events.jsonl        # notes, bookmarks, speaker marks, pauses and mutes, written live
 ├── live.jsonl          # live text preview from the app, written live
 ├── transcript.jsonl    # utterances, written by the process stage, changed by review
 ├── transcript.prev.jsonl  # the reviewed transcript before the last process run
@@ -77,9 +77,11 @@ One JSON object per line. `t` is seconds from the start of the session.
 {"t": 96.0, "type": "speaker_mark", "speaker": "Sam", "channel": "system"}
 {"t": 310.55, "type": "pause", "action": "start"}
 {"t": 330.9, "type": "pause", "action": "end"}
+{"t": 340.0, "type": "mute", "action": "start"}
+{"t": 352.5, "type": "mute", "action": "end"}
 ```
 
-`channel` is `mic` or `system`. During a pause, smolscribe writes silence to the WAV files. The session clock continues, so `t` agrees with the wall clock. See [Record a session](recording.md#pause).
+`channel` is `mic` or `system`. During a pause, smolscribe writes silence to the WAV files. The session clock continues, so `t` agrees with the wall clock. See [Record a session](recording.md#pause). During a mute, smolscribe writes silence to `mic.wav` only. See [Mute the microphone](recording.md#mute-the-microphone).
 
 smolscribe writes each event as one line and flushes it to disk before it continues. If smolscribe stops during a write, the last line can be incomplete. When smolscribe reads the log, it ignores an incomplete last line and loads all the lines before it. A broken line in a different position is an error.
 
@@ -107,7 +109,7 @@ If `transcript.jsonl` has labels or edits, a new process run first copies it to 
 
 ## `annotations.jsonl`
 
-The review screen writes this file when you add or move a note. It holds all the notes and bookmarks of the session, in the same format as `events.jsonl`. Speaker marks and pauses stay in `events.jsonl` only.
+The review screen writes this file when you add or move a note. It holds all the notes and bookmarks of the session, in the same format as `events.jsonl`. Speaker marks, pauses and mutes stay in `events.jsonl` only.
 
 ```json
 {"t": 27.9, "type": "note", "text": "Ask Sam for the review"}
