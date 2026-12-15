@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from smolscribe.model import Bookmark, Note, Pause, SpeakerMark
+from smolscribe.model import Bookmark, Mute, Note, Pause, SpeakerMark
 from smolscribe.store.events import encode_event, parse_events
 from smolscribe.store.fields import FormatError
 
@@ -12,6 +12,8 @@ EVENTS = [
     SpeakerMark(t=96.0, speaker="Sam", channel="system"),
     Pause(t=310.55, action="start"),
     Pause(t=330.9, action="end"),
+    Mute(t=340.0, action="start"),
+    Mute(t=352.5, action="end"),
     Note(t=331.0, text="Café ☕ — naïve"),
 ]
 

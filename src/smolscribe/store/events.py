@@ -2,7 +2,7 @@
 
 import json
 
-from smolscribe.model import CHANNELS, PAUSE_ACTIONS, Bookmark, Event, Note, Pause, SpeakerMark
+from smolscribe.model import CHANNELS, TOGGLES, Bookmark, Event, Mute, Note, Pause, SpeakerMark
 from smolscribe.store.fields import Fields, FormatError
 
 
@@ -16,13 +16,15 @@ def event_to_json(event: Event) -> dict[str, object]:
             return {"t": t, "type": "speaker_mark", "speaker": speaker, "channel": channel}
         case Pause(t, action):
             return {"t": t, "type": "pause", "action": action}
+        case Mute(t, action):
+            return {"t": t, "type": "mute", "action": action}
 
 
 def event_from_json(data: object, where: str) -> Event:
     fields = Fields(data, where)
     t = fields.number("t", non_negative=True)
     event: Event
-    match fields.choice("type", ("note", "bookmark", "speaker_mark", "pause")):
+    match fields.choice("type", ("note", "bookmark", "speaker_mark", "pause", "mute")):
         case "note":
             event = Note(t=t, text=fields.text("text"))
         case "bookmark":
@@ -30,7 +32,9 @@ def event_from_json(data: object, where: str) -> Event:
         case "speaker_mark":
             event = SpeakerMark(t=t, speaker=fields.text("speaker"), channel=fields.choice("channel", CHANNELS))
         case "pause":
-            event = Pause(t=t, action=fields.choice("action", PAUSE_ACTIONS))
+            event = Pause(t=t, action=fields.choice("action", TOGGLES))
+        case "mute":
+            event = Mute(t=t, action=fields.choice("action", TOGGLES))
     fields.done()
     return event
 

@@ -47,6 +47,7 @@ On the start, processing and written screens, a larger Smol sits in the bottom-r
 | `n` | Opens a note input. Enter saves the note with the session time. Esc cancels. |
 | `b` | Opens a bookmark input. Type a short label and press Enter. |
 | `s` | Opens a name input. The name is the speaker on the call audio from this time on. Type the start of a name that you used before, and press Tab to complete it. |
+| `m` | Mutes or unmutes your microphone. The call audio continues. See [Mute the microphone](#mute-the-microphone). |
 | `p` | Pauses or resumes. See [Pause](#pause). |
 | `space` | Stops the recording. smolscribe asks first. Press `y` to stop or `n` to continue. |
 | `ctrl+q` | Asks the same stop question during a recording. On the start screen, it quits. |
@@ -54,7 +55,7 @@ On the start, processing and written screens, a larger Smol sits in the bottom-r
 
 While an input is open, all keys go to the input.
 
-smolscribe writes each note, bookmark, speaker mark and pause to `events.jsonl` when you press the key. Then the screen shows it.
+smolscribe writes each note, bookmark, speaker mark, mute and pause to `events.jsonl` when you press the key. Then the screen shows it.
 
 After you stop, the wrap-up screen opens. There you pick the profile, the title and the vault folder, and smolscribe makes the note. See [Wrap up in the app](notes.md#wrap-up-in-the-app).
 
@@ -111,6 +112,16 @@ smolscribe asks no consent questions, records only `mic.wav`, and does not check
 ## Pause
 
 A pause is off the record. While you pause, smolscribe writes silence to both WAV files and does not keep the audio. The session clock continues, so the times in the WAV files and in `events.jsonl` agree with the wall clock. `events.jsonl` gets a `pause` event with `action` `start`, and one with `action` `end`.
+
+## Mute the microphone
+
+Press `m` to mute your microphone. Use it when a person near you speaks and you do not want their voice in the note. smolscribe writes silence to `mic.wav`, and the call audio continues in `system.wav`. The top bar shows `MIC MUTED`. Press `m` again to unmute.
+
+![The recording screen with the microphone muted](screens/79-meeting-muted.svg)
+
+The session clock continues. `events.jsonl` gets a `mute` event with `action` `start`, and one with `action` `end`. The note does not show the mute. A pause does not change the mute: after you resume, the microphone stays muted until you press `m`.
+
+`smolscribe record` has no mute command. Use `/p` to pause.
 
 ## Audio files
 

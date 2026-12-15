@@ -6,7 +6,7 @@ import pytest
 from rich.console import Console
 from textual.widgets import Static
 
-from smolscribe.model import Bookmark, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.model import Bookmark, LiveLine, Mute, Note, Pause, SpeakerMark
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.backend import LiveStatus
 from smolscribe.tui.screens.consent import ConsentScreen
@@ -114,6 +114,28 @@ def test_each_key_writes_its_event_before_the_screen_shows_it(backend: FakeBacke
         Bookmark(5.0, "Ship"),
         Pause(5.0, "start"),
         Pause(5.0, "end"),
+    ]
+
+
+def test_m_mutes_the_mic_and_shows_it(backend: FakeBackend):
+    async def steps(pilot, app):
+        await pilot.press("m", "y", "y")
+        recording = recording_of(backend)
+        recording.now = 7.0
+        await pilot.press("m")
+        assert recording.muted
+        assert "MIC MUTED" in app.screen._status().plain
+        assert "Mic muted" in timeline_text(app)
+        await pilot.press("p", "p", "m")
+        assert not recording.muted
+        assert "MIC MUTED" not in app.screen._status().plain
+
+    run(backend, steps)
+    assert recording_of(backend).events == [
+        Mute(7.0, "start"),
+        Pause(7.0, "start"),
+        Pause(7.0, "end"),
+        Mute(7.0, "end"),
     ]
 
 

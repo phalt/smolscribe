@@ -11,7 +11,7 @@ from smolscribe.asr.cache import model_on_disk
 from smolscribe.asr.live import LiveTranscriber
 from smolscribe.capture.base import SPEAKERS_WARNING, open_source, speakers_on
 from smolscribe.capture.recorder import NamedSource, Recorder, RecordError
-from smolscribe.model import Bookmark, Channel, Check, Consent, LiveLine, Note, Pause, SpeakerMark
+from smolscribe.model import Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
 from smolscribe.modelsetup import ModelSetup
 from smolscribe.platform import default_sources
 from smolscribe.process.live import NO_MODEL, ChannelFeed, EngineState, LiveEngine
@@ -38,6 +38,10 @@ class LiveRecording:
     @property
     def paused(self) -> bool:
         return self._recorder.paused
+
+    @property
+    def muted(self) -> bool:
+        return self._recorder.muted
 
     def elapsed(self) -> float:
         return self._recorder.elapsed()
@@ -67,6 +71,18 @@ class LiveRecording:
         event = self._recorder.resume()
         if event is None:
             raise RecordError("The recording is not paused")
+        return event
+
+    def mute(self) -> Mute:
+        event = self._recorder.mute()
+        if event is None:
+            raise RecordError("The mic is muted already")
+        return event
+
+    def unmute(self) -> Mute:
+        event = self._recorder.unmute()
+        if event is None:
+            raise RecordError("The mic is not muted")
         return event
 
     def check(self) -> list[str]:

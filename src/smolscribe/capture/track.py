@@ -10,14 +10,14 @@ SYNC_EVERY_S = 1.0
 
 
 class Track:
-    """While `paused` is true, the track writes zeros in place of the audio, so the WAV stays aligned with the
+    """While `silent` is true, the track writes zeros in place of the audio, so the WAV stays aligned with the
     session clock (D19).
     """
 
     def __init__(self, path: Path, clock: SessionClock, listener: Listener | None = None) -> None:
         self.path = path
         self.listener = listener
-        self.paused = False
+        self.silent = False
         self.first_sample_s: float | None = None
         self.heard_sound = False
         self.live_bytes = 0
@@ -27,7 +27,7 @@ class Track:
         self._thread: threading.Thread | None = None
 
     def sink(self, pcm: bytes) -> None:
-        if self.paused:
+        if self.silent:
             pcm = bytes(len(pcm))
         else:
             self.live_bytes += len(pcm)

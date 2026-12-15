@@ -477,3 +477,15 @@ smolscribe is a TUI tool. The TUI is the main interface. The CLI commands stay. 
 - `api.py` stays as an internal layer. The CLI, `wrapup.py` and the TUI backend call it, and the import-linter contract still stops `smolscribe.tui` from importing `capture`, `asr`, `store`, `summary` or `writers` directly. `api.py` is not a stable surface and can change in each version.
 - The docs have no "Use smolscribe from Python" section and P15 has no `api.md` page.
 - §18.6 drops "A Python script can `import smolscribe` and render a session to Markdown without starting the TUI". `smolscribe.api` still loads without Textual, and a test keeps that.
+
+## D46. Mute the microphone during a recording (Decided, 2026-12-15, Paul asked, details can be overruled)
+
+Paul asked for a mute key: a person next to him spoke in a different meeting, and his mic recorded them.
+
+- **Key.** `m` on the recording screen mutes and unmutes the microphone. It is a toggle, like `p`. The help screen lists it.
+- **Audio.** While muted, the mic track writes zeros, the same as in a pause (D19), so `mic.wav` stays aligned with the session clock. `system.wav` continues. The live text gets the zeros too, so no mic lines show.
+- **Events.** `events.jsonl` gets `{"type": "mute", "action": "start" | "end"}`. Files stay the truth of what was recorded.
+- **Pause and mute are separate.** Resume does not unmute. The mic is silent while `paused or muted`.
+- **Note.** The note and the review do not show a mute. The mute hides a voice that is not part of the meeting, so a "muted" line in the note gives no value. `merge` ignores the event.
+- **Screen.** The top bar shows `MIC MUTED` in the record colour next to `REC`. The timeline shows `✕ mic  Mic muted` and `● mic  Mic on`.
+- **CLI.** `smolscribe record` has no mute command in v1. Paul uses the TUI.
