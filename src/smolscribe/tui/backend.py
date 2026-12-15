@@ -7,7 +7,7 @@ from typing import Literal, Protocol
 
 from smolscribe.config import Config, MascotConfig
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
-from smolscribe.review import Timeline
+from smolscribe.review import Deleted, Timeline
 from smolscribe.sessions import Expired, SessionRow
 from smolscribe.templates import Seeded
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
@@ -142,7 +142,7 @@ class WrapUp(Protocol):
 
 
 class Review(Protocol):
-    """Labels, text edits and notes of one transcribed session (D27). Each change goes to disk at once."""
+    """Labels, text edits, notes and deletes of one transcribed session (D27). Each change goes to disk at once."""
 
     @property
     def user_name(self) -> str: ...
@@ -166,6 +166,12 @@ class Review(Protocol):
     def move_note(self, annotation: Note | Bookmark, after: str | None) -> Note | Bookmark:
         """`after` None puts the note before the first line."""
         ...
+
+    def delete_line(self, id: str) -> Deleted: ...
+
+    def delete_note(self, annotation: Note | Bookmark) -> Deleted: ...
+
+    def undo(self, deleted: Deleted) -> None: ...
 
 
 class Progress(Protocol):

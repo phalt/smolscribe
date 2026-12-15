@@ -1,18 +1,26 @@
-"""The review stage (P12, D27). Labels and text edits go to `transcript.jsonl`. Added and moved notes go to
-`annotations.jsonl`. `events.jsonl` never changes.
+"""The review stage (P12, D27, D48). Labels, text edits and deleted lines go to `transcript.jsonl`. Added, moved
+and deleted notes go to `annotations.jsonl`. `events.jsonl` never changes.
 """
 
 from collections.abc import Callable, Collection
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from smolscribe.model import Bookmark, Note, Utterance
 from smolscribe.process.merge import Line, Paused, Timeline, merge
 from smolscribe.recording import recent_speakers, session_speakers
 from smolscribe.store.session import Session
 
-__all__ = ["Line", "Paused", "Review", "Timeline"]
+__all__ = ["Deleted", "Line", "Paused", "Review", "Timeline"]
 
 Annotation = Note | Bookmark
+
+
+@dataclass(frozen=True)
+class Deleted:
+    """A deleted utterance or note, and its place in its file, so that `Review.undo` can put it back."""
+
+    item: Utterance | Annotation
+    index: int
 
 
 class Review:
@@ -69,6 +77,30 @@ class Review:
         annotations[annotations.index(annotation)] = moved
         self.session.write_annotations(annotations)
         return moved
+
+    def delete_line(self, id: str) -> Deleted:
+        utterances = self.session.read_transcript()
+        index = next(i for i, u in enumerate(utterances) if u.id == id)
+        deleted = Deleted(utterances.pop(index), index)
+        self.session.write_transcript(utterances)
+        return deleted
+
+    def delete_note(self, annotation: Annotation) -> Deleted:
+        annotations = self.session.read_annotations()
+        index = annotations.index(annotation)
+        deleted = Deleted(annotations.pop(index), index)
+        self.session.write_annotations(annotations)
+        return deleted
+
+    def undo(self, deleted: Deleted) -> None:
+        if isinstance(deleted.item, Utterance):
+            utterances = self.session.read_transcript()
+            utterances.insert(deleted.index, deleted.item)
+            self.session.write_transcript(utterances)
+        else:
+            annotations = self.session.read_annotations()
+            annotations.insert(deleted.index, deleted.item)
+            self.session.write_annotations(annotations)
 
     def _utterance(self, id: str) -> Utterance:
         return next(u for u in self.session.read_transcript() if u.id == id)

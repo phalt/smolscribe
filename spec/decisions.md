@@ -497,7 +497,17 @@ Paul saw smolscribe use about 11 GB in real meetings. `spikes/memory.py` measure
 - The parakeet adapter sets `mx.set_cache_limit` to 256 MB, evaluates the weights, and calls `mx.clear_cache` once the model loads.
 - With the cap and cache clears, the same run stayed at a footprint of 1.2 to 1.8 GB.
 
-## D50. A ready screen after the consent questions (Decided, 2026-12-15, Paul asked, details can be overruled)
+## D48. Delete lines in review (Decided by Paul, 2026-12-15)
+
+Amends D27, D37.
+
+- `d` on the review screen deletes the line under the cursor at once, with no question. Paul asked for "any line", and a question on each line was too slow.
+- `u` undoes the last delete and puts the line back at its old place in its file. The screen keeps a stack of deletes, so `u` again undoes the one before. The stack ends when the review screen closes.
+- A transcript line goes out of `transcript.jsonl`. A note or bookmark goes out of `annotations.jsonl` (D27), so D37's "No note delete in v1" no longer holds. `events.jsonl` still never changes.
+- A pause cannot be deleted. Pauses come from `events.jsonl` only, and the note must show the off-the-record gap.
+- After the review screen closes, only a re-run (`r`) gives the deleted utterances back, with new ids.
+
+## D49. A ready screen after the consent questions (Decided, 2026-12-15, Paul asked, details can be overruled)
 
 Paul asked for a "Ready?" screen after the two consent questions. Before, the meeting started to record as soon as he answered the second question.
 
