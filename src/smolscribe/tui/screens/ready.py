@@ -13,7 +13,6 @@ from smolscribe.tui.widgets.bar import TopBar
 
 
 class ReadyScreen(Screen[bool]):
-
     DEFAULT_CSS = """
     ReadyScreen { background: $background; }
     ReadyScreen #card { width: 64; height: auto; border: round $primary; padding: 1 3; background: $background; }
