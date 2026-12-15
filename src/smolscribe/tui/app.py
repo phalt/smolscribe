@@ -13,6 +13,7 @@ from smolscribe.tui.screens.dialogs import ConfirmStop
 from smolscribe.tui.screens.doctor import DoctorScreen
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.processing import ProcessingScreen
+from smolscribe.tui.screens.ready import ReadyScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.screens.review import ReviewScreen
 from smolscribe.tui.screens.saved import SavedScreen
@@ -69,7 +70,7 @@ class SmolscribeApp(App[None]):
         if consent is None:
             self.show_start()
         else:
-            self._record("meeting", consent)
+            self.push_screen(ReadyScreen(), lambda go: self._record("meeting", consent) if go else self.show_start())
 
     def _record(self, mode: Mode, consent: Consent | None) -> None:
         try:

@@ -494,3 +494,11 @@ Paul saw smolscribe use about 11 GB in real meetings. `spikes/memory.py` measure
 
 - The parakeet adapter sets `mx.set_cache_limit` to 256 MB, evaluates the weights, and calls `mx.clear_cache` once the model loads.
 - With the cap and cache clears, the same run stayed at a footprint of 1.2 to 1.8 GB.
+
+## D50. A ready screen after the consent questions (Decided, 2026-12-15, Paul asked, details can be overruled)
+
+Paul asked for a "Ready?" screen after the two consent questions. Before, the meeting started to record as soon as he answered the second question.
+
+- **When.** The ready screen shows after a "yes" to both consent questions. A voice note, and a meeting with `general.require_consent = false`, start to record at once, as before: they ask no questions, so the start key is the go.
+- **Keys.** `Enter` starts the recording. `Esc` goes back to the start screen, and nothing records.
+- **Consent time.** `meta.toml` keeps the time of the answers, not the time of `Enter`.

@@ -54,6 +54,7 @@ SETTINGS_STEPS = [Step(("c",), "Settings › General", SETTINGS)] + [
 SCREENS: dict[str, list[Step] | str] = {
     "StartScreen": [Step((), "Start", START)],
     "ConsentScreen": [Step(("m",), "Consent", "smolscribe · Meeting")],
+    "ReadyScreen": [Step(("m", "y", "y"), "Ready", "Ready?")],
     "DoctorScreen": [Step(("d",), "Doctor", "smolscribe · Doctor")],
     "ModelsScreen": [Step(("s",), "Models", "smolscribe · Models")],
     "SessionsScreen": [Step(("l",), "Sessions", "smolscribe · Sessions")],

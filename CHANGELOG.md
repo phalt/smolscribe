@@ -35,3 +35,4 @@
 - smolscribe uses less memory. It used to keep up to 7 GB of unused speech model memory after 10 minutes of a meeting. Now it uses about 2 GB while it records or transcribes.
 - Note folders can have placeholders: `{{ date }}`, `{{ year }}`, `{{ month }}`, `{{ day }}`, `{{ title }}`, `{{ slug }}` and `{{ profile }}`. For example, `folder = "Meetings/{{ date }}/{{ slug }}"` writes the note to `Meetings/2026-12-15/decomposition-meeting/`. smolscribe makes each folder that does not exist. The Notes docs page tells you how.
 - The app: press `m` during a recording to mute your microphone. smolscribe writes silence to `mic.wav`, and the call audio continues. The top bar shows `MIC MUTED`, and `events.jsonl` gets a `mute` event. The Record a session docs page tells you how.
+- The app: after the two consent questions, the ready screen shows. Press `Enter` to start the meeting recording, or `Esc` to go back. The Record a session docs page shows it.

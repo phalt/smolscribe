@@ -27,7 +27,10 @@ smolscribe
 
 The start screen asks what you want to record:
 
-- Press `m` for a meeting. smolscribe records your microphone and the call audio. First it asks the two consent questions. Press `y` or `n` for each question. If you press `n`, smolscribe records nothing.
+- Press `m` for a meeting. smolscribe records your microphone and the call audio. First it asks the two consent questions. Press `y` or `n` for each question. If you press `n`, smolscribe records nothing. After two `y` answers, the ready screen shows. Press `Enter` to start the recording, or `Esc` to go back.
+
+![The ready screen](screens/80-ready.svg)
+
 - Press `v` for a voice note. smolscribe records only your microphone and asks no questions.
 
 ![The recording screen](screens/05-meeting.svg)

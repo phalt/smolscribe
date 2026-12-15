@@ -34,6 +34,6 @@ Before a meeting records, smolscribe asks two questions:
 1. Do all participants in this meeting consent to being recorded?
 2. Do you have the right to record this session, under your workplace policy and the law?
 
-If you answer no to a question, smolscribe records nothing. smolscribe writes the time of your answers to `meta.toml`, and the note shows it. A voice note records only you, so it asks no questions.
+If you answer no to a question, smolscribe records nothing. In the app, the recording starts only when you press `Enter` on the ready screen. smolscribe writes the time of your answers to `meta.toml`, and the note shows it. A voice note records only you, so it asks no questions.
 
 In the app, `general.require_consent = false` turns the questions off. `smolscribe record` always asks them. You are responsible for the consent of each person that you record.
