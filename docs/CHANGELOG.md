@@ -33,3 +33,4 @@
 - Smol also waits and blinks on the start screen.
 - Settings: `Tab` completes folder names in the Vault, Sessions, Prompt file and templates Folder inputs. The Templates section has a **Seed** row that copies the templates into Folder. A long value in a Settings row shows its end, for example `…templates/transcriptions`. Before, it was hidden.
 - The recording screen is calmer: the big Smol is gone, and the small face in the bottom bar blinks, listens and sleeps. The live text keeps two empty lines under the last line. The processing screen shows a spinner beside the step that runs, for example the summary.
+- Settings has a Mascot section: pick the shape of Smol (blob, cat or octopus) and its colour, turn off the animation, and show the full Smol on the recording screen. The section shows Smol with each change. The `[mascot]` table in the config keeps these values.

@@ -187,3 +187,16 @@ def test_an_unknown_theme_fails():
     text = defaults_text().replace('theme = "catppuccin-mocha"', 'theme = "neon"')
     with pytest.raises(config.FormatError, match="theme"):
         config.parse_config(text, "bad.toml")
+
+
+def test_a_config_without_a_mascot_table_gets_the_defaults():
+    start = defaults_text().index("[mascot]")
+    end = defaults_text().index("[profiles.meeting]")
+    text = defaults_text()[:start] + defaults_text()[end:]
+    assert config.parse_config(text, "old.toml").mascot == config.MascotConfig()
+
+
+def test_an_unknown_mascot_fails():
+    text = defaults_text().replace('body = "blob"', 'body = "dragon"')
+    with pytest.raises(config.FormatError, match="body"):
+        config.parse_config(text, "bad.toml")

@@ -5,6 +5,7 @@ from rich.text import Text
 from textual import work
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
+from textual.containers import Horizontal, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
@@ -13,10 +14,11 @@ from smolscribe.tui.backend import Recording, Status
 from smolscribe.tui.screens.dialogs import ConfirmStop, Help, TextPrompt
 from smolscribe.tui.screens.start import live_hint
 from smolscribe.tui.theme import clock, colors
+from smolscribe.tui.widgets import smol
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
-from smolscribe.tui.widgets.smol import Action, bar_face
+from smolscribe.tui.widgets.smol import Action, Smol, bar_face
 
 TICK_S = 0.25
 CHECK_EVERY_TICKS = 4
@@ -30,7 +32,10 @@ class RecordingScreen(Screen[Path]):
 
     DEFAULT_CSS = """
     RecordingScreen { background: $background; layout: vertical; }
+    RecordingScreen #body { height: 1fr; }
     RecordingScreen #timeline { height: 1fr; padding: 1 2 0 2; }
+    RecordingScreen #side { width: auto; height: 1fr; }
+    RecordingScreen #gap { height: 1fr; }
     RecordingScreen #bar { height: 1; padding: 0 2; background: $surface; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
@@ -56,7 +61,12 @@ class RecordingScreen(Screen[Path]):
     def compose(self) -> ComposeResult:
         kind = "Voice note" if self.recording.voice_note else "Meeting"
         yield TopBar(f"smolscribe · {kind}", self._status())
-        yield Timeline(self.user_name, id="timeline")
+        with Horizontal(id="body"):
+            yield Timeline(self.user_name, id="timeline")
+            if smol.look.recording:
+                with Vertical(id="side"):
+                    yield Static(id="gap")
+                    yield Smol(self._mood())
         yield Static(id="bar")
         yield Footer()
 
@@ -89,6 +99,8 @@ class RecordingScreen(Screen[Path]):
                 self._meters[channel].add(level)
             if level > LISTEN_LEVEL:
                 self._heard = self._ticks
+        for pet in self.query(Smol):
+            pet.action = self._mood()
         self.query_one(TopBar).set_status(self._status())
         self.query_one("#bar", Static).update(self._bar(recording.live_status()))
 

@@ -310,6 +310,7 @@ class FakeBackend:
     user_name: str = "Paul"
     require_consent: bool = True
     theme: str = "catppuccin-mocha"
+    mascot: config.MascotConfig = field(default_factory=config.MascotConfig)
     live: LiveStatus = field(default_factory=lambda: LiveStatus("on", "parakeet-tdt-0.6b-v3"))
     start_error: str | None = None
     start_warnings: list[str] = field(default_factory=list)

@@ -13,6 +13,7 @@ from typing import cast
 from textual.pilot import Pilot
 from textual.widgets import Input, TextArea
 
+from smolscribe.config import MascotConfig
 from smolscribe.sessions import Expired
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens import processing as processing_screen
@@ -318,6 +319,24 @@ async def settings_theme(pilot, app) -> None:
     await pilot.press("enter", *["down"] * 7, "enter")
 
 
+async def settings_mascot(pilot, app, *keys: str) -> None:
+    await _settings(pilot, app)
+    await pilot.press(*["down"] * 8, "enter", *keys)
+    await pilot.pause(0.2)
+
+
+async def settings_mascot_shape(pilot, app) -> None:
+    await settings_mascot(pilot, app, "enter")
+
+
+async def settings_mascot_cat(pilot, app) -> None:
+    await settings_mascot(pilot, app, "enter", *"cat", "enter", "down", "enter", *"peach", "enter")
+
+
+async def settings_mascot_octopus(pilot, app) -> None:
+    await settings_mascot(pilot, app, "enter", *"octo", "enter", "down", "enter", *"teal", "enter", "down", "down")
+
+
 async def settings_mic(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press("down", "enter", "enter")
@@ -466,6 +485,11 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("77-settings-path", settings_path, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
     ("61-meeting-long", meeting_long, {}),
+    ("62-meeting-mascot", meeting, {"mascot": MascotConfig(recording=True)}),
+    ("78-settings-mascot", settings_mascot, {}),
+    ("79-settings-mascot-shape", settings_mascot_shape, {}),
+    ("80-settings-mascot-cat", settings_mascot_cat, {}),
+    ("81-settings-mascot-octopus", settings_mascot_octopus, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.

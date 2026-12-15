@@ -65,6 +65,18 @@ class UiConfig:
     theme: str = THEMES[0]
 
 
+MASCOT_BODIES = ("blob", "cat", "octopus")
+MASCOT_COLOURS = ("mauve", "pink", "red", "peach", "yellow", "green", "teal", "blue", "lavender")
+
+
+@dataclass(frozen=True)
+class MascotConfig:
+    body: str = MASCOT_BODIES[0]
+    colour: str = MASCOT_COLOURS[0]
+    animate: bool = True
+    recording: bool = False
+
+
 @dataclass(frozen=True)
 class DictionaryConfig:
     terms: tuple[str, ...] = ()
@@ -105,6 +117,7 @@ class Config:
     profiles: dict[str, Profile]
     live: LiveConfig = field(default_factory=LiveConfig)
     ui: UiConfig = field(default_factory=UiConfig)
+    mascot: MascotConfig = field(default_factory=MascotConfig)
 
     def profile(self, name: str) -> Profile:
         try:
@@ -131,6 +144,7 @@ def parse_config(content: str, source: str) -> Config:
         profiles=_profiles(root.table("profiles")),
         live=_live(root.opt_table("live")),
         ui=_ui(root.opt_table("ui")),
+        mascot=_mascot(root.opt_table("mascot")),
     )
     root.done()
     return config
@@ -138,6 +152,7 @@ def parse_config(content: str, source: str) -> Config:
 
 def config_to_data(config: Config) -> dict[str, object]:
     g, c, a, d, llm, live = config.general, config.capture, config.asr, config.dictionary, config.llm, config.live
+    m = config.mascot
     return {
         "config_version": CONFIG_VERSION,
         "general": {
@@ -163,6 +178,7 @@ def config_to_data(config: Config) -> dict[str, object]:
         },
         "live": {"chunk_s": live.chunk_s, "window_s": live.window_s},
         "ui": {"theme": config.ui.theme},
+        "mascot": {"body": m.body, "colour": m.colour, "animate": m.animate, "recording": m.recording},
         "profiles": {
             p.name: {
                 "label": p.label,
@@ -216,6 +232,19 @@ def _ui(f: Fields | None) -> UiConfig:
     if f is None:
         return UiConfig()
     value = UiConfig(theme=f.opt_choice("theme", THEMES, THEMES[0]))
+    f.done()
+    return value
+
+
+def _mascot(f: Fields | None) -> MascotConfig:
+    if f is None:
+        return MascotConfig()
+    value = MascotConfig(
+        body=f.opt_choice("body", MASCOT_BODIES, MASCOT_BODIES[0]),
+        colour=f.opt_choice("colour", MASCOT_COLOURS, MASCOT_COLOURS[0]),
+        animate=f.flag("animate", True),
+        recording=f.flag("recording", False),
+    )
     f.done()
     return value
 

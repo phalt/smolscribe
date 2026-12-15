@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from smolscribe.config import Config
+from smolscribe.config import MASCOT_BODIES, MASCOT_COLOURS, Config
 from smolscribe.tui.theme import THEMES
 
 SECTIONS = {
@@ -14,6 +14,7 @@ SECTIONS = {
     "templates": "Templates",
     "dictionary": "Dictionary",
     "prompt": "Prompt",
+    "mascot": "Mascot",
 }
 FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
     "general": [
@@ -49,6 +50,12 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("templates.seed", "Seed", "seed"),
         ("templates", "Templates", "templates"),
     ],
+    "mascot": [
+        ("mascot.body", "Mascot", "mascot_body"),
+        ("mascot.colour", "Colour", "mascot_colour"),
+        ("mascot.animate", "Animation", "flag"),
+        ("mascot.recording", "Recording screen", "mascot_recording"),
+    ],
     "dictionary": [("dictionary", "Terms", "dictionary"), ("dictionary", "Replacements", "dictionary")],
     "prompt": [("prompt", "Prompt file", "prompt")],
 }
@@ -59,6 +66,11 @@ PROFILE_FIELDS = [
     ("summary", "Summary", "flag"),
     ("write", "Write", "write"),
 ]
+
+CHOICES: dict[str, dict[str, str]] = {
+    "mascot_body": {name: name.capitalize() for name in MASCOT_BODIES},
+    "mascot_colour": {name: name.capitalize() for name in MASCOT_COLOURS},
+}
 
 HELP = {
     "general.user_name": "Your name in the transcript, for the microphone.",
@@ -83,6 +95,10 @@ HELP = {
     "general.templates_dir": "The folder for your note templates. A relative path starts in ~/.config/smolscribe.",
     "templates.seed": "Enter copies the included templates into Folder, then uses Folder. A file there stays as it is.",
     "templates": "Enter shows each template with a sample session.",
+    "mascot.body": "The shape of Smol.",
+    "mascot.colour": "The colour of Smol, in every theme.",
+    "mascot.animate": "Off: Smol stays still.",
+    "mascot.recording": "Full: Smol sits in the corner of the recording screen. Face: only the face in the bottom bar.",
     "dictionary": "Names that the speech model must expect, and phrases that smolscribe replaces.",
     "prompt": "The instructions that smolscribe sends to Ollama for the summary.",
     "label": "The name that smolscribe shows for this profile.",
@@ -141,4 +157,8 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return ("Default" if value == "default" else str(value)), False
         case "theme":
             return THEMES[str(value)].label, False
+        case "mascot_body" | "mascot_colour":
+            return CHOICES[kind][str(value)], False
+        case "mascot_recording":
+            return ("Full" if value else "Face"), False
     return str(value), not value

@@ -22,6 +22,7 @@ from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.picker import Picker
 from smolscribe.tui.screens.prompts import PromptScreen
 from smolscribe.tui.screens.settings_fields import (
+    CHOICES,
     FIELDS,
     PROFILE_FIELDS,
     SECTIONS,
@@ -34,6 +35,7 @@ from smolscribe.tui.screens.templates import TemplatesScreen, seed, with_templat
 from smolscribe.tui.theme import THEMES, colors, use_theme
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.field import Field
+from smolscribe.tui.widgets.smol import Smol, use_mascot
 
 
 class SettingsScreen(Screen[None]):
@@ -53,6 +55,7 @@ class SettingsScreen(Screen[None]):
     SettingsScreen #help { padding: 1 1 0 1; color: $text-muted; }
     SettingsScreen .heading { padding: 1 1 0 1; color: $text-muted; }
     SettingsScreen .heading.first { padding: 0 1; }
+    SettingsScreen #fields Smol { margin: 1 0 0 1; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("down", "move(1)", "Move", key_display="↑↓", priority=True),
@@ -117,6 +120,8 @@ class SettingsScreen(Screen[None]):
                 else:
                     widgets.append(Field(path, label, kind))
         self.fields = [w for w in widgets if isinstance(w, Field)]
+        if self.section == "mascot":
+            widgets.append(Smol("idle"))
         pane.mount_all(widgets)
         self._show()
 
@@ -132,6 +137,9 @@ class SettingsScreen(Screen[None]):
 
     def _set(self, key: str, value: object, **more: object) -> None:
         self.draft = with_value(self.draft, key, value, **more)
+        use_mascot(self.draft.mascot)
+        for pet in self.query(Smol):
+            pet.redraw()
         self._show()
 
     def _text(self, field: Field) -> tuple[str, bool]:
@@ -182,6 +190,11 @@ class SettingsScreen(Screen[None]):
         match focused.kind:
             case "flag":
                 self._set(key, not value)
+            case "mascot_recording":
+                self._set(key, not value)
+            case "mascot_body" | "mascot_colour":
+                picker = Picker(label, list(CHOICES[focused.kind]), str(value), labels=CHOICES[focused.kind])
+                self.app.push_screen(picker, lambda picked: self._picked(key, picked))
             case "summary":
                 if value or self.draft.llm.model:
                     self._set(key, not value)
@@ -336,6 +349,7 @@ class SettingsScreen(Screen[None]):
     def _discard(self, yes: bool | None) -> None:
         if yes:
             use_theme(self.app, self.saved.ui.theme)
+            use_mascot(self.saved.mascot)
             self.dismiss(None)
 
     def action_back(self) -> None:

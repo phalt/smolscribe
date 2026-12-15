@@ -4,12 +4,25 @@ from pathlib import Path
 import pytest
 from rich.cells import cell_len
 
+from smolscribe import config
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens.processing import ProcessingScreen, _row
 from smolscribe.tui.screens.recording import LISTEN_HOLD_TICKS, RecordingScreen
 from smolscribe.tui.theme import THEMES, use_theme
 from smolscribe.tui.widgets import smol
-from smolscribe.tui.widgets.smol import ACTIONS, FACE_WIDTH, FACES, FRAMES, HEIGHT, WIDTH, Smol, bar_face, frame_at
+from smolscribe.tui.widgets.smol import (
+    ACTIONS,
+    FACE_WIDTH,
+    FACES,
+    FRAMES,
+    HEIGHT,
+    MOCHA_COLOURS,
+    SPRITES,
+    WIDTH,
+    Smol,
+    bar_face,
+    frame_at,
+)
 from tests.tui.fakes import FakeBackend
 
 
@@ -41,7 +54,7 @@ def test_every_action_names_real_frames_and_loops():
         assert frame_at(action, 0) == frame_at(action, length) == script[0][0]
 
 
-def test_smol_stays_mauve_in_every_theme(backend: FakeBackend):
+def test_smol_keeps_its_colour_in_every_theme(backend: FakeBackend):
     async def steps(pilot, app):
         for name in THEMES:
             use_theme(app, name)
@@ -98,3 +111,33 @@ def test_active_step_spins():
     assert first != second
     assert _row("summary", 1.0, 1)[0].plain == "✓"
     assert _row("summary", None, 1)[0].plain == "○"
+
+
+def test_the_full_smol_shows_on_recording_only_when_asked(backend: FakeBackend):
+    async def steps(pilot, app):
+        await pilot.press("v")
+        assert app.screen.query(Smol)
+
+    backend.mascot = config.MascotConfig(recording=True)
+    run(backend, steps)
+
+
+def test_still_mascot_keeps_the_first_frame_and_face(backend: FakeBackend):
+    async def steps(pilot, app):
+        pet = Smol("idle")
+        await app.screen.mount(pet)
+        for _ in range(30):
+            pet._advance()
+        assert pet._tick == 0
+        assert bar_face("sleeping", 5).plain == bar_face("sleeping", 0).plain
+
+    backend.mascot = config.MascotConfig(animate=False)
+    run(backend, steps)
+
+
+def test_every_body_has_every_frame_and_every_colour_is_known():
+    assert set(SPRITES) == set(config.MASCOT_BODIES)
+    assert set(MOCHA_COLOURS) == set(config.MASCOT_COLOURS)
+    for frames in SPRITES.values():
+        assert frames.keys() == FRAMES.keys()
+        assert all(len(grid) == HEIGHT and {len(row) for row in grid} == {WIDTH} for grid in frames.values())

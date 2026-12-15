@@ -25,6 +25,7 @@ The sections are on the left. The values of the selected section are on the righ
 - A path opens the same input. Press `Tab` to complete the name of a folder on your Mac. Press `Tab` again to go into the folder. A relative path starts in `~/.config/smolscribe/`.
 - A vault folder or a template opens a list. Type to filter the list. For a folder, you can also type a new folder name.
 - The theme opens a list of themes. See [Themes](themes.md).
+- The mascot and its colour open a list. See [Mascot](#mascot).
 - The microphone opens a list of the connected microphones. See [Microphone](#microphone).
 - The speech model opens the Models screen. See [Doctor and models](doctor.md).
 
@@ -51,6 +52,21 @@ smolscribe reads the list of microphones when it starts. If you connect a microp
 ### Themes
 
 In the General section, `Enter` on **Theme** opens a list of themes. When you select a theme, the colours change at once. Press `^s` to keep the theme. For the list of themes, see [Themes](themes.md).
+
+### Mascot
+
+![The Mascot section with the cat in peach](screens/80-settings-mascot-cat.svg)
+
+The Mascot section changes Smol. Below the values, Smol shows each change at once. Press `^s` to keep the change.
+
+| Row | Values |
+| --- | --- |
+| Mascot | Blob, Cat or Octopus. `Enter` opens a list. |
+| Colour | A Catppuccin Mocha colour. `Enter` opens a list. |
+| Animation | On or Off. Off: Smol does not move. |
+| Recording screen | Face: the recording screen shows only the small face in the bottom bar. Full: Smol also sits in the bottom-right corner. |
+
+For the config keys, see [Config reference](config-reference.md#mascot).
 
 ### Live text
 

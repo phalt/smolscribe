@@ -68,6 +68,19 @@ If the table or the key is missing, smolscribe uses the default value.
 
 The values are `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte`, `rose-pine`, `tokyo-night` and `classic`.
 
+## `[mascot]`
+
+Smol, the mascot. If the table or a key is missing, smolscribe uses the default value.
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `body` | `"blob"`, `"cat"` or `"octopus"` | `"blob"` | Mascot > Mascot | The shape of Smol. |
+| `colour` | one of the values below | `"mauve"` | Mascot > Colour | The colour of Smol. It is the same in every theme. |
+| `animate` | true or false | `true` | Mascot > Animation | `false`: Smol does not move. |
+| `recording` | true or false | `false` | Mascot > Recording screen | `true`: Smol sits in the corner of the recording screen. `false`: the recording screen shows only the face in the bottom bar. |
+
+The colours are the Catppuccin Mocha colours `mauve`, `pink`, `red`, `peach`, `yellow`, `green`, `teal`, `blue` and `lavender`.
+
 ## `[dictionary]`
 
 | Key | Type | Default | Settings | What it does |
