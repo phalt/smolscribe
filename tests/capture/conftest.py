@@ -5,6 +5,7 @@ import pytest
 
 from smolscribe.model import Consent
 from smolscribe.store.session import Session
+from tests.capture.pulse_server import pulse_server  # noqa: F401  (fixture)
 
 
 @pytest.fixture
