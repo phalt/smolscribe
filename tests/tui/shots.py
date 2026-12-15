@@ -515,6 +515,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("83-settings-mascot-shape", settings_mascot_shape, {}),
     ("84-settings-mascot-cat", settings_mascot_cat, {}),
     ("85-settings-mascot-octopus", settings_mascot_octopus, {}),
+    ("86-start-history", start, {"rows": scenes.HISTORY}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
@@ -533,6 +534,7 @@ async def shoot(out: Path) -> None:
         if wanted and not any(name.startswith(w) for w in wanted):
             continue
         app = SmolscribeApp(scenes.backend(**options))
+        app.today = lambda: scenes.TODAY
         async with app.run_test(size=SIZE, notifications=name in TOASTS) as pilot:
             await pilot.pause()
             await steps(pilot, app)

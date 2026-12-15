@@ -1,6 +1,6 @@
 """Screens filled with sample data, for screenshots and for `python -m tests.tui.demo`."""
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from smolscribe.model import Bookmark, Channel, Check, LiveLine, Note, SpeakerMark, Utterance
@@ -180,6 +180,44 @@ SESSIONS = [
     _row(
         _at(8, 9, 30), "transcribed", title="Design review with the platform team", duration=3320.0, audio_deleted=True
     ),
+]
+
+
+TODAY = date(2026, 12, 15)
+MEETING_TITLES = ["Release sync", "Sam 1:1", "Kraken planning", "Design review", "Priya 1:1", "Retro", "Standup"]
+
+
+def _history() -> list[SessionRow]:
+    rows = []
+    for back in range(1, 190):
+        day = TODAY - timedelta(days=back)
+        if day.weekday() >= 5 and back % 3:
+            continue
+        count = (back * 7 + day.day * 3) % (5 if back < 60 else 3)
+        for n in range(count):
+            stamp = datetime(day.year, day.month, day.day, 9 + 2 * n, 30, tzinfo=UTC)
+            voice = (back + n) % 5 == 0
+            title = None if voice else MEETING_TITLES[(back + n) % len(MEETING_TITLES)]
+            seconds = 180.0 if voice else 900.0 + ((back * 13 + n * 7) % 9) * 300
+            rows.append(
+                _row(stamp, "transcribed", title=title, voice_note=voice, duration=seconds, words=int(seconds * 2.3))
+            )
+    return rows
+
+
+HISTORY = [
+    _row(
+        datetime(2026, 12, 15, 9, 30, tzinfo=UTC),
+        "transcribed",
+        title="Kraken release sync",
+        duration=2890.0,
+        words=6650,
+    ),
+    _row(datetime(2026, 12, 15, 8, 45, tzinfo=UTC), "transcribed", title="Sam 1:1", duration=1860.0, words=4280),
+    _row(
+        datetime(2026, 12, 15, 8, 2, tzinfo=UTC), "unprocessed", voice_note=True, duration=130.0, audio_size=9_000_000
+    ),
+    *_history(),
 ]
 
 
