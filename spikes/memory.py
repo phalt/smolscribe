@@ -12,6 +12,7 @@ import argparse
 import ctypes
 import gc
 import os
+import sys
 import threading
 import time
 from pathlib import Path
@@ -30,10 +31,10 @@ CACHE_LIMIT = 256 * 2**20
 
 def footprint() -> int:
     """ri_phys_footprint of rusage_info_v2: 16 bytes of uuid, then uint64 fields, footprint is the 8th."""
-    if not Path("/usr/lib/libSystem.dylib").exists():  # not a Mac: resident size, for a dry run
+    if sys.platform != "darwin":  # resident size, for a dry run
         return int(Path("/proc/self/statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE")
     buffer = (ctypes.c_uint64 * 32)()
-    libc = ctypes.CDLL("/usr/lib/libSystem.dylib")
+    libc = ctypes.CDLL("/usr/lib/libSystem.B.dylib")  # in the dyld cache, not on disk, but dlopen finds it
     if libc.proc_pid_rusage(os.getpid(), 2, ctypes.byref(buffer)) != 0:
         return 0
     return buffer[2 + 7]
