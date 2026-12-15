@@ -20,11 +20,12 @@ FetchJson = Callable[[str], object]
 
 
 def run(settings: config.Config) -> list[Check]:
-    found = [check_platform(platform.machine())]
-    if found[0].status == "fail":
+    profile = platform.profile()
+    found = [check_platform(platform.machine(), profile)]
+    if profile is None or found[0].status == "fail":
         return found
-    found.append(check_macos(py_platform.mac_ver()[0]))
-    for name in platform.default_sources().values():
+    found += SYSTEM_CHECKS.get(profile.system, list)()
+    for name in profile.sources.values():
         found += CHECKS[name](settings.capture.mic_device)
     found.append(check_disk(settings.general.sessions_path, _free_bytes_near(settings.general.sessions_path)))
     found += cache.checks(settings.asr.model)
@@ -36,10 +37,21 @@ def blocking(checks: list[Check]) -> bool:
     return any(check.status == "fail" for check in checks)
 
 
-def check_platform(found: str) -> Check:
-    if found == platform.SUPPORTED:
-        return Check("Platform", "ok", found)
-    return Check("Platform", "fail", f"{found} is not supported", "smolscribe v1 needs a Mac with Apple silicon")
+def check_platform(found: str, profile: platform.Profile | None) -> Check:
+    if profile is None:
+        return Check("Platform", "fail", f"{found} is not supported", "smolscribe v1 needs a Mac with Apple silicon")
+    if not profile.supported:
+        return Check(
+            "Platform", "fail", f"{found} is not supported yet", "smolscribe v1 needs a Mac with Apple silicon"
+        )
+    return Check("Platform", "ok", found)
+
+
+def _macos_checks() -> list[Check]:
+    return [check_macos(py_platform.mac_ver()[0])]
+
+
+SYSTEM_CHECKS: dict[str, Callable[[], list[Check]]] = {"darwin": _macos_checks}
 
 
 def check_macos(version: str) -> Check:

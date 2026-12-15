@@ -117,7 +117,7 @@ def test_record_refuses_an_unsupported_machine(tmp_path: Path, monkeypatch: pyte
     monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
     result = CliRunner().invoke(cli.app, ["record", "--sessions", str(tmp_path)])
     assert result.exit_code == 1
-    assert "smolscribe v1 runs only on darwin-arm64" in result.output
+    assert "smolscribe does not support linux-x86_64 yet" in result.output
 
 
 def test_record_saves_in_the_config_sessions_folder(home: Path, fake_mac: None, monkeypatch: pytest.MonkeyPatch):
