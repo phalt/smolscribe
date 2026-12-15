@@ -9,7 +9,7 @@ from smolscribe.tui.screens.processing import ProcessingScreen, _row
 from smolscribe.tui.screens.recording import LISTEN_HOLD_TICKS, RecordingScreen
 from smolscribe.tui.theme import THEMES, use_theme
 from smolscribe.tui.widgets import smol
-from smolscribe.tui.widgets.smol import ACTIONS, FACE_WIDTH, FACES, FRAMES, HEIGHT, WIDTH, Smol, face, frame_at
+from smolscribe.tui.widgets.smol import ACTIONS, FACE_WIDTH, FACES, FRAMES, HEIGHT, WIDTH, Smol, bar_face, frame_at
 from tests.tui.fakes import FakeBackend
 
 
@@ -76,7 +76,7 @@ def test_recording_has_no_big_smol_and_the_bar_face_listens_and_sleeps(backend: 
 def test_bar_face_moves_and_keeps_its_width():
     for action, script in FACES.items():
         length = sum(ticks for _, ticks in script)
-        shown = {face(action, tick).plain for tick in range(length)}
+        shown = {bar_face(action, tick).plain for tick in range(length)}
         assert {cell_len(text) for text in shown} == {FACE_WIDTH}, action
         if action in ("idle", "listening", "sleeping"):
             assert len(shown) > 1, action

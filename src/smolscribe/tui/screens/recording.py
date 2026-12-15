@@ -16,7 +16,7 @@ from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.events import Timeline
 from smolscribe.tui.widgets.meter import Meter
-from smolscribe.tui.widgets.smol import Action, face
+from smolscribe.tui.widgets.smol import Action, bar_face
 
 TICK_S = 0.25
 CHECK_EVERY_TICKS = 4
@@ -106,7 +106,7 @@ class RecordingScreen(Screen[Path]):
         return "listening" if self._ticks - self._heard < LISTEN_HOLD_TICKS else "idle"
 
     def _bar(self, live: Status) -> Text:
-        parts: list[Text | tuple[str, str]] = [face(self._mood(), self._ticks), ("   ", "")]
+        parts: list[Text | tuple[str, str]] = [bar_face(self._mood(), self._ticks), ("   ", "")]
         for meter in self._meters.values():
             parts += [meter.render(), ("   ", "")]
         return Text.assemble(*parts, live_hint(live))

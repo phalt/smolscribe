@@ -53,7 +53,6 @@ LONG_TALK = [
 
 
 def long_meeting(recording: FakeRecording) -> None:
-    """Enough lines to scroll, so the screen shows the space under the last line."""
     meeting(recording)
     start = 40.0
     for n in range(24):

@@ -11,6 +11,7 @@ from textual.widgets import Static
 from smolscribe.tui.theme import THEMES
 
 Grid = list[str]
+Script = list[tuple[str, int]]
 Action = Literal["idle", "listening", "sleeping", "writing", "thinking", "done"]
 
 FRAME_S = 0.1
@@ -115,7 +116,7 @@ def _frames() -> dict[str, Grid]:
 FRAMES = _frames()
 
 # Each action is a list of (frame, ticks), one tick per FRAME_S.
-ACTIONS: dict[Action, list[tuple[str, int]]] = {
+ACTIONS: dict[Action, Script] = {
     "idle": [("idle", 25), ("blink", 2), ("idle", 6), ("squash", 3), ("idle", 3), ("squash", 3)],
     "listening": [("listen1", 4), ("listen2", 4), ("idle", 3), ("blink", 1)],
     "writing": [("write1", 3), ("write2", 3), ("write3", 3), ("write2", 2)],
@@ -124,8 +125,7 @@ ACTIONS: dict[Action, list[tuple[str, int]]] = {
     "done": [("cheer", 4), ("idle", 3), ("cheer", 4), ("squash", 3)],
 }
 
-# The status bar face. Each action is a list of (face, ticks), one tick per recording screen tick (0.25 s).
-FACES: dict[Action, list[tuple[str, int]]] = {
+FACES: dict[Action, Script] = {
     "idle": [("(˘ᵕ˘)", 16), ("(-ᵕ-)", 1)],
     "listening": [("(˘ᵕ˘)♪", 2), ("(˘ᵕ˘)♫", 2), ("(˘ᵕ˘)♪", 2), ("(-ᵕ-)♫", 1), ("(˘ᵕ˘)♫", 1)],
     "sleeping": [("(-ᵕ-)z", 4), ("(-ᵕ-)zZ", 4), ("(-ᵕ-)zZz", 4)],
@@ -140,7 +140,7 @@ def frame_at(action: Action, tick: int) -> str:
     return _at(ACTIONS[action], tick)
 
 
-def _at(script: list[tuple[str, int]], tick: int) -> str:
+def _at(script: Script, tick: int) -> str:
     t = tick % sum(n for _, n in script)
     for name, n in script:
         if t < n:
@@ -187,8 +187,7 @@ def render(frame: str) -> Text:
     return text
 
 
-def face(action: Action, tick: int = 0) -> Text:
-    """A fixed width, so the meters after the face do not move when the face changes."""
+def bar_face(action: Action, tick: int = 0) -> Text:
     text = _at(FACES[action], tick)
     pad = " " * (FACE_WIDTH - cell_len(text))
     return Text(text + pad, Style(color=THEMES["catppuccin-mocha"].accent, bold=True))
