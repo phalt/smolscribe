@@ -17,6 +17,7 @@ from smolscribe.model import Channel, Retention
 from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
 from smolscribe.review import Review
 from smolscribe.settings import Settings, vault_folders
+from smolscribe.writers.folder import note_folder
 
 Step = Literal["mic", "system", "summary", "write"]
 
@@ -94,9 +95,9 @@ class WrapUp:
 
     @property
     def profiles(self) -> list[ProfileChoice]:
-        default = self.settings.general.default_folder
+        default = self.settings.general.default_folder.strip("/")
         return [
-            ProfileChoice(p.name, p.label, p.folder or default, p.write == "append", p.summary)
+            ProfileChoice(p.name, p.label, p.folder.strip("/") or default, p.write == "append", p.summary)
             for p in self.settings.profiles.values()
         ]
 
@@ -132,7 +133,7 @@ class WrapUp:
 
     def notes(self, folder: str) -> list[str]:
         """The Markdown notes in a vault folder, newest first, without `.md`."""
-        path = self.settings.general.vault_path / folder
+        path = self.settings.general.vault_path / note_folder(folder, self.session.read_meta().session)
         if not path.is_dir():
             return []
         notes = [p for p in path.iterdir() if p.suffix == ".md" and p.is_file() and not p.name.startswith(".")]

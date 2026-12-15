@@ -15,6 +15,7 @@ from smolscribe.summary.base import Summariser, Summary, SummaryError, check_fit
 from smolscribe.summary.ollama import OllamaSummariser
 from smolscribe.summary.prompt import build_prompt, instructions
 from smolscribe.writers.file import FileWriter
+from smolscribe.writers.folder import note_folder
 
 __all__ = [
     "LiveRecording",
@@ -75,7 +76,8 @@ def write(
     settings = settings or config.load(config_dir)
     chosen = settings.profile(profile or default_profile(session, settings))
     writer = FileWriter(settings.general.vault_path)
-    folder = chosen.folder or settings.general.default_folder
+    pattern = chosen.folder.strip("/") or settings.general.default_folder.strip("/")
+    folder = note_folder(pattern, session.read_meta().session)
     if chosen.write == "new":
         return writer.write(
             folder, name or note_stem(session.read_meta()), _render(session, chosen, settings, config_dir)

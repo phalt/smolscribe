@@ -21,9 +21,9 @@ from smolscribe.tui.screens.processing import ProcessingScreen
 from smolscribe.tui.screens.recording import RecordingScreen
 from smolscribe.tui.theme import THEMES
 from smolscribe.tui.widgets import smol
-from smolscribe.wrapup import Written
+from smolscribe.wrapup import ProfileChoice, Written
 from tests.tui import scenes
-from tests.tui.fakes import FakeBackend, FakeDownload, FakeWrapUp
+from tests.tui.fakes import PROFILES, FakeBackend, FakeDownload, FakeWrapUp
 from tests.tui.svg import glyphs_to_shapes
 
 SIZE = (100, 30)
@@ -122,6 +122,12 @@ async def wizard(pilot, app) -> None:
 async def wizard_folder(pilot, app) -> None:
     await wizard(pilot, app)
     await pilot.press("down", "enter", *"meet")
+
+
+async def wizard_folder_placeholders(pilot, app) -> None:
+    meeting = ProfileChoice("meeting", "Meeting", "Meetings/{{ date }}/{{ slug }}", append=False, summary=True)
+    await _wizard(pilot, app, profiles=[meeting, *PROFILES[1:]])
+    await pilot.press(*"Release sync", "down", "enter")
 
 
 async def wizard_append(pilot, app) -> None:
@@ -460,6 +466,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("75-templates-seed", templates_seed, {}),
     ("76-settings-seed", settings_seed, {}),
     ("77-settings-path", settings_path, {}),
+    ("78-wizard-folder-placeholders", wizard_folder_placeholders, {}),
     *[(f"60-meeting-{name}", meeting, {"theme": name}) for name in THEMES],
 ]
 
