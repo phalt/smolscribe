@@ -195,3 +195,19 @@ def test_the_backend_lists_and_expires_the_sessions_in_sessions_dir(
     size = meeting.mic_wav.stat().st_size + meeting.system_wav.stat().st_size
     assert backend.expire_audio() == (1, size)
     assert [(r.state, r.audio_deleted) for r in backend.sessions()] == [("transcribed", True)]
+
+
+def test_notes_fill_the_folder_placeholders_with_the_saved_title(wrap: WrapUp, settings: config.Config):
+    wrap.save(choices(title="Sam"))
+    created = wrap.session.read_meta().session.created
+    folder = settings.general.vault_path / "People" / f"{created:%Y}" / "sam"
+    folder.mkdir(parents=True)
+    (folder / "Sam 1-1.md").write_text("x", encoding="utf-8")
+    assert wrap.notes("People/{{ year }}/{{ slug }}") == ["Sam 1-1"]
+
+
+def test_a_root_or_empty_profile_folder_uses_the_default_folder(meeting: api.Session, settings: config.Config):  # noqa: F811
+    profiles = {name: replace(p, folder="/") for name, p in settings.profiles.items()}
+    general = replace(settings.general, default_folder="Transcriptions/")
+    wrap = WrapUp(api.Session.open(meeting.path), replace(settings, general=general, profiles=profiles))
+    assert wrap.defaults().folder == "Transcriptions"

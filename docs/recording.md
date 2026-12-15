@@ -113,7 +113,7 @@ A pause is off the record. While you pause, smolscribe writes silence to both WA
 
 Press `m` to mute your microphone. Use it when a person near you speaks and you do not want their voice in the note. smolscribe writes silence to `mic.wav`, and the call audio continues in `system.wav`. The top bar shows `MIC MUTED`. Press `m` again to unmute.
 
-![The recording screen with the microphone muted](screens/78-meeting-muted.svg)
+![The recording screen with the microphone muted](screens/79-meeting-muted.svg)
 
 The session clock continues. `events.jsonl` gets a `mute` event with `action` `start`, and one with `action` `end`. The note does not show the mute. A pause does not change the mute: after you resume, the microphone stays muted until you press `m`.
 

@@ -100,6 +100,33 @@ smolscribe never replaces a file in your vault. If `2026-12-13 Sprint planning.m
 
 smolscribe does not write outside the vault. A folder that goes outside the vault, for example `../Other`, is an error.
 
+### Folders from the date and the title
+
+A folder can have placeholders. smolscribe fills them when it writes the note, and makes each folder that does not exist. Use the same `{{ }}` form as a template:
+
+```toml
+[profiles.meeting]
+folder = "Meetings/{{ date }}/{{ slug }}"
+```
+
+For a meeting on 15 December 2026 with the title "Decomposition meeting", the note goes in `Meetings/2026-12-15/decomposition-meeting/`.
+
+| Placeholder | Value | Example |
+| --- | --- | --- |
+| `{{ date }}` | The date that the session started | `2026-12-15` |
+| `{{ year }}` | The year | `2026` |
+| `{{ month }}` | The month, with two digits | `12` |
+| `{{ day }}` | The day, with two digits | `15` |
+| `{{ title }}` | The title, or the session id if there is no title | `Decomposition meeting` |
+| `{{ slug }}` | The title in lower case, with `-` between words | `decomposition-meeting` |
+| `{{ profile }}` | The profile name | `meeting` |
+
+smolscribe removes the characters that Obsidian does not allow from each value. A `/` in a title does not make a folder. An unknown placeholder, for example `{{ week }}`, is an error when smolscribe loads or saves the config.
+
+The wrap-up screen shows the folder with its placeholders. The folder list shows it first, so `Enter` keeps it:
+
+![The folder list with a folder that has placeholders](screens/78-wizard-folder-placeholders.svg)
+
 ## Wrap up in the app
 
 When you stop a recording in the app, the wrap-up screen opens. It has one row for each choice:
@@ -109,7 +136,7 @@ When you stop a recording in the app, the wrap-up screen opens. It has one row f
 | Profile | The profile for the note. A meeting starts with the `meeting` profile. A voice note starts with the `voice_note` profile. |
 | Title | The note title. The file name is the date and the title. If you type no title, smolscribe uses the session id. |
 | Note | Only for a profile with `write = "append"`. The note that gets this session. Pick a note in the folder, or type a new name. |
-| Folder | The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. |
+| Folder | The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. The folder can have [placeholders](#folders-from-the-date-and-the-title). |
 | Audio | "Delete in N days" or "Keep". N is `general.audio_retention_days`. The row shows only when `general.ask_keep_audio` is `true`. |
 | Summary | On or off. The row shows only when `llm.enabled` is `true` and `llm.model` has a model name. The profile sets the first value. |
 
