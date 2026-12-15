@@ -476,7 +476,7 @@ smolscribe is a TUI tool. The TUI is the main interface. The CLI commands stay. 
 - The docs have no "Use smolscribe from Python" section and P15 has no `api.md` page.
 - §18.6 drops "A Python script can `import smolscribe` and render a session to Markdown without starting the TUI". `smolscribe.api` still loads without Textual, and a test keeps that.
 
-## D46. Delete lines in review (Decided by Paul, 2026-12-15)
+## D49. Delete lines in review (Decided by Paul, 2026-12-15)
 
 Amends D27, D37.
 
