@@ -197,3 +197,48 @@ This can land as two PRs: release and installer first, then the site and mascot.
 - [ ] Change: the release workflow builds on a `v*` tag and publishes with PyPI trusted publishing. Paul must add the pending publisher on pypi.org first. The installer test runs on a fresh `macos-15` runner.
 - [ ] Change: the mascot SVG and favicon come from the Smol sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs are already on GitHub Pages (D14). P15 adds `docs/CNAME` and the Cloudflare DNS record for `smolscribe.dev`.
 - [ ] Live: §18.6 on a clean Mac user account, without the library criterion (D45).
+
+## L. Linux support (D52)
+
+Each PR passes `make check` on its own and changes nothing for Mac users until L8. L2 and L3 can run in parallel with L1. "Live" in this section means a run on Paul's Ubuntu machine.
+
+| PR | Change | Depends on |
+|---|---|---|
+| L0 | D52 and this section. No code | none |
+| L1 | Platform profiles, per-platform registries and doctor checks | L0 |
+| L2 | `capture/pulse.py` and Linux capture checks | L0 |
+| L3 | `asr/onnx.py`, `asr/merge.py`, per-backend model catalog | L0 |
+| L4 | Live text on CPU: measure and tune | L1, L2, L3 |
+| L5 | Installer Linux branch | L1 |
+| L6 | CI: Linux real-audio job and Ubuntu installer job | L2, L3, L5 |
+| L7 | Docs pages, Linux Doctor shot, zoetty clip | L1 to L5 |
+| L8 | Turn on Linux in doctor, live test, release | L4, L6, L7 |
+| L9 | smolscribe.dev copy | L8 released |
+
+### L1. Platform profiles
+
+- [ ] Files: `platform.py`, `doctor.py`, `config/schema.py`, `capture/base.py`, `asr/base.py`, `pyproject.toml`, tests, `docs/doctor.md`.
+- [ ] Change: one profile per machine (sources, ASR backend, default model, platform checks). `darwin-arm64` keeps today's values. `linux-x86_64` names `pulse` and `onnx-parakeet`, and doctor shows it as not supported yet. Config validation reads the current platform's registries. `check_macos` runs only on darwin. `huggingface-hub` loses its darwin marker.
+- [ ] Unit: each profile's names exist in the registries. A Mac config fails with a clear message on Linux.
+
+### L2. Linux capture
+
+- [ ] Files: `capture/pulse.py`, `capture/base.py`, `pyproject.toml` (import-linter), `tests/capture/`, `docs/recording.md`, `docs/settings.md`.
+- [ ] Change: `PulseSource` runs `parec --raw --format=s16le --channels=1 --rate=<native> --latency-msec=20 -d <target>`, reads stdout on a thread, and stops cleanly. Call target `@DEFAULT_MONITOR@`, mic target from `capture.mic_device`. `input_devices()` and `speakers_on()` from `pactl`. Checks: audio server, `parec`, mic not silent, monitor present.
+- [ ] Unit: the shared `AudioSource` contract tests, against PulseAudio null sinks where `pulseaudio` is installed, skipped elsewhere.
+- [ ] Live: record a call on Paul's machine. Measure mic-to-call lag and drift, as P1 did.
+
+### L3. Linux ASR
+
+- [ ] Files: `asr/onnx.py`, `asr/merge.py`, `asr/catalog.py`, `asr/cache.py`, `asr/base.py`, `pyproject.toml`, `tests/asr/`, `docs/processing.md`, `docs/config-reference.md`.
+- [ ] Change: `OnnxParakeetTranscriber` with `transcribe()` (120 s chunks, 15 s overlap, shared merge) and `tokens()` for the live window. A short silence pad in front of each pass. Model files per catalog entry. Never downloads during processing (D18).
+- [ ] Unit: the merge, the pad, and the chunk loop with a fake model. Contract tests with the real model where it is cached.
+
+### L4 to L9
+
+- [ ] L4: two live channels on Paul's CPU. Tune ONNX Runtime threads, and `chunk_s` per backend if needed.
+- [ ] L5: `install.sh` Linux branch, package hints, `~/.bashrc` PATH hint, Linux next steps.
+- [ ] L6: CI job with PulseAudio null sinks and the cached model, and an Ubuntu installer job.
+- [ ] L7: docs pages (install, recording, doctor, processing, settings, config-reference, index, privacy, quickstart, README), changelog, Linux Doctor shot, zoetty clip.
+- [ ] L8: doctor passes on Linux. Paul runs `make e2e-mine` and a real call on Linux. Release from `PUBLISHING.md`.
+- [ ] L9: smolscribe.dev badge and "Made on your Mac" heading, and a platform line under the install box.

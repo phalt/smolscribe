@@ -526,3 +526,30 @@ CI ran `make check` on a macOS runner for each PR and for each push to `main`. G
 - The git pre-push hook in `scripts/hooks/` runs `make check`. `make install` and `make hooks` turn it on. A SessionStart hook in `.claude/settings.json` turns it on in cloud sessions. CLAUDE.md tells agents never to skip it and to put its output in the PR body.
 - The installer job runs on `macos-15` only when `install.sh`, `upgrade.py` or its workflow changes. `install.sh` supports only Apple Silicon.
 - Risk: `git push --no-verify` skips the hook, and CI does not catch it. A PR can merge with an out-of-date screenshot or a failing real-app test. Paul chose this risk over the cost.
+
+## D52. Linux support in v0.1 (Decided by Paul, 2026-12-15)
+
+Amends §1 (non-goals), §4.1, §18.2, §18.6 and §19. Lifts the "no Linux in v1" rule. The build plan is section L in [plan.md](plan.md).
+
+Spike in a cloud container (Ubuntu 24.04, x86_64, 4 vCPU, no GPU, 2026-12-15). The clip is a 10.4 s LibriSpeech sample.
+
+| Test | Result |
+|---|---|
+| `onnx-asr` 0.13.0, Parakeet TDT 0.6B v3 int8 (640 MB), 10.4 s | 0.78 s (RTF 0.075), 1.3 GB peak RSS, text correct |
+| Same, 125 s | RTF 0.10, 2.2 GB peak RSS |
+| Same, 626 s in one pass | Fails at about 5 minutes with an attention broadcast error |
+| parakeet-mlx 0.8.1 on `mlx[cpu]` 0.32.5, 10.4 s | RTF 8.7. Not usable |
+| `parec -d @DEFAULT_MONITOR@ --raw --format=s16le --channels=1 --rate=48000`, PulseAudio null sink | Records the played clip as mono 16-bit PCM |
+| Transcribe that recording | Empty text when the audio starts mid-word. Correct with 1 s of silence in front |
+| `sounddevice` on Ubuntu (system PortAudio 19.6) | ALSA host API only. The device list is `pulse` and `default` |
+
+- **Scope (Paul).** Linux ships in v0.1 alpha. No new version label.
+- **Target.** `linux-x86_64` on Ubuntu with PipeWire first. Paul tests on his Lenovo with Ubuntu. `linux-aarch64` only after a real test.
+- **ASR.** The same Parakeet TDT 0.6B v3 model through `onnx-asr` with ONNX Runtime, CPU only (Paul). Backend name `onnx-parakeet`, model `istupakov/parakeet-tdt-0.6b-v3-onnx`, int8. This replaces the handoff's `faster-whisper` row: D2 dropped Whisper, and MLX on a Linux CPU is too slow. The adapter keeps the 120 s chunk loop with 15 s overlap, and the token merge moves to a shared `asr/merge.py`. Each pass gets a short silence in front.
+- **Dependency (Paul).** `onnx-asr[cpu,hub]` on Linux only. `huggingface-hub` on all platforms.
+- **Capture.** One `pulse` adapter for both channels. It runs `parec` from `pulseaudio-utils` as a subprocess and reads raw PCM from stdout. The call channel records `@DEFAULT_MONITOR@`. The mic channel records the PulseAudio source in `capture.mic_device`, and `default` means `@DEFAULT_SOURCE@`. The mic list comes from `pactl list sources short`, without `.monitor` sources. This works on PipeWire through `pipewire-pulse` and on PulseAudio. No new Python dependency.
+- **Speakers.** The active port of the default sink contains `speaker`.
+- **Platform.** `platform.py` returns a profile per machine: sources, ASR backend, default model and platform checks. Config validation uses the current platform's registries.
+- **Doctor.** `check_macos` runs only on darwin. Linux checks the audio server (`pactl info`), `parec` on PATH, the mic and the monitor. Linux has no permission prompts.
+- **Installer.** Accepts `Linux x86_64`. Checks for `parec` and `pactl`, and prints the package command for the distro if one is missing. No `sudo`. The curl line is the same on both systems.
+- **Gate.** Doctor reports Linux as "not supported yet" until Paul runs a real call end to end on Linux (§19.3).
