@@ -40,6 +40,12 @@ def fake_pactl(port: str = "analog-output-headphones", sources: str = SOURCES, i
     return lambda *args: outputs[args]
 
 
+@pytest.fixture
+def tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The checks look for `parec` and `pactl` first. CI and the Mac do not have them."""
+    monkeypatch.setattr(pulse.shutil, "which", lambda tool: f"/usr/bin/{tool}")
+
+
 def down(*args: str) -> str:
     raise subprocess.CalledProcessError(1, ["pactl", *args], stderr="Connection failure: Connection refused")
 
@@ -96,7 +102,7 @@ def test_the_pump_sends_only_whole_samples():
     assert b"".join(got) == b"\x01\x02\x03\x04\x05\x06"
 
 
-def test_mic_checks_report_the_server_the_mic_and_speakers():
+def test_mic_checks_report_the_server_the_mic_and_speakers(tools: None):
     found = pulse.mic_checks("default", fake_pactl("analog-output-speaker"), sound=lambda source: True)
     assert found == [
         Check("Audio server", "ok", "PulseAudio (on PipeWire 1.0.5)"),
@@ -105,12 +111,12 @@ def test_mic_checks_report_the_server_the_mic_and_speakers():
     ]
 
 
-def test_a_silent_mic_warns():
+def test_a_silent_mic_warns(tools: None):
     found = pulse.mic_checks("default", fake_pactl(), sound=lambda source: False)
     assert found[-1] == Check("Microphone", "warn", "Silent", "Unmute the microphone")
 
 
-def test_a_monitor_as_the_default_source_is_no_mic():
+def test_a_monitor_as_the_default_source_is_no_mic(tools: None):
     info = INFO.replace("Default Source: alsa_input", "Default Source: alsa_output").replace(
         "analog-stereo\n", "analog-stereo.monitor\n", 2
     )
@@ -118,8 +124,15 @@ def test_a_monitor_as_the_default_source_is_no_mic():
     assert found[-1] == Check("Microphone", "warn", "No microphone", pulse.MIC_FIX)
 
 
-def test_no_audio_server_fails_the_mic_check():
+def test_no_audio_server_fails_the_mic_check(tools: None):
     assert pulse.mic_checks("default", down) == [Check("Audio server", "fail", "Not running", pulse.SERVER_FIX)]
+
+
+def test_missing_tools_fail_the_mic_check(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(pulse.shutil, "which", lambda tool: None if tool == "parec" else f"/usr/bin/{tool}")
+    assert pulse.mic_checks("default", fake_pactl()) == [
+        Check("Audio tools", "fail", "parec or pactl missing", pulse.PACKAGE_FIX)
+    ]
 
 
 def test_the_monitor_check_needs_the_default_sink_monitor():
