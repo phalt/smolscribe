@@ -489,3 +489,10 @@ Paul asked for a mute key: a person next to him spoke in a different meeting, an
 - **Note.** The note and the review do not show a mute. The mute hides a voice that is not part of the meeting, so a "muted" line in the note gives no value. `merge` ignores the event.
 - **Screen.** The top bar shows `MIC MUTED` in the record colour next to `REC`. The timeline shows `✕ mic  Mic muted` and `● mic  Mic on`.
 - **CLI.** `smolscribe record` has no mute command in v1. Paul uses the TUI.
+
+## D47. Cap the MLX cache (Decided, 2026-12-15, Paul can overrule)
+
+Paul saw smolscribe use about 11 GB in real meetings. `spikes/memory.py` measured 10 minutes of a real session on Paul's Mac. The MLX arrays were 1.3 GB (the bfloat16 weights), with a peak of 3.3 GB while processing. The MLX cache of freed buffers grew to 7.0 GB, and the footprint to 7.2 GB. MLX caches freed buffers up to about 1.5 times the GPU working set. The parakeet-mlx loader also reads the 2.5 GB float32 weights and casts them to bfloat16, and the float32 buffers go to the cache.
+
+- The parakeet adapter sets `mx.set_cache_limit` to 256 MB, evaluates the weights, and calls `mx.clear_cache` once the model loads.
+- With the cap and cache clears, the same run stayed at a footprint of 1.2 to 1.8 GB.
