@@ -7,7 +7,9 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 ## Commands
 
 - `make install` installs the project.
-- `make check` runs ruff, ty, import-linter, a strict Zensical docs build, and pytest (with the real-app tests in `tests/e2e/`). Run it before every commit. CI runs the same target, and `main` needs it green.
+- `make install` also runs `make hooks`. `make hooks` turns on the pre-push hook in `scripts/hooks/`. The SessionStart hook in `.claude/settings.json` turns it on in a cloud session.
+- `make check` runs `make check-fast` and `make check-slow`. `check-fast` runs ruff, ty, import-linter, a strict Zensical docs build, and the tests that do not start the app (about 20 s). `check-slow` runs the docs media check, the app tests in `tests/tui/` and the real-app tests in `tests/e2e/` (about 8 min).
+- CI runs only `make check-fast`, on Ubuntu, and `main` needs it green. The pre-push hook runs `make check`. CI does not run the slow checks (D51).
 - `make format` formats and fixes lint.
 - `make e2e` runs the real app in a terminal with lived-in home folders. `make e2e-mine` also uses a copy of your own config.
 - `make docs-media` makes the docs screenshots (`docs/screens/`, from `tests/tui/shots.py`) and the zoetty CLI clips (`docs/clips/`) again. `make check` fails when one is out of date.
@@ -30,6 +32,15 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 - UI text is terse. A screen shows labels, values and key hints only: no subtitles, no explanations, no reassurance. Write "No model installed", not "The model is not on this Mac. Notes still work." Write "Paused", not "Paused. This part is off the record." Key hints use the form `Enter: save  Esc: cancel`. Explanations go in the docs or the `?` help screen. Every TUI screen change gets screenshots of the real screens for Paul to approve before it merges. Add a new screen to `SHOTS` in `tests/tui/shots.py`, run `make docs-media`, and commit `docs/screens/`. Show new CLI output with a zoetty clip in `docs/clips/`, not a hand-written code block.
 - Write every docs page in Simple Technical English (ASD-STE100): short sentences, active voice, one meaning per word, no em dashes. Before you commit a new or changed docs page, apply the pstack `unslop` rules to it (`/unslop`) and run the pstack `comment-sicko` agent on the PR's changed files. Say in the PR body that both passes ran. A docs change without both passes is not done.
 - Commits to `main` must be signed, and history stays linear.
+
+## CI and the pre-push hook
+
+CI does not run the slow checks. You run them. This rule keeps the CI minutes low (D51).
+
+- Before every push, `make check` must pass on the commits that you push. The pre-push hook runs it. Never use `git push --no-verify`.
+- If `git config core.hooksPath` does not show `scripts/hooks`, run `make hooks` before you push.
+- Put the last lines of the `make check` output in the PR body. A PR without them is not ready for review.
+- Do not add the slow checks, or a macOS runner, to `ci.yml`. Ask Paul first.
 
 ## Testing rules
 

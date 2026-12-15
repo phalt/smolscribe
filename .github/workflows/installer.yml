@@ -1,0 +1,29 @@
+name: installer
+
+on:
+  pull_request:
+    paths:
+      - install.sh
+      - src/smolscribe/upgrade.py
+      - .github/workflows/installer.yml
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # install.sh supports only Apple Silicon Macs.
+  installer:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install on a fresh runner
+        run: sh install.sh
+        env:
+          SMOLSCRIBE_SOURCE: ${{ github.workspace }}
+      - name: Re-run upgrades in place
+        run: sh install.sh
+        env:
+          SMOLSCRIBE_SOURCE: ${{ github.workspace }}
+      - run: ~/.local/bin/smolscribe --version
+      - run: ~/.local/bin/smolscribe upgrade
