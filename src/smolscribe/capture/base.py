@@ -50,9 +50,23 @@ def _coreaudio_tap(device: str) -> AudioSource:
     return CoreAudioTap()
 
 
+def _pulse(device: str) -> AudioSource:
+    from smolscribe.capture.pulse import mic
+
+    return mic(device)
+
+
+def _pulse_monitor(device: str) -> AudioSource:
+    from smolscribe.capture.pulse import call
+
+    return call()
+
+
 SOURCES: dict[str, Callable[[str], AudioSource]] = {
     "sounddevice": _sounddevice,
     "coreaudio-tap": _coreaudio_tap,
+    "pulse": _pulse,
+    "pulse-monitor": _pulse_monitor,
 }
 
 
@@ -76,6 +90,18 @@ def _coreaudio_tap_checks(device: str) -> list[Check]:
     return checks()
 
 
+def _pulse_checks(device: str) -> list[Check]:
+    from smolscribe.capture.pulse import mic_checks
+
+    return mic_checks(device)
+
+
+def _pulse_monitor_checks(device: str) -> list[Check]:
+    from smolscribe.capture.pulse import monitor_checks
+
+    return monitor_checks()
+
+
 def input_devices() -> list[str]:
     from smolscribe.capture.mic import input_devices
 
@@ -91,5 +117,7 @@ def speakers_on() -> bool:
 CHECKS: dict[str, Callable[[str], list[Check]]] = {
     "sounddevice": _sounddevice_checks,
     "coreaudio-tap": _coreaudio_tap_checks,
+    "pulse": _pulse_checks,
+    "pulse-monitor": _pulse_monitor_checks,
 }
 """Each adapter's own checks, for `doctor` (handoff 19.2)."""

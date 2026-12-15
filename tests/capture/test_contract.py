@@ -6,6 +6,7 @@ import pytest
 
 from smolscribe.capture.base import AudioSource, open_source
 from tests.capture.fakes import FakeSource
+from tests.capture.pulse_server import needs_pulseaudio
 
 LIVE = os.environ.get("SMOLSCRIBE_LIVE") == "1"
 RUN_S = 1.0
@@ -20,9 +21,13 @@ def make_source(name: str) -> AudioSource:
         "fake",
         pytest.param("sounddevice", marks=pytest.mark.skipif(not LIVE, reason="needs SMOLSCRIBE_LIVE=1 on the Mac")),
         pytest.param("coreaudio-tap", marks=pytest.mark.skipif(not LIVE, reason="needs SMOLSCRIBE_LIVE=1 on the Mac")),
+        pytest.param("pulse", marks=needs_pulseaudio),
+        pytest.param("pulse-monitor", marks=needs_pulseaudio),
     ]
 )
 def source(request: pytest.FixtureRequest) -> AudioSource:
+    if request.param.startswith("pulse"):
+        request.getfixturevalue("pulse_server")
     return make_source(request.param)
 
 
@@ -61,5 +66,5 @@ def test_a_source_gives_whole_samples_at_its_rate_and_goes_quiet_after_stop(sour
 
 
 def test_an_unknown_source_name_lists_the_known_ones():
-    with pytest.raises(ValueError, match="expected one of sounddevice, coreaudio-tap"):
+    with pytest.raises(ValueError, match="expected one of sounddevice, coreaudio-tap, pulse, pulse-monitor"):
         open_source("blackhole")
