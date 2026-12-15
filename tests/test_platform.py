@@ -48,7 +48,6 @@ def test_the_mac_names_are_in_the_registries():
     assert set(platform.MAC.backends) <= set(TRANSCRIBERS)
 
 
-@pytest.mark.xfail(strict=True, reason="L2 adds pulse and pulse-monitor. Remove this mark in L2.")
 def test_the_linux_sources_are_in_the_registries():
     assert set(platform.LINUX.sources.values()) <= set(SOURCES) & set(CHECKS)
 
