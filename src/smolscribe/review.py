@@ -1,4 +1,4 @@
-"""The review stage (P12, D27, D49). Labels, text edits and deleted lines go to `transcript.jsonl`. Added, moved
+"""The review stage (P12, D27, D48). Labels, text edits and deleted lines go to `transcript.jsonl`. Added, moved
 and deleted notes go to `annotations.jsonl`. `events.jsonl` never changes.
 """
 
