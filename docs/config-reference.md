@@ -39,11 +39,8 @@ Each table gives the type, the default value and the row on the [Settings screen
 
 | Key | Type | Default | Settings | What it does |
 | --- | --- | --- | --- | --- |
-| `mic_device` | text, not empty | `"default"` | Capture > Mic | The microphone. `default` is the macOS input device. |
-| `warn_speakers` | `true` or `false` | `true` | Capture > Speaker warning | If `true`, smolscribe shows a warning when you record a meeting through speakers. |
-
-!!! note "Pre-alpha"
-    smolscribe reads the `[capture]` keys, but they have no effect yet. smolscribe always records the macOS input device.
+| `mic_device` | text, not empty | `"default"` | Capture > Mic | The name of the microphone, as macOS shows it. `default` is the macOS input device. If the named microphone is not connected, smolscribe records the macOS input device and shows a warning. |
+| `warn_speakers` | `true` or `false` | `true` | Capture > Speaker warning | If `true`, smolscribe shows a warning when a meeting starts and the macOS output device is speakers. Then the microphone hears the call, and the transcript has the call twice. smolscribe finds speakers by the device name, for example "MacBook Pro Speakers". |
 
 ## `[asr]`
 

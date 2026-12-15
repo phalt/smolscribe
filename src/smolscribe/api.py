@@ -1,4 +1,4 @@
-"""The library API. Every other module is internal and can change without notice."""
+"""The layer that the CLI and the TUI call. It is not a public API."""
 
 import builtins
 from collections.abc import Callable

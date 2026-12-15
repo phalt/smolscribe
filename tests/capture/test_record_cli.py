@@ -69,7 +69,8 @@ def fake_mac(monkeypatch: pytest.MonkeyPatch) -> None:
         "coreaudio-tap": FakeSource(),
     }
     monkeypatch.setattr(cli, "default_sources", lambda: {"mic": "sounddevice", "system": "coreaudio-tap"})
-    monkeypatch.setattr(cli, "open_source", sources.__getitem__)
+    monkeypatch.setattr(cli, "open_source", lambda name, device="default": sources[name])
+    monkeypatch.setattr(cli, "speakers_on", lambda: False)
 
 
 def test_record_asks_for_consent_records_and_saves(tmp_path: Path, fake_mac: None, monkeypatch: pytest.MonkeyPatch):

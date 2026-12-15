@@ -70,6 +70,8 @@ class Recorder:
                 continue
             self._tracks[channel] = track
             self._infos[channel] = info
+            if info.warning is not None:
+                warnings.append(info.warning)
         self._save_capture()
         return warnings
 

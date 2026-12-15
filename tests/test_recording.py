@@ -12,10 +12,13 @@ from tests.asr.fakes import FakeLive
 from tests.capture.fakes import FakeSource
 
 
-def recordings(tmp_path: Path, open_live=FakeLive, fail_mic: bool = False) -> api.Recordings:
+def recordings(
+    tmp_path: Path, open_live=FakeLive, fail_mic: bool = False, speakers: bool = False, warn: bool = True
+) -> api.Recordings:
     settings = config.load()
     general = replace(settings.general, sessions_dir=str(tmp_path / "sessions"))
-    settings = replace(settings, general=general, live=config.LiveConfig(chunk_s=0.5, window_s=3.0))
+    capture = replace(settings.capture, warn_speakers=warn)
+    settings = replace(settings, general=general, capture=capture, live=config.LiveConfig(chunk_s=0.5, window_s=3.0))
 
     def sources(voice_note: bool) -> dict:
         found = {"mic": NamedSource("fake-mic", FakeSource(24000, fail=fail_mic))}
@@ -23,7 +26,7 @@ def recordings(tmp_path: Path, open_live=FakeLive, fail_mic: bool = False) -> ap
             found["system"] = NamedSource("fake-tap", FakeSource(48000, zeros=True))
         return found
 
-    return api.Recordings(settings, sources, open_live)
+    return api.Recordings(settings, sources, open_live, speakers_on=lambda: speakers)
 
 
 def wait_for(condition, timeout: float = 5.0) -> None:
@@ -75,6 +78,21 @@ def test_no_model_still_records(tmp_path: Path):
     recording.stop()
     assert len(api.Session.open(recording.path).read_events()) == 1
     assert not (recording.path / "live.jsonl").exists()
+
+
+@pytest.mark.parametrize(
+    ("mode", "speakers", "warn", "expected"),
+    [
+        ("meeting", True, True, ["Speakers on. Use headphones."]),
+        ("meeting", False, True, []),
+        ("meeting", True, False, []),
+        ("voice_note", True, True, []),
+    ],
+)
+def test_a_meeting_through_speakers_warns(tmp_path: Path, consent: Consent, mode, speakers, warn, expected):
+    recording, warnings = recordings(tmp_path, speakers=speakers, warn=warn).start(mode, consent)
+    recording.stop()
+    assert warnings == expected
 
 
 def test_a_mic_that_does_not_start_raises(tmp_path: Path):
