@@ -5,8 +5,8 @@ from typing import Literal
 Channel = Literal["mic", "system"]
 CHANNELS: tuple[Channel, ...] = ("mic", "system")
 
-PauseAction = Literal["start", "end"]
-PAUSE_ACTIONS: tuple[PauseAction, ...] = ("start", "end")
+Toggle = Literal["start", "end"]
+TOGGLES: tuple[Toggle, ...] = ("start", "end")
 
 
 @dataclass(frozen=True)
@@ -35,10 +35,18 @@ class Pause:
     """An off-the-record pause (D12). The audio stops, but session time continues."""
 
     t: float
-    action: PauseAction
+    action: Toggle
 
 
-Event = Note | Bookmark | SpeakerMark | Pause
+@dataclass(frozen=True)
+class Mute:
+    """D46."""
+
+    t: float
+    action: Toggle
+
+
+Event = Note | Bookmark | SpeakerMark | Pause | Mute
 
 
 @dataclass(frozen=True)
