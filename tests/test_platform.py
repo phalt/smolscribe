@@ -52,6 +52,5 @@ def test_the_linux_sources_are_in_the_registries():
     assert set(platform.LINUX.sources.values()) <= set(SOURCES) & set(CHECKS)
 
 
-@pytest.mark.xfail(strict=True, reason="L3 adds onnx-parakeet. Remove this mark in L3.")
 def test_the_linux_backend_is_in_the_registry():
     assert set(platform.LINUX.backends) <= set(TRANSCRIBERS)

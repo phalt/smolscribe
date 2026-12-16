@@ -58,6 +58,16 @@ If the recording stopped without Ctrl-C, `meta.toml` has no `ended_at`. smolscri
 
 smolscribe cuts the audio into parts of 120 seconds that overlap by 15 seconds. Where two parts overlap, smolscribe keeps one copy of each word. The parakeet-mlx command line uses the same method.
 
+## Linux
+
+Linux support is not ready yet. On Linux, smolscribe will use the same Parakeet model through onnx-asr and ONNX Runtime on the CPU. The backend is `onnx-parakeet` and the model is `istupakov/parakeet-tdt-0.6b-v3-onnx`, with int8 weights. The download is about 670 MB:
+
+```sh
+uvx --from huggingface-hub hf download istupakov/parakeet-tdt-0.6b-v3-onnx config.json encoder-model.int8.onnx decoder_joint-model.int8.onnx vocab.txt
+```
+
+Each part of the audio gets 1 second of silence at the start. Without it, the model writes no text when a part starts in the middle of a word.
+
 ## Silence
 
 A pause writes silence to the WAV files. The speech model writes no text for silence, so a pause adds no utterances. If you record a meeting with no call audio, `system.wav` holds only silence and gives no utterances.

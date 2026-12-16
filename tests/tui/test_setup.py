@@ -5,7 +5,7 @@ import pytest
 from rich.console import Console
 from textual.widgets import OptionList, Static
 
-from smolscribe.asr.catalog import MODELS
+from smolscribe.asr.catalog import CATALOG
 from smolscribe.model import Check
 from smolscribe.tui.backend import LiveStatus
 from smolscribe.tui.screens.doctor import DoctorScreen
@@ -14,6 +14,7 @@ from smolscribe.tui.screens.start import StartScreen
 from tests.tui.fakes import FakeBackend, FakeDownload
 from tests.tui.test_app import run
 
+MODELS = CATALOG["parakeet-mlx"]
 V3, V2 = MODELS[0].repo, MODELS[1].repo
 
 

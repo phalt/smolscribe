@@ -6,7 +6,7 @@ from pathlib import Path
 
 from smolscribe import config
 from smolscribe.asr.cache import model_on_disk
-from smolscribe.asr.catalog import MODELS
+from smolscribe.asr.catalog import CATALOG
 from smolscribe.asr.download import ModelDownload
 from smolscribe.model import AsrModel
 
@@ -27,7 +27,7 @@ class ModelSetup:
         return self.on_disk(self.current)
 
     def options(self) -> list[AsrModel]:
-        known = list(MODELS)
+        known = list(CATALOG.get(self.settings.asr.backend, ()))
         if all(m.repo != self.current for m in known):
             known.append(AsrModel(self.current, 0, ""))
         return [replace(m, installed=self.on_disk(m.repo)) for m in known]
