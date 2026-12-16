@@ -2,15 +2,19 @@
 which needs the model in the Hugging Face cache.
 """
 
+import importlib.util
 import os
 
 import numpy as np
 import pytest
 
 from smolscribe.asr.base import SAMPLE_RATE, Transcriber, open_transcriber
+from smolscribe.asr.cache import model_on_disk
+from smolscribe.asr.catalog import CATALOG
 from tests.asr.fakes import FakeTranscriber
 
 LIVE = os.environ.get("SMOLSCRIBE_LIVE") == "1"
+ONNX_READY = importlib.util.find_spec("onnx_asr") is not None and model_on_disk(CATALOG["onnx-parakeet"][0].repo)
 
 
 @pytest.fixture(
@@ -18,6 +22,7 @@ LIVE = os.environ.get("SMOLSCRIBE_LIVE") == "1"
     params=[
         "fake",
         pytest.param("parakeet-mlx", marks=pytest.mark.skipif(not LIVE, reason="needs SMOLSCRIBE_LIVE=1 on the Mac")),
+        pytest.param("onnx-parakeet", marks=pytest.mark.skipif(not ONNX_READY, reason="needs onnx-asr and the model")),
     ],
 )
 def transcriber(request: pytest.FixtureRequest) -> Transcriber:
@@ -49,5 +54,5 @@ def test_segments_are_in_order_inside_the_audio_and_the_same_on_each_run(transcr
 
 
 def test_an_unknown_backend_names_the_known_ones():
-    with pytest.raises(ValueError, match="unknown ASR backend 'nope', expected one of parakeet-mlx"):
+    with pytest.raises(ValueError, match="unknown ASR backend 'nope', expected one of parakeet-mlx, onnx-parakeet"):
         open_transcriber("nope")

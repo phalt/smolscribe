@@ -145,14 +145,18 @@ class Check:
     fix: str = ""
 
 
+MLX_FILES = ("config.json", "model.safetensors")
+
+
 @dataclass(frozen=True)
 class AsrModel:
-    """A model that the model setup screen offers (D18). `size` is the download in bytes."""
+    """A model that the model setup screen offers (D18). `size` is the download of `files` in bytes."""
 
     repo: str
     size: int
     languages: str
     installed: bool = False
+    files: tuple[str, ...] = MLX_FILES
 
     @property
     def name(self) -> str:
