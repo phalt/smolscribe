@@ -73,3 +73,51 @@ def test_silence_is_below_minus_50_dbfs():
     assert is_silent(np.zeros(100, dtype=np.float32))
     assert is_silent(np.full(100, 0.001, dtype=np.float32))
     assert not is_silent(np.full(100, 0.01, dtype=np.float32))
+
+
+def test_when_the_window_passes_the_final_text_a_pass_starts_at_a_word():
+    agreement = Agreement()
+    agreement.update(tokens((20.0, " ship"), (20.4, " it"), (20.8, " now")))
+    hypothesis = tokens((20.5, "it"), (20.6, " now"), (21.0, " please"))
+    assert agreement.update(hypothesis, edge=20.5) == tokens((20.6, " now"))
+    assert [t.text for t in agreement.pending] == [" please"]
+
+
+def test_pending_words_that_left_the_window_do_not_block_the_rest():
+    agreement = Agreement()
+    agreement.update(tokens((10.0, " old"), (12.0, " ship"), (12.4, " it")))
+    assert agreement.update(tokens((12.0, " ship"), (12.4, " it"), (12.8, " now")), edge=11.0) == tokens(
+        (12.0, " ship"), (12.4, " it")
+    )
+
+
+class Gaps(FakeLive):
+    """Gives no tokens on the passes in `empty`, counted from 1, as the real model sometimes does on speech."""
+
+    def __init__(self, empty: set[int]) -> None:
+        super().__init__(" w{}")
+        self.empty = empty
+
+    def tokens(self, audio: np.ndarray) -> list[Segment]:
+        found = super().tokens(audio)
+        return [] if self.passes in self.empty else found
+
+
+def test_an_empty_pass_on_speech_keeps_the_pending_words():
+    live = LiveChannel("mic", window_s=12.0, origin=0.0)
+    backend = Gaps({2, 3})
+    live.add(chunk(True), backend)
+    live.add(chunk(True), backend)
+    live.add(chunk(True), backend)
+    assert live.draft.startswith("w0 w1 w2 w3")
+    live.add(chunk(True), backend)
+    assert backend.passes == 4
+    assert live.draft.startswith("w0")
+
+
+def test_the_pending_words_wait_only_a_few_empty_passes():
+    live = LiveChannel("mic", window_s=12.0, origin=0.0)
+    backend = Gaps({2, 3, 4})
+    for _ in range(4):
+        live.add(chunk(True), backend)
+    assert live.draft == ""
