@@ -7,8 +7,9 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 ## Commands
 
 - `make install` installs the project.
-- `make install` also runs `make hooks`. `make hooks` turns on the pre-push hook in `scripts/hooks/`. The SessionStart hook in `.claude/settings.json` turns it on in a cloud session.
-- `make check` runs `make check-fast` and `make check-slow`. `check-fast` runs ruff, ty, import-linter, a strict Zensical docs build, and the tests that do not start the app (about 20 s). `check-slow` runs the docs media check, the app tests in `tests/tui/` and the real-app tests in `tests/e2e/` (about 8 min).
+- `make install` also runs `make hooks`. `make hooks` turns on the pre-push hook in `scripts/hooks/`. The SessionStart hook (`.claude/hooks/session-start.sh`) turns it on in a cloud session, and installs PulseAudio and the Linux model for `make test-linux`.
+- `make check` runs `make check-fast` and `make check-slow`. `check-fast` runs ruff, ty, import-linter, a strict Zensical docs build, and the tests that do not start the app (about 20 s). `check-slow` runs the docs media check, the app tests in `tests/tui/`, the real-app tests in `tests/e2e/` and `make test-linux` (about 9 min).
+- `make test-linux` records a simulated call on a private PulseAudio server with the real ONNX model (`tests/linux/`). It skips on a Mac. In a cloud session it fails when a tool or the model is missing, and it runs `scripts/linux-test-setup.sh` first to install them.
 - CI runs only `make check-fast`, on Ubuntu, and `main` needs it green. The pre-push hook runs `make check`. CI does not run the slow checks (D51).
 - `make format` formats and fixes lint.
 - `make e2e` runs the real app in a terminal with lived-in home folders. `make e2e-mine` also uses a copy of your own config.
@@ -26,7 +27,7 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 - No plugin system and no speculative features.
 - Keep modules under about 300 lines.
 - Verify every external API against current docs or source before you code against it.
-- Linux support follows D52 and section L of `spec/plan.md`. Do not call Linux supported until Paul tests it end to end.
+- Linux support follows D52 and section L of `spec/plan.md`. Paul cannot test on Linux. `make test-linux` (a simulated call on PulseAudio with the real model) is the gate: do not call Linux supported until it passes (D52 addendum, L6).
 - Never overwrite a file in the user's vault.
 - Docs are Zensical (`mkdocs.yml`, `docs/`), the same layout as Paul's rundot and zoetty repos. Keep `CHANGELOG.md` and `docs/CHANGELOG.md` the same (`make docs` checks it). A feature PR updates the docs page for that feature. The `docs` workflow fails a PR that changes `src/` but no page in `docs/`. Add the `no-docs` label only to a PR with no user-visible change.
 - UI text is terse. A screen shows labels, values and key hints only: no subtitles, no explanations, no reassurance. Write "No model installed", not "The model is not on this Mac. Notes still work." Write "Paused", not "Paused. This part is off the record." Key hints use the form `Enter: save  Esc: cancel`. Explanations go in the docs or the `?` help screen. Every TUI screen change gets screenshots of the real screens for Paul to approve before it merges. Add a new screen to `SHOTS` in `tests/tui/shots.py`, run `make docs-media`, and commit `docs/screens/`. Show new CLI output with a zoetty clip in `docs/clips/`, not a hand-written code block.

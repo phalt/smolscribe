@@ -1,4 +1,4 @@
-.PHONY: help install hooks test test-fast test-slow e2e e2e-mine ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check check-fast check-slow release clean
+.PHONY: help install hooks test test-fast test-slow test-linux e2e e2e-mine ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check check-fast check-slow release clean
 
 help:
 	@echo Developer commands for smolscribe
@@ -16,10 +16,14 @@ test:  ## Run tests
 	uv run pytest -vvv -x
 
 test-fast:  ## Run the tests that do not start the app
-	uv run pytest -q -x --ignore=tests/e2e --ignore=tests/tui
+	uv run pytest -q -x --ignore=tests/e2e --ignore=tests/tui --ignore=tests/linux
 
 test-slow:  ## Run the app tests and the real-app tests
 	uv run pytest -q -x tests/tui tests/e2e
+
+test-linux:  ## Record a simulated call on Linux with PulseAudio and the real model. Skips on a Mac.
+	@if [ "$$CLAUDE_CODE_REMOTE" = true ]; then sh scripts/linux-test-setup.sh; fi
+	uv run pytest -q -x tests/linux
 
 e2e:  ## Run the real app in a terminal with lived-in home folders
 	uv run pytest -q tests/e2e
@@ -69,7 +73,7 @@ format: ## Format the code correctly
 
 check-fast: lint ty lint-imports docs test-fast ## Run the fast checks. CI runs this.
 
-check-slow: docs-media-check test-slow ## Run the slow checks. The pre-push hook runs these.
+check-slow: docs-media-check test-slow test-linux ## Run the slow checks. The pre-push hook runs these.
 
 check: check-fast check-slow ## Run every check. The pre-push hook runs this.
 

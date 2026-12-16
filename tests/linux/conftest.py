@@ -1,0 +1,45 @@
+"""The Linux gate (D52, plan L6): a simulated call on a private PulseAudio server, with the real ONNX model.
+
+`make test-linux` runs these tests. In a Claude Code cloud session, or with `SMOLSCRIBE_LINUX_AUDIO=1`, a missing tool
+or model fails the run. Elsewhere it skips them.
+"""
+
+import dataclasses
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+from smolscribe import platform
+from smolscribe.asr.cache import model_on_disk
+from tests.capture.pulse_server import HAS_PULSEAUDIO, pulse_server  # noqa: F401  (fixture)
+
+# The tests set HOME to a temporary folder. The model stays in the real Hugging Face cache.
+os.environ.setdefault("HF_HUB_CACHE", str(Path("~/.cache/huggingface/hub").expanduser()))
+
+REQUIRED = os.environ.get("CLAUDE_CODE_REMOTE") == "true" or os.environ.get("SMOLSCRIBE_LINUX_AUDIO") == "1"
+SETUP = "Run: sh scripts/linux-test-setup.sh"
+
+
+def missing() -> str | None:
+    if not sys.platform.startswith("linux"):
+        return "needs Linux"
+    if not HAS_PULSEAUDIO:
+        return f"needs pulseaudio and pulseaudio-utils. {SETUP}"
+    if not model_on_disk(platform.LINUX.default_model):
+        return f"needs the model {platform.LINUX.default_model}. {SETUP}"
+    return None
+
+
+@pytest.fixture(autouse=True)
+def linux(monkeypatch: pytest.MonkeyPatch) -> platform.Profile:
+    """The Linux profile, turned on as L8 will turn it on."""
+    reason = missing()
+    if reason is not None:
+        if REQUIRED and reason != "needs Linux":
+            pytest.fail(reason)
+        pytest.skip(reason)
+    here = dataclasses.replace(platform.LINUX, supported=True)
+    monkeypatch.setattr(platform, "profile", lambda: here)
+    return here
