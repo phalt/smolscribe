@@ -60,13 +60,15 @@ smolscribe cuts the audio into parts of 120 seconds that overlap by 15 seconds. 
 
 ## Linux
 
-Linux support is not ready yet. On Linux, smolscribe will use the same Parakeet model through onnx-asr and ONNX Runtime on the CPU. The backend is `onnx-parakeet` and the model is `istupakov/parakeet-tdt-0.6b-v3-onnx`, with int8 weights. The download is about 670 MB:
+Linux support is not ready yet. On Linux, smolscribe will use the same Parakeet model through onnx-asr and ONNX Runtime on the CPU. The backend is `onnx-parakeet` and the model is `istupakov/parakeet-tdt-0.6b-v3-onnx`, with full-precision weights. The download is about 2.5 GB:
 
 ```sh
-uvx --from huggingface-hub hf download istupakov/parakeet-tdt-0.6b-v3-onnx config.json encoder-model.int8.onnx decoder_joint-model.int8.onnx vocab.txt
+uvx --from huggingface-hub hf download istupakov/parakeet-tdt-0.6b-v3-onnx config.json encoder-model.onnx encoder-model.onnx.data decoder_joint-model.onnx vocab.txt
 ```
 
-Each part of the audio gets 1 second of silence at the start. Without it, the model writes no text when a part starts in the middle of a word.
+smolscribe does not use the int8 weights. With them, the model left out whole sentences.
+
+ONNX Runtime uses all the CPU cores but one. The free core records the audio and runs the app.
 
 ## Silence
 

@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 pytest.importorskip("onnx_asr", reason="onnx-asr installs on Linux only")
+onnxruntime = pytest.importorskip("onnxruntime")
 
 from smolscribe.asr import onnx  # noqa: E402
 from smolscribe.asr.base import SAMPLE_RATE, Audio  # noqa: E402
@@ -22,11 +23,10 @@ class Result:
 class FakeAsr:
     def __init__(self) -> None:
         self.lengths: list[int] = []
+        self.threads = -1
 
     def recognize(self, waveform: Audio) -> Result:
         self.lengths.append(len(waveform))
-        if waveform[0] != 0.0:
-            return Result([], [], [])
         tokens, starts = [], []
         for i in range(len(waveform) // BLOCK):
             level = float(waveform[i * BLOCK])
@@ -44,8 +44,9 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> FakeAsr:
         def with_timestamps(self) -> FakeAsr:
             return asr
 
-    def load_model(*, path: Path, quantization: str) -> Loaded:
-        assert quantization == "int8"
+    def load_model(*, path: Path, quantization: str | None, sess_options: onnxruntime.SessionOptions) -> Loaded:
+        assert quantization is None
+        asr.threads = sess_options.intra_op_num_threads
         return Loaded()
 
     monkeypatch.setattr(onnx, "cached_model_dir", lambda model: Path("/cache") / model)
@@ -59,10 +60,16 @@ def speech(seconds: float, loud_from: float = 0.0) -> Audio:
     return np.repeat(levels, BLOCK)
 
 
-def test_a_pass_starts_with_silence_and_token_times_leave_it_out(fake: FakeAsr):
+def test_a_pass_gets_the_audio_with_no_silence_in_front(fake: FakeAsr):
+    # In the L4 spike, a silence pad made more passes come back empty.
     tokens = onnx.OnnxParakeetTranscriber().tokens(speech(2.0))
     assert [(t.start, t.text) for t in tokens] == [(0.0, " w1"), (0.5, " w2"), (1.0, " w3"), (1.5, " w4")]
-    assert fake.lengths == [int((2.0 + onnx.PAD_S) * SAMPLE_RATE)]
+    assert fake.lengths == [int(2.0 * SAMPLE_RATE)]
+
+
+def test_the_thread_count_goes_to_onnx_runtime(fake: FakeAsr):
+    onnx.OnnxParakeetTranscriber(threads=3)
+    assert fake.threads == 3
 
 
 def test_short_audio_gets_no_pass(fake: FakeAsr):
@@ -77,7 +84,7 @@ def test_long_audio_is_cut_into_overlapping_chunks_and_each_word_is_kept_once(fa
     words = " ".join(s.text for s in segments).split()
     assert words == [f"w{i + 1}" for i in range(int(seconds * 2))]
     assert len(fake.lengths) == 3
-    assert max(fake.lengths) == int((onnx.CHUNK_S + onnx.PAD_S) * SAMPLE_RATE)
+    assert max(fake.lengths) == int(onnx.CHUNK_S * SAMPLE_RATE)
     assert fractions == sorted(fractions)
     assert (fractions[0], fractions[-1]) == (0.0, 1.0)
 

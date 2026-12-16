@@ -53,8 +53,8 @@ name = "Platform and network libraries stay inside adapter modules"
 type = "forbidden"
 source_modules = ["smolscribe"]
 forbidden_modules = [
-    "catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "onnx_asr", "huggingface_hub", "urllib",
-    "http",
+    "catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "onnx_asr", "onnxruntime", "huggingface_hub",
+    "urllib", "http",
 ]
 ignore_imports = [
     "smolscribe.capture.mic -> sounddevice",
@@ -62,6 +62,7 @@ ignore_imports = [
     "smolscribe.asr.parakeet -> mlx",
     "smolscribe.asr.parakeet -> parakeet_mlx",
     "smolscribe.asr.onnx -> onnx_asr",
+    "smolscribe.asr.onnx -> onnxruntime",
     "smolscribe.asr.cache -> huggingface_hub",
     "smolscribe.asr.download -> huggingface_hub",
     "smolscribe.doctor -> urllib",
@@ -95,4 +96,4 @@ allow_indirect_imports = true
 
 [tool.ty.analysis]
 # Each of these installs on one platform only. ty checks it where it installs.
-allowed-unresolved-imports = ["catap", "mlx.**", "parakeet_mlx.**", "onnx_asr", "onnx_asr.**", "huggingface_hub", "huggingface_hub.**"]
+allowed-unresolved-imports = ["catap", "mlx.**", "parakeet_mlx.**", "onnx_asr", "onnx_asr.**", "onnxruntime", "onnxruntime.**", "huggingface_hub", "huggingface_hub.**"]

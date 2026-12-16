@@ -81,7 +81,7 @@ After you stop, the wrap-up screen opens. There you pick the profile, the title 
 
 The live text is a preview. After you stop, smolscribe makes the full transcript, and the note uses only that transcript.
 
-Every 2 seconds, smolscribe transcribes the last 12 seconds of each channel again. A word becomes final when two passes in a row agree on it. A final line shows about 3 to 5 seconds after the speech. The dim line at the end shows the words that are not final yet. Your notes, bookmarks and speaker marks show in the live text at their session times.
+Every 2 seconds, smolscribe transcribes the last 12 seconds of each channel again. A word becomes final when two passes in a row agree on it. A final line shows about 3 to 5 seconds after the speech. When a person talks for a long time with no pause, a line can show more than 10 seconds after the speech. The dim line at the end shows the words that are not final yet. Your notes, bookmarks and speaker marks show in the live text at their session times.
 
 If a channel is silent for 2 seconds, smolscribe does not transcribe it. This keeps the GPU free when nobody speaks.
 

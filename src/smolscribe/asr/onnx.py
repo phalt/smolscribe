@@ -4,29 +4,37 @@ In the D52 spike, one pass over 626 s of audio failed with an attention broadcas
 audio into chunks as the parakeet-mlx backend does.
 """
 
-import numpy as np
+import os
+
 import onnx_asr
+import onnxruntime
 
 from smolscribe.asr.base import SAMPLE_RATE, Audio, Progress, Segment
 from smolscribe.asr.cache import cached_model_dir
 from smolscribe.asr.merge import merge, sentences
 
 MODEL = "istupakov/parakeet-tdt-0.6b-v3-onnx"
-QUANTIZATION = "int8"
+QUANTIZATION = None
+"""Full precision. The int8 encoder drops whole sentences (L4 spike, D52)."""
 CHUNK_S = 120.0
 OVERLAP_S = 15.0
-PAD_S = 1.0
-"""Parakeet gives empty text when the audio starts in a word (D52 spike), so each pass starts with silence."""
 HOP = SAMPLE_RATE // 100
+THREADS = max(1, (os.cpu_count() or 1) - 1)
+"""One core stays free for the capture and the app. On 4 cores, 3 threads keep up with live text (D52, L4)."""
 
 
 class OnnxParakeetTranscriber:
     backend = "onnx-parakeet"
 
-    def __init__(self, model: str = MODEL) -> None:
+    def __init__(self, model: str = MODEL, threads: int = THREADS) -> None:
         self.model = model
+        options = onnxruntime.SessionOptions()
+        options.intra_op_num_threads = threads
+        options.inter_op_num_threads = 1
         # The model type comes from config.json in the folder. The folder exists, so onnx-asr does not download.
-        self._asr = onnx_asr.load_model(path=cached_model_dir(model), quantization=QUANTIZATION).with_timestamps()
+        self._asr = onnx_asr.load_model(
+            path=cached_model_dir(model), quantization=QUANTIZATION, sess_options=options
+        ).with_timestamps()
 
     def transcribe(self, audio: Audio, progress: Progress | None = None) -> list[Segment]:
         report = progress or _ignore
@@ -51,16 +59,12 @@ class OnnxParakeetTranscriber:
         """Each token's text keeps its leading space."""
         if len(audio) < HOP:
             return []
-        pad = int(PAD_S * SAMPLE_RATE)
-        result = self._asr.recognize(np.concatenate([np.zeros(pad, dtype=np.float32), audio]))
+        result = self._asr.recognize(audio)
         starts = result.timestamps or []
         ends = result.end_timestamps
         if ends is None:
-            ends = [*starts[1:], len(audio) / SAMPLE_RATE + PAD_S][: len(starts)]
-        return [
-            Segment(max(0.0, start - PAD_S), max(0.0, end - PAD_S), text)
-            for text, start, end in zip(result.tokens or [], starts, ends, strict=True)
-        ]
+            ends = [*starts[1:], len(audio) / SAMPLE_RATE][: len(starts)]
+        return [Segment(start, end, text) for text, start, end in zip(result.tokens or [], starts, ends, strict=True)]
 
 
 def _ignore(fraction: float) -> None:
