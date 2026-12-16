@@ -4,10 +4,20 @@
 
 - A Mac with Apple silicon, M1 or later.
 - macOS 14.2 or later. System audio capture needs 14.2.
-- [uv](https://docs.astral.sh/uv/). The installer installs uv if it is not on your Mac. uv gets the correct Python version for you.
+- [uv](https://docs.astral.sh/uv/). The installer installs uv if it is not on your computer. uv gets the correct Python version for you.
 - About 3 GB of disk space for the speech model, and about 700 MB for each hour of a meeting.
 - About 2 GB of free memory while smolscribe records or transcribes. Ollama needs more memory for its model.
 - [Ollama](https://ollama.com), only if you want summaries.
+
+### Linux requirements
+
+!!! warning "Linux is not supported yet"
+    The installer installs smolscribe on Linux, but `smolscribe doctor` shows `linux-x86_64 is not supported yet`. Linux support is not complete.
+
+- Linux on x86_64. smolscribe does not run on Linux on ARM.
+- PipeWire with `pipewire-pulse`, or PulseAudio. Ubuntu has PipeWire.
+- `parec` and `pactl`. They are in the `pulseaudio-utils` package on Debian, Ubuntu and Fedora, and in `libpulse` on Arch.
+- Headphones for calls. If you use speakers, the microphone records the call audio again.
 
 ## Install smolscribe
 
@@ -26,13 +36,14 @@ curl -fsSL https://smolscribe.dev/install.sh | sh
 
 The installer does these steps:
 
-1. It stops if the computer is not a Mac with Apple silicon, or if macOS is before 14.2.
-2. It installs [uv](https://docs.astral.sh/uv/) with the official uv installer, if uv is not on your Mac. It shows the command before it runs it.
-3. It runs `uv tool install --upgrade --python 3.12 smolscribe`. The `smolscribe` command goes in `~/.local/bin`.
-4. It shows the line to add to your shell profile if `~/.local/bin` is not on your `PATH`.
-5. It shows the next steps.
+1. It stops if the computer is not a Mac with Apple silicon or Linux on x86_64. On a Mac, it stops if macOS is before 14.2.
+2. On Linux, it stops if `parec` or `pactl` is missing. It shows the command that installs them for your distribution, for example `sudo apt install pulseaudio-utils` on Ubuntu.
+3. It installs [uv](https://docs.astral.sh/uv/) with the official uv installer, if uv is not on your computer. It shows the command before it runs it.
+4. It runs `uv tool install --upgrade --python 3.12 smolscribe`. The `smolscribe` command goes in `~/.local/bin`.
+5. It shows the line to add to your shell profile if `~/.local/bin` is not on your `PATH`. For bash, this file is `~/.bash_profile` on a Mac and `~/.bashrc` on Linux.
+6. It shows the next steps.
 
-The installer does not use `sudo`. It does not change your shell profile. It does not delete your config or your sessions.
+The installer does not use `sudo`. It does not change your shell profile. It does not delete your config or your sessions. On Linux, you run the package command yourself.
 
 ### Read the script first
 
@@ -86,7 +97,7 @@ smolscribe does not look for new versions by itself. It sends nothing to the int
 
 ## Give your terminal the permissions
 
-smolscribe runs in your terminal app, so the terminal app needs two permissions. Set them in System Settings > Privacy & Security:
+Linux has no permission steps. On a Mac, smolscribe runs in your terminal app, so the terminal app needs two permissions. Set them in System Settings > Privacy & Security:
 
 - **Microphone**. macOS asks for this permission the first time you record.
 - **Screen & System Audio Recording**, under **System Audio Recording Only**. macOS does not always ask for this permission. Add your terminal app by hand, then quit the terminal and open it again.
@@ -103,7 +114,7 @@ The speech model is about 2.5 GB. smolscribe never downloads it during a session
 
 You can also download it with a command. See [Process a session](processing.md#before-you-process).
 
-## Check your Mac
+## Check your computer
 
 ```sh
 smolscribe doctor
