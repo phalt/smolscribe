@@ -43,7 +43,7 @@ The next recording uses the new config. You do not have to start smolscribe agai
 
 ### Microphone
 
-In the Capture section, `Enter` on **Mic** opens a list of the microphones. **Default** is the macOS input device. Press `^s` to keep the microphone. The next recording uses it.
+In the Capture section, `Enter` on **Mic** opens a list of the microphones. **Default** is the macOS input device. On Linux, the list shows the names of the PulseAudio sources, and **Default** is the default source. Press `^s` to keep the microphone. The next recording uses it.
 
 ![The microphone list](screens/59-settings-mic.svg)
 
