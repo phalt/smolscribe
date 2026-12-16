@@ -31,17 +31,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Stop on Linux without SMOLSCRIBE_SOURCE
-        run: |
-          ! sh install.sh 2> stderr.txt
-          grep "does not support Linux yet" stderr.txt
       - name: Stop without parec and pactl
         run: |
           if command -v parec || command -v pactl; then exit 0; fi
           ! sh install.sh 2> stderr.txt
           grep "sudo apt install pulseaudio-utils" stderr.txt
-        env:
-          SMOLSCRIBE_SOURCE: ${{ github.workspace }}
       - run: sudo apt-get update -q && sudo apt-get install -y -q pulseaudio-utils
       - name: Install on a fresh runner
         run: sh install.sh

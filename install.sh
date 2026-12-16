@@ -14,8 +14,6 @@ set -eu
 
 PYTHON_VERSION=3.12
 UV_INSTALLER=https://astral.sh/uv/install.sh
-# L8 sets this to yes. Until then, only SMOLSCRIBE_SOURCE installs run on Linux.
-LINUX_READY=no
 
 say() {
     printf '%s\n' "$*"
@@ -31,7 +29,7 @@ check_platform() {
     arch=$(uname -m)
     case "$os $arch" in
         "Darwin arm64") check_macos ;;
-        "Linux x86_64") check_linux ;;
+        "Linux x86_64") check_audio_tools ;;
         *) fail "smolscribe needs a Mac with Apple silicon or Linux on x86_64. This system is $os $arch." ;;
     esac
 }
@@ -46,13 +44,6 @@ check_macos() {
     if [ "$major" -lt 14 ] || { [ "$major" -eq 14 ] && [ "$minor" -lt 2 ]; }; then
         fail "smolscribe needs macOS 14.2 or later. This Mac has macOS $macos."
     fi
-}
-
-check_linux() {
-    if [ "$LINUX_READY" != yes ] && [ -z "${SMOLSCRIBE_SOURCE:-}" ]; then
-        fail "smolscribe does not support Linux yet."
-    fi
-    check_audio_tools
 }
 
 check_audio_tools() {

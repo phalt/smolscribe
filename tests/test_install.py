@@ -58,9 +58,9 @@ class FakeSystem:
             "pactl": True,
         }
 
-    def linux(self, *args: str, **env: str):
+    def linux(self) -> "FakeSystem":
         self.state.update(os="Linux", arch="x86_64")
-        return self(*args, **{"SMOLSCRIBE_SOURCE": "/src/smolscribe", **env})
+        return self
 
     def __call__(self, *args: str, script: str | None = None, path_extra: str = "", **env: str):
         state = self.state
@@ -218,27 +218,18 @@ def test_script_is_executable_and_posix():
 
 
 def test_installs_on_linux_x86_64(mac):
-    result = mac.linux()
+    result = mac.linux()()
     assert result.returncode == 0, result.stderr
-    assert uv_calls(mac.home)[0] == "tool install --upgrade --python 3.12 /src/smolscribe"
+    assert uv_calls(mac.home)[0] == "tool install --upgrade --python 3.12 smolscribe"
     assert "smolscribe doctor" in result.stdout
     assert "headphones" in result.stdout
     assert "curl -fsSL https://ollama.com/install.sh | sh" in result.stdout
     assert "System Settings" not in result.stdout
 
 
-@pytest.mark.parametrize("arg", [(), ("0.2.0",)])
-def test_linux_stops_without_smolscribe_source_until_linux_is_ready(mac, arg):
-    mac.state.update(os="Linux", arch="x86_64")
-    result = mac(*arg)
-    assert result.returncode == 1
-    assert "does not support Linux yet" in result.stderr
-    assert uv_calls(mac.home) == []
-
-
 def test_linux_skips_the_macos_check(mac):
     mac.state["macos"] = "13.0"
-    assert mac.linux().returncode == 0
+    assert mac.linux()().returncode == 0
 
 
 def test_macos_next_steps_have_no_linux_lines(mac):
@@ -250,7 +241,7 @@ def test_macos_next_steps_have_no_linux_lines(mac):
 @pytest.mark.parametrize("tool", ["parec", "pactl"])
 def test_linux_stops_without_an_audio_tool(mac, tool):
     mac.state[tool] = False
-    result = mac.linux()
+    result = mac.linux()()
     assert result.returncode == 1
     assert f"Missing: {tool}." in result.stderr
     assert "sudo apt install pulseaudio-utils" in result.stderr
@@ -259,7 +250,7 @@ def test_linux_stops_without_an_audio_tool(mac, tool):
 
 def test_linux_names_both_missing_tools(mac):
     mac.state.update(parec=False, pactl=False)
-    assert "Missing: parec pactl." in mac.linux().stderr
+    assert "Missing: parec pactl." in mac.linux()().stderr
 
 
 @pytest.mark.parametrize(
@@ -277,16 +268,18 @@ def test_linux_names_both_missing_tools(mac):
 def test_linux_prints_the_package_command_for_the_distro(mac, os_release, command):
     mac.state["parec"] = False
     mac.os_release.write_text(os_release)
-    assert command in mac.linux().stderr
+    assert command in mac.linux()().stderr
 
 
 def test_linux_without_os_release_prints_the_package_name(mac):
     mac.state["parec"] = False
     mac.os_release.unlink()
-    assert "the pulseaudio-utils package" in mac.linux().stderr
+    assert "the pulseaudio-utils package" in mac.linux()().stderr
 
 
 @pytest.mark.parametrize(("os_name", "profile"), [("Linux", "~/.bashrc"), ("Darwin", "~/.bash_profile")])
 def test_bash_path_hint_names_the_profile_for_the_system(mac, os_name, profile):
-    result = mac.linux(SHELL="/bin/bash") if os_name == "Linux" else mac(SHELL="/bin/bash")
+    if os_name == "Linux":
+        mac.linux()
+    result = mac(SHELL="/bin/bash")
     assert f"Add this line to {profile}" in result.stdout
