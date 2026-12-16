@@ -19,11 +19,13 @@ smolscribe records both sides of a meeting on an Apple Silicon Mac: your microph
 
 All the work happens on your Mac. smolscribe sends no audio and no text to a cloud service. See [Privacy](privacy.md).
 
+Linux on x86_64 is in alpha and does not record yet. See [Linux](linux.md).
+
 ## What it does
 
 - Records a meeting or a voice note. A meeting records your microphone and the call audio. A voice note records only your microphone.
 - Shows live text while it records. You add notes, bookmarks and speaker names with one key.
-- Transcribes each channel with the parakeet-mlx speech model.
+- Transcribes each channel with the Parakeet speech model: parakeet-mlx on the Mac, ONNX Runtime on Linux.
 - Lets you label speakers, correct text and move notes before it writes the note.
 - Corrects names with your dictionary.
 - Writes a summary with a local Ollama model, if you want one.
@@ -41,5 +43,6 @@ All the work happens on your Mac. smolscribe sends no audio and no text to a clo
     smolscribe is not released yet. These parts are not complete:
 
     - The PyPI package. The installer needs it.
+    - Linux support. See [Linux](linux.md).
 
     Follow progress in the [build plan](https://github.com/phalt/smolscribe/blob/main/spec/plan.md).

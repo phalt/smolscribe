@@ -44,4 +44,5 @@
 - The installer runs on Linux x86_64. It stops if `parec` or `pactl` is missing and shows the package command for your distribution. On Linux, the bash PATH hint names `~/.bashrc`, and the next steps have no permission steps. Linux support is not complete. The Install docs page tells you how.
 - Linux (not ready yet): the `onnx-parakeet` backend uses the full-precision model (2.5 GB), because the int8 model left out whole sentences.
 - Live text no longer stops on a channel where a person talks for a long time with no pause.
+- Docs site: the Linux page tells you what Linux needs, how smolscribe records with `parec`, the speech model and its 2.5 GB download, the CPU and memory test values, and the Linux doctor checks. Linux support is alpha and does not record yet.
 - Linux (not ready yet): the Mic list in Settings shows the PulseAudio sources, and the speakers warning reads the PulseAudio output. A picker list makes itself wider to show a long name on one line.
