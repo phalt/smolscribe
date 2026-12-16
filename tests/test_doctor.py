@@ -17,16 +17,11 @@ def test_macos_needs_14_2_for_the_tap(version: str, status: str):
     assert doctor.check_macos(version).status == status
 
 
-def test_only_the_supported_mac_passes():
+def test_the_mac_and_linux_pass_and_other_machines_fail():
     assert doctor.check_platform("darwin-arm64", platform.MAC).status == "ok"
+    assert doctor.check_platform("linux-x86_64", platform.LINUX) == Check("Platform", "ok", "linux-x86_64")
     assert doctor.check_platform("darwin-x86_64", None) == Check(
-        "Platform", "fail", "darwin-x86_64 is not supported", "smolscribe v1 needs a Mac with Apple silicon"
-    )
-
-
-def test_linux_is_not_supported_yet():
-    assert doctor.check_platform("linux-x86_64", platform.LINUX) == Check(
-        "Platform", "fail", "linux-x86_64 is not supported yet", "smolscribe v1 needs a Mac with Apple silicon"
+        "Platform", "fail", "darwin-x86_64 is not supported", "Use a Mac with Apple silicon or Linux x86_64"
     )
 
 
@@ -73,15 +68,14 @@ def test_a_latest_tag_matches_a_bare_model_name():
 
 
 def test_another_platform_stops_after_the_platform_check(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(doctor.platform, "machine", lambda: "linux-x86_64")
+    monkeypatch.setattr(doctor.platform, "machine", lambda: "linux-aarch64")
     checks = doctor.run(config.load())
     assert [c.name for c in checks] == ["Platform"]
     assert doctor.blocking(checks)
 
 
-def test_a_supported_linux_skips_the_macos_check(monkeypatch: pytest.MonkeyPatch):
+def test_linux_skips_the_macos_check(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(doctor.platform, "machine", lambda: "linux-x86_64")
-    monkeypatch.setitem(platform.PROFILES, "linux-x86_64", replace(platform.LINUX, supported=True))
     monkeypatch.setattr(
         doctor,
         "CHECKS",

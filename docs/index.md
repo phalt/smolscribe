@@ -43,6 +43,6 @@ Linux on x86_64 is in alpha and does not record yet. See [Linux](linux.md).
     smolscribe is not released yet. These parts are not complete:
 
     - The PyPI package. The installer needs it.
-    - Linux support. See [Linux](linux.md).
+    - Linux support is alpha. See [Linux](linux.md).
 
     Follow progress in the [build plan](https://github.com/phalt/smolscribe/blob/main/spec/plan.md).

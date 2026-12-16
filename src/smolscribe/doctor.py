@@ -39,11 +39,7 @@ def blocking(checks: list[Check]) -> bool:
 
 def check_platform(found: str, profile: platform.Profile | None) -> Check:
     if profile is None:
-        return Check("Platform", "fail", f"{found} is not supported", "smolscribe v1 needs a Mac with Apple silicon")
-    if not profile.supported:
-        return Check(
-            "Platform", "fail", f"{found} is not supported yet", "smolscribe v1 needs a Mac with Apple silicon"
-        )
+        return Check("Platform", "fail", f"{found} is not supported", "Use a Mac with Apple silicon or Linux x86_64")
     return Check("Platform", "ok", found)
 
 

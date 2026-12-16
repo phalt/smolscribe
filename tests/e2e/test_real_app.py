@@ -9,8 +9,6 @@ import inspect
 import os
 import pkgutil
 import subprocess
-from collections.abc import Mapping
-from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -38,7 +36,6 @@ SETTINGS = "smolscribe · Settings"
 REVIEW = "smolscribe · Review"
 # A real PulseAudio source name, from `pactl list sources short` with a USB mic. Also in homes/linux/.
 LINUX_MIC = "alsa_input.usb-Generic_Blue_Microphones_2021-00.analog-stereo"
-LINUX_ON = {"PYTHONPATH": str(Path(__file__).parent / "linux_on")}
 
 
 def to_section(key: str) -> tuple[str, ...]:
@@ -95,13 +92,11 @@ def screen_classes() -> set[str]:
     return found
 
 
-def drive(
-    home: Path, size: tuple[int, int], steps: list[Step], env: Mapping[str, str] | None = None
-) -> tuple[list[str], list[str]]:
+def drive(home: Path, size: tuple[int, int], steps: list[Step]) -> tuple[list[str], list[str]]:
     """Runs the steps in process and in the terminal. Gives the screen class after each step, and the problems."""
     plan = intended(size, steps)
     problems: list[str] = []
-    with Terminal(home, size, env=env) as term:
+    with Terminal(home, size) as term:
         term.wait_for(START)
         for step, (_, rows) in zip(steps, plan, strict=True):
             term.press(*step.keys)
@@ -242,30 +237,26 @@ def test_command_runs_this_checkout() -> None:
     assert Path(out.stdout.strip()).resolve().is_relative_to(CHECKOUT / "src"), out.stdout
 
 
-@pytest.fixture
-def linux(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Supported Linux in this process. `LINUX_ON` does the same in the real app. Remove both when L8 turns Linux
-    on.
-    """
-    monkeypatch.setitem(platform.PROFILES, platform.machine(), replace(platform.LINUX, supported=True))
+needs_linux = pytest.mark.skipif(platform.profile() is not platform.LINUX, reason="needs Linux")
 
 
-@pytest.mark.usefixtures("linux")
+@needs_linux
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
 @pytest.mark.parametrize("user_home", ["linux"], indirect=True)
 def test_linux_settings_shows_the_pulseaudio_mic(user_home: Path, size: tuple[int, int]) -> None:
-    visited, problems = drive(user_home, size, SETTINGS_STEPS, LINUX_ON)
+    visited, problems = drive(user_home, size, SETTINGS_STEPS)
     assert set(visited) == {"SettingsScreen"}
     assert not problems, "\n".join(problems)
 
 
+@needs_linux
 @needs_pulseaudio
 @pytest.mark.parametrize("user_home", ["linux"], indirect=True)
 def test_linux_mic_picker_lists_the_pulseaudio_sources(user_home: Path, pulse_server: str) -> None:
     load = ["pactl", "load-module", "module-remap-source", f"master={ROOM_SINK}.monitor", f"source_name={LINUX_MIC}"]
     module = subprocess.run(load, capture_output=True, text=True, check=True).stdout.strip()
     try:
-        with Terminal(user_home, (100, 30), env=LINUX_ON | {"PULSE_SERVER": pulse_server}) as term:
+        with Terminal(user_home, (100, 30), env={"PULSE_SERVER": pulse_server}) as term:
             term.wait_for(START)
             term.press(*to_row("capture", "capture.mic_device"), "enter")
             term.wait_for(LINUX_MIC)

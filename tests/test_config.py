@@ -165,7 +165,6 @@ def test_write_defaults_to_new_and_can_be_append(tmp_path: Path):
 
 def test_a_mac_config_fails_with_a_clear_message_on_linux(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
-    monkeypatch.setitem(platform.PROFILES, "linux-x86_64", replace(platform.LINUX, supported=True))
     mac = defaults_text().replace('backend = "onnx-parakeet"', 'backend = "parakeet-mlx"')
     with pytest.raises(
         config.FormatError,
@@ -176,13 +175,17 @@ def test_a_mac_config_fails_with_a_clear_message_on_linux(monkeypatch: pytest.Mo
 
 def test_linux_defaults_name_the_linux_backend_and_model(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
-    monkeypatch.setitem(platform.PROFILES, "linux-x86_64", replace(platform.LINUX, supported=True))
     assert config.load().asr == config.AsrConfig("onnx-parakeet", "istupakov/parakeet-tdt-0.6b-v3-onnx")
 
 
-def test_linux_loads_a_mac_config_until_linux_is_on(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
-    assert config.load().asr.backend == "parakeet-mlx"
+def test_a_linux_config_fails_with_a_clear_message_on_the_mac(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(platform, "machine", lambda: "darwin-arm64")
+    linux = defaults_text().replace('backend = "parakeet-mlx"', 'backend = "onnx-parakeet"')
+    with pytest.raises(
+        config.FormatError,
+        match=r"\[asr\]: 'backend' 'onnx-parakeet' runs only on linux-x86_64. Use 'parakeet-mlx' on darwin-arm64",
+    ):
+        config.parse_config(linux, "mine.toml")
 
 
 def test_a_config_without_a_live_table_gets_the_live_defaults():

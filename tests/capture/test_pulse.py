@@ -1,4 +1,3 @@
-import dataclasses
 import math
 import os
 import subprocess
@@ -227,7 +226,7 @@ def test_a_quiet_null_sink_mic_is_silent(pulse_server: str):
 
 
 def test_a_linux_profile_lists_mics_and_finds_speakers_with_pactl(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(platform, "config_profile", lambda: dataclasses.replace(platform.LINUX, supported=True))
+    monkeypatch.setattr(platform, "config_profile", lambda: platform.LINUX)
     monkeypatch.setattr(pulse, "input_devices", lambda: ["alsa_input.usb-Rode_NT-USB.analog-stereo"])
     monkeypatch.setattr(pulse, "speakers_on", lambda: True)
     assert base.input_devices() == ["alsa_input.usb-Rode_NT-USB.analog-stereo"]

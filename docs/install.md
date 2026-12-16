@@ -11,8 +11,7 @@
 
 ### Linux requirements
 
-!!! warning "Linux is not supported yet"
-    The installer installs smolscribe on Linux, but `smolscribe doctor` shows `linux-x86_64 is not supported yet`. Linux support is not complete.
+Linux support is alpha. See [Linux](linux.md).
 
 - Linux on x86_64. smolscribe does not run on Linux on ARM.
 - PipeWire with `pipewire-pulse`, or PulseAudio. Ubuntu has PipeWire.

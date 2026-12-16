@@ -4,7 +4,7 @@ smolscribe records your microphone and the system audio into a new session folde
 
 ## Before you record
 
-smolscribe v1 runs only on an Apple Silicon Mac with macOS 14.2 or later. Linux support is alpha and does not record yet. See [Linux](linux.md#how-smolscribe-records).
+smolscribe runs on an Apple Silicon Mac with macOS 14.2 or later, and on Linux x86_64. Linux support is alpha. See [Linux](linux.md#how-smolscribe-records).
 
 Your terminal app needs two permissions. Set them in System Settings, Privacy & Security:
 

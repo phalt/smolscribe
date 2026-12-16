@@ -10,9 +10,11 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import cast
 
+import pytest
 from textual.pilot import Pilot
 from textual.widgets import Input, TextArea
 
+from smolscribe import platform
 from smolscribe.config import MascotConfig
 from smolscribe.sessions import Expired
 from smolscribe.tui.app import SmolscribeApp
@@ -540,6 +542,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("86-start-history", start, {"rows": scenes.HISTORY}),
     ("87-settings-mic-linux", settings_mic_linux, {}),
     ("88-settings-mic-linux-picker", settings_mic_linux_picker, {}),
+    ("89-doctor-linux", doctor, {"checks": scenes.LINUX_CHECKS}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
@@ -576,4 +579,7 @@ async def shoot(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    asyncio.run(shoot(Path(sys.argv[1])))
+    # The shots show the Mac on every machine, so a run on Linux makes the same files.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(platform, "machine", lambda: platform.MAC.machine)
+        asyncio.run(shoot(Path(sys.argv[1])))

@@ -1,5 +1,3 @@
-from dataclasses import replace
-
 import pytest
 
 from smolscribe import platform
@@ -14,33 +12,22 @@ def test_the_supported_mac_gets_the_mic_and_the_tap(monkeypatch: pytest.MonkeyPa
     assert platform.config_profile().backend == "parakeet-mlx"
 
 
-def test_linux_has_a_profile_that_is_not_on_yet(monkeypatch: pytest.MonkeyPatch):
+def test_linux_gets_pulseaudio_and_onnx(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
-    assert platform.profile() is platform.LINUX
-    assert platform.LINUX.sources == {"mic": "pulse", "system": "pulse-monitor"}
-    assert platform.LINUX.backend == "onnx-parakeet"
-    with pytest.raises(platform.UnsupportedPlatformError, match="does not support linux-x86_64 yet"):
-        platform.default_sources()
-
-
-def test_until_linux_is_on_config_uses_the_mac_rules(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
-    assert platform.config_profile() is platform.MAC
+    assert platform.require_supported() is platform.LINUX
+    assert platform.default_sources() == {"mic": "pulse", "system": "pulse-monitor"}
+    assert platform.config_profile().backend == "onnx-parakeet"
 
 
 @pytest.mark.parametrize("check", [platform.default_sources, platform.require_supported])
 def test_an_unknown_machine_gets_a_clear_error(monkeypatch: pytest.MonkeyPatch, check):
     monkeypatch.setattr(platform, "machine", lambda: "linux-aarch64")
-    with pytest.raises(platform.UnsupportedPlatformError, match="only on darwin-arm64, not linux-aarch64"):
+    with pytest.raises(
+        platform.UnsupportedPlatformError, match="only on darwin-arm64 and linux-x86_64, not linux-aarch64"
+    ):
         check()
     assert platform.profile() is None
     assert platform.config_profile() is platform.MAC
-
-
-def test_a_supported_linux_uses_its_own_config_rules(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setattr(platform, "machine", lambda: "linux-x86_64")
-    monkeypatch.setitem(platform.PROFILES, "linux-x86_64", replace(platform.LINUX, supported=True))
-    assert platform.config_profile().backend == "onnx-parakeet"
 
 
 def test_the_mac_names_are_in_the_registries():
