@@ -1,7 +1,9 @@
 from collections.abc import Callable
 from dataclasses import dataclass
+from types import ModuleType
 from typing import Protocol
 
+from smolscribe import platform
 from smolscribe.model import Check
 
 DEFAULT_DEVICE = "default"
@@ -103,15 +105,22 @@ def _pulse_monitor_checks(device: str) -> list[Check]:
 
 
 def input_devices() -> list[str]:
-    from smolscribe.capture.mic import input_devices
-
-    return input_devices()
+    return _mic_adapter().input_devices()
 
 
 def speakers_on() -> bool:
-    from smolscribe.capture.mic import speakers_on
+    return _mic_adapter().speakers_on()
 
-    return speakers_on()
+
+def _mic_adapter() -> ModuleType:
+    """The mic adapter also lists the mics and finds speakers. Linux uses the Mac one until L8 turns Linux on."""
+    if platform.config_profile().sources["mic"] == "pulse":
+        from smolscribe.capture import pulse
+
+        return pulse
+    from smolscribe.capture import mic
+
+    return mic
 
 
 CHECKS: dict[str, Callable[[str], list[Check]]] = {
