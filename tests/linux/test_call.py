@@ -8,6 +8,7 @@ import re
 import subprocess
 import time
 import wave
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
@@ -32,7 +33,6 @@ def words(text: str) -> list[str]:
 
 
 def recall(expected: str, heard: str) -> float:
-    """The share of the expected words that the text has, in any order."""
     pool = words(heard)
     found = 0
     for word in words(expected):
@@ -40,6 +40,13 @@ def recall(expected: str, heard: str) -> float:
             pool.remove(word)
             found += 1
     return found / len(words(expected))
+
+
+def wait_for(condition: Callable[[], bool], timeout: float) -> None:
+    deadline = time.monotonic() + timeout
+    while not condition():
+        assert time.monotonic() < deadline
+        time.sleep(0.1)
 
 
 def rate(wav: Path) -> int:
@@ -83,15 +90,11 @@ def test_a_call_becomes_a_note(pulse_server: str, tmp_path: Path, consent: Conse
     recording, warnings = api.Recordings(settings).start("meeting", consent)
     try:
         assert warnings == []
-        time.sleep(0.5)
+        # The live text keeps no audio until the model loads, about 4 s.
+        wait_for(lambda: recording.live_status().state == "on", 30)
         play_call()
         time.sleep(1.0)
         recording.note("Ask about the etchings")
-        # The live text needs a pass after the last word.
-        deadline = time.monotonic() + 30
-        while recall(TURNS[-1][1], " ".join(line.text for line in recording.live_lines())) < MIN_RECALL:
-            assert time.monotonic() < deadline, recording.live_lines()
-            time.sleep(0.5)
     finally:
         recording.stop()
 

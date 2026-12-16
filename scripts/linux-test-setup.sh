@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs what `make test-linux` needs on Ubuntu: a PulseAudio server for the null sinks, and the ASR model.
+# Installs PulseAudio and the ASR model for make test-linux.
 # `sh scripts/linux-test-setup.sh packages` installs only the packages. `... model` downloads only the model.
 set -e
 

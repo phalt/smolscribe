@@ -30,9 +30,11 @@ class FakeTranscriber:
         return segments
 
 
-def tone_pcm(rate: int, seconds: float, tone_ranges: list[tuple[float, float]]) -> bytes:
+def tone_pcm(rate: int, seconds: float, tone_ranges: list[tuple[float, float]], *, hiss: bool = False) -> bytes:
     t = np.arange(int(rate * seconds)) / rate
     samples = np.zeros(len(t))
+    if hiss:
+        samples[1::2] = 1 / 32767
     for start, end in tone_ranges:
         inside = (t >= start) & (t < end)
         samples[inside] = 0.5 * np.sin(2 * np.pi * 440 * t[inside])

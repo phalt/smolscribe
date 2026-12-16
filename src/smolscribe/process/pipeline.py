@@ -5,8 +5,8 @@ from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
-from smolscribe.asr.audio import load_16k, wav_seconds
-from smolscribe.asr.base import Transcriber
+from smolscribe.asr.audio import load_16k, sound_spans, wav_seconds
+from smolscribe.asr.base import SAMPLE_RATE, Audio, Progress, Segment, Transcriber
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.model import CHANNELS, Asr, Capture, Channel, Utterance
 from smolscribe.store.session import Session
@@ -57,7 +57,7 @@ def transcribe_session(
     found: list[Utterance] = []
     for channel, wav in wavs.items():
         report = None if progress is None else _for_channel(progress, channel)
-        for segment in transcriber.transcribe(load_16k(wav), report):
+        for segment in transcribe_sound(transcriber, load_16k(wav), report):
             if not segment.text:
                 continue
             found.append(
@@ -82,6 +82,27 @@ def transcribe_session(
     asr = Asr(backend=transcriber.backend, model=transcriber.model, processed_at=now)
     session.write_meta(replace(meta, session=info, asr=asr))
     return utterances
+
+
+def transcribe_sound(transcriber: Transcriber, audio: Audio, progress: Progress | None = None) -> list[Segment]:
+    spans = sound_spans(audio)
+    total = sum(end - start for start, end in spans)
+    found: list[Segment] = []
+    done = 0
+    for start, end in spans:
+        report = None if progress is None else _part(progress, done / total, (end - start) / total)
+        offset = start / SAMPLE_RATE
+        found += [
+            Segment(s.start + offset, s.end + offset, s.text) for s in transcriber.transcribe(audio[start:end], report)
+        ]
+        done += end - start
+    if progress is not None and not spans:
+        progress(1.0)
+    return found
+
+
+def _part(progress: Progress, before: float, share: float) -> Progress:
+    return lambda fraction: progress(before + fraction * share)
 
 
 def _for_channel(progress: Callable[[Channel, float], None], channel: Channel) -> Callable[[float], None]:

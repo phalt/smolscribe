@@ -1,5 +1,5 @@
 #!/bin/sh
-# Claude Code cloud sessions: turn on the pre-push hook, and set up the Linux audio tests that it runs (D51, plan L6).
+# Turns on the pre-push hook and sets up the Linux audio tests (D51, L6).
 set -e
 cd "${CLAUDE_PROJECT_DIR:-.}"
 

@@ -34,7 +34,6 @@ def missing() -> str | None:
 
 @pytest.fixture(autouse=True)
 def linux(monkeypatch: pytest.MonkeyPatch) -> platform.Profile:
-    """The Linux profile, turned on as L8 will turn it on."""
     reason = missing()
     if reason is not None:
         if REQUIRED and reason != "needs Linux":

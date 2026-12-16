@@ -43,3 +43,4 @@
 - Doctor on Linux x86_64 shows `linux-x86_64 is not supported yet` for the Platform check. Linux support is not complete. Nothing changes on the Mac.
 - Linux (not ready yet): the `onnx-parakeet` backend uses the full-precision model (2.5 GB), because the int8 model left out whole sentences.
 - Live text no longer stops on a channel where a person talks for a long time with no pause.
+- `smolscribe process` and the wrap-up screen no longer lose a turn of the call audio after a long silence. smolscribe transcribes the parts between digital silences of 1 second or more on their own. The Process a session docs page tells you more.
