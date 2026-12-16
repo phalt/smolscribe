@@ -13,6 +13,8 @@ from smolscribe.tui.screens.dialogs import keys
 from smolscribe.tui.theme import colors
 
 NEW = "\0new"
+WIDTH = 64
+BORDER_AND_PADDING = 6
 
 
 class Picker(ModalScreen[str | None]):
@@ -23,7 +25,8 @@ class Picker(ModalScreen[str | None]):
     DEFAULT_CSS = """
     Picker { align: center middle; background: $background 60%; }
     Picker > Vertical {
-        width: 64; height: auto; max-height: 24; background: $panel; border: round $primary; padding: 1 2;
+        width: 64; max-width: 96%; height: auto; max-height: 24; background: $panel; border: round $primary;
+        padding: 1 2;
     }
     Picker .title { text-style: bold; padding: 0 0 1 0; }
     Picker Input, Picker Input:focus { border: none; padding: 0; height: 1; background: $panel; margin: 0 0 1 0; }
@@ -56,6 +59,8 @@ class Picker(ModalScreen[str | None]):
             yield Static(keys(("Enter", "pick"), ("Esc", "cancel")), classes="hint")
 
     def on_mount(self) -> None:
+        longest = max((len(self.labels.get(item, item)) for item in self.items), default=0)
+        self.query_one(Vertical).styles.width = max(WIDTH, longest + BORDER_AND_PADDING)
         self._fill("")
         options = self.query_one(OptionList)
         for index in range(options.option_count):
