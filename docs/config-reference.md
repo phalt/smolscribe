@@ -39,8 +39,8 @@ Each table gives the type, the default value and the row on the [Settings screen
 
 | Key | Type | Default | Settings | What it does |
 | --- | --- | --- | --- | --- |
-| `mic_device` | text, not empty | `"default"` | Capture > Mic | The name of the microphone, as macOS shows it. `default` is the macOS input device. If the named microphone is not connected, smolscribe records the macOS input device and shows a warning. |
-| `warn_speakers` | `true` or `false` | `true` | Capture > Speaker warning | If `true`, smolscribe shows a warning when a meeting starts and the macOS output device is speakers. Then the microphone hears the call, and the transcript has the call twice. smolscribe finds speakers by the device name, for example "MacBook Pro Speakers". |
+| `mic_device` | text, not empty | `"default"` | Capture > Mic | The name of the microphone, as macOS shows it. `default` is the macOS input device. If the named microphone is not connected, smolscribe records the macOS input device and shows a warning. On Linux, the name is a PulseAudio source from `pactl list sources short`, and `default` is the default source. |
+| `warn_speakers` | `true` or `false` | `true` | Capture > Speaker warning | If `true`, smolscribe shows a warning when a meeting starts and the macOS output device is speakers. Then the microphone hears the call, and the transcript has the call twice. smolscribe finds speakers by the device name, for example "MacBook Pro Speakers". On Linux, smolscribe reads the active port of the default output device, for example `analog-output-speaker`. |
 
 ## `[asr]`
 
@@ -55,7 +55,7 @@ The live text on the recording screen. If the table is missing, smolscribe uses 
 
 | Key | Type | Default | Settings | What it does |
 | --- | --- | --- | --- | --- |
-| `chunk_s` | number, more than 0 | `2.0` | Transcription > Chunk | The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. |
+| `chunk_s` | number, more than 0 | `2.0` | Transcription > Chunk | The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. On Linux, it uses more of the CPU. See [CPU and memory](linux.md#cpu-and-memory). |
 | `window_s` | number, more than 0 | `12.0` | Transcription > Window | The seconds of audio that each pass hears. It must be at least 3 times `chunk_s`, so that two passes hear each word. |
 
 ## `[ui]`

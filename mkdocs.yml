@@ -35,6 +35,7 @@ nav:
   - Get started:
       - Install: install.md
       - Quick start: quickstart.md
+      - Linux: linux.md
   - Guide:
       - Record a session: recording.md
       - Process a session: processing.md

@@ -68,7 +68,7 @@ uvx --from huggingface-hub hf download istupakov/parakeet-tdt-0.6b-v3-onnx confi
 
 smolscribe does not use the int8 weights. With them, the model left out whole sentences.
 
-ONNX Runtime uses all the CPU cores but one. The free core records the audio and runs the app.
+ONNX Runtime uses all the CPU cores but one. The free core records the audio and runs the app. See [CPU and memory](linux.md#cpu-and-memory).
 
 ## Silence
 

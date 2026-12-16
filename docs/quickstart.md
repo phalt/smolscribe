@@ -1,6 +1,6 @@
 # Quick start
 
-This page records a short meeting and writes its note into your vault. First, [install](install.md) smolscribe and download the speech model.
+This page records a short meeting and writes its note into your vault. First, [install](install.md) smolscribe and download the speech model. Linux does not record yet. See [Linux](linux.md).
 
 ## 1. Set your name and your vault
 

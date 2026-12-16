@@ -1,6 +1,6 @@
 # Privacy
 
-smolscribe runs on your Mac. It sends no audio, transcript or notes to a cloud service. It needs no account and sends no telemetry.
+smolscribe runs on your computer. It sends no audio, transcript or notes to a cloud service. It needs no account and sends no telemetry.
 
 ## What smolscribe connects to
 
@@ -17,7 +17,7 @@ During a session, smolscribe sets `HF_HUB_OFFLINE=1`, so recording and processin
 
 ### Ollama
 
-The default `llm.base_url` is `http://localhost:11434`, so the transcript stays on your Mac. If you set an address on a different computer, smolscribe sends the transcript to that computer. smolscribe never sends the request through a proxy, also when your shell sets `HTTP_PROXY`. The summary is off by default. See [Summarise a session](summary.md).
+The default `llm.base_url` is `http://localhost:11434`, so the transcript stays on your computer. If you set an address on a different computer, smolscribe sends the transcript to that computer. smolscribe never sends the request through a proxy, also when your shell sets `HTTP_PROXY`. The summary is off by default. See [Summarise a session](summary.md).
 
 ## What smolscribe keeps
 
