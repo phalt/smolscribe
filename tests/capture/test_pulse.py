@@ -1,3 +1,4 @@
+import dataclasses
 import math
 import os
 import subprocess
@@ -7,7 +8,8 @@ from array import array
 
 import pytest
 
-from smolscribe.capture import pulse
+from smolscribe import platform
+from smolscribe.capture import base, pulse
 from smolscribe.model import Check
 from tests.capture.pulse_server import CALL_SINK, MIC_SOURCE, ROOM_SINK, needs_pulseaudio
 
@@ -222,3 +224,11 @@ def test_a_source_that_is_gone_does_not_start(pulse_server: str):
 @needs_pulseaudio
 def test_a_quiet_null_sink_mic_is_silent(pulse_server: str):
     assert not pulse.has_sound(MIC_SOURCE, seconds=0.5)
+
+
+def test_a_linux_profile_lists_mics_and_finds_speakers_with_pactl(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(platform, "config_profile", lambda: dataclasses.replace(platform.LINUX, supported=True))
+    monkeypatch.setattr(pulse, "input_devices", lambda: ["alsa_input.usb-Rode_NT-USB.analog-stereo"])
+    monkeypatch.setattr(pulse, "speakers_on", lambda: True)
+    assert base.input_devices() == ["alsa_input.usb-Rode_NT-USB.analog-stereo"]
+    assert base.speakers_on() is True
