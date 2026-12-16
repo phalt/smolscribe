@@ -210,9 +210,9 @@ Each PR passes `make check` on its own and changes nothing for Mac users until L
 | L3 | `asr/onnx.py`, `asr/merge.py`, per-backend model catalog | L0 |
 | L4 | Live text on CPU: measure and tune | L1, L2, L3 |
 | L5 | Installer Linux branch | L1 |
-| L6 | CI: Linux real-audio job and Ubuntu installer job | L2, L3, L5 |
+| L6 | Linux real-audio test in `make check-slow` (not CI) | L2, L3, L4 |
 | L7 | Docs pages, Linux Doctor shot, zoetty clip | L1 to L5 |
-| L8 | Turn on Linux in doctor, live test, release | L4, L6, L7 |
+| L8 | Turn on Linux in doctor, release | L4, L6, L7 |
 | L9 | smolscribe.dev copy | L8 released |
 
 ### L1. Platform profiles
@@ -239,7 +239,7 @@ Each PR passes `make check` on its own and changes nothing for Mac users until L
 - [x] L4: two live channels on Paul's CPU. Tune ONNX Runtime threads, and `chunk_s` per backend if needed. Done in the container (D52 addendum): full-precision model, threads = cores - 1, live engine stall fixed, defaults stay.
 - No real-Linux run (Paul, 2026-12-16: he cannot test Linux). The container numbers in the D52 addendum are the basis. Anyone with a Linux box can check with `uv run spikes/live_cpu.py --bench` and `uv run spikes/live_cpu.py --mode both`.
 - [ ] L5: `install.sh` Linux branch, package hints, `~/.bashrc` PATH hint, Linux next steps.
-- [ ] L6: CI job with PulseAudio null sinks and the cached model, and an Ubuntu installer job.
+- [x] L6: a simulated call with PulseAudio null sinks and the real model, in `make test-linux` and `make check-slow`, not in CI (D51). It is the Linux gate (D52 addendum). The Ubuntu installer job is in L5.
 - [ ] L7: docs pages (install, recording, doctor, processing, settings, config-reference, index, privacy, quickstart, README), changelog, Linux Doctor shot, zoetty clip.
-- [ ] L8: doctor passes on Linux. Paul runs `make e2e-mine` and a real call on Linux. Release from `PUBLISHING.md`.
+- [ ] L8: doctor passes on Linux and `make test-linux` passes with `LINUX.supported` on. Release from `PUBLISHING.md`. No real-Linux run (Paul, 2026-12-16).
 - [ ] L9: smolscribe.dev badge and "Made on your Mac" heading, and a platform line under the install box.

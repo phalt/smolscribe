@@ -25,7 +25,7 @@ smolscribe process 2026-12-13_140005
 smolscribe then does these steps:
 
 1. It reads `mic.wav` and `system.wav` and changes each one to 16 kHz.
-2. It transcribes each WAV file on its own. A voice note has no `system.wav`, so smolscribe transcribes only the microphone.
+2. It transcribes each WAV file on its own. A voice note has no `system.wav`, so smolscribe transcribes only the microphone. Where a WAV file has 1 second or more of digital silence, smolscribe transcribes the parts on each side of it on their own. The call audio has digital silence when nobody talks, and a pause writes it too. Without this cut, the model can stop early and lose a whole turn.
 3. It adds the start offset of each WAV file from `meta.toml`, so each utterance has a session time.
 4. It applies the dictionary to each utterance and keeps the original text in `raw`.
 5. It writes `transcript.jsonl`, and it adds the `[asr]` table to `meta.toml`.

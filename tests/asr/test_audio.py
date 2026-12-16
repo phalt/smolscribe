@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from smolscribe.asr.audio import load_16k, read_wav, to_16k, wav_seconds
+from smolscribe.asr.audio import load_16k, read_wav, sound_spans, to_16k, wav_seconds
 from smolscribe.capture.wav import WavWriter
 from tests.asr.fakes import tone_pcm
 
@@ -66,3 +66,34 @@ def test_to_16k_works_in_blocks_without_a_seam():
 
 def test_to_16k_of_nothing_is_nothing():
     assert len(to_16k(np.zeros(0, dtype=np.float32), 48000)) == 0
+
+
+def spans_in_s(audio: np.ndarray) -> list[tuple[float, float]]:
+    return [(start / 16000, end / 16000) for start, end in sound_spans(audio)]
+
+
+def sound(seconds: float, at: list[tuple[float, float]]) -> np.ndarray:
+    audio = np.zeros(int(seconds * 16000), dtype=np.float32)
+    for start, end in at:
+        audio[int(start * 16000) : int(end * 16000)] = 0.1
+    return audio
+
+
+@pytest.mark.parametrize("seconds", [0.0, 3.0])
+def test_digital_silence_has_no_sound(seconds: float):
+    assert sound_spans(sound(seconds, [])) == []
+
+
+def test_audio_with_no_long_digital_silence_is_one_part():
+    assert spans_in_s(sound(6.0, [(0.0, 2.0), (2.9, 6.0)])) == [(0.0, 6.0)]
+
+
+def test_a_second_of_digital_silence_cuts_the_audio_with_a_margin_on_each_side():
+    audio = sound(10.0, [(1.0, 3.0), (4.0, 5.0), (7.0, 8.5)])
+    assert spans_in_s(audio) == [(0.75, 3.25), (3.75, 5.25), (6.75, 8.75)]
+
+
+def test_a_mic_hiss_is_not_digital_silence():
+    audio = sound(6.0, [(1.0, 2.0)])
+    audio[::2] += 1 / 32768
+    assert spans_in_s(audio) == [(0.0, 6.0)]

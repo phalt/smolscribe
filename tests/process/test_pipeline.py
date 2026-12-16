@@ -2,21 +2,24 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.wav import WavWriter
 from smolscribe.model import Capture, Consent
-from smolscribe.process.pipeline import NoAudioError, keep_reviewed_transcript, transcribe_session
+from smolscribe.process.pipeline import NoAudioError, keep_reviewed_transcript, transcribe_session, transcribe_sound
 from smolscribe.store.session import Session
 from tests.asr.fakes import FakeTranscriber, tone_pcm
 
 NOW = datetime(2026, 12, 13, 15, 5, tzinfo=UTC)
 
 
-def write_wav(path: Path, rate: int, seconds: float, loud: list[tuple[float, float]]) -> None:
+def write_wav(
+    path: Path, rate: int, seconds: float, loud: list[tuple[float, float]], *, digital_silence: bool = False
+) -> None:
     with WavWriter(path, rate) as wav:
-        wav.write(tone_pcm(rate, seconds, loud))
+        wav.write(tone_pcm(rate, seconds, loud, hiss=not digital_silence))
 
 
 def make_session(
@@ -119,3 +122,31 @@ def test_a_reviewed_transcript_is_copied_aside_before_a_new_run(meeting: Session
     assert keep_reviewed_transcript(meeting) == meeting.previous_transcript_path
     assert meeting.previous_transcript_path.read_bytes() == reviewed
     assert meeting.transcript_path.read_bytes() == reviewed
+
+
+def test_a_call_channel_is_transcribed_one_part_at_a_time_between_digital_silences(tmp_path: Path, started: datetime):
+    session = make_session(tmp_path, started, None, Capture(system_offset_s=0.25))
+    write_wav(session.system_wav, 48000, 10.0, [(1.0, 2.0), (6.0, 7.5)], digital_silence=True)
+    transcriber = FakeTranscriber()
+    utterances = transcribe_session(session, transcriber, Dictionary(), NOW)
+    assert transcriber.calls == 2
+    assert [(u.start, u.end) for u in utterances] == [
+        (pytest.approx(1.25, abs=0.002), pytest.approx(2.25, abs=0.002)),
+        (pytest.approx(6.25, abs=0.002), pytest.approx(7.75, abs=0.002)),
+    ]
+
+
+def test_progress_counts_the_parts_by_length():
+    audio = np.zeros(16000 * 10, dtype=np.float32)
+    audio[16000 * 1 : 16000 * 2] = 0.5
+    audio[16000 * 6 : 16000 * 8] = 0.5
+    seen: list[float] = []
+    transcribe_sound(FakeTranscriber(), audio, seen.append)
+    assert seen == pytest.approx([0.0, 1.5 / 4, 1.5 / 4, 1.0])
+
+
+def test_digital_silence_reports_done_with_no_pass():
+    transcriber = FakeTranscriber()
+    seen: list[float] = []
+    assert transcribe_sound(transcriber, np.zeros(16000 * 3, dtype=np.float32), seen.append) == []
+    assert (transcriber.calls, seen) == (0, [1.0])
