@@ -43,8 +43,16 @@ def _parakeet(model: str | None) -> Transcriber:
     return ParakeetTranscriber() if model is None else ParakeetTranscriber(model)
 
 
+def _onnx_parakeet(model: str | None) -> Transcriber:
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    from smolscribe.asr.onnx import OnnxParakeetTranscriber
+
+    return OnnxParakeetTranscriber() if model is None else OnnxParakeetTranscriber(model)
+
+
 TRANSCRIBERS: dict[str, Callable[[str | None], Transcriber]] = {
     "parakeet-mlx": _parakeet,
+    "onnx-parakeet": _onnx_parakeet,
 }
 
 
