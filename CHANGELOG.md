@@ -41,6 +41,7 @@
 - The app: after the two consent questions, the ready screen shows. Press `Enter` to start the meeting recording, or `Esc` to go back. The Record a session docs page shows it.
 - The start screen shows your sessions: the recorded time in the last 7 days, the number of sessions and words, a bar chart of the last 7 days, your recent sessions, and a grid of notes per day. The Record a session docs page tells you how.
 - Doctor on Linux x86_64 shows `linux-x86_64 is not supported yet` for the Platform check. Linux support is not complete. Nothing changes on the Mac.
+- The installer runs on Linux x86_64. It stops if `parec` or `pactl` is missing and shows the package command for your distribution. On Linux, the bash PATH hint names `~/.bashrc`, and the next steps have no permission steps. Linux support is not complete. The Install docs page tells you how.
 - Linux (not ready yet): the `onnx-parakeet` backend uses the full-precision model (2.5 GB), because the int8 model left out whole sentences.
 - Live text no longer stops on a channel where a person talks for a long time with no pause.
 - Docs site: the Linux page tells you what Linux needs, how smolscribe records with `parec`, the speech model and its 2.5 GB download, the CPU and memory test values, and the Linux doctor checks. Linux support is alpha and does not record yet.

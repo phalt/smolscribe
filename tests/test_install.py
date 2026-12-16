@@ -1,4 +1,5 @@
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -6,6 +7,7 @@ import pytest
 
 SCRIPT = Path(__file__).parent.parent / "install.sh"
 SH = "/bin/sh"
+SYSTEM_TOOLS = ("sh", "sed", "mkdir", "cp", "chmod", "cat")
 
 FAKE_UV = """#!/bin/sh
 echo "$*" >> "$HOME/uv.log"
@@ -30,14 +32,35 @@ def stub(folder: Path, name: str, body: str) -> None:
     path.chmod(0o755)
 
 
-class FakeMac:
+class FakeSystem:
     def __init__(self, tmp_path: Path) -> None:
         self.stubs = tmp_path / "stubs"
         self.stubs.mkdir()
+        self.system = tmp_path / "system"
+        self.system.mkdir()
+        for tool in SYSTEM_TOOLS:
+            found = shutil.which(tool)
+            assert found, tool
+            (self.system / tool).symlink_to(found)
         self.home = tmp_path / "home"
         self.home.mkdir()
         (self.home / "fake-uv").write_text(FAKE_UV)
-        self.state = {"os": "Darwin", "arch": "arm64", "macos": "15.5", "uid": "501", "uv": True, "brew": False}
+        self.os_release = tmp_path / "os-release"
+        self.os_release.write_text("ID=ubuntu\nID_LIKE=debian\n")
+        self.state = {
+            "os": "Darwin",
+            "arch": "arm64",
+            "macos": "15.5",
+            "uid": "501",
+            "uv": True,
+            "brew": False,
+            "parec": True,
+            "pactl": True,
+        }
+
+    def linux(self) -> "FakeSystem":
+        self.state.update(os="Linux", arch="x86_64")
+        return self
 
     def __call__(self, *args: str, script: str | None = None, path_extra: str = "", **env: str):
         state = self.state
@@ -45,24 +68,25 @@ class FakeMac:
         stub(self.stubs, "sw_vers", f"#!/bin/sh\necho {state['macos']}\n")
         stub(self.stubs, "id", f"#!/bin/sh\necho {state['uid']}\n")
         stub(self.stubs, "curl", FAKE_CURL_SERVING_UV_INSTALLER)
-        for name, present, body in (("uv", state["uv"], FAKE_UV), ("brew", state["brew"], "#!/bin/sh\n")):
-            if present:
+        tools = [("uv", FAKE_UV), ("brew", "#!/bin/sh\n"), ("parec", "#!/bin/sh\n"), ("pactl", "#!/bin/sh\n")]
+        for name, body in tools:
+            if state[name]:
                 stub(self.stubs, name, body)
             else:
                 (self.stubs / name).unlink(missing_ok=True)
-        path = f"{self.stubs}:/usr/bin:/bin{path_extra}"
+        path = f"{self.stubs}:{self.system}{path_extra}"
         command = [SH, "-c", script, "install.sh", *args] if script else [SH, str(SCRIPT), *args]
         return subprocess.run(
             command,
-            env={"HOME": str(self.home), "PATH": path, "SHELL": "/bin/zsh", **env},
+            env={"HOME": str(self.home), "PATH": path, "SHELL": "/bin/zsh", "OS_RELEASE": str(self.os_release), **env},
             capture_output=True,
             text=True,
         )
 
 
 @pytest.fixture
-def mac(tmp_path: Path) -> FakeMac:
-    return FakeMac(tmp_path)
+def mac(tmp_path: Path) -> FakeSystem:
+    return FakeSystem(tmp_path)
 
 
 def uv_calls(home: Path) -> list[str]:
@@ -70,11 +94,15 @@ def uv_calls(home: Path) -> list[str]:
     return log.read_text().splitlines() if log.exists() else []
 
 
-@pytest.mark.parametrize(("os_name", "arch"), [("Linux", "x86_64"), ("Linux", "aarch64"), ("Darwin", "x86_64")])
+@pytest.mark.parametrize(
+    ("os_name", "arch"),
+    [("Linux", "aarch64"), ("Darwin", "x86_64"), ("MINGW64_NT-10.0", "x86_64"), ("FreeBSD", "amd64")],
+)
 def test_refuses_other_platforms(mac, os_name, arch):
     mac.state.update(os=os_name, arch=arch)
     result = mac()
     assert result.returncode == 1
+    assert "needs a Mac with Apple silicon or Linux on x86_64" in result.stderr
     assert f"This system is {os_name} {arch}" in result.stderr
     assert uv_calls(mac.home) == []
 
@@ -187,3 +215,71 @@ def test_truncated_download_runs_nothing(mac):
 def test_script_is_executable_and_posix():
     assert os.access(SCRIPT, os.X_OK)
     assert SCRIPT.read_text().startswith("#!/bin/sh\n")
+
+
+def test_installs_on_linux_x86_64(mac):
+    result = mac.linux()()
+    assert result.returncode == 0, result.stderr
+    assert uv_calls(mac.home)[0] == "tool install --upgrade --python 3.12 smolscribe"
+    assert "smolscribe doctor" in result.stdout
+    assert "headphones" in result.stdout
+    assert "curl -fsSL https://ollama.com/install.sh | sh" in result.stdout
+    assert "System Settings" not in result.stdout
+
+
+def test_linux_skips_the_macos_check(mac):
+    mac.state["macos"] = "13.0"
+    assert mac.linux()().returncode == 0
+
+
+def test_macos_next_steps_have_no_linux_lines(mac):
+    result = mac()
+    assert "System Settings" in result.stdout
+    assert "headphones" not in result.stdout
+
+
+@pytest.mark.parametrize("tool", ["parec", "pactl"])
+def test_linux_stops_without_an_audio_tool(mac, tool):
+    mac.state[tool] = False
+    result = mac.linux()()
+    assert result.returncode == 1
+    assert f"Missing: {tool}." in result.stderr
+    assert "sudo apt install pulseaudio-utils" in result.stderr
+    assert uv_calls(mac.home) == []
+
+
+def test_linux_names_both_missing_tools(mac):
+    mac.state.update(parec=False, pactl=False)
+    assert "Missing: parec pactl." in mac.linux()().stderr
+
+
+@pytest.mark.parametrize(
+    ("os_release", "command"),
+    [
+        ("ID=ubuntu\nID_LIKE=debian\n", "sudo apt install pulseaudio-utils"),
+        ("ID=debian\n", "sudo apt install pulseaudio-utils"),
+        ('ID=linuxmint\nID_LIKE="ubuntu debian"\n', "sudo apt install pulseaudio-utils"),
+        ("ID=fedora\n", "sudo dnf install pulseaudio-utils"),
+        ("ID=arch\n", "sudo pacman -S libpulse"),
+        ("ID=manjaro\nID_LIKE=arch\n", "sudo pacman -S libpulse"),
+        ("ID=gentoo\n", "the pulseaudio-utils package"),
+    ],
+)
+def test_linux_prints_the_package_command_for_the_distro(mac, os_release, command):
+    mac.state["parec"] = False
+    mac.os_release.write_text(os_release)
+    assert command in mac.linux()().stderr
+
+
+def test_linux_without_os_release_prints_the_package_name(mac):
+    mac.state["parec"] = False
+    mac.os_release.unlink()
+    assert "the pulseaudio-utils package" in mac.linux()().stderr
+
+
+@pytest.mark.parametrize(("os_name", "profile"), [("Linux", "~/.bashrc"), ("Darwin", "~/.bash_profile")])
+def test_bash_path_hint_names_the_profile_for_the_system(mac, os_name, profile):
+    if os_name == "Linux":
+        mac.linux()
+    result = mac(SHELL="/bin/bash")
+    assert f"Add this line to {profile}" in result.stdout
