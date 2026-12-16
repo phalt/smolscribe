@@ -89,6 +89,8 @@ smolscribe appends each final line to `live.jsonl` in the session folder. After 
 
 To change the delay, set `live.chunk_s` and `live.window_s` in the [config](config.md).
 
+smolscribe loads the speech model when the recording starts. This takes a few seconds. smolscribe keeps the audio during this time, so the live text starts with the first words.
+
 Live text needs the speech model on your Mac. If the model is not there, the start screen and the recording screen tell you. smolscribe still records, and your notes still work. The [Process a session](processing.md) page tells you how to get the model.
 
 ## Record with a command
