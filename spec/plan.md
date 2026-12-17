@@ -49,7 +49,7 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 
 - [x] Files: `spikes/transcribe.py` (PEP 723 script, both backends, plain and biased). The non-ML flow was checked with a fake backend. Both backends ran on Paul's Mac after a dtype fix (PR 7).
 - [x] Paul runs `uv run spikes/transcribe.py <recording folder> --times-read 2` and pastes `asr/report.json`.
-- [ ] Deferred to the first real meeting, because two 30-second runs settled D2. Input: a 5-minute recording from `uv run spikes/capture.py --seconds 300` with headphones on, during a real or test call. Paul reads this line into the mic at least twice: "For Kraken we need to ship the Kraken release before Friday." Copy `spikes/out/headphones/` aside, because the next run overwrites it.
+- [x] Deferred to the first real meeting, because two 30-second runs settled D2. Input: a 5-minute recording from `uv run spikes/capture.py --seconds 300` with headphones on, during a real or test call. Paul reads this line into the mic at least twice: "For Kraken we need to ship the Kraken release before Friday." Copy `spikes/out/headphones/` aside, because the next run overwrites it. Paul, 2026-12-17: done on his Mac.
 - [x] Live: a table per backend of wall time, word errors on the scripted line, and whether "Kraken" appears before and after replacement. Done on two 30-second runs, not 5 minutes. See D2.
 - [x] Decision recorded in decisions.md D2: parakeet-mlx.
 
@@ -89,7 +89,7 @@ All of handoff §18 and §20 is in v1 (decisions.md D11).
 - [x] Unit: the `Transcriber` contract test runs against a fake backend (`tests/asr/test_contract.py`). With `SMOLSCRIBE_LIVE=1` it also runs against parakeet-mlx.
 - [x] Live: `SMOLSCRIBE_LIVE=1 uv run pytest tests/asr/test_contract.py` passes on the Mac (11 passed, Paul, 2026-12-14).
 - [x] Live: process a session twice. The second run gives the same `transcript.jsonl`. Paul, 2026-12-14: a 1 min 50 s voice note gave 16 utterances in 1 s, `cmp` said the same, and the note was about 90% right.
-- [ ] Deferred to the first real meeting (Paul, 2026-12-14): a recording longer than 120 s has no lost or doubled words where the 120 s parts overlap. The CPU check in PR 15 passed at 30 s parts: clean seams, WER 5.9% chunked against 6.5% in one pass.
+- [x] Deferred to the first real meeting (Paul, 2026-12-14): a recording longer than 120 s has no lost or doubled words where the 120 s parts overlap. The CPU check in PR 15 passed at 30 s parts: clean seams, WER 5.9% chunked against 6.5% in one pass. Paul, 2026-12-17: done on his Mac.
 
 
 ## Before P7 starts
@@ -139,7 +139,7 @@ These items block the TUI steps. Each one names where it is settled.
 - [x] Mockups (Paul, 2026-12-14): every screen is shown to Paul as a screenshot of the real Textual screen (`python -m tests.tui.shots`) before it ships.
 - [x] Unit: Textual `run_test()` pilot tests with a fake backend: each key writes the right event, keys go to an open input, the stop confirm works, `ctrl+q` and `ctrl+c` ask the stop question, a voice note has no consent and no system meter, a "no" records nothing. `tests/test_recording.py` runs `api.Recordings` with fake sources and a fake live backend.
 - [x] Unit: the live engine with a fake backend: agreement, lines, session times, the silent skip, `live.jsonl`, and no model means notes only with a hint.
-- [ ] Live: a 2-minute meeting and a 1-minute voice note on Paul's Mac, with live text on both. Then `kill -9` the TUI during a recording, and `smolscribe process` still works on the folder.
+- [x] Live: a 2-minute meeting and a 1-minute voice note on Paul's Mac, with live text on both. Then `kill -9` the TUI during a recording, and `smolscribe process` still works on the folder. Paul, 2026-12-17: done on his Mac.
 
 ## P9. TUI: doctor and model setup
 
@@ -147,7 +147,7 @@ These items block the TUI steps. Each one names where it is settled.
 - [x] Change: checks for platform, macOS 14.2 or later, mic and system audio (D29), disk space, the ASR model in the cache, and Ollama when the summary is on. Each failed check shows its fix. `smolscribe doctor` prints the same list and exits non-zero on a blocking failure.
 - [x] Change: the model setup screen (D18, D35) lists the models with sizes and shows a progress bar. The download runs in a child process with offline mode off (D31). Checked in huggingface-hub 2.7.0 and with real downloads in the container: `snapshot_download` takes `tqdm_class` and `dry_run`, and a dry run returns `file_size` and `will_download` per file. Cancel stops the child and deletes its `.incomplete` files (D35), checked on a real download of `parakeet-tdt_ctc-110m`.
 - [x] Unit: each check with a fake adapter (`tests/test_doctor.py`, `tests/capture/test_checks.py`). The download with a fake child, including cancel (`tests/asr/test_download.py`). The screens with a fake downloader, including cancel and a failure (`tests/tui/test_setup.py`).
-- [ ] Live: `smolscribe doctor` on the Mac. Then download `parakeet-tdt_ctc-110m` (0.5 GB) from the screen, cancel once halfway, download it again, and switch back to v3.
+- [x] Live: `smolscribe doctor` on the Mac. Then download `parakeet-tdt_ctc-110m` (0.5 GB) from the screen, cancel once halfway, download it again, and switch back to v3. Paul, 2026-12-17: done on his Mac.
 
 ## P10. TUI: wizard, processing, write
 
@@ -155,7 +155,7 @@ These items block the TUI steps. Each one names where it is settled.
 - [x] Change: stop opens the wizard: profile (a voice note defaults to the `voice_note` profile), title, the note for an `append` profile (D32: a list of the notes in its folder, or a new name), vault folder (fuzzy list of vault folders), keep audio (default from config), summary on or off. The wizard writes `meta.toml` first, so a quit here loses nothing. Processing runs P6's pipeline in a worker with progress per channel and can be cancelled. A missing model opens the model setup screen (D18). Write goes through the P4 writer (D5) and shows the path. A writer error keeps the note in the session folder and shows that path (§13). See D36.
 - [x] Mockups: screens 18 to 26 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
 - [x] Unit: pilot tests for each wizard field, cancel, and the missing-model jump.
-- [ ] Live: a real meeting, start to note in Obsidian, with a note and a bookmark at the right place.
+- [x] Live: a real meeting, start to note in Obsidian, with a note and a bookmark at the right place. Paul, 2026-12-17: done on his Mac.
 
 ## P11. Summary through Ollama
 
@@ -171,7 +171,7 @@ These items block the TUI steps. Each one names where it is settled.
 - [x] Change: keys from §11.3. Speaker labels and text edits go to `transcript.jsonl` (`speaker`, `edited`, `raw` kept). Moved and added notes go to `annotations.jsonl` (D27). `r` re-runs ASR after a warning and keeps the old transcript as a backup (D27). `w` writes the note. Recent names come from past sessions' speaker marks and review labels in `transcript.jsonl` (`meta.toml` has no names). See D37.
 - [x] Mockups: screens 29 to 35 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
 - [x] Unit: each edit round-trips through the files. Re-render after a label shows the name. Merge reads `annotations.jsonl` when it exists.
-- [ ] Live: label a real meeting and re-render it.
+- [x] Live: label a real meeting and re-render it. Paul, 2026-12-17: done on his Mac.
 
 ## P13. Retention, unfinished sessions, sessions screen
 
@@ -179,23 +179,23 @@ These items block the TUI steps. Each one names where it is settled.
 - [x] Change: on TUI start, delete WAV files past `delete_after` under the D28 rules, and log each delete. Offer to process unfinished sessions (§13). The sessions screen lists sessions with audio size and the total (P11 note, PR 6), and can reopen review, re-render, or delete audio after a confirm. See D38.
 - [x] Mockups: screens 36 to 41 of `python -m tests.tui.shots`. Paul approved them on 2026-12-14.
 - [x] Unit: retention never deletes a session without `transcript.jsonl`, never deletes a text file, and does nothing to a session with `keep_audio = true` and no date.
-- [ ] Live: open the list on the Mac, process a session from it, and delete the audio of a test session.
+- [x] Live: open the list on the Mac, process a session from it, and delete the audio of a test session. Paul, 2026-12-17: done on his Mac.
 
 ## P14. TUI: settings, dictionary, prompts
 
 - [x] Files: `tui/screens/{settings,settings_fields,dictionary,prompts}.py`, `tui/widgets/field.py`, `settings.py`, `docs/settings.md`.
 - [x] Change: edit the D23 config sections and profiles, check them with the P7 parser before save, save with a backup. The dictionary screen tests a sentence live with `asr/dictionary.py` and warns on a single-word source. The prompts screen edits `prompts/summary.md` with a preview of the filled prompt. The LLM model is picked from Ollama's `/api/tags`.
 - [x] Unit: §15 step 6, a config change takes effect on the next session without a restart (`tests/test_settings.py`). D39 records the details.
-- [ ] Live: change `[live] chunk_s` in the app on Paul's Mac, record a voice note, and see the new delay with no restart.
+- [x] Live: change `[live] chunk_s` in the app on Paul's Mac, record a voice note, and see the new delay with no restart. Paul, 2026-12-17: done on his Mac.
 
 ## P15. Installer, release, docs site, domain, mascot
 
 This can land as two PRs: release and installer first, then the site and mascot.
 
-- [ ] Files: `install.sh`, `.github/workflows/release.yml`, `docs/{index,install,quickstart,faq}.md`, `docs/assets/` mascot SVG and PNG, `docs/CNAME`.
+- [x] Files: `install.sh`, `.github/workflows/release.yml` (not built, see below), `docs/{index,install,quickstart,faq}.md`, `docs/assets/` mascot SVG and PNG, `docs/CNAME`.
 - [x] Change (D43): `install.sh` follows §18.2, and also refuses macOS before 14.2 (D1 floor). The installer test runs on a fresh `macos-15` runner (CI `installer` job).
 - [ ] Change: the release workflow builds on a `v*` tag and publishes with PyPI trusted publishing. Paul must add the pending publisher on pypi.org first. The installer test runs on a fresh `macos-15` runner.
-- [ ] Change: the mascot SVG and favicon come from the Smol sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs are already on GitHub Pages (D14). P15 adds `docs/CNAME` and the Cloudflare DNS record for `smolscribe.dev`.
+- [x] Change: the mascot SVG and favicon come from the Smol sprite grid with a small script that writes SVG rects. This needs no new dependency. The docs are already on GitHub Pages (D14). P15 adds `docs/CNAME` and the Cloudflare DNS record for `smolscribe.dev`. Done in PR 34 with `spikes/mascot_sprites.py`. `docs.smolscribe.dev` serves the docs with Smol as the favicon.
 - [ ] Live: §18.6 on a clean Mac user account, without the library criterion (D45).
 
 ## L. Linux support (D52)
@@ -215,32 +215,32 @@ Each PR passes `make check` on its own and changes nothing for Mac users until L
 | L8 | Turn on Linux in doctor, release | L4, L6, L7 |
 | L9 | smolscribe.dev copy | L8 released |
 
-### L1. Platform profiles
+### L1. Platform profiles (PR 53)
 
-- [ ] Files: `platform.py`, `doctor.py`, `config/schema.py`, `capture/base.py`, `asr/base.py`, `pyproject.toml`, tests, `docs/doctor.md`.
-- [ ] Change: one profile per machine (sources, ASR backend, default model, platform checks). `darwin-arm64` keeps today's values. `linux-x86_64` names `pulse` and `onnx-parakeet`, and doctor shows it as not supported yet. Config validation reads the current platform's registries. `check_macos` runs only on darwin. `huggingface-hub` loses its darwin marker.
-- [ ] Unit: each profile's names exist in the registries. A Mac config fails with a clear message on Linux.
+- [x] Files: `platform.py`, `doctor.py`, `config/schema.py`, `capture/base.py`, `asr/base.py`, `pyproject.toml`, tests, `docs/doctor.md`.
+- [x] Change: one profile per machine (sources, ASR backend, default model, platform checks). `darwin-arm64` keeps today's values. `linux-x86_64` names `pulse` and `onnx-parakeet`, and doctor shows it as not supported yet. Config validation reads the current platform's registries. `check_macos` runs only on darwin. `huggingface-hub` loses its darwin marker.
+- [x] Unit: each profile's names exist in the registries. A Mac config fails with a clear message on Linux.
 
-### L2. Linux capture
+### L2. Linux capture (PRs 55, 57, 59)
 
-- [ ] Files: `capture/pulse.py`, `capture/base.py`, `pyproject.toml` (import-linter), `tests/capture/`, `docs/recording.md`, `docs/settings.md`.
-- [ ] Change: `PulseSource` runs `parec --raw --format=s16le --channels=1 --rate=<native> --latency-msec=20 -d <target>`, reads stdout on a thread, and stops cleanly. Call target `@DEFAULT_MONITOR@`, mic target from `capture.mic_device`. `input_devices()` and `speakers_on()` from `pactl`. Checks: audio server, `parec`, mic not silent, monitor present.
-- [ ] Unit: the shared `AudioSource` contract tests, against PulseAudio null sinks where `pulseaudio` is installed, skipped elsewhere.
-- [ ] Live: record a call on Paul's machine. Measure mic-to-call lag and drift, as P1 did.
+- [x] Files: `capture/pulse.py`, `capture/base.py`, `pyproject.toml` (import-linter), `tests/capture/`, `docs/recording.md`, `docs/settings.md`.
+- [x] Change: `PulseSource` runs `parec --raw --format=s16le --channels=1 --rate=<native> --latency-msec=20 -d <target>`, reads stdout on a thread, and stops cleanly. Call target `@DEFAULT_MONITOR@`, mic target from `capture.mic_device`. `input_devices()` and `speakers_on()` from `pactl`. Checks: audio server, `parec`, mic not silent, monitor present.
+- [x] Unit: the shared `AudioSource` contract tests, against PulseAudio null sinks where `pulseaudio` is installed, skipped elsewhere.
+- [x] Live: replaced by the L6 simulated call. No real-Linux run (Paul, 2026-12-16: he cannot test Linux).
 
-### L3. Linux ASR
+### L3. Linux ASR (PR 56)
 
-- [ ] Files: `asr/onnx.py`, `asr/merge.py`, `asr/catalog.py`, `asr/cache.py`, `asr/base.py`, `pyproject.toml`, `tests/asr/`, `docs/processing.md`, `docs/config-reference.md`.
-- [ ] Change: `OnnxParakeetTranscriber` with `transcribe()` (120 s chunks, 15 s overlap, shared merge) and `tokens()` for the live window. A short silence pad in front of each pass. Model files per catalog entry. Never downloads during processing (D18).
-- [ ] Unit: the merge, the pad, and the chunk loop with a fake model. Contract tests with the real model where it is cached.
+- [x] Files: `asr/onnx.py`, `asr/merge.py`, `asr/catalog.py`, `asr/cache.py`, `asr/base.py`, `pyproject.toml`, `tests/asr/`, `docs/processing.md`, `docs/config-reference.md`.
+- [x] Change: `OnnxParakeetTranscriber` with `transcribe()` (120 s chunks, 15 s overlap, shared merge) and `tokens()` for the live window. A short silence pad in front of each pass. Model files per catalog entry. Never downloads during processing (D18).
+- [x] Unit: the merge, the pad, and the chunk loop with a fake model. Contract tests with the real model where it is cached.
 
 ### L4 to L9
 
 - [x] L4: two live channels on Paul's CPU. Tune ONNX Runtime threads, and `chunk_s` per backend if needed. Done in the container (D52 addendum): full-precision model, threads = cores - 1, live engine stall fixed, defaults stay.
 - No real-Linux run (Paul, 2026-12-16: he cannot test Linux). The container numbers in the D52 addendum are the basis. Anyone with a Linux box can check with `uv run spikes/live_cpu.py --bench` and `uv run spikes/live_cpu.py --mode both`.
-- [ ] L5: `install.sh` Linux branch, package hints, `~/.bashrc` PATH hint, Linux next steps.
+- [x] L5 (PR 58): `install.sh` Linux branch, package hints, `~/.bashrc` PATH hint, Linux next steps.
 - [x] L6: a simulated call with PulseAudio null sinks and the real model, in `make test-linux` and `make check-slow`, not in CI (D51). It is the Linux gate (D52 addendum). The Ubuntu installer job is in L5.
-- [ ] L7: docs pages (install, recording, doctor, processing, settings, config-reference, index, privacy, quickstart, README), changelog, Linux Doctor shot, zoetty clip.
+- [x] L7 (PR 61): docs pages (install, recording, doctor, processing, settings, config-reference, index, privacy, quickstart, README), changelog, Linux Doctor shot, zoetty clip.
 - [x] L8: doctor passes on Linux and `make test-linux` passes with Linux on. `Profile.supported` is gone, because each profile is on. The tests run with the Mac profile on every machine (`tests/conftest.py`), and the real-app tests run as on the machine. No real-Linux run (Paul, 2026-12-16).
 - [ ] L8 release: from `PUBLISHING.md`, with the v0.1 release.
-- [ ] L9: smolscribe.dev badge and "Made on your Mac" heading, and a platform line under the install box.
+- [x] L9 (phalt/smolscribe.dev PR 5): smolscribe.dev badge and "Made on your Mac" heading, and a platform line under the install box.
