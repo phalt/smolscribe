@@ -76,6 +76,8 @@ check-fast: lint ty lint-imports docs test-fast ## Run the fast checks. CI runs 
 check-slow: docs-media-check test-slow test-linux ## Run the slow checks. The pre-push hook runs these.
 
 check: check-fast check-slow ## Run every check. The pre-push hook runs this.
+	@# The pre-push hook does not run the checks again for a commit that passed them with a clean tree.
+	@if [ -z "$$(git status --porcelain)" ]; then git rev-parse HEAD > "$$(git rev-parse --git-path make-check-passed)"; fi
 
 release:  ## Build and publish to PyPI
 	uv build

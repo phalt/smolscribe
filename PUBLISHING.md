@@ -66,9 +66,34 @@ if [ ! -f install.sh ]; then
 fi
 ```
 
+## Update the version
+
+`pyproject.toml` has the only copy of the version. `uv version` sets it and updates `uv.lock`.
+
+```sh run
+uv version <VERSION>
+uv run smolscribe --version
+```
+
+## Commit the version
+
+The `main-protection` ruleset needs signed commits, so the commit is signed. The commit comes before the checks, so the checks test the commit that you push.
+
+When the version and changelog are already committed, there is nothing to commit. That is true when you run a failed release again after this step.
+
+```sh run
+if git diff --quiet HEAD; then
+  echo "Nothing to commit"
+else
+  git commit -S -am "version <VERSION>"
+fi
+```
+
 ## Run the checks
 
-`make check` runs every check: ruff, ty, import-linter, the strict docs build, the docs media check and pytest. CI runs only `make check-fast`.
+`make check` runs every check: ruff, ty, import-linter, the strict docs build, the docs media check and pytest. CI runs only `make check-fast`. The Linux test skips on the Mac.
+
+`make check` records the commit that it passed on. The pre-push hook does not run the checks again for that commit, or for a tag or the docs push.
 
 ```sh run
 make check
@@ -93,27 +118,11 @@ Do one live meeting with the app (uv run smolscribe):
 The note must have your speech, the video's speech, the note and the bookmark.
 ```
 
-## Update the version
+## Push
 
-`pyproject.toml` has the only copy of the version. `uv version` sets it and updates `uv.lock`.
-
-```sh run
-uv version <VERSION>
-uv run smolscribe --version
-```
-
-## Commit and push
-
-The `main-protection` ruleset needs signed commits, so the commit is signed. The push goes direct to `main` with your admin bypass.
-
-When the version and changelog are already committed, there is nothing to commit. That is true when you run a failed release again after this step.
+The push goes direct to `main` with your admin bypass.
 
 ```sh run
-if git diff --quiet HEAD; then
-  echo "Nothing to commit"
-else
-  git commit -S -am "version <VERSION>"
-fi
 git push origin main
 ```
 
@@ -148,10 +157,13 @@ Paste the release notes above, and mark it as the latest release.
 
 ## Publish the documentation
 
-The `deploy-docs` workflow deploys the docs on each push to `main`. Run `make deploy-docs` only when that workflow failed. It builds the docs and pushes them to the `gh-pages` branch. GitHub Pages serves them at docs.smolscribe.dev. A full deploy takes about 5 to 10 minutes.
+The `deploy-docs` workflow deploys the docs on each push to `main`, so the push above starts it. GitHub Pages serves them at docs.smolscribe.dev.
 
-```sh run
-make deploy-docs
+```confirm
+Wait until the deploy-docs run for the version commit is green:
+https://github.com/phalt/smolscribe/actions/workflows/deploy-docs.yml
+
+If it failed, run `make deploy-docs` in another terminal. It builds the docs and pushes them to the `gh-pages` branch.
 ```
 
 ## Release to PyPI
