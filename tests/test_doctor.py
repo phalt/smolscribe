@@ -7,7 +7,11 @@ from typer.testing import CliRunner
 from smolscribe import cli, config, doctor, platform
 from smolscribe.model import Check
 
-LLM = config.load().llm
+
+@pytest.fixture
+def llm() -> config.LlmConfig:
+    """The shipped defaults. It runs after the `home` fixture, so it never reads the real config."""
+    return config.load().llm
 
 
 @pytest.mark.parametrize(
@@ -30,11 +34,11 @@ def test_low_disk_space_warns(tmp_path):
     assert doctor.check_disk(tmp_path, 800_000_000).status == "warn"
 
 
-def test_ollama_is_not_checked_when_the_summary_is_off():
+def test_ollama_is_not_checked_when_the_summary_is_off(llm: config.LlmConfig):
     def fetch(url: str) -> object:
         raise AssertionError("no request when the summary is off")
 
-    assert doctor.check_ollama(LLM, fetch) == Check("Ollama", "info", "Off")
+    assert doctor.check_ollama(llm, fetch) == Check("Ollama", "info", "Off")
 
 
 @pytest.mark.parametrize(
@@ -51,19 +55,18 @@ def test_ollama_is_not_checked_when_the_summary_is_off():
         ),
     ],
 )
-def test_ollama_needs_the_server_and_the_model(tags, expected):
+def test_ollama_needs_the_server_and_the_model(tags, expected, llm: config.LlmConfig):
     def fetch(url: str) -> object:
         assert url == "http://localhost:11434/api/tags"
         if isinstance(tags, Exception):
             raise tags
         return json.loads(json.dumps(tags))
 
-    llm = replace(LLM, enabled=True, model="qwen2.5:14b")
-    assert doctor.check_ollama(llm, fetch) == expected
+    assert doctor.check_ollama(replace(llm, enabled=True, model="qwen2.5:14b"), fetch) == expected
 
 
-def test_a_latest_tag_matches_a_bare_model_name():
-    llm = replace(LLM, enabled=True, model="llama3")
+def test_a_latest_tag_matches_a_bare_model_name(llm: config.LlmConfig):
+    llm = replace(llm, enabled=True, model="llama3")
     assert doctor.check_ollama(llm, lambda url: {"models": [{"name": "llama3:latest"}]}).status == "ok"
 
 
