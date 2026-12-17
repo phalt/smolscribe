@@ -22,7 +22,7 @@ The sections are on the left. The values of the selected section are on the righ
 
 - An on or off value changes to the other value.
 - A text or a number opens an input at the bottom of the screen. Press `Enter` to keep the new value.
-- A path opens the same input. Press `Tab` to complete the name of a folder on your Mac. Press `Tab` again to go into the folder. A relative path starts in `~/.config/smolscribe/`.
+- A path opens the same input. Press `Tab` to complete the name of a folder on your computer. Press `Tab` again to go into the folder. A relative path starts in `~/.config/smolscribe/`.
 - A vault folder or a template opens a list. Type to filter the list. For a folder, you can also type a new folder name.
 - The theme opens a list of themes. See [Themes](themes.md).
 - The mascot and its colour open a list. See [Mascot](#mascot).
@@ -75,7 +75,7 @@ For the config keys, see [Config reference](config-reference.md#mascot).
 
 The Transcription section has the speech model and the live text settings:
 
-- **Chunk** is the number of seconds between two passes of the live text. A lower value shows the text sooner and uses more of the GPU.
+- **Chunk** is the number of seconds between two passes of the live text. A lower value shows the text sooner and uses more of the GPU. On Linux, it uses more of the CPU.
 - **Window** is the number of seconds of audio that each pass hears again. It must be at least 3 times **Chunk**.
 
 ### Summary

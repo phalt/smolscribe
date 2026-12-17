@@ -7,13 +7,14 @@ smolscribe runs on your computer. It sends no audio, transcript or notes to a cl
 | Connection | When | What it sends |
 | --- | --- | --- |
 | Hugging Face | Only when you download a speech model. | A request for the model files. |
-| Ollama at `llm.base_url` | Only when the summary is on, and when `smolscribe doctor` checks Ollama. | The transcript and your notes, for a summary. |
+| Ollama at `llm.base_url` | Only when the summary is on, when `smolscribe doctor` checks Ollama, and when you open the Ollama model list in Settings. | The transcript and your notes, for a summary. |
+| PyPI, through uv | Only when you run `smolscribe upgrade`. | A request for the newest smolscribe package. |
 
 smolscribe makes no other connections.
 
 ### Hugging Face
 
-During a session, smolscribe sets `HF_HUB_OFFLINE=1`, so recording and processing do not connect to Hugging Face. A model download runs in a separate process that turns offline mode off for that process only. If you set `HF_HUB_OFFLINE` in your shell, smolscribe uses your value. See [Doctor and models](doctor.md#privacy).
+During a session, smolscribe sets `HF_HUB_OFFLINE=1`, so recording and processing do not connect to Hugging Face. A model download runs in a separate process that turns offline mode off for that process only. If you set `HF_HUB_OFFLINE` in your shell, smolscribe uses your value. See [Process a session](processing.md#before-you-process).
 
 ### Ollama
 
@@ -23,7 +24,7 @@ The default `llm.base_url` is `http://localhost:11434`, so the transcript stays 
 
 smolscribe keeps each session in `~/.local/share/smolscribe/sessions/`: the audio, your notes, the transcript and the summary. All the files are plain text or WAV. See [Session files](session-files.md).
 
-smolscribe does not delete audio yet. Delete a session folder by hand when you do not need it.
+smolscribe deletes the audio of a transcribed session after `general.audio_retention_days`, unless you keep it. It never deletes a text file. See [Audio retention](sessions.md#audio-retention).
 
 The note goes into your Obsidian vault. smolscribe never replaces a file in your vault.
 

@@ -5,7 +5,7 @@
 - A Mac with Apple silicon, M1 or later.
 - macOS 14.2 or later. System audio capture needs 14.2.
 - [uv](https://docs.astral.sh/uv/). The installer installs uv if it is not on your computer. uv gets the correct Python version for you.
-- About 3 GB of disk space for the speech model, and about 700 MB for each hour of a meeting.
+- About 2.5 GB of disk space for the speech model, and about 700 MB for each hour of a meeting.
 - About 2 GB of free memory while smolscribe records or transcribes. Ollama needs more memory for its model.
 - [Ollama](https://ollama.com), only if you want summaries.
 
@@ -109,7 +109,7 @@ The speech model is about 2.5 GB. smolscribe never downloads it during a session
 
 1. Run `smolscribe`.
 2. Press `s` to open the Models screen.
-3. Press `Enter` on `parakeet-tdt-0.6b-v3`.
+3. Press `Enter` on `parakeet-tdt-0.6b-v3`. On Linux, the model is `parakeet-tdt-0.6b-v3-onnx`.
 
 You can also download it with a command. See [Process a session](processing.md#before-you-process).
 
@@ -131,4 +131,5 @@ This does not delete your sessions, your config or the speech model. Delete thes
 
 - `~/.local/share/smolscribe/sessions/`
 - `~/.config/smolscribe/`
-- `~/.cache/huggingface/hub/models--mlx-community--parakeet-tdt-0.6b-v3/`
+- `~/.cache/huggingface/hub/models--mlx-community--parakeet-tdt-0.6b-v3/` on a Mac.
+- `~/.cache/huggingface/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx/` on Linux.

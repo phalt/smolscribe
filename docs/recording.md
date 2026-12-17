@@ -6,18 +6,18 @@ smolscribe records your microphone and the system audio into a new session folde
 
 smolscribe runs on an Apple Silicon Mac with macOS 14.2 or later, and on Linux x86_64. Linux support is alpha. See [Linux](linux.md#how-smolscribe-records).
 
-Your terminal app needs two permissions. Set them in System Settings, Privacy & Security:
+Linux has no permission steps. On a Mac, your terminal app needs two permissions. Set them in System Settings, Privacy & Security:
 
 - **Microphone**. macOS asks for this permission the first time you record.
 - **Screen & System Audio Recording**, under **System Audio Recording Only**. macOS does not always ask for this permission. Add your terminal app by hand, then quit the terminal and open it again.
 
-Use headphones for a meeting. With speakers, the microphone hears the call, and the transcript has the call twice. When a meeting starts and the macOS output is speakers, smolscribe shows a warning. To turn off the warning, set **Speaker warning** to Off in Settings, Capture.
+Use headphones for a meeting. With speakers, the microphone hears the call, and the transcript has the call twice. When a meeting starts and the output device is speakers, smolscribe shows a warning. To turn off the warning, set **Speaker warning** to Off in Settings, Capture.
 
 ![The speaker warning](screens/12-meeting-speakers.svg)
 
-To record a microphone that is not the macOS input device, set **Mic** in Settings, Capture. See [Settings in the app](settings.md#microphone).
+To record a microphone that is not the default input device, set **Mic** in Settings, Capture. See [Settings in the app](settings.md#microphone).
 
-If the second permission is missing, macOS gives silence and no error. If the system audio has no sound for 10 seconds, smolscribe tells you, and it tells you again when you stop. This is correct when no call or video plays, for example when only you talk.
+If the second permission is missing, macOS gives silence and no error. If the system audio has no sound for the first 10 seconds, smolscribe tells you. `smolscribe record` also tells you when you stop. No sound is correct when no call or video plays, for example when only you talk.
 
 ## Record in the app
 
@@ -83,7 +83,7 @@ The live text is a preview. After you stop, smolscribe makes the full transcript
 
 Every 2 seconds, smolscribe transcribes the last 12 seconds of each channel again. A word becomes final when two passes in a row agree on it. A final line shows about 3 to 5 seconds after the speech. When a person talks for a long time with no pause, a line can show more than 10 seconds after the speech. The dim line at the end shows the words that are not final yet. Your notes, bookmarks and speaker marks show in the live text at their session times.
 
-If a channel is silent for 2 seconds, smolscribe does not transcribe it. This keeps the GPU free when nobody speaks.
+If a channel is silent for one chunk, smolscribe does not transcribe that chunk. This keeps the GPU or the CPU free when nobody speaks.
 
 smolscribe appends each final line to `live.jsonl` in the session folder. After a crash, the lines up to the crash stay in the file. No step reads `live.jsonl`.
 
@@ -91,7 +91,7 @@ To change the delay, set `live.chunk_s` and `live.window_s` in the [config](conf
 
 smolscribe loads the speech model when the recording starts. This takes a few seconds. smolscribe keeps the audio during this time, so the live text starts with the first words.
 
-Live text needs the speech model on your Mac. If the model is not there, the start screen and the recording screen tell you. smolscribe still records, and your notes still work. The [Process a session](processing.md) page tells you how to get the model.
+Live text needs the speech model on your computer. If the model is not there, the start screen and the recording screen tell you. smolscribe still records, and your notes still work. The [Process a session](processing.md) page tells you how to get the model.
 
 ## Record with a command
 
@@ -145,9 +145,9 @@ The session clock continues. `events.jsonl` gets a `mute` event with `action` `s
 
 ## Audio files
 
-smolscribe writes `mic.wav` and `system.wav` at the rate that each source gives, as mono 16-bit audio. AirPods give 24 kHz. The built-in microphone and the system audio give 48 kHz. The process stage changes the rate to 16 kHz.
+smolscribe writes `mic.wav` and `system.wav` at the rate that each source gives, as mono 16-bit audio. On a Mac, AirPods give 24 kHz, and the built-in microphone and the system audio give 48 kHz. On Linux, smolscribe uses the rate of each PulseAudio source. The process stage changes the rate to 16 kHz.
 
-The microphone hears sound about 77 ms after the system audio, because the speakers and the microphone add a delay. This delay does not move a note to a different place, so smolscribe does not correct it.
+In tests on a Mac, the microphone audio was about 77 ms after the system audio. This delay does not move a note to a different place, so smolscribe does not correct it.
 
 ## If smolscribe stops without Ctrl-C
 

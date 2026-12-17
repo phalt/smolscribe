@@ -13,13 +13,13 @@ Tiny TUI transcriber that writes templated notes from speech.
 
 </div>
 
-smolscribe records both sides of a meeting on an Apple Silicon Mac: your microphone and the call audio. You add notes while it records. After the meeting, it transcribes the audio on your Mac, puts your notes at the correct points in the transcript, and writes a Markdown note into your Obsidian vault from a template.
+smolscribe records both sides of a meeting: your microphone and the call audio. It runs on a Mac with Apple silicon and on Linux x86_64. You add notes while it records. After the meeting, it transcribes the audio on your computer, puts your notes at the correct points in the transcript, and writes a Markdown note into your Obsidian vault from a template.
 
 ![The recording screen with live text, notes and sound meters](screens/05-meeting.svg)
 
-All the work happens on your Mac. smolscribe sends no audio and no text to a cloud service. See [Privacy](privacy.md).
+All the work happens on your computer. smolscribe sends no audio and no text to a cloud service. See [Privacy](privacy.md).
 
-Linux on x86_64 is in alpha and does not record yet. See [Linux](linux.md).
+Linux support is alpha. See [Linux](linux.md).
 
 ## What it does
 
