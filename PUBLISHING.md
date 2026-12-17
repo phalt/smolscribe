@@ -128,8 +128,12 @@ git push origin main
 
 ## Tag the release
 
+The tag is a plain git tag, as in rundot and zoetty. Your git config decides whether it is signed. A tag from a run that stopped after this step is kept.
+
 ```sh run
-git tag -s v<VERSION> -m "smolscribe <VERSION>"
+if ! git rev-parse --quiet --verify "refs/tags/v<VERSION>" > /dev/null; then
+  git tag v<VERSION>
+fi
 git push origin v<VERSION>
 ```
 
