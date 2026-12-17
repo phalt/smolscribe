@@ -1,3 +1,4 @@
+import threading
 import time
 from datetime import datetime
 from pathlib import Path
@@ -75,6 +76,28 @@ def test_the_engine_writes_final_lines_to_live_jsonl_and_finishes_at_stop(sessio
     assert [line.text for line in live.lines()] == texts
 
 
+def test_audio_before_the_model_loads_gets_live_text(session: Session):
+    loaded = threading.Event()
+
+    def slow_model() -> FakeLive:
+        loaded.wait(5.0)
+        return FakeLive()
+
+    feed = ChannelFeed()
+    live = engine(session, {"mic": feed}, slow_model)
+    live.start()
+    feed.begin(16000)
+    feed.push(0.0, tone_pcm(16000, 4.0, [(0, 1)]))
+    assert live.state.state == "loading"
+    loaded.set()
+    wait_for(lambda: live.state.state == "on")
+    wait_for(lambda: live.drafts().get("mic") == "")
+    live.stop()
+    lines = session.read_live()
+    assert [line.text for line in lines] == ["w0.", "w1."]
+    assert lines[0].start == 0.0
+
+
 def test_no_model_means_live_text_off_and_no_live_jsonl(session: Session):
     def missing():
         raise ModelMissingError("no model")
@@ -85,5 +108,8 @@ def test_no_model_means_live_text_off_and_no_live_jsonl(session: Session):
     wait_for(lambda: live.state.state != "loading")
     assert live.state.state == "off"
     assert not feed.keep
+    feed.begin(16000)
+    feed.push(0.0, tone_pcm(16000, 3.0, [(0, 3)]))
+    assert feed.take(2.0, last=True) is None
     live.stop()
     assert not session.live_path.exists()

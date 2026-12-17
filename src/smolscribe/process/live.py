@@ -26,7 +26,7 @@ NO_MODEL = "No model installed"
 class ChannelFeed:
     """Takes the PCM that a track writes (a capture `Listener`) and gives it back in chunks at 16 kHz.
 
-    It keeps audio only while `keep` is true, so a recording with no live text does not fill memory.
+    It keeps audio only while `keep` is true.
     """
 
     def __init__(self) -> None:
@@ -53,6 +53,12 @@ class ChannelFeed:
             if self.keep:
                 self._parts.append(pcm)
                 self._size += len(pcm)
+
+    def drop(self) -> None:
+        with self._lock:
+            self.keep = False
+            self._parts.clear()
+            self._size = 0
 
     def take(self, chunk_s: float, *, last: bool = False) -> Audio | None:
         """One chunk, or None when a whole chunk is not there yet. With `last`, the rest is padded with silence."""
@@ -119,6 +125,8 @@ class LiveEngine:
         self._drafts: dict[Channel, str] = {}
         self._stop = threading.Event()
         self._thread = threading.Thread(target=self._run, name="live", daemon=True)
+        for feed in feeds.values():
+            feed.keep = True
 
     def start(self) -> None:
         self._thread.start()
@@ -144,21 +152,22 @@ class LiveEngine:
         try:
             backend = self._open()
         except ModelMissingError:
-            self.state = EngineState("off", NO_MODEL)
+            self._drop(EngineState("off", NO_MODEL))
             return
         except Exception as error:
-            self.state = EngineState("failed", f"Model failed: {error}")
+            self._drop(EngineState("failed", f"Model failed: {error}"))
             return
         try:
             self._log = self._open_log()
-            for feed in self.feeds.values():
-                feed.keep = True
             self.state = EngineState("on", self.label)
             self._loop(backend, self._log)
         except Exception as error:
-            self.state = EngineState("failed", f"Live text stopped: {error}")
-            for feed in self.feeds.values():
-                feed.keep = False
+            self._drop(EngineState("failed", f"Live text stopped: {error}"))
+
+    def _drop(self, state: EngineState) -> None:
+        self.state = state
+        for feed in self.feeds.values():
+            feed.drop()
 
     def _loop(self, backend: LiveTranscriber, log: LiveLog) -> None:
         while True:

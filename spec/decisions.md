@@ -326,6 +326,7 @@ Amends D24.
 - **Draft line.** The recording screen shows the words that are not final yet as a dim line at the end. They appear one pass (2 s) before the final line. Paul asked for less delay in P8a.
 - **`[live]` is optional in the config file.** A file from before P8 has no `[live]` table, and the strict parser would reject it. A missing table gives `chunk_s = 2.0` and `window_s = 12.0`. A table that is present is strict. `window_s` must be at least 3 times `chunk_s`, so two passes hear each word.
 - **One worker.** One thread loads the model (MLX streams are thread-local) and serves both channels in turn. `live.jsonl` is opened only when the model loads, so a session with no model has no `live.jsonl`.
+- **Audio while the model loads (amended 2026-12-16).** Before, the feeds kept no audio until the model loaded (about 3.7 s on 4 vCPU), so the live text lost the first words of a meeting, and the live times were late by the load time. Now the engine turns on the feeds before the recording starts. The worker catches up one chunk at a time when the model is ready. When there is no model or it fails, the feeds drop their audio. The L6 gate test now plays the call at once and checks that the first live line starts within 0.5 s of the transcript.
 - **Resampling.** Each chunk goes through `asr/audio.py` `to_16k`, as in batch.
 - **Model check.** `asr/cache.py` finds the model in the Hugging Face cache without MLX, for the start screen. `huggingface_hub` moves to this adapter in the import contract.
 
