@@ -1342,9 +1342,9 @@
 
 
 <h1 id="process-a-session">Process a session</h1>
-<p><code>smolscribe process</code> changes the audio of a session into a transcript and a note. It runs on your Mac and sends nothing to the internet.</p>
+<p><code>smolscribe process</code> changes the audio of a session into a transcript and a note. It runs on your computer and sends nothing to the internet.</p>
 <h2 id="before-you-process">Before you process</h2>
-<p>smolscribe uses the parakeet-mlx speech model <code>mlx-community/parakeet-tdt-0.6b-v3</code>. The model is about 2.5 GB. smolscribe does not download it during processing. Download it one time:</p>
+<p>On a Mac, smolscribe uses the parakeet-mlx speech model <code>mlx-community/parakeet-tdt-0.6b-v3</code>. For Linux, see <a href="#linux">Linux</a>. The model is about 2.5 GB. smolscribe does not download it during processing. Download it one time:</p>
 <div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>huggingface-hub<span class="w"> </span>hf<span class="w"> </span>download<span class="w"> </span>mlx-community/parakeet-tdt-0.6b-v3<span class="w"> </span>config.json<span class="w"> </span>model.safetensors
 </code></pre></div>
 <p>You can also download it on the Models screen in the app (see <a href="../doctor/">Doctor and models</a>). The model goes to the Hugging Face cache, <code>~/.cache/huggingface/hub/</code>. If the model is not there, <code>smolscribe process</code> stops and shows this command. To use a different model, set <code>asr.model</code> in the <a href="../config/">config</a>.</p>

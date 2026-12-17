@@ -1438,7 +1438,7 @@
 <p>Each table gives the type, the default value and the row on the <a href="../settings/">Settings screen</a>. A dash in the Settings column means that you edit the key in the file only.</p>
 <h2 id="rules">Rules</h2>
 <ul>
-<li>The file must have each table and each key on this page. The exceptions are the <code>[live]</code> table, the <code>[ui]</code> table and the <code>write</code> key of a profile. If one of them is missing, smolscribe uses the default value.</li>
+<li>The file must have each table and each key on this page. The exceptions are <code>general.templates_dir</code>, the <code>[live]</code>, <code>[ui]</code> and <code>[mascot]</code> tables, and the <code>write</code> key of a profile. If one of them is missing, smolscribe uses the default value.</li>
 <li>smolscribe stops with an error if a key is missing, if a key has the wrong type, if a value is not correct, or if the file has a key that smolscribe does not know.</li>
 <li>A text value marked "not empty" must have a character that is not a space.</li>
 <li>A path can start with <code>~</code>. smolscribe writes <code>~</code> back to the file as <code>~</code>.</li>
@@ -1577,7 +1577,7 @@
 <td>text</td>
 <td><code>"parakeet-mlx"</code></td>
 <td>-</td>
-<td>The speech model library. On the Mac, use <code>parakeet-mlx</code>. On Linux, use <code>onnx-parakeet</code>. The default on Linux is <code>"onnx-parakeet"</code>. Other values are an error.</td>
+<td>The speech model library. On a Mac, use <code>parakeet-mlx</code>. On Linux, use <code>onnx-parakeet</code>, which is the default there. Other values are an error.</td>
 </tr>
 <tr>
 <td><code>model</code></td>

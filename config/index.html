@@ -1290,7 +1290,7 @@
 <h1 id="configuration">Configuration</h1>
 <p>smolscribe reads its settings from <code>~/.config/smolscribe/config.toml</code>. If the file does not exist, smolscribe uses its default settings. This page shows the default file and tells you how to add a profile and how smolscribe saves the file. For each key, see the <a href="../config-reference/">Config reference</a>. To change the settings in the app, see <a href="../settings/">Settings in the app</a>.</p>
 <h2 id="the-config-file">The config file</h2>
-<p>This is the default file. To change a setting, copy this file to <code>~/.config/smolscribe/config.toml</code> and edit it.</p>
+<p>This is the default file on a Mac. On Linux, <code>[asr]</code> has <code>backend = "onnx-parakeet"</code> and <code>model = "istupakov/parakeet-tdt-0.6b-v3-onnx"</code>. To change a setting, copy this file to <code>~/.config/smolscribe/config.toml</code> and edit it.</p>
 <div class="highlight"><pre><span></span><code><span class="n">config_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
 
 <span class="k">[general]</span>
@@ -1330,6 +1330,13 @@
 <span class="k">[ui]</span>
 <span class="n">theme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"catppuccin-mocha"</span>
 
+<span class="k">[mascot]</span>
+<span class="n">body</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"blob"</span>
+<span class="n">colour</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"mauve"</span>
+<span class="n">size</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"normal"</span>
+<span class="n">animate</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">recording</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+
 <span class="k">[profiles.meeting]</span>
 <span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Meeting"</span>
 <span class="n">template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"default.md.j2"</span>
@@ -1344,7 +1351,7 @@
 <span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 <span class="n">write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"new"</span>
 </code></pre></div>
-<p>The file must have each key in this example. The exceptions are <code>general.templates_dir</code>, the <code>[live]</code> table and the <code>[ui]</code> table: a file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:</p>
+<p>The file must have each key in this example. The exceptions are <code>general.templates_dir</code>, the <code>[live]</code>, <code>[ui]</code> and <code>[mascot]</code> tables, and the <code>write</code> key of a profile. A file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:</p>
 <div class="highlight"><pre><span></span><code>~/.config/smolscribe/config.toml [general]: 'user_name' must be a string, got int
 </code></pre></div>
 <h2 id="settings">Settings</h2>

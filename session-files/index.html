@@ -1348,6 +1348,7 @@
 <span class="n">delete_after</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ld">2026-12-20</span>
 <span class="n">audio_deleted_at</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="ld">2026-12-20T09:02:11+00:00</span><span class="w">  </span><span class="c1"># after smolscribe deletes the audio</span>
 </code></pre></div>
+<p>On Linux, <code>[capture]</code> has <code>system_source = "pulse-monitor"</code> and <code>[asr]</code> has <code>backend = "onnx-parakeet"</code>.</p>
 <p>Each date and time includes your local UTC offset, for example <code>+01:00</code> in UK summer time.</p>
 <p><code>[retention]</code> tells smolscribe when it can delete the audio. See <a href="../sessions/#audio-retention">Sessions and audio</a>.</p>
 <p>A session with no <code>ended_at</code> is unfinished. smolscribe did not stop the recording correctly, for example because it crashed. The audio and the events are valid up to the last write.</p>
@@ -1364,7 +1365,7 @@
 <p><code>channel</code> is <code>mic</code> or <code>system</code>. During a pause, smolscribe writes silence to the WAV files. The session clock continues, so <code>t</code> agrees with the wall clock. See <a href="../recording/#pause">Record a session</a>. During a mute, smolscribe writes silence to <code>mic.wav</code> only. See <a href="../recording/#mute-the-microphone">Mute the microphone</a>.</p>
 <p>smolscribe writes each event as one line and flushes it to disk before it continues. If smolscribe stops during a write, the last line can be incomplete. When smolscribe reads the log, it ignores an incomplete last line and loads all the lines before it. A broken line in a different position is an error.</p>
 <h2 id="livejsonl"><code>live.jsonl</code></h2>
-<p>The app writes this file during a recording, when the speech model is on your Mac. It has one JSON object for each final line of live text. <code>start</code> and <code>end</code> are seconds from the start of the session.</p>
+<p>The app writes this file during a recording, when the speech model is on your computer. It has one JSON object for each final line of live text. <code>start</code> and <code>end</code> are seconds from the start of the session.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"channel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="mf">7.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"end"</span><span class="p">:</span><span class="w"> </span><span class="mf">11.4</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Yes. The export fix is merged."</span><span class="p">}</span>
 </code></pre></div>
 <p>The file is a preview only. No step reads it, and the note never uses it. smolscribe writes and flushes each line like <code>events.jsonl</code>, and it reads an incomplete last line the same way. See <a href="../recording/#live-text">Live text</a>.</p>

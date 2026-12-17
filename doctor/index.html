@@ -1254,7 +1254,7 @@
 
 
 <h1 id="doctor-and-models">Doctor and models</h1>
-<p><code>smolscribe doctor</code> checks that your Mac can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads the speech model.</p>
+<p><code>smolscribe doctor</code> checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads the speech model.</p>
 <h2 id="run-the-checks">Run the checks</h2>
 <div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>doctor
 </code></pre></div>
@@ -1343,7 +1343,7 @@
 <p>The microphone check records one second of audio. smolscribe does not keep this audio.</p>
 <p>Linux has different checks for the audio. See <a href="../linux/#doctor-on-linux">Doctor on Linux</a>.</p>
 <h2 id="download-a-model">Download a model</h2>
-<p>In the app, press <code>s</code> on the start screen, or <code>m</code> on the Doctor screen. The Models screen shows each model with its languages and its size. <code>◆</code> marks the model in your config. <code>✓</code> marks a model that is on your Mac.</p>
+<p>In the app, press <code>s</code> on the start screen, or <code>m</code> on the Doctor screen. The Models screen shows each model with its languages and its size. <code>◆</code> marks the model in your config. <code>✓</code> marks a model that is on your computer.</p>
 <table>
 <thead>
 <tr>
@@ -1376,10 +1376,10 @@
 </tbody>
 </table>
 <p><img alt="The Models screen" src="../screens/15-models.svg" /></p>
-<p>The default model is <code>parakeet-tdt-0.6b-v3</code>. smolscribe was tested with this model.</p>
+<p>The default model is <code>parakeet-tdt-0.6b-v3</code>. smolscribe was tested with this model. On Linux, the Models screen shows one model, <code>parakeet-tdt-0.6b-v3-onnx</code>. See <a href="../linux/#speech-model">Speech model</a>.</p>
 <ol>
 <li>Select a model with the arrow keys.</li>
-<li>Press <code>Enter</code>. If the model is not on your Mac, the download starts and a progress bar shows the bytes.</li>
+<li>Press <code>Enter</code>. If the model is not on your computer, the download starts and a progress bar shows the bytes.</li>
 <li>When the download is complete, smolscribe writes the model to <code>asr.model</code> in the <a href="../config/">config</a>. The old config goes to a backup file.</li>
 </ol>
 <p>To stop a download, press <code>Esc</code>. smolscribe deletes the part of the file that it downloaded. The next download starts from zero.</p>

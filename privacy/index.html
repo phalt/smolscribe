@@ -1306,19 +1306,24 @@
 </tr>
 <tr>
 <td>Ollama at <code>llm.base_url</code></td>
-<td>Only when the summary is on, and when <code>smolscribe doctor</code> checks Ollama.</td>
+<td>Only when the summary is on, when <code>smolscribe doctor</code> checks Ollama, and when you open the Ollama model list in Settings.</td>
 <td>The transcript and your notes, for a summary.</td>
+</tr>
+<tr>
+<td>PyPI, through uv</td>
+<td>Only when you run <code>smolscribe upgrade</code>.</td>
+<td>A request for the newest smolscribe package.</td>
 </tr>
 </tbody>
 </table>
 <p>smolscribe makes no other connections.</p>
 <h3 id="hugging-face">Hugging Face</h3>
-<p>During a session, smolscribe sets <code>HF_HUB_OFFLINE=1</code>, so recording and processing do not connect to Hugging Face. A model download runs in a separate process that turns offline mode off for that process only. If you set <code>HF_HUB_OFFLINE</code> in your shell, smolscribe uses your value. See <a href="../doctor/#privacy">Doctor and models</a>.</p>
+<p>During a session, smolscribe sets <code>HF_HUB_OFFLINE=1</code>, so recording and processing do not connect to Hugging Face. A model download runs in a separate process that turns offline mode off for that process only. If you set <code>HF_HUB_OFFLINE</code> in your shell, smolscribe uses your value. See <a href="../processing/#before-you-process">Process a session</a>.</p>
 <h3 id="ollama">Ollama</h3>
 <p>The default <code>llm.base_url</code> is <code>http://localhost:11434</code>, so the transcript stays on your computer. If you set an address on a different computer, smolscribe sends the transcript to that computer. smolscribe never sends the request through a proxy, also when your shell sets <code>HTTP_PROXY</code>. The summary is off by default. See <a href="../summary/">Summarise a session</a>.</p>
 <h2 id="what-smolscribe-keeps">What smolscribe keeps</h2>
 <p>smolscribe keeps each session in <code>~/.local/share/smolscribe/sessions/</code>: the audio, your notes, the transcript and the summary. All the files are plain text or WAV. See <a href="../session-files/">Session files</a>.</p>
-<p>smolscribe does not delete audio yet. Delete a session folder by hand when you do not need it.</p>
+<p>smolscribe deletes the audio of a transcribed session after <code>general.audio_retention_days</code>, unless you keep it. It never deletes a text file. See <a href="../sessions/#audio-retention">Audio retention</a>.</p>
 <p>The note goes into your Obsidian vault. smolscribe never replaces a file in your vault.</p>
 <h2 id="consent">Consent</h2>
 <p>Before a meeting records, smolscribe asks two questions:</p>
