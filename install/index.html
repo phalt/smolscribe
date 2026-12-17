@@ -1475,12 +1475,6 @@
 <p>Run the installer in your terminal:</p>
 <div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://smolscribe.dev/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
 </code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Not on PyPI yet</p>
-<p>The installer gets smolscribe from PyPI. smolscribe is not on PyPI yet, so the installer stops with an error. Until the first release, install from GitHub:</p>
-<div class="highlight"><pre><span></span><code>curl<span class="w"> </span>-fsSL<span class="w"> </span>https://smolscribe.dev/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span><span class="nv">SMOLSCRIBE_SOURCE</span><span class="o">=</span>git+https://github.com/phalt/smolscribe<span class="w"> </span>sh
-</code></pre></div>
-</div>
 <p>The installer does these steps:</p>
 <ol>
 <li>It stops if the computer is not a Mac with Apple silicon or Linux on x86_64. On a Mac, it stops if macOS is before 14.2.</li>
