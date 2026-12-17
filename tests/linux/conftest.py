@@ -4,7 +4,6 @@
 or model fails the run. Elsewhere it skips them.
 """
 
-import dataclasses
 import os
 import sys
 from pathlib import Path
@@ -39,6 +38,5 @@ def linux(monkeypatch: pytest.MonkeyPatch) -> platform.Profile:
         if REQUIRED and reason != "needs Linux":
             pytest.fail(reason)
         pytest.skip(reason)
-    here = dataclasses.replace(platform.LINUX, supported=True)
-    monkeypatch.setattr(platform, "profile", lambda: here)
-    return here
+    monkeypatch.setattr(platform, "profile", lambda: platform.LINUX)
+    return platform.LINUX

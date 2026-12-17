@@ -1,9 +1,9 @@
 # Linux
 
-!!! warning "Linux is not supported yet"
-    Linux support is alpha. The installer installs smolscribe on Linux, but smolscribe does not record or transcribe on Linux yet. `smolscribe doctor` shows `linux-x86_64 is not supported yet`.
+!!! warning "Linux support is alpha"
+    Nobody has recorded a real call on a Linux desktop with smolscribe. The values on this page come from tests on a cloud computer with Ubuntu 24.04, 4 CPU cores and no sound card. Before each change, a test records a simulated call on PulseAudio with the real speech model, from the recording to the note in the vault.
 
-    Nobody has recorded a real call on a Linux desktop with smolscribe. The values on this page come from tests on a cloud computer with Ubuntu 24.04, 4 CPU cores and no sound card. Linux support turns on after a real call on a Linux computer works from start to end.
+    The test does not use PipeWire, a sound card or a Bluetooth headset. If smolscribe does not work on your Linux computer, [open an issue](https://github.com/phalt/smolscribe/issues).
 
 smolscribe on Linux records the same two channels as on the Mac: your microphone and the call audio. It uses the same Parakeet speech model, on the CPU.
 
@@ -99,7 +99,9 @@ A computer with fewer than 4 cores is not tested. If the live text falls behind,
 
 ## Doctor on Linux
 
-When Linux support is on, `smolscribe doctor` does these checks on Linux in place of the macOS checks:
+On Linux, `smolscribe doctor` and the Doctor screen do these checks in place of the macOS checks:
+
+![The Doctor screen on Linux](screens/89-doctor-linux.svg)
 
 | Check | Fails or warns when | Fix |
 |---|---|---|

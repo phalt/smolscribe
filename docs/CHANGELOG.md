@@ -48,3 +48,4 @@
 - Linux (not ready yet): the Mic list in Settings shows the PulseAudio sources, and the speakers warning reads the PulseAudio output. A picker list makes itself wider to show a long name on one line.
 - `smolscribe process` and the wrap-up screen no longer lose a turn of the call audio after a long silence. smolscribe transcribes the parts between digital silences of 1 second or more on their own. The Process a session docs page tells you more.
 - Live text no longer loses the first words of a meeting. smolscribe keeps the audio while the speech model loads, then catches up.
+- Linux x86_64 support is on, as alpha. smolscribe records the microphone and the call audio with `parec`, and transcribes with the `onnx-parakeet` backend on the CPU. A config file on Linux gets the Linux backend and model by default. Doctor on Linux passes the Platform check and does the Linux audio checks. Nothing changes on the Mac. The Linux docs page shows the Doctor screen on Linux.

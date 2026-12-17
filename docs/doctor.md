@@ -27,7 +27,7 @@ In the app, press `d` on the start screen. Press `r` to check again, `m` to open
 
 | Check | Fails or warns when | Fix |
 |---|---|---|
-| Platform | The computer is not a Mac with Apple silicon. On Linux x86_64, the check shows "not supported yet". Linux support is not complete. | smolscribe v1 runs only on these Macs. See [Linux](linux.md). |
+| Platform | The computer is not a Mac with Apple silicon or a Linux x86_64 computer. | Use a Mac with Apple silicon, or see [Linux](linux.md). |
 | macOS | The version is earlier than 14.2. System audio capture needs 14.2. | Update macOS. |
 | Microphone | The microphone does not start, or one second of recording is all zeros. macOS sends zeros when the terminal does not have the Microphone permission. The check records the microphone in `capture.mic_device`. If that microphone is not connected, the check warns. | Open System Settings > Privacy & Security > Microphone and turn on your terminal app. For a microphone that is not connected, connect it, or pick another one in Settings, Capture, Mic. |
 | Output | The macOS output device is speakers. | Use headphones. |

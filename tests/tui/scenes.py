@@ -93,6 +93,16 @@ PROBLEMS = [
     Check("Ollama", "warn", "Not running at http://localhost:11434", "ollama serve"),
 ]
 
+LINUX_CHECKS = [
+    Check("Platform", "ok", "linux-x86_64"),
+    Check("Audio server", "ok", "PulseAudio (on PipeWire 1.0.5)"),
+    Check("Microphone", "ok", "alsa_input.usb-Generic_Blue_Microphones_2021-00.analog-stereo"),
+    Check("Call audio", "ok", "alsa_output.pci-0000_00_1f.3.analog-stereo.monitor"),
+    *OK_CHECKS[4:5],
+    Check("ASR model", "ok", "parakeet-tdt-0.6b-v3-onnx"),
+    *OK_CHECKS[6:],
+]
+
 
 def backend(**kwargs) -> FakeBackend:
     return FakeBackend(ROOT, **kwargs)

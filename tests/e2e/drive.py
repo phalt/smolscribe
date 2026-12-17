@@ -12,7 +12,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from tests.e2e.conftest import HOMES
+from tests.e2e.conftest import HOMES, copy_home
 from tests.e2e.terminal import Terminal
 
 START = "Recorded time, last 7 days"
@@ -21,7 +21,7 @@ START = "Recorded time, last 7 days"
 def make_home(name: str) -> Path:
     path = Path(tempfile.mkdtemp(prefix="home-", dir="/tmp")) / "paul"
     if (HOMES / name).is_dir():
-        shutil.copytree(HOMES / name, path, symlinks=True)
+        copy_home(name, path)
     else:
         shutil.copytree(Path(name).expanduser(), path / ".config/smolscribe", symlinks=True)
     return path

@@ -17,8 +17,6 @@ class Profile:
     backends: tuple[str, ...]
     """Names in `asr.base.TRANSCRIBERS`."""
     default_model: str
-    supported: bool
-    """False until Paul runs a real call end to end on the platform (D52 gate)."""
 
     @property
     def backend(self) -> str:
@@ -31,7 +29,6 @@ MAC = Profile(
     sources={"mic": "sounddevice", "system": "coreaudio-tap"},
     backends=("parakeet-mlx",),
     default_model="mlx-community/parakeet-tdt-0.6b-v3",
-    supported=True,
 )
 LINUX = Profile(
     machine="linux-x86_64",
@@ -39,7 +36,6 @@ LINUX = Profile(
     sources={"mic": "pulse", "system": "pulse-monitor"},
     backends=("onnx-parakeet",),
     default_model="istupakov/parakeet-tdt-0.6b-v3-onnx",
-    supported=False,
 )
 PROFILES = {p.machine: p for p in (MAC, LINUX)}
 
@@ -57,11 +53,8 @@ def profile() -> Profile | None:
 
 
 def config_profile() -> Profile:
-    """A platform that is not supported yet uses the Mac rules, so a Linux CI runner or dev container loads the same
-    config files as the Mac.
-    """
-    found = profile()
-    return found if found is not None and found.supported else MAC
+    """An unknown machine uses the Mac rules, so `smolscribe --help` and config errors still work there."""
+    return profile() or MAC
 
 
 def default_sources() -> dict[Channel, str]:
@@ -71,8 +64,5 @@ def default_sources() -> dict[Channel, str]:
 def require_supported() -> Profile:
     found = profile()
     if found is None:
-        supported = ", ".join(p.machine for p in PROFILES.values() if p.supported)
-        raise UnsupportedPlatformError(f"smolscribe runs only on {supported}, not {machine()}")
-    if not found.supported:
-        raise UnsupportedPlatformError(f"smolscribe does not support {found.machine} yet")
+        raise UnsupportedPlatformError(f"smolscribe runs only on {' and '.join(PROFILES)}, not {machine()}")
     return found

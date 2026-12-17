@@ -113,7 +113,6 @@ def speakers_on() -> bool:
 
 
 def _mic_adapter() -> ModuleType:
-    """The mic adapter also lists the mics and finds speakers. Linux uses the Mac one until L8 turns Linux on."""
     if platform.config_profile().sources["mic"] == "pulse":
         from smolscribe.capture import pulse
 

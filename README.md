@@ -18,7 +18,7 @@ less install.sh
 sh install.sh
 ```
 
-The installer runs on a Mac with Apple silicon and on Linux x86_64. Linux support is alpha and does not record yet. See [Linux](https://docs.smolscribe.dev/linux/).
+The installer runs on a Mac with Apple silicon and on Linux x86_64. Linux support is alpha. See [Linux](https://docs.smolscribe.dev/linux/).
 
 smolscribe is not on PyPI yet. Until then, add `SMOLSCRIBE_SOURCE=git+https://github.com/phalt/smolscribe` before `sh`. See [Install](https://docs.smolscribe.dev/install/).
 

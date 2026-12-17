@@ -241,5 +241,6 @@ Each PR passes `make check` on its own and changes nothing for Mac users until L
 - [ ] L5: `install.sh` Linux branch, package hints, `~/.bashrc` PATH hint, Linux next steps.
 - [x] L6: a simulated call with PulseAudio null sinks and the real model, in `make test-linux` and `make check-slow`, not in CI (D51). It is the Linux gate (D52 addendum). The Ubuntu installer job is in L5.
 - [ ] L7: docs pages (install, recording, doctor, processing, settings, config-reference, index, privacy, quickstart, README), changelog, Linux Doctor shot, zoetty clip.
-- [ ] L8: doctor passes on Linux and `make test-linux` passes with `LINUX.supported` on. Release from `PUBLISHING.md`. No real-Linux run (Paul, 2026-12-16).
+- [x] L8: doctor passes on Linux and `make test-linux` passes with Linux on. `Profile.supported` is gone, because each profile is on. The tests run with the Mac profile on every machine (`tests/conftest.py`), and the real-app tests run as on the machine. No real-Linux run (Paul, 2026-12-16).
+- [ ] L8 release: from `PUBLISHING.md`, with the v0.1 release.
 - [ ] L9: smolscribe.dev badge and "Made on your Mac" heading, and a platform line under the install box.
