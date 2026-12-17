@@ -1355,9 +1355,9 @@
 
 <h1 id="linux">Linux</h1>
 <div class="admonition warning">
-<p class="admonition-title">Linux is not supported yet</p>
-<p>Linux support is alpha. The installer installs smolscribe on Linux, but smolscribe does not record or transcribe on Linux yet. <code>smolscribe doctor</code> shows <code>linux-x86_64 is not supported yet</code>.</p>
-<p>Nobody has recorded a real call on a Linux desktop with smolscribe. The values on this page come from tests on a cloud computer with Ubuntu 24.04, 4 CPU cores and no sound card. Linux support turns on after a real call on a Linux computer works from start to end.</p>
+<p class="admonition-title">Linux support is alpha</p>
+<p>Nobody has recorded a real call on a Linux desktop with smolscribe. The values on this page come from tests on a cloud computer with Ubuntu 24.04, 4 CPU cores and no sound card. Before each change, a test records a simulated call on PulseAudio with the real speech model, from the recording to the note in the vault.</p>
+<p>The test does not use PipeWire, a sound card or a Bluetooth headset. If smolscribe does not work on your Linux computer, <a href="https://github.com/phalt/smolscribe/issues">open an issue</a>.</p>
 </div>
 <p>smolscribe on Linux records the same two channels as on the Mac: your microphone and the call audio. It uses the same Parakeet speech model, on the CPU.</p>
 <h2 id="what-you-need">What you need</h2>
@@ -1460,7 +1460,8 @@
 <p>The transcription after the meeting is not measured with the full-precision weights yet.</p>
 <p>A computer with fewer than 4 cores is not tested. If the live text falls behind, set <strong>Chunk</strong> to 3 seconds in Settings, Transcription, or set <code>chunk_s = 3.0</code> in the <code>[live]</code> table. The live text then shows later, but uses less CPU. The transcript after the meeting is not changed by this value.</p>
 <h2 id="doctor-on-linux">Doctor on Linux</h2>
-<p>When Linux support is on, <code>smolscribe doctor</code> does these checks on Linux in place of the macOS checks:</p>
+<p>On Linux, <code>smolscribe doctor</code> and the Doctor screen do these checks in place of the macOS checks:</p>
+<p><img alt="The Doctor screen on Linux" src="../screens/89-doctor-linux.svg" /></p>
 <table>
 <thead>
 <tr>
