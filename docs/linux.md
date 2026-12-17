@@ -1,7 +1,7 @@
 # Linux
 
 !!! warning "Linux support is alpha"
-    Nobody has recorded a real call on a Linux desktop with smolscribe. The values on this page come from tests on a cloud computer with Ubuntu 24.04, 4 CPU cores and no sound card. Before each change, a test records a simulated call on PulseAudio with the real speech model, from the recording to the note in the vault.
+    Nobody has recorded a real call on a Linux desktop with smolscribe. The values on this page come from tests on a cloud computer with Ubuntu 24.04, 4 CPU cores and no sound card. Before each push to the repository, a test records a simulated call on PulseAudio with the real speech model, from the recording to the note in the vault.
 
     The test does not use PipeWire, a sound card or a Bluetooth headset. If smolscribe does not work on your Linux computer, [open an issue](https://github.com/phalt/smolscribe/issues).
 

@@ -1,10 +1,10 @@
 # Process a session
 
-`smolscribe process` changes the audio of a session into a transcript and a note. It runs on your Mac and sends nothing to the internet.
+`smolscribe process` changes the audio of a session into a transcript and a note. It runs on your computer and sends nothing to the internet.
 
 ## Before you process
 
-smolscribe uses the parakeet-mlx speech model `mlx-community/parakeet-tdt-0.6b-v3`. The model is about 2.5 GB. smolscribe does not download it during processing. Download it one time:
+On a Mac, smolscribe uses the parakeet-mlx speech model `mlx-community/parakeet-tdt-0.6b-v3`. For Linux, see [Linux](#linux). The model is about 2.5 GB. smolscribe does not download it during processing. Download it one time:
 
 ```sh
 uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3 config.json model.safetensors

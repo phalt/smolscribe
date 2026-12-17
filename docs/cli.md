@@ -66,7 +66,7 @@ Writes a summary of a processed session with Ollama, then writes `summary.md` an
 
 ![smolscribe doctor --help](clips/doctor.svg)
 
-Checks the Mac, the permissions, the disk, the speech model and Ollama. Exits with code 1 when a check fails. See [Doctor and models](doctor.md).
+Checks the computer, the audio, the disk, the speech model and Ollama. Exits with code 1 when a check fails. See [Doctor and models](doctor.md).
 
 ## `smolscribe upgrade`
 

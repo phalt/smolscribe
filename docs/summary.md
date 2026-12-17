@@ -1,13 +1,13 @@
 # Summarise a session
 
-smolscribe can write a summary of a session with [Ollama](https://ollama.com). Ollama runs the language model on your Mac. smolscribe sends the transcript only to the Ollama address in the config, and never through a proxy.
+smolscribe can write a summary of a session with [Ollama](https://ollama.com). Ollama runs the language model on your computer. smolscribe sends the transcript only to the Ollama address in the config, and never through a proxy.
 
 The summary goes into `summary.md` in the session folder. The note shows it in the Summary section.
 
 ## Before you summarise
 
 1. Install Ollama and start it.
-2. Download a model. Pick a model that fits in the memory of your Mac. For example:
+2. Download a model. Pick a model that fits in the memory of your computer. For example:
 
     ```sh
     ollama pull qwen2.5:14b
@@ -50,7 +50,7 @@ If the summary fails during `process`, smolscribe shows a warning and still writ
 
 The context size is the number of tokens that the model can read and write in one request. A token is about four characters of English text. A one-hour meeting is often 10,000 to 20,000 tokens.
 
-Ollama sets its own context size from the memory of your Mac. On a Mac with less than 24 GiB of GPU memory, it is 4096 tokens. That is too small for most meetings. If the prompt is too long, Ollama removes text from it and does not tell you. So smolscribe sends `llm.num_ctx` with each request, and tells Ollama to fail and not to remove text.
+Ollama sets its own context size from the GPU memory of your computer. With less than 24 GiB of GPU memory, it is 4096 tokens. That is too small for most meetings. If the prompt is too long, Ollama removes text from it and does not tell you. So smolscribe sends `llm.num_ctx` with each request, and tells Ollama to fail and not to remove text.
 
 Before it calls Ollama, smolscribe estimates the size of the prompt. If the prompt needs more than 80% of `llm.num_ctx`, smolscribe stops. It shows the size to set, and it writes no summary. The other 20% is for the summary. A larger context uses more memory.
 

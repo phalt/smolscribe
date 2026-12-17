@@ -1,6 +1,6 @@
 # Doctor and models
 
-`smolscribe doctor` checks that your Mac can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads the speech model.
+`smolscribe doctor` checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads the speech model.
 
 ## Run the checks
 
@@ -42,7 +42,7 @@ Linux has different checks for the audio. See [Doctor on Linux](linux.md#doctor-
 
 ## Download a model
 
-In the app, press `s` on the start screen, or `m` on the Doctor screen. The Models screen shows each model with its languages and its size. `◆` marks the model in your config. `✓` marks a model that is on your Mac.
+In the app, press `s` on the start screen, or `m` on the Doctor screen. The Models screen shows each model with its languages and its size. `◆` marks the model in your config. `✓` marks a model that is on your computer.
 
 | Model | Languages | Size |
 |---|---|---|
@@ -53,10 +53,10 @@ In the app, press `s` on the start screen, or `m` on the Doctor screen. The Mode
 
 ![The Models screen](screens/15-models.svg)
 
-The default model is `parakeet-tdt-0.6b-v3`. smolscribe was tested with this model.
+The default model is `parakeet-tdt-0.6b-v3`. smolscribe was tested with this model. On Linux, the Models screen shows one model, `parakeet-tdt-0.6b-v3-onnx`. See [Speech model](linux.md#speech-model).
 
 1. Select a model with the arrow keys.
-2. Press `Enter`. If the model is not on your Mac, the download starts and a progress bar shows the bytes.
+2. Press `Enter`. If the model is not on your computer, the download starts and a progress bar shows the bytes.
 3. When the download is complete, smolscribe writes the model to `asr.model` in the [config](config.md). The old config goes to a backup file.
 
 To stop a download, press `Esc`. smolscribe deletes the part of the file that it downloaded. The next download starts from zero.

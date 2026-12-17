@@ -61,6 +61,8 @@ delete_after = 2026-12-20
 audio_deleted_at = 2026-12-20T09:02:11+00:00  # after smolscribe deletes the audio
 ```
 
+On Linux, `[capture]` has `system_source = "pulse-monitor"` and `[asr]` has `backend = "onnx-parakeet"`.
+
 Each date and time includes your local UTC offset, for example `+01:00` in UK summer time.
 
 `[retention]` tells smolscribe when it can delete the audio. See [Sessions and audio](sessions.md#audio-retention).
@@ -87,7 +89,7 @@ smolscribe writes each event as one line and flushes it to disk before it contin
 
 ## `live.jsonl`
 
-The app writes this file during a recording, when the speech model is on your Mac. It has one JSON object for each final line of live text. `start` and `end` are seconds from the start of the session.
+The app writes this file during a recording, when the speech model is on your computer. It has one JSON object for each final line of live text. `start` and `end` are seconds from the start of the session.
 
 ```json
 {"channel": "mic", "start": 7.0, "end": 11.4, "text": "Yes. The export fix is merged."}

@@ -4,7 +4,7 @@ smolscribe reads its settings from `~/.config/smolscribe/config.toml`. If the fi
 
 ## The config file
 
-This is the default file. To change a setting, copy this file to `~/.config/smolscribe/config.toml` and edit it.
+This is the default file on a Mac. On Linux, `[asr]` has `backend = "onnx-parakeet"` and `model = "istupakov/parakeet-tdt-0.6b-v3-onnx"`. To change a setting, copy this file to `~/.config/smolscribe/config.toml` and edit it.
 
 ```toml
 config_version = 1
@@ -46,6 +46,13 @@ window_s = 12.0
 [ui]
 theme = "catppuccin-mocha"
 
+[mascot]
+body = "blob"
+colour = "mauve"
+size = "normal"
+animate = true
+recording = false
+
 [profiles.meeting]
 label = "Meeting"
 template = "default.md.j2"
@@ -61,7 +68,7 @@ summary = false
 write = "new"
 ```
 
-The file must have each key in this example. The exceptions are `general.templates_dir`, the `[live]` table and the `[ui]` table: a file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
+The file must have each key in this example. The exceptions are `general.templates_dir`, the `[live]`, `[ui]` and `[mascot]` tables, and the `write` key of a profile. A file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:
 
 ```text
 ~/.config/smolscribe/config.toml [general]: 'user_name' must be a string, got int

@@ -11,7 +11,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 
 ## Rules
 
-- The file must have each table and each key on this page. The exceptions are the `[live]` table, the `[ui]` table and the `write` key of a profile. If one of them is missing, smolscribe uses the default value.
+- The file must have each table and each key on this page. The exceptions are `general.templates_dir`, the `[live]`, `[ui]` and `[mascot]` tables, and the `write` key of a profile. If one of them is missing, smolscribe uses the default value.
 - smolscribe stops with an error if a key is missing, if a key has the wrong type, if a value is not correct, or if the file has a key that smolscribe does not know.
 - A text value marked "not empty" must have a character that is not a space.
 - A path can start with `~`. smolscribe writes `~` back to the file as `~`.
@@ -46,7 +46,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 
 | Key | Type | Default | Settings | What it does |
 | --- | --- | --- | --- | --- |
-| `backend` | text | `"parakeet-mlx"` | - | The speech model library. On the Mac, use `parakeet-mlx`. On Linux, use `onnx-parakeet`. The default on Linux is `"onnx-parakeet"`. Other values are an error. |
+| `backend` | text | `"parakeet-mlx"` | - | The speech model library. On a Mac, use `parakeet-mlx`. On Linux, use `onnx-parakeet`, which is the default there. Other values are an error. |
 | `model` | text, not empty | `"mlx-community/parakeet-tdt-0.6b-v3"` | Transcription > Model | The speech model on Hugging Face. The Models screen sets this key when you download a model. The default on Linux is `"istupakov/parakeet-tdt-0.6b-v3-onnx"`. See [Doctor and models](doctor.md). |
 
 ## `[live]`
