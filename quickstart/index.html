@@ -20,13 +20,13 @@
         <link rel="prev" href="../install/">
       
       
-        <link rel="next" href="../recording/">
+        <link rel="next" href="../linux/">
       
       
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -597,6 +597,33 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1293,18 +1320,16 @@
 
 
 <h1 id="quick-start">Quick start</h1>
-<p>This page records a short meeting and writes its note into your vault. First, <a href="../install/">install</a> smolscribe and download the speech model.</p>
+<p>This page records a short meeting and writes its note into your vault. First, <a href="../install/">install</a> smolscribe and download the speech model. Linux does not record yet. See <a href="../linux/">Linux</a>.</p>
 <h2 id="1-set-your-name-and-your-vault">1. Set your name and your vault</h2>
-<p>Copy the default config from <a href="../config/#the-config-file">Configuration</a> to <code>~/.config/smolscribe/config.toml</code>. Then set these two values:</p>
-<div class="highlight"><pre><span></span><code><span class="k">[general]</span>
-<span class="n">user_name</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Alex"</span>
-<span class="n">vault</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"~/Documents/Obsidian/Work"</span>
-</code></pre></div>
-<h2 id="2-start-a-meeting">2. Start a meeting</h2>
+<p>Start smolscribe:</p>
 <div class="highlight"><pre><span></span><code>smolscribe
 </code></pre></div>
 <p><img alt="The start screen" src="../screens/01-start.svg" /></p>
-<p>Press <code>m</code> for a meeting. Answer the two consent questions with <code>y</code>. If you answer <code>n</code>, smolscribe records nothing.</p>
+<p>Press <code>c</code> to open the settings. In <strong>General</strong>, set <strong>Name</strong> and <strong>Vault</strong>. Press <code>^s</code> to save. Then press <code>Esc</code> to go back to the start screen. See <a href="../settings/">Settings in the app</a>.</p>
+<p><img alt="The Settings screen" src="../screens/50-settings.svg" /></p>
+<h2 id="2-start-a-meeting">2. Start a meeting</h2>
+<p>Press <code>m</code> for a meeting. Answer the two consent questions with <code>y</code>. If you answer <code>n</code>, smolscribe records nothing. Then press <code>Enter</code> on the ready screen to start the recording.</p>
 <p>For a voice note, press <code>v</code>. A voice note records only your microphone and asks no questions.</p>
 <h2 id="3-add-notes-while-you-record">3. Add notes while you record</h2>
 <table>
@@ -1404,13 +1429,13 @@
         
         
           
-          <a href="../recording/" class="md-footer__link md-footer__link--next" aria-label="Next: Record a session">
+          <a href="../linux/" class="md-footer__link md-footer__link--next" aria-label="Next: Linux">
             <div class="md-footer__title">
               <span class="md-footer__direction">
                 Next
               </span>
               <div class="md-ellipsis">
-                Record a session
+                Linux
               </div>
             </div>
             <div class="md-footer__button md-icon">

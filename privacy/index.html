@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -1261,7 +1288,7 @@
 
 
 <h1 id="privacy">Privacy</h1>
-<p>smolscribe runs on your Mac. It sends no audio, transcript or notes to a cloud service. It needs no account and sends no telemetry.</p>
+<p>smolscribe runs on your computer. It sends no audio, transcript or notes to a cloud service. It needs no account and sends no telemetry.</p>
 <h2 id="what-smolscribe-connects-to">What smolscribe connects to</h2>
 <table>
 <thead>
@@ -1288,7 +1315,7 @@
 <h3 id="hugging-face">Hugging Face</h3>
 <p>During a session, smolscribe sets <code>HF_HUB_OFFLINE=1</code>, so recording and processing do not connect to Hugging Face. A model download runs in a separate process that turns offline mode off for that process only. If you set <code>HF_HUB_OFFLINE</code> in your shell, smolscribe uses your value. See <a href="../doctor/#privacy">Doctor and models</a>.</p>
 <h3 id="ollama">Ollama</h3>
-<p>The default <code>llm.base_url</code> is <code>http://localhost:11434</code>, so the transcript stays on your Mac. If you set an address on a different computer, smolscribe sends the transcript to that computer. smolscribe never sends the request through a proxy, also when your shell sets <code>HTTP_PROXY</code>. The summary is off by default. See <a href="../summary/">Summarise a session</a>.</p>
+<p>The default <code>llm.base_url</code> is <code>http://localhost:11434</code>, so the transcript stays on your computer. If you set an address on a different computer, smolscribe sends the transcript to that computer. smolscribe never sends the request through a proxy, also when your shell sets <code>HTTP_PROXY</code>. The summary is off by default. See <a href="../summary/">Summarise a session</a>.</p>
 <h2 id="what-smolscribe-keeps">What smolscribe keeps</h2>
 <p>smolscribe keeps each session in <code>~/.local/share/smolscribe/sessions/</code>: the audio, your notes, the transcript and the summary. All the files are plain text or WAV. See <a href="../session-files/">Session files</a>.</p>
 <p>smolscribe does not delete audio yet. Delete a session folder by hand when you do not need it.</p>
@@ -1299,7 +1326,7 @@
 <li>Do all participants in this meeting consent to being recorded?</li>
 <li>Do you have the right to record this session, under your workplace policy and the law?</li>
 </ol>
-<p>If you answer no to a question, smolscribe records nothing. smolscribe writes the time of your answers to <code>meta.toml</code>, and the note shows it. A voice note records only you, so it asks no questions.</p>
+<p>If you answer no to a question, smolscribe records nothing. In the app, the recording starts only when you press <code>Enter</code> on the ready screen. smolscribe writes the time of your answers to <code>meta.toml</code>, and the note shows it. A voice note records only you, so it asks no questions.</p>
 <p>In the app, <code>general.require_consent = false</code> turns the questions off. <code>smolscribe record</code> always asks them. You are responsible for the consent of each person that you record.</p>
 
 

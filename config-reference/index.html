@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -326,7 +326,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -463,6 +463,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -1034,6 +1061,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mascot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>[mascot]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dictionary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1321,6 +1359,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mascot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>[mascot]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dictionary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1444,7 +1493,7 @@
 <td>text</td>
 <td><code>"Meetings/Inbox"</code></td>
 <td>General &gt; Default folder</td>
-<td>The vault folder for a note when the profile has an empty <code>folder</code>.</td>
+<td>The vault folder for a note when the profile has an empty <code>folder</code>. It can have <a href="../notes/#folders-from-the-date-and-the-title">placeholders</a>.</td>
 </tr>
 <tr>
 <td><code>sessions_dir</code></td>
@@ -1500,21 +1549,17 @@
 <td>text, not empty</td>
 <td><code>"default"</code></td>
 <td>Capture &gt; Mic</td>
-<td>The microphone. <code>default</code> is the macOS input device.</td>
+<td>The name of the microphone, as macOS shows it. <code>default</code> is the macOS input device. If the named microphone is not connected, smolscribe records the macOS input device and shows a warning. On Linux, the name is a PulseAudio source from <code>pactl list sources short</code>, and <code>default</code> is the default source.</td>
 </tr>
 <tr>
 <td><code>warn_speakers</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>Capture &gt; Speaker warning</td>
-<td>If <code>true</code>, smolscribe shows a warning when you record a meeting through speakers.</td>
+<td>If <code>true</code>, smolscribe shows a warning when a meeting starts and the macOS output device is speakers. Then the microphone hears the call, and the transcript has the call twice. smolscribe finds speakers by the device name, for example "MacBook Pro Speakers". On Linux, smolscribe reads the active port of the default output device, for example <code>analog-output-speaker</code>.</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition note">
-<p class="admonition-title">Pre-alpha</p>
-<p>smolscribe reads the <code>[capture]</code> keys, but they have no effect yet. smolscribe always records the macOS input device.</p>
-</div>
 <h2 id="asr"><code>[asr]</code></h2>
 <table>
 <thead>
@@ -1532,7 +1577,7 @@
 <td>text</td>
 <td><code>"parakeet-mlx"</code></td>
 <td>-</td>
-<td>The speech model library. v1 has <code>parakeet-mlx</code> only. Other values are an error.</td>
+<td>The speech model library. On the Mac, use <code>parakeet-mlx</code>. <code>onnx-parakeet</code> is for Linux, and Linux support is not ready yet. Other values are an error.</td>
 </tr>
 <tr>
 <td><code>model</code></td>
@@ -1561,7 +1606,7 @@
 <td>number, more than 0</td>
 <td><code>2.0</code></td>
 <td>Transcription &gt; Chunk</td>
-<td>The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU.</td>
+<td>The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. On Linux, it uses more of the CPU. See <a href="../linux/#cpu-and-memory">CPU and memory</a>.</td>
 </tr>
 <tr>
 <td><code>window_s</code></td>
@@ -1595,6 +1640,57 @@
 </tbody>
 </table>
 <p>The values are <code>catppuccin-mocha</code>, <code>catppuccin-macchiato</code>, <code>catppuccin-frappe</code>, <code>catppuccin-latte</code>, <code>rose-pine</code>, <code>tokyo-night</code> and <code>classic</code>.</p>
+<h2 id="mascot"><code>[mascot]</code></h2>
+<p>Smol, the mascot. If the table or a key is missing, smolscribe uses the default value.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Settings</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>body</code></td>
+<td><code>"blob"</code>, <code>"cat"</code> or <code>"octopus"</code></td>
+<td><code>"blob"</code></td>
+<td>Mascot &gt; Mascot</td>
+<td>The shape of Smol.</td>
+</tr>
+<tr>
+<td><code>colour</code></td>
+<td>one of the values below</td>
+<td><code>"mauve"</code></td>
+<td>Mascot &gt; Colour</td>
+<td>The colour of Smol. It is the same in every theme.</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>"normal"</code> or <code>"mini"</code></td>
+<td><code>"normal"</code></td>
+<td>Mascot &gt; Size</td>
+<td>The size of Smol in the corner of a screen.</td>
+</tr>
+<tr>
+<td><code>animate</code></td>
+<td>true or false</td>
+<td><code>true</code></td>
+<td>Mascot &gt; Animation</td>
+<td><code>false</code>: Smol does not move.</td>
+</tr>
+<tr>
+<td><code>recording</code></td>
+<td>true or false</td>
+<td><code>false</code></td>
+<td>Mascot &gt; Recording screen</td>
+<td><code>true</code>: Smol sits in the corner of the recording screen. <code>false</code>: the recording screen shows only the face in the bottom bar.</td>
+</tr>
+</tbody>
+</table>
+<p>The colours are the Catppuccin Mocha colours <code>mauve</code>, <code>pink</code>, <code>red</code>, <code>peach</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code> and <code>lavender</code>.</p>
 <h2 id="dictionary"><code>[dictionary]</code></h2>
 <table>
 <thead>
@@ -1714,7 +1810,7 @@
 <td><code>folder</code></td>
 <td>text</td>
 <td>-</td>
-<td>The vault folder for the note. If it is empty, smolscribe uses <code>general.default_folder</code>.</td>
+<td>The vault folder for the note. If it is empty, smolscribe uses <code>general.default_folder</code>. It can have placeholders, for example <code>Meetings/{{ date }}</code>. See <a href="../notes/#folders-from-the-date-and-the-title">Folders from the date and the title</a>.</td>
 </tr>
 <tr>
 <td><code>summary</code></td>

@@ -1,0 +1,8 @@
+title = "smolscribe upgrade"
+label = "smolscribe upgrade --help shows that upgrade takes no options"
+cols = 100
+rows = 14
+
+[[run]]
+cmd = "smolscribe upgrade --help"
+output = "captures/upgrade.ansi"

@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -817,17 +844,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Saving
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#use-smolscribe-from-python" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use smolscribe from Python
       </span>
     </span>
   </a>
@@ -1251,17 +1267,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#use-smolscribe-from-python" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Use smolscribe from Python
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1344,10 +1349,6 @@
 </code></pre></div>
 <h2 id="settings">Settings</h2>
 <p>The <a href="../config-reference/">Config reference</a> gives the type, the default value and the Settings screen row of each key.</p>
-<div class="admonition note">
-<p class="admonition-title">Pre-alpha</p>
-<p>The <code>[capture]</code> settings have no effect yet. smolscribe always records the macOS input device.</p>
-</div>
 <p>smolscribe writes <code>~</code> back to the file as <code>~</code>. It does not write your home folder in its place.</p>
 <h2 id="profiles">Profiles</h2>
 <p>A profile is a type of session, for example a meeting or a voice note. Each profile has a table in <code>[profiles]</code>. The table name is the profile name.</p>
@@ -1403,29 +1404,12 @@
 <p>If you write the same session two times, the note has that session two times.</p>
 <p>smolscribe checks each template when it loads the config. If a profile names a template that does not exist, smolscribe stops with an error before you record.</p>
 <h2 id="saving">Saving</h2>
-<p>A program can change the config with <code>smolscribe.config.save()</code>. The <a href="../settings/">Settings screen</a> uses it too. When smolscribe saves the file:</p>
+<p>The <a href="../settings/">Settings screen</a> saves the config file. When smolscribe saves the file:</p>
 <ul>
 <li>It changes only the values that are different. Your comments stay in the file.</li>
 <li>It checks the new file with the same rules as a load. If the check fails, smolscribe does not change the file.</li>
 <li>It copies the old file to <code>config.toml.bak-YYYYMMDD-HHMMSS</code> first. smolscribe keeps the last 5 copies and deletes older copies.</li>
 </ul>
-<h2 id="use-smolscribe-from-python">Use smolscribe from Python</h2>
-<p>You can use smolscribe as a Python library. These names are the public API:</p>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">smolscribe</span>
-
-<span class="n">config</span> <span class="o">=</span> <span class="n">smolscribe</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">load</span><span class="p">()</span>
-<span class="n">sessions</span> <span class="o">=</span> <span class="n">smolscribe</span><span class="o">.</span><span class="n">Session</span><span class="o">.</span><span class="n">list</span><span class="p">()</span>
-<span class="n">note</span> <span class="o">=</span> <span class="n">smolscribe</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">sessions</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="s2">"meeting"</span><span class="p">)</span>
-</code></pre></div>
-<ul>
-<li><code>smolscribe.config.load()</code> and <code>smolscribe.config.save(config)</code> read and write the config file.</li>
-<li><code>smolscribe.Session</code> has <code>create</code>, <code>open</code> and <code>list</code>. <code>list</code> uses <code>general.sessions_dir</code> when you do not give a folder.</li>
-<li><code>smolscribe.render(session, profile)</code> returns the Markdown note for a session that has a transcript. It uses the template of the profile and your <code>user_name</code>. If you do not give a profile, smolscribe uses the profile in <code>meta.toml</code>. If <code>meta.toml</code> has no profile, a session with consent uses <code>meeting</code>, and a session without consent uses <code>voice_note</code>.</li>
-<li><code>smolscribe.write(session, profile, name=None)</code> writes the note into your vault and returns its path. A profile with <code>write = "append"</code> needs <code>name</code>.</li>
-<li><code>smolscribe.Transcriber</code> is the interface of a speech model adapter.</li>
-<li><code>smolscribe.Utterance</code> is one line of the transcript.</li>
-</ul>
-<p>All other modules are internal. They can change in each version.</p>
 
 
 

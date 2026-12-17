@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -752,6 +779,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Edit the text
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#delete-a-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete a line
       </span>
     </span>
   </a>
@@ -1258,6 +1296,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#delete-a-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete a line
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#notes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1317,7 +1366,7 @@
 
 
 <h1 id="review-a-transcript">Review a transcript</h1>
-<p>After the app transcribes a session, the review screen opens. It shows each line of the transcript with its time and its speaker, and your notes, bookmarks and pauses between the lines. Use it to label the speakers, correct the text and move your notes. Then press <code>w</code> to write the note.</p>
+<p>After the app transcribes a session, the review screen opens. It shows each line of the transcript with its time and its speaker, and your notes, bookmarks and pauses between the lines. Use it to label the speakers, correct the text, delete lines and move your notes. Then press <code>w</code> to write the note.</p>
 <p><img alt="The review screen" src="../screens/29-review.svg" /></p>
 <p>Each change goes to the session folder immediately. If you quit the app, you keep your changes.</p>
 <h2 id="keys">Keys</h2>
@@ -1354,6 +1403,14 @@
 <td>Moves the note under the cursor. See <a href="#move-a-note">Move a note</a>.</td>
 </tr>
 <tr>
+<td><code>d</code></td>
+<td>Deletes the line, note or bookmark under the cursor. See <a href="#delete-a-line">Delete a line</a>.</td>
+</tr>
+<tr>
+<td><code>u</code></td>
+<td>Puts back the last line, note or bookmark that you deleted.</td>
+</tr>
+<tr>
 <td><code>r</code></td>
 <td>Transcribes the session again, after a question. See <a href="#transcribe-again">Transcribe again</a>.</td>
 </tr>
@@ -1381,11 +1438,17 @@
 <h2 id="edit-the-text">Edit the text</h2>
 <p><code>Enter</code> opens the text of the line. Change it and press <code>Enter</code> to save. <code>Esc</code> keeps the old text.</p>
 <p>smolscribe writes the new text to the <code>text</code> field and sets <code>edited</code> to <code>true</code>. The <code>raw</code> field keeps the text from the speech model. An edited line shows "edited" after its text.</p>
+<h2 id="delete-a-line">Delete a line</h2>
+<p><code>d</code> deletes the line under the cursor immediately. You can delete a transcript line, a note or a bookmark. You cannot delete a pause.</p>
+<p><code>u</code> puts back the last line that you deleted, in its old place. Press <code>u</code> again to put back the line that you deleted before that. <code>u</code> works until you close the review screen.</p>
+<p>smolscribe removes a deleted transcript line from <code>transcript.jsonl</code>. The note and the summary do not use it. A note after a deleted line stays at its time, so it goes after the line before.</p>
+<p>smolscribe removes a deleted note or bookmark from <code>annotations.jsonl</code>. The recording log <code>events.jsonl</code> does not change.</p>
+<p>After you close the review screen, you can get the deleted transcript lines back only if you transcribe the session again with <code>r</code>. This also removes your labels and edits.</p>
 <h2 id="notes">Notes</h2>
 <p><code>a</code> adds a note after the line under the cursor. The note gets the start time of that line.</p>
 <h3 id="move-a-note">Move a note</h3>
 <p>Put the cursor on a note or a bookmark, then press <code>m</code>. Press <code>↑</code> or <code>↓</code> to move it. The time of the note changes to the start time of the line before it. Press <code>Enter</code> to save the new place, or <code>Esc</code> to keep the old place.</p>
-<p>The recording log <code>events.jsonl</code> never changes. When you add or move a note, smolscribe writes all the notes and bookmarks to <code>annotations.jsonl</code>. The note and the summary use that file. See <a href="../session-files/#annotationsjsonl">Session files</a>.</p>
+<p>The recording log <code>events.jsonl</code> never changes. When you add, move or delete a note, smolscribe writes all the notes and bookmarks to <code>annotations.jsonl</code>. The note and the summary use that file. See <a href="../session-files/#annotationsjsonl">Session files</a>.</p>
 <h2 id="transcribe-again">Transcribe again</h2>
 <p><code>r</code> asks a question first. If you answer <code>y</code>, smolscribe transcribes the audio again and opens the review screen with the new transcript.</p>
 <p>A new transcript has new lines, so smolscribe cannot keep the labels and edits. Before the new run, smolscribe copies the reviewed transcript to <code>transcript.prev.jsonl</code>. Your notes stay in their places, because each note has a time.</p>

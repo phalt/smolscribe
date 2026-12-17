@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -813,10 +840,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#microphone" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Microphone
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#themes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Themes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mascot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mascot
       </span>
     </span>
   </a>
@@ -1247,10 +1296,32 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#microphone" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Microphone
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#themes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         Themes
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mascot" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Mascot
       </span>
     </span>
   </a>
@@ -1388,8 +1459,11 @@
 <ul>
 <li>An on or off value changes to the other value.</li>
 <li>A text or a number opens an input at the bottom of the screen. Press <code>Enter</code> to keep the new value.</li>
+<li>A path opens the same input. Press <code>Tab</code> to complete the name of a folder on your Mac. Press <code>Tab</code> again to go into the folder. A relative path starts in <code>~/.config/smolscribe/</code>.</li>
 <li>A vault folder or a template opens a list. Type to filter the list. For a folder, you can also type a new folder name.</li>
 <li>The theme opens a list of themes. See <a href="../themes/">Themes</a>.</li>
+<li>The mascot and its colour open a list. See <a href="#mascot">Mascot</a>.</li>
+<li>The microphone opens a list of the connected microphones. See <a href="#microphone">Microphone</a>.</li>
 <li>The speech model opens the Models screen. See <a href="../doctor/">Doctor and models</a>.</li>
 </ul>
 <p>When you change a value, the top bar shows <strong>Unsaved</strong>. Your changes are not in the file until you press <code>^s</code>.</p>
@@ -1401,8 +1475,46 @@
 <li>It writes the new values into the file. The comments and the order of the file stay the same.</li>
 </ol>
 <p>The next recording uses the new config. You do not have to start smolscribe again.</p>
+<h3 id="microphone">Microphone</h3>
+<p>In the Capture section, <code>Enter</code> on <strong>Mic</strong> opens a list of the microphones. <strong>Default</strong> is the macOS input device. On Linux, the list shows the names of the PulseAudio sources, and <strong>Default</strong> is the default source. Press <code>^s</code> to keep the microphone. The next recording uses it.</p>
+<p><img alt="The microphone list" src="../screens/59-settings-mic.svg" /></p>
+<p>smolscribe reads the list of microphones when it starts. If you connect a microphone while smolscribe runs, quit smolscribe and start it again to see the microphone in the list.</p>
 <h3 id="themes">Themes</h3>
 <p>In the General section, <code>Enter</code> on <strong>Theme</strong> opens a list of themes. When you select a theme, the colours change at once. Press <code>^s</code> to keep the theme. For the list of themes, see <a href="../themes/">Themes</a>.</p>
+<h3 id="mascot">Mascot</h3>
+<p><img alt="The Mascot section with the cat in peach" src="../screens/84-settings-mascot-cat.svg" /></p>
+<p>The Mascot section changes Smol. Below the values, Smol shows each change at once. Press <code>^s</code> to keep the change.</p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mascot</td>
+<td>Blob, Cat or Octopus. <code>Enter</code> opens a list.</td>
+</tr>
+<tr>
+<td>Colour</td>
+<td>A Catppuccin Mocha colour. <code>Enter</code> opens a list.</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Normal or Mini. Mini is half the height.</td>
+</tr>
+<tr>
+<td>Animation</td>
+<td>On or Off. Off: Smol does not move.</td>
+</tr>
+<tr>
+<td>Recording screen</td>
+<td>Face: the recording screen shows only the small face in the bottom bar. Full: Smol also sits in the bottom-right corner.</td>
+</tr>
+</tbody>
+</table>
+<p>For the config keys, see <a href="../config-reference/#mascot">Config reference</a>.</p>
 <h3 id="live-text">Live text</h3>
 <p><img alt="The Transcription section" src="../screens/51-settings-live.svg" /></p>
 <p>The Transcription section has the speech model and the live text settings:</p>
@@ -1436,7 +1548,11 @@
 </table>
 <h2 id="templates">Templates</h2>
 <p><img alt="The Templates section" src="../screens/70-settings-templates.svg" /></p>
-<p><strong>Folder</strong> is your templates folder, <code>general.templates_dir</code>. To open the Templates screen, select <strong>Templates</strong> and press <code>Enter</code>.</p>
+<p><strong>Folder</strong> is your templates folder, <code>general.templates_dir</code>. Press <code>Tab</code> to complete a folder name.</p>
+<p><img alt="Tab completes a folder" src="../screens/77-settings-path.svg" /></p>
+<p><strong>Seed</strong> copies the included templates into <strong>Folder</strong>, after a question. A file that is in the folder already stays as it is. smolscribe then saves the folder in the config, and changes each profile that uses an included template to the copy. See <a href="../templates/#where-templates-live">Where templates live</a>.</p>
+<p><img alt="The seed question" src="../screens/76-settings-seed.svg" /></p>
+<p>To open the Templates screen, select <strong>Templates</strong> and press <code>Enter</code>.</p>
 <p><img alt="The Templates screen" src="../screens/71-templates.svg" /></p>
 <p>The left side lists the templates. An included template that you did not copy has the mark <strong>built-in</strong>. The right side shows the selected template with a sample session. If the template has an error, the right side shows the error and its line.</p>
 <p><img alt="A template with an error" src="../screens/73-templates-error.svg" /></p>
@@ -1458,7 +1574,7 @@
 </tr>
 <tr>
 <td><code>s</code></td>
-<td>Copies the included templates into a folder that you type, and uses that folder. See <a href="../templates/#where-templates-live">Where templates live</a>.</td>
+<td>Copies the included templates into a folder that you type, and uses that folder. The input shows <strong>Folder</strong>, or <code>Templates</code> in your vault if you did not set <strong>Folder</strong>. See <a href="../templates/#where-templates-live">Where templates live</a>.</td>
 </tr>
 <tr>
 <td><code>Esc</code></td>

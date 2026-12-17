@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -1505,7 +1532,7 @@
 <p>To copy the included templates into a folder in your vault and use that folder, run:</p>
 <div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>templates<span class="w"> </span>seed<span class="w"> </span>~/Vault/Templates
 </code></pre></div>
-<p>Each copy loses its <code>.j2</code>, so <code>default.md.j2</code> becomes <code>default.md</code>. smolscribe also copies your templates from the old folder. A file that is in the folder already stays as it is. smolscribe sets <code>general.templates_dir</code> to the folder, and changes each profile that uses an included template to the copy. You can also press <code>s</code> on the <a href="../settings/#templates">Templates screen</a>. See <a href="../cli/#smolscribe-templates"><code>smolscribe templates</code></a>.</p>
+<p>Each copy loses its <code>.j2</code>, so <code>default.md.j2</code> becomes <code>default.md</code>. smolscribe also copies your templates from the old folder. A file that is in the folder already stays as it is. smolscribe sets <code>general.templates_dir</code> to the folder, and changes each profile that uses an included template to the copy. In the app, set <strong>Folder</strong> in Settings, Templates, then select <strong>Seed</strong>. See <a href="../settings/#templates">Templates</a>. See <a href="../cli/#smolscribe-templates"><code>smolscribe templates</code></a>.</p>
 <p>smolscribe checks that each profile template exists when it loads the config. If a template does not exist, smolscribe stops with an error before you record.</p>
 <p>To start a template of your own, copy the <a href="#the-included-template">included template</a> on this page into your folder and change it.</p>
 <h2 id="template-engine-rules">Template engine rules</h2>
@@ -2015,13 +2042,7 @@ We agreed to ship Kraken before Friday.
 <li>The <a href="../settings/#templates">Templates screen</a> shows each template with a sample session. The sample session has three speakers, two notes, a bookmark, a pause and a summary. If the template has an error, the screen shows the error and its line. <code>a</code> shows the output for a profile with <code>write = "append"</code>. <code>w</code> writes the output to a new note in a vault folder.</li>
 <li><code>smolscribe templates preview TEMPLATE --out FOLDER</code> writes the output for the sample session to a new note in <code>FOLDER</code>. Add <code>--append</code> for the output for a profile with <code>write = "append"</code>. smolscribe never replaces a file. See <a href="../cli/#smolscribe-templates"><code>smolscribe templates</code></a>.</li>
 <li><code>smolscribe process SESSION</code> transcribes the session again and writes <code>note.md</code> in the session folder. It does not change the vault. See <a href="../processing/">Process a session</a>.</li>
-<li>From Python, <code>smolscribe.render(session, profile)</code> returns the note as text and writes no file. See <a href="../config/#use-smolscribe-from-python">Use smolscribe from Python</a>.</li>
 </ul>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">smolscribe</span>
-
-<span class="n">session</span> <span class="o">=</span> <span class="n">smolscribe</span><span class="o">.</span><span class="n">Session</span><span class="o">.</span><span class="n">list</span><span class="p">()[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">smolscribe</span><span class="o">.</span><span class="n">render</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"meeting"</span><span class="p">))</span>
-</code></pre></div>
 
 
 

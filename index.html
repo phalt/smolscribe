@@ -24,7 +24,7 @@
         
       
       
-      <link rel="icon" href="./assets/mochi.svg">
+      <link rel="icon" href="./assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -101,7 +101,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="" title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="./assets/mochi.svg" alt="smolscribe">
+  <img src="./assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -322,7 +322,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="" title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="./assets/mochi.svg" alt="smolscribe">
+  <img src="./assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -528,6 +528,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -1176,7 +1203,7 @@
 
 
 <div class="ss-hero">
-<p><img alt="" class="ss-mochi" src="assets/mochi-write.svg" /></p>
+<p><img alt="" class="ss-smol" src="assets/smol-write.svg" /></p>
 <h1 id="smolscribe">smolscribe</h1>
 <p class="ss-lede">Tiny TUI transcriber that writes templated notes from speech.</p>
 <p><a class="md-button md-button--primary" href="install/">Install</a>
@@ -1186,11 +1213,12 @@
 <p>smolscribe records both sides of a meeting on an Apple Silicon Mac: your microphone and the call audio. You add notes while it records. After the meeting, it transcribes the audio on your Mac, puts your notes at the correct points in the transcript, and writes a Markdown note into your Obsidian vault from a template.</p>
 <p><img alt="The recording screen with live text, notes and sound meters" src="screens/05-meeting.svg" /></p>
 <p>All the work happens on your Mac. smolscribe sends no audio and no text to a cloud service. See <a href="privacy/">Privacy</a>.</p>
+<p>Linux on x86_64 is in alpha and does not record yet. See <a href="linux/">Linux</a>.</p>
 <h2 id="what-it-does">What it does</h2>
 <ul>
 <li>Records a meeting or a voice note. A meeting records your microphone and the call audio. A voice note records only your microphone.</li>
 <li>Shows live text while it records. You add notes, bookmarks and speaker names with one key.</li>
-<li>Transcribes each channel with the parakeet-mlx speech model.</li>
+<li>Transcribes each channel with the Parakeet speech model: parakeet-mlx on the Mac, ONNX Runtime on Linux.</li>
 <li>Lets you label speakers, correct text and move notes before it writes the note.</li>
 <li>Corrects names with your dictionary.</li>
 <li>Writes a summary with a local Ollama model, if you want one.</li>
@@ -1208,8 +1236,8 @@
 <p class="admonition-title">Pre-alpha</p>
 <p>smolscribe is not released yet. These parts are not complete:</p>
 <ul>
-<li>The installer and the PyPI package.</li>
-<li>The <code>[capture]</code> settings. smolscribe always records the macOS input device.</li>
+<li>The PyPI package. The installer needs it.</li>
+<li>Linux support. See <a href="linux/">Linux</a>.</li>
 </ul>
 <p>Follow progress in the <a href="https://github.com/phalt/smolscribe/blob/main/spec/plan.md">build plan</a>.</p>
 </div>

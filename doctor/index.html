@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -1273,8 +1300,8 @@
 <tbody>
 <tr>
 <td>Platform</td>
-<td>The computer is not a Mac with Apple silicon.</td>
-<td>smolscribe v1 runs only on these Macs.</td>
+<td>The computer is not a Mac with Apple silicon. On Linux x86_64, the check shows "not supported yet". Linux support is not complete.</td>
+<td>smolscribe v1 runs only on these Macs. See <a href="../linux/">Linux</a>.</td>
 </tr>
 <tr>
 <td>macOS</td>
@@ -1283,8 +1310,13 @@
 </tr>
 <tr>
 <td>Microphone</td>
-<td>The microphone does not start, or one second of recording is all zeros. macOS sends zeros when the terminal does not have the Microphone permission.</td>
-<td>Open System Settings &gt; Privacy &amp; Security &gt; Microphone and turn on your terminal app.</td>
+<td>The microphone does not start, or one second of recording is all zeros. macOS sends zeros when the terminal does not have the Microphone permission. The check records the microphone in <code>capture.mic_device</code>. If that microphone is not connected, the check warns.</td>
+<td>Open System Settings &gt; Privacy &amp; Security &gt; Microphone and turn on your terminal app. For a microphone that is not connected, connect it, or pick another one in Settings, Capture, Mic.</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>The macOS output device is speakers.</td>
+<td>Use headphones.</td>
 </tr>
 <tr>
 <td>System audio</td>
@@ -1309,6 +1341,7 @@
 </tbody>
 </table>
 <p>The microphone check records one second of audio. smolscribe does not keep this audio.</p>
+<p>Linux has different checks for the audio. See <a href="../linux/#doctor-on-linux">Doctor on Linux</a>.</p>
 <h2 id="download-a-model">Download a model</h2>
 <p>In the app, press <code>s</code> on the start screen, or <code>m</code> on the Doctor screen. The Models screen shows each model with its languages and its size. <code>◆</code> marks the model in your config. <code>✓</code> marks a model that is on your Mac.</p>
 <table>

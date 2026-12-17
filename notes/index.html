@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -744,6 +771,23 @@
       </span>
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Writing to the vault">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#folders-from-the-date-and-the-title" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Folders from the date and the title
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1259,6 +1303,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Writing to the vault">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#folders-from-the-date-and-the-title" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Folders from the date and the title
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1367,6 +1428,61 @@ We agreed to ship Kraken before Friday.
 <p>smolscribe writes the note to a folder in your vault, for example <code>Meetings/Inbox</code>. The file name is the date and the title, for example <code>2026-12-13 Sprint planning.md</code>. smolscribe removes characters that Obsidian does not allow in a file name: <code>\ / : * ? " &lt; &gt; | # ^ [ ]</code>.</p>
 <p>smolscribe never replaces a file in your vault. If <code>2026-12-13 Sprint planning.md</code> exists, smolscribe writes <code>2026-12-13 Sprint planning 2.md</code>. You can edit a note in Obsidian, and a new write does not change your edits.</p>
 <p>smolscribe does not write outside the vault. A folder that goes outside the vault, for example <code>../Other</code>, is an error.</p>
+<h3 id="folders-from-the-date-and-the-title">Folders from the date and the title</h3>
+<p>A folder can have placeholders. smolscribe fills them when it writes the note, and makes each folder that does not exist. Use the same <code>{{ }}</code> form as a template:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[profiles.meeting]</span>
+<span class="n">folder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Meetings/{{ date }}/{{ slug }}"</span>
+</code></pre></div>
+<p>For a meeting on 15 December 2026 with the title "Decomposition meeting", the note goes in <code>Meetings/2026-12-15/decomposition-meeting/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Value</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>{{ date }}</code></td>
+<td>The date that the session started</td>
+<td><code>2026-12-15</code></td>
+</tr>
+<tr>
+<td><code>{{ year }}</code></td>
+<td>The year</td>
+<td><code>2026</code></td>
+</tr>
+<tr>
+<td><code>{{ month }}</code></td>
+<td>The month, with two digits</td>
+<td><code>12</code></td>
+</tr>
+<tr>
+<td><code>{{ day }}</code></td>
+<td>The day, with two digits</td>
+<td><code>15</code></td>
+</tr>
+<tr>
+<td><code>{{ title }}</code></td>
+<td>The title, or the session id if there is no title</td>
+<td><code>Decomposition meeting</code></td>
+</tr>
+<tr>
+<td><code>{{ slug }}</code></td>
+<td>The title in lower case, with <code>-</code> between words</td>
+<td><code>decomposition-meeting</code></td>
+</tr>
+<tr>
+<td><code>{{ profile }}</code></td>
+<td>The profile name</td>
+<td><code>meeting</code></td>
+</tr>
+</tbody>
+</table>
+<p>smolscribe removes the characters that Obsidian does not allow from each value. A <code>/</code> in a title does not make a folder. An unknown placeholder, for example <code>{{ week }}</code>, is an error when smolscribe loads or saves the config.</p>
+<p>The wrap-up screen shows the folder with its placeholders. The folder list shows it first, so <code>Enter</code> keeps it:</p>
+<p><img alt="The folder list with a folder that has placeholders" src="../screens/78-wizard-folder-placeholders.svg" /></p>
 <h2 id="wrap-up-in-the-app">Wrap up in the app</h2>
 <p>When you stop a recording in the app, the wrap-up screen opens. It has one row for each choice:</p>
 <table>
@@ -1391,7 +1507,7 @@ We agreed to ship Kraken before Friday.
 </tr>
 <tr>
 <td>Folder</td>
-<td>The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note.</td>
+<td>The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. The folder can have <a href="#folders-from-the-date-and-the-title">placeholders</a>.</td>
 </tr>
 <tr>
 <td>Audio</td>
@@ -1432,7 +1548,7 @@ We agreed to ship Kraken before Friday.
 </table>
 <p>In a list, type some letters to filter it. The letters must be in the same order as in the name, but they do not have to be next to each other. For example, <code>mip</code> finds <code>Meetings/Inbox/Planning</code>. Press <code>Enter</code> to pick the line that is highlighted.</p>
 <p>smolscribe writes each choice to <code>meta.toml</code> immediately. If you quit the app, you keep your choices.</p>
-<p>Then the processing screen shows a bar for each channel. <code>Esc</code> stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. <code>transcript.jsonl</code> does not change when you stop processing.</p>
+<p>Then the processing screen shows a bar for each channel. A spinner turns beside the step that runs, so you can see that the summary is not stuck. <code>Esc</code> stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. <code>transcript.jsonl</code> does not change when you stop processing.</p>
 <p><img alt="The processing screen" src="../screens/23-processing.svg" /></p>
 <p>Then the review screen opens. There you label the speakers, correct the text and move your notes. Press <code>w</code> to write the note. See <a href="../review/">Review a transcript</a>.</p>
 <p>If the summary is on, smolscribe sends the transcript to Ollama after the transcription. If the summary fails, smolscribe writes the note without it, and the app shows the reason.</p>

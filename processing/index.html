@@ -26,7 +26,7 @@
         
       
       
-      <link rel="icon" href="../assets/mochi.svg">
+      <link rel="icon" href="../assets/smol.svg">
       <meta name="generator" content="zensical-0.1.6">
     
     
@@ -103,7 +103,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="./.." title="smolscribe" class="md-header__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -324,7 +324,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="./.." title="smolscribe" class="md-nav__button md-logo" aria-label="smolscribe" data-md-component="logo">
       
-  <img src="../assets/mochi.svg" alt="smolscribe">
+  <img src="../assets/smol.svg" alt="smolscribe">
 
     </a>
     smolscribe
@@ -461,6 +461,33 @@
     
   
   Quick start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../linux/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Linux
 
     
   </span>
@@ -687,6 +714,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Long recordings
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linux
       </span>
     </span>
   </a>
@@ -1262,6 +1300,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Linux
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#silence" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1307,7 +1356,7 @@
 <p>smolscribe then does these steps:</p>
 <ol>
 <li>It reads <code>mic.wav</code> and <code>system.wav</code> and changes each one to 16 kHz.</li>
-<li>It transcribes each WAV file on its own. A voice note has no <code>system.wav</code>, so smolscribe transcribes only the microphone.</li>
+<li>It transcribes each WAV file on its own. A voice note has no <code>system.wav</code>, so smolscribe transcribes only the microphone. Where a WAV file has 1 second or more of digital silence, smolscribe transcribes the parts on each side of it on their own. The call audio has digital silence when nobody talks, and a pause writes it too. Without this cut, the model can stop early and lose a whole turn.</li>
 <li>It adds the start offset of each WAV file from <code>meta.toml</code>, so each utterance has a session time.</li>
 <li>It applies the dictionary to each utterance and keeps the original text in <code>raw</code>.</li>
 <li>It writes <code>transcript.jsonl</code>, and it adds the <code>[asr]</code> table to <code>meta.toml</code>.</li>
@@ -1330,6 +1379,12 @@
 <p>If the recording stopped without Ctrl-C, <code>meta.toml</code> has no <code>ended_at</code>. smolscribe processes the audio up to the last second that was saved. It reads the session duration from the WAV files.</p>
 <h2 id="long-recordings">Long recordings</h2>
 <p>smolscribe cuts the audio into parts of 120 seconds that overlap by 15 seconds. Where two parts overlap, smolscribe keeps one copy of each word. The parakeet-mlx command line uses the same method.</p>
+<h2 id="linux">Linux</h2>
+<p>Linux support is not ready yet. On Linux, smolscribe will use the same Parakeet model through onnx-asr and ONNX Runtime on the CPU. The backend is <code>onnx-parakeet</code> and the model is <code>istupakov/parakeet-tdt-0.6b-v3-onnx</code>, with full-precision weights. The download is about 2.5 GB:</p>
+<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>huggingface-hub<span class="w"> </span>hf<span class="w"> </span>download<span class="w"> </span>istupakov/parakeet-tdt-0.6b-v3-onnx<span class="w"> </span>config.json<span class="w"> </span>encoder-model.onnx<span class="w"> </span>encoder-model.onnx.data<span class="w"> </span>decoder_joint-model.onnx<span class="w"> </span>vocab.txt
+</code></pre></div>
+<p>smolscribe does not use the int8 weights. With them, the model left out whole sentences.</p>
+<p>ONNX Runtime uses all the CPU cores but one. The free core records the audio and runs the app. See <a href="../linux/#cpu-and-memory">CPU and memory</a>.</p>
 <h2 id="silence">Silence</h2>
 <p>A pause writes silence to the WAV files. The speech model writes no text for silence, so a pause adds no utterances. If you record a meeting with no call audio, <code>system.wav</code> holds only silence and gives no utterances.</p>
 
