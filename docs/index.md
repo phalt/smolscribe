@@ -38,11 +38,3 @@ Linux support is alpha. See [Linux](linux.md).
 2. Follow the [Quick start](quickstart.md) to record your first meeting.
 3. Read [Configuration](config.md) to set your vault, your name and your profiles.
 4. Pick the colours of the app on the [Themes](themes.md) page.
-
-!!! warning "Pre-alpha"
-    smolscribe is not released yet. These parts are not complete:
-
-    - The PyPI package. The installer needs it.
-    - Linux support is alpha. See [Linux](linux.md).
-
-    Follow progress in the [build plan](https://github.com/phalt/smolscribe/blob/main/spec/plan.md).
