@@ -31,12 +31,16 @@ def missing() -> str | None:
     return None
 
 
-@pytest.fixture(autouse=True)
-def linux(monkeypatch: pytest.MonkeyPatch) -> platform.Profile:
+def pytest_runtest_setup(item: pytest.Item) -> None:
+    """A hook, not a fixture: it must run before the session-scoped `pulse_server` starts PulseAudio."""
     reason = missing()
     if reason is not None:
         if REQUIRED and reason != "needs Linux":
             pytest.fail(reason)
         pytest.skip(reason)
+
+
+@pytest.fixture(autouse=True)
+def linux(monkeypatch: pytest.MonkeyPatch) -> platform.Profile:
     monkeypatch.setattr(platform, "profile", lambda: platform.LINUX)
     return platform.LINUX

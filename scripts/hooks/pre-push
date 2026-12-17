@@ -1,7 +1,20 @@
 #!/bin/sh
 # CI runs only `make check-fast`. The slow checks (app tests, real-app tests,
 # docs media) run here, on the commits that you push.
+#
+# A tag or a gh-pages push has no new code, so it does not run the checks.
+# A commit that `make check` passed on with a clean tree does not run them again.
 set -e
+
+passed=$(cat "$(git rev-parse --git-path make-check-passed)" 2>/dev/null || true)
+needed=
+while read -r _local_ref local_sha remote_ref _remote_sha; do
+    case "$remote_ref" in refs/tags/* | refs/heads/gh-pages) continue ;; esac
+    case "$local_sha" in *[!0]*) ;; *) continue ;; esac  # a delete
+    [ "$local_sha" = "$passed" ] && continue
+    needed=1
+done
+[ -n "$needed" ] || exit 0
 
 if ! git diff --quiet HEAD; then
     echo "pre-push: commit or stash your changes first. make check tests the working tree." >&2

@@ -524,7 +524,7 @@ CI ran `make check` on a macOS runner for each PR and for each push to `main`. G
 
 - `make check-fast` runs the lint, type, import and docs checks and the tests that do not start the app. CI runs it on `ubuntu-latest`, only for pull requests. A new push to a PR cancels the old run.
 - `make check-slow` runs the docs media check, `tests/tui/` and `tests/e2e/`. `make check` runs both.
-- The git pre-push hook in `scripts/hooks/` runs `make check`. `make install` and `make hooks` turn it on. A SessionStart hook in `.claude/settings.json` turns it on in cloud sessions. CLAUDE.md tells agents never to skip it and to put its output in the PR body.
+- The git pre-push hook in `scripts/hooks/` runs `make check`. It skips tag and `gh-pages` pushes, and a commit that `make check` already passed on with a clean tree (2026-12-17, so a release does not run the checks four times). `make install` and `make hooks` turn it on. A SessionStart hook in `.claude/settings.json` turns it on in cloud sessions. CLAUDE.md tells agents never to skip it and to put its output in the PR body.
 - The installer job runs on `macos-15` only when `install.sh`, `upgrade.py` or its workflow changes. `install.sh` supports only Apple Silicon.
 - Risk: `git push --no-verify` skips the hook, and CI does not catch it. A PR can merge with an out-of-date screenshot or a failing real-app test. Paul chose this risk over the cost.
 

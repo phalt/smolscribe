@@ -39,6 +39,7 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 CI does not run the slow checks. You run them. This rule keeps the CI minutes low (D51).
 
 - Before every push, `make check` must pass on the commits that you push. The pre-push hook runs it. Never use `git push --no-verify`.
+- `make check` records the commit that it passed on with a clean tree. The hook skips the checks for that commit, for tags and for `gh-pages`.
 - If `git config core.hooksPath` does not show `scripts/hooks`, run `make hooks` before you push.
 - Put the last lines of the `make check` output in the PR body. A PR without them is not ready for review.
 - Do not add the slow checks, or a macOS runner, to `ci.yml`. Ask Paul first.
