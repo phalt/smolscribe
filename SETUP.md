@@ -19,7 +19,7 @@ These are the parts:
 | Part | Where | Served at |
 |---|---|---|
 | App and docs source | phalt/smolscribe | |
-| Docs site | `gh-pages` branch of phalt/smolscribe, from `make deploy-docs` | docs.smolscribe.dev |
+| Docs site | `gh-pages` branch of phalt/smolscribe, from the `deploy-docs` workflow | docs.smolscribe.dev |
 | Marketing site and `install.sh` | phalt/smolscribe.dev, from its `pages` workflow | smolscribe.dev |
 | Package | PyPI project `smolscribe` | pypi.org/project/smolscribe |
 | DNS | Cloudflare, zone `smolscribe.dev` | |
@@ -42,7 +42,7 @@ main-protection is active, with the rules above.
 
 ## Set up the docs site
 
-`make deploy-docs` pushes the built docs to the `gh-pages` branch. `docs/CNAME` holds `docs.smolscribe.dev`, so each deploy keeps the custom domain.
+The `deploy-docs` workflow runs `make deploy-docs` on each push to `main`. It pushes the built docs to the `gh-pages` branch. `docs/CNAME` holds `docs.smolscribe.dev`, so each deploy keeps the custom domain.
 
 ```confirm
 Open https://github.com/phalt/smolscribe/settings/pages and set:

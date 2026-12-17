@@ -148,7 +148,7 @@ Paste the release notes above, and mark it as the latest release.
 
 ## Publish the documentation
 
-`make deploy-docs` builds the docs and pushes them to the `gh-pages` branch. GitHub Pages serves them at docs.smolscribe.dev. A full deploy takes about 5 to 10 minutes.
+The `deploy-docs` workflow deploys the docs on each push to `main`. Run `make deploy-docs` only when that workflow failed. It builds the docs and pushes them to the `gh-pages` branch. GitHub Pages serves them at docs.smolscribe.dev. A full deploy takes about 5 to 10 minutes.
 
 ```sh run
 make deploy-docs
