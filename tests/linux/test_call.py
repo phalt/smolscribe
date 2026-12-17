@@ -8,7 +8,6 @@ import re
 import subprocess
 import time
 import wave
-from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 
@@ -40,13 +39,6 @@ def recall(expected: str, heard: str) -> float:
             pool.remove(word)
             found += 1
     return found / len(words(expected))
-
-
-def wait_for(condition: Callable[[], bool], timeout: float) -> None:
-    deadline = time.monotonic() + timeout
-    while not condition():
-        assert time.monotonic() < deadline
-        time.sleep(0.1)
 
 
 def rate(wav: Path) -> int:
@@ -90,9 +82,9 @@ def test_a_call_becomes_a_note(pulse_server: str, tmp_path: Path, consent: Conse
     recording, warnings = api.Recordings(settings).start("meeting", consent)
     try:
         assert warnings == []
-        # The live text keeps no audio until the model loads, about 4 s.
-        wait_for(lambda: recording.live_status().state == "on", 30)
+        assert recording.live_status().state == "loading"
         play_call()
+        assert recording.live_status().state == "on"
         time.sleep(1.0)
         recording.note("Ask about the etchings")
     finally:
@@ -114,6 +106,8 @@ def test_a_call_becomes_a_note(pulse_server: str, tmp_path: Path, consent: Conse
         assert recall(text, heard[channel]) >= MIN_RECALL, (channel, heard[channel])
     starts = [min(u.start for u in session.read_transcript() if words(text)[-1] in words(u.text)) for _, text in TURNS]
     assert starts == sorted(starts)
+    first_live = min(line.start for line in session.read_live())
+    assert abs(first_live - starts[0]) < 0.5, (first_live, starts[0])
 
     note = api.write(session, settings=settings)
     assert note.is_relative_to(tmp_path / "Vault" / "Meetings" / "Inbox")
