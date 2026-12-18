@@ -45,7 +45,7 @@ class RecordingScreen(Screen[Path]):
         Binding("m", "mute", "Mute"),
         Binding("p", "pause", "Pause"),
         Binding("space", "stop", "Stop"),
-        Binding("question_mark", "help", "Help"),
+        Binding("question_mark", "help", "Help", key_display="⇧?"),
     ]
 
     def __init__(self, recording: Recording, user_name: str) -> None:

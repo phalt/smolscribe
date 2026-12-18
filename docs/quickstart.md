@@ -30,7 +30,7 @@ For a voice note, press `v`. A voice note records only your microphone and asks 
 | `b` | Adds a bookmark. |
 | `s` | Sets the name of the speaker on the call audio. |
 | `p` | Pauses. A pause is off the record. |
-| `?` | Shows all the keys. |
+| `shift+?` | Shows all the keys. |
 
 ![The recording screen](screens/05-meeting.svg)
 
