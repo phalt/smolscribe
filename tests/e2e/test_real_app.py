@@ -142,9 +142,11 @@ def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size:
         term.press("l", "enter")
         term.wait_for(REVIEW)
         assert "Sam joins late" in term.text()
+        assert "d Delete" in term.text() and "u Undo" not in term.text()
         term.press("d")
         term.settle()
         assert "Sam joins late" not in term.text()
+        assert "u Undo" in term.text()
         term.press("u")
         term.settle()
         assert "Sam joins late" in term.text()
@@ -159,6 +161,18 @@ def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size:
     assert "So for Kraken" not in transcript and "Agreed." in transcript
     assert "Sam joins late" not in annotations and "Check quarterly targets" in annotations
     assert (session / "events.jsonl").read_bytes() == events
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_review_marks_shift_keys(user_home: Path) -> None:
+    with Terminal(user_home, (160, 45)) as term:
+        term.wait_for(START)
+        term.press("l", "enter")
+        term.wait_for(REVIEW)
+        assert "⇧? Help" in term.text() and "⇧L Label all" in term.text()
+        term.press("question_mark")
+        term.wait_for("Review keys")
+        assert "⇧?" in term.text() and "⇧L" in term.text()
 
 
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)

@@ -1,5 +1,10 @@
 # Change log
 
+## Unreleased
+
+- The review screen shows `d Delete` at the bottom. It shows `u Undo` after you delete a line, a note or a bookmark.
+- The footer and help screens mark each key that needs Shift with `⇧`, for example `⇧?` for help and `⇧L` to label many lines.
+
 ## 0.1.0
 
 - Run `smolscribe` to record a meeting or a voice note and see the text live.

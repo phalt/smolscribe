@@ -13,7 +13,7 @@ Each change goes to the session folder immediately. If you quit the app, you kee
 | `↑` `↓` | Moves to the next line or the previous line. |
 | `Enter` | Edits the text of the line. |
 | `l` | Labels the speaker of the line. |
-| `L` | Labels the speaker of the line and of the lines next to it. See [Label many lines](#label-many-lines). |
+| `shift+L` | Labels the speaker of the line and of the lines next to it. See [Label many lines](#label-many-lines). |
 | `a` | Adds a note after the line. |
 | `m` | Moves the note under the cursor. See [Move a note](#move-a-note). |
 | `d` | Deletes the line, note or bookmark under the cursor. See [Delete a line](#delete-a-line). |
@@ -21,7 +21,9 @@ Each change goes to the session folder immediately. If you quit the app, you kee
 | `r` | Transcribes the session again, after a question. See [Transcribe again](#transcribe-again). |
 | `w` | Makes the summary if it is on, then writes the note into the vault. |
 | `Esc` | Closes the review screen. The session stays in the sessions folder. |
-| `?` | Shows the keys. |
+| `shift+?` | Shows the keys. |
+
+The bar at the bottom of the screen shows `u` only after you delete a line, a note or a bookmark.
 
 ## Speakers
 
@@ -33,7 +35,7 @@ A label goes into the `speaker` field of the line in `transcript.jsonl`. A label
 
 ### Label many lines
 
-`L` labels a group of lines on the same channel. The group starts at the line under the cursor. It includes each line before and after it on the same channel that has the same speaker. Lines from the other channel do not stop the group. For example, if three call lines in a row show "Sam", `L` on one of them labels all three, also when your lines are between them.
+`shift+L` labels a group of lines on the same channel. The group starts at the line under the cursor. It includes each line before and after it on the same channel that has the same speaker. Lines from the other channel do not stop the group. For example, if three call lines in a row show "Sam", `shift+L` on one of them labels all three, also when your lines are between them.
 
 The prompt shows the number of lines, for example "Speaker for 3 lines".
 

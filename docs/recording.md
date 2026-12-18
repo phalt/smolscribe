@@ -69,7 +69,7 @@ On the processing and written screens, a larger Smol sits in the bottom-right co
 | `p` | Pauses or resumes. See [Pause](#pause). |
 | `space` | Stops the recording. smolscribe asks first. Press `y` to stop or `n` to continue. |
 | `ctrl+q` | Asks the same stop question during a recording. On the start screen, it quits. |
-| `?` | Shows the keys. |
+| `shift+?` | Shows the keys. |
 
 While an input is open, all keys go to the input.
 

@@ -120,7 +120,7 @@ RECORDING_KEYS = [
     ("p", "Pause or resume"),
     ("space", "Stop the recording (asks first)"),
     ("ctrl+q", "Stop the recording (asks first)"),
-    ("?", "Show this help"),
+    ("⇧?", "Show this help"),
 ]
 RECORDING_HINT = "Live text is a preview. The note uses a full transcript after you stop."
 

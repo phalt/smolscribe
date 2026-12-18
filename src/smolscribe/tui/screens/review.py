@@ -27,7 +27,7 @@ KEYS = [
     ("↑ ↓", "Move between lines"),
     ("enter", "Edit the text of the line"),
     ("l", "Label the speaker of the line"),
-    ("L", "Label the speaker of the line and its neighbours"),
+    ("⇧L", "Label the speaker of the line and its neighbours"),
     ("a", "Add a note after the line"),
     ("m", "Move the note to a different line"),
     ("d", "Delete the line, note or bookmark"),
@@ -35,7 +35,7 @@ KEYS = [
     ("r", "Transcribe again (asks first)"),
     ("w", "Write the note"),
     ("esc", "Leave the session for later"),
-    ("?", "Show this help"),
+    ("⇧?", "Show this help"),
 ]
 
 
@@ -61,15 +61,15 @@ class ReviewScreen(Screen[Done | None]):
         Binding("down", "cursor(1)", "Move", show=False, priority=True),
         Binding("enter", "edit", "Edit", priority=True),
         Binding("l", "label", "Label"),
-        Binding("L", "label_run", "Label all"),
+        Binding("L", "label_run", "Label all", key_display="⇧L"),
         Binding("a", "note", "Note"),
         Binding("m", "move_note", "Move"),
-        Binding("d", "delete", "Delete", show=False),
-        Binding("u", "undo", "Undo", show=False),
+        Binding("d", "delete", "Delete"),
+        Binding("u", "undo", "Undo"),
         Binding("w", "write", "Write"),
         Binding("r", "rerun", "Re-run", show=False),
         Binding("escape", "later", "Later"),
-        Binding("question_mark", "help", "Help"),
+        Binding("question_mark", "help", "Help", key_display="⇧?"),
     ]
 
     def __init__(self, review: Review, title: str) -> None:
@@ -124,6 +124,9 @@ class ReviewScreen(Screen[Done | None]):
         if index is None:
             return None
         return next((e for e in reversed(self.entries[: index + 1]) if isinstance(e, Line)), None)
+
+    def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
+        return action != "undo" or bool(self.deleted)
 
     def action_cursor(self, step: int) -> None:
         if step > 0:
@@ -209,6 +212,7 @@ class ReviewScreen(Screen[Done | None]):
             self.deleted.append(self.review.delete_note(entry))
         else:
             return
+        self.refresh_bindings()
         self.reload()
 
     def action_undo(self) -> None:
@@ -216,6 +220,7 @@ class ReviewScreen(Screen[Done | None]):
             return
         deleted = self.deleted.pop()
         self.review.undo(deleted)
+        self.refresh_bindings()
         item = deleted.item
         self.reload(item if isinstance(item, Note | Bookmark) else Line(item, ""))
 
