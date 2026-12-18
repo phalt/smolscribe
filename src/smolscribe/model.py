@@ -116,6 +116,8 @@ class Retention:
     keep_audio: bool
     delete_after: date | None = None
     audio_deleted_at: datetime | None = None
+    note_written_at: datetime | None = None
+    transcript_deleted_at: datetime | None = None
 
 
 @dataclass(frozen=True)

@@ -353,6 +353,8 @@ class FakeBackend:
     rows: list[SessionRow] = field(default_factory=list)
     expired: Expired = Expired(0, 0)
     deleted: list[Path] = field(default_factory=list)
+    scrubbed: list[Path] = field(default_factory=list)
+    expired_transcripts: Expired = Expired(0, 0)
 
     def __post_init__(self) -> None:
         self.rows = list(self.rows)
@@ -372,8 +374,18 @@ class FakeBackend:
         self.rows[index] = replace(row, audio_size=0, audio_deleted=True)
         return row.audio_size
 
+    def delete_transcript(self, path: Path) -> int:
+        self.scrubbed.append(path)
+        index = next(i for i, r in enumerate(self.rows) if r.path == path)
+        row = self.rows[index]
+        self.rows[index] = replace(row, state="scrubbed", transcript_size=0, words=0)
+        return row.transcript_size
+
     def expire_audio(self) -> Expired:
         return self.expired
+
+    def expire_transcripts(self) -> Expired:
+        return self.expired_transcripts
 
     def live_status(self) -> LiveStatus:
         return self.live

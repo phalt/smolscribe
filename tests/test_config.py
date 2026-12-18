@@ -106,6 +106,7 @@ def test_a_save_that_names_a_missing_template_fails_and_writes_nothing(tmp_path:
         ("warn_speakers = true", "warn_speakers = true\nspeakers = 2", r"\[capture\]: unknown keys: speakers"),
         ("audio_retention_days = 7", "audio_retention_days = -1", "'audio_retention_days' must be 0 or more"),
         ("audio_retention_days = 7", "audio_retention_days = 7.5", "'audio_retention_days' must be a whole number"),
+        ("transcript_retention_days = 0 ", "transcript_retention_days = -1 ", "'transcript_retention_days' must be 0"),
         ("num_ctx = 32768", "num_ctx = 0", "'num_ctx' must be more than 0"),
         ("terms = []", 'terms = ["a", 1]', "'terms' must be a list of strings"),
         ("replace = {}", 'replace = { "a" = 1 }', "'replace' must be a table of strings"),
@@ -241,3 +242,8 @@ def test_a_folder_placeholder_in_the_default_folder_is_checked(tmp_path: Path):
     )
     with pytest.raises(config.FormatError, match=r"\[general\]: 'default_folder'"):
         config.load(tmp_path)
+
+
+def test_an_old_config_without_transcript_retention_days_keeps_transcripts(tmp_path: Path):
+    text = defaults_text().replace("transcript_retention_days = 0", "")
+    assert config.parse_config(text, "old").general.transcript_retention_days == 0

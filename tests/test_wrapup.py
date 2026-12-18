@@ -197,6 +197,39 @@ def test_the_backend_lists_and_expires_the_sessions_in_sessions_dir(
     assert [(r.state, r.audio_deleted) for r in backend.sessions()] == [("transcribed", True)]
 
 
+def test_a_written_note_starts_the_transcript_retention(wrap: WrapUp, settings: config.Config):
+    process(wrap, choices(), lambda *_: None)
+    retention = wrap.session.read_meta().retention
+    assert retention is not None and retention.note_written_at is not None
+    general = replace(settings.general, sessions_dir=str(wrap.session.path.parent), transcript_retention_days=1)
+    backend = Backend(settings=replace(settings, general=general))
+    assert backend.expire_transcripts() == (0, 0)
+
+    old = replace(retention, note_written_at=retention.note_written_at.replace(year=2000))
+    wrap.session.write_meta(replace(wrap.session.read_meta(), retention=old))
+    assert backend.expire_transcripts().sessions == 1
+    assert [r.state for r in backend.sessions()] == ["scrubbed"]
+
+
+def test_a_failed_write_does_not_start_the_transcript_retention(wrap: WrapUp, settings: config.Config):
+    settings.general.vault_path.parent.mkdir(parents=True, exist_ok=True)
+    settings.general.vault_path.write_text("not a folder", encoding="utf-8")
+    process(wrap, choices(), lambda *_: None)
+    retention = wrap.session.read_meta().retention
+    assert retention is not None and retention.note_written_at is None
+
+
+def test_save_keeps_the_deleted_times(wrap: WrapUp):
+    wrap.save(choices())
+    meta = wrap.session.read_meta()
+    assert meta.retention is not None
+    deleted = replace(meta.retention, audio_deleted_at=meta.session.created)
+    wrap.session.write_meta(replace(meta, retention=deleted))
+    wrap.save(choices(keep_audio=True))
+    retention = wrap.session.read_meta().retention
+    assert retention is not None and retention.audio_deleted_at == meta.session.created
+
+
 def test_notes_fill_the_folder_placeholders_with_the_saved_title(wrap: WrapUp, settings: config.Config):
     wrap.save(choices(title="Sam"))
     created = wrap.session.read_meta().session.created

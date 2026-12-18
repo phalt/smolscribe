@@ -35,7 +35,11 @@ FULL = Meta(
         backend="parakeet-mlx", model="parakeet-tdt-0.6b-v3", processed_at=datetime(2026, 7, 1, 15, 10, tzinfo=BST)
     ),
     retention=Retention(
-        keep_audio=False, delete_after=date(2026, 7, 8), audio_deleted_at=datetime(2026, 7, 8, 9, 0, tzinfo=BST)
+        keep_audio=False,
+        delete_after=date(2026, 7, 8),
+        audio_deleted_at=datetime(2026, 7, 8, 9, 0, tzinfo=BST),
+        note_written_at=datetime(2026, 7, 1, 15, 12, tzinfo=BST),
+        transcript_deleted_at=datetime(2026, 7, 31, 9, 0, tzinfo=BST),
     ),
 )
 

@@ -358,3 +358,36 @@ def test_linux_mic_picker_lists_the_pulseaudio_sources(user_home: Path, pulse_se
         subprocess.run(["pactl", "unload-module", module], check=True)
     assert "Default" in text and "mic" in text, text
     assert ".monitor" not in text, text
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_sessions_t_deletes_the_transcript_but_keeps_meta(user_home: Path, size: tuple[int, int]) -> None:
+    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.press("l")
+        term.wait_for("Transcribed")
+        assert "t Delete transcript" in term.text(), term.text()
+        term.press("t")
+        term.wait_for("Delete transcript?")
+        assert "Sprint planning: Kraken" in term.text(), term.text()
+        term.press("y")
+        term.wait_for("Scrubbed")
+        assert "Transcript deleted:" in term.text(), term.text()
+        assert "t Delete transcript" not in term.text(), term.text()
+    assert sorted(p.name for p in session.iterdir()) == ["meta.toml"]
+    meta = (session / "meta.toml").read_text()
+    assert 'title = "Sprint planning: Kraken"' in meta and "transcript_deleted_at" in meta
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_start_deletes_transcripts_30_days_after_the_note(user_home: Path) -> None:
+    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    meta = session / "meta.toml"
+    meta.write_text(meta.read_text() + "\n[retention]\nkeep_audio = false\nnote_written_at = 2000-01-01T09:00:00Z\n")
+    with Terminal(user_home, (100, 30)) as term:
+        term.wait_for(START)
+        term.wait_for("Transcripts deleted: 1 sessions")
+    assert not (session / "transcript.jsonl").exists()
+    assert (session / "meta.toml").is_file()

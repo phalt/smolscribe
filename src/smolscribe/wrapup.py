@@ -147,10 +147,13 @@ class WrapUp:
         meta = self.session.read_meta()
         title = choices.title or None
         info = replace(meta.session, title=title, slug=slug(title) if title else None, profile=choices.profile)
+        kept = meta.retention or Retention(keep_audio=False)
         if choices.keep_audio:
-            retention = Retention(keep_audio=True)
+            retention = replace(kept, keep_audio=True, delete_after=None)
         else:
-            retention = Retention(False, self._today() + timedelta(days=self.retention_days))
+            retention = replace(
+                kept, keep_audio=False, delete_after=self._today() + timedelta(days=self.retention_days)
+            )
         self.session.write_meta(replace(meta, session=info, retention=retention))
 
     def transcribe(self, choices: Choices, progress: Callable[[Step, float], None]) -> None:
@@ -183,8 +186,14 @@ class WrapUp:
         except (OSError, ValueError) as error:
             self.session.write_note(api.render(self.session, profile.name, settings=settings))
             return Written(None, fallback=self.session.note_path, error=str(error), summary_error=summary_error)
+        self._record_note_written(datetime.now().astimezone())
         progress("write", 1.0)
         return Written(path, summary_error=summary_error)
+
+    def _record_note_written(self, now: datetime) -> None:
+        meta = self.session.read_meta()
+        retention = meta.retention or Retention(keep_audio=False)
+        self.session.write_meta(replace(meta, retention=replace(retention, note_written_at=now)))
 
     def _summary_error(self, choices: Choices, progress: Callable[[Step, float], None]) -> str | None:
         progress("summary", 0.0)
@@ -215,8 +224,16 @@ class Backend(api.Recordings):
     def delete_audio(self, path: Path) -> int:
         return session_list.delete_audio(path, datetime.now().astimezone())
 
+    def delete_transcript(self, path: Path) -> int:
+        return session_list.delete_transcript(path, datetime.now().astimezone())
+
     def expire_audio(self) -> session_list.Expired:
         return session_list.expire(self.settings.general.sessions_path, datetime.now().astimezone())
+
+    def expire_transcripts(self) -> session_list.Expired:
+        general = self.settings.general
+        now = datetime.now().astimezone()
+        return session_list.expire_transcripts(general.sessions_path, now, general.transcript_retention_days)
 
     @property
     def editor(self) -> Settings:

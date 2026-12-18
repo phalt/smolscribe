@@ -70,8 +70,10 @@ class Fields:
             raise self._error(key, "is missing")
         return value
 
-    def count(self, key: str, *, positive: bool = False) -> int:
+    def count(self, key: str, *, positive: bool = False, default: int | None = None) -> int:
         value = self._get(key)
+        if value is None and default is not None:
+            return default
         if value is None:
             raise self._error(key, "is missing")
         if isinstance(value, bool) or not isinstance(value, int):

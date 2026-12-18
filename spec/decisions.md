@@ -595,3 +595,13 @@ Amends D39, D48. Paul found the Dictionary screen in Settings hard to reach, and
 - **List.** Each pair starts selected. `Space` toggles, `e` edits a pair as `heard = correct` (Paul, 2026-12-18: adjacent changed words make one broad pair, so he trims it), `Enter` adds, `Esc` skips. A one-word source gets "⚠ one word", as on the Dictionary screen.
 - **Save.** The pairs go into `dictionary.replace` with `config.save` (backup, comments kept). Then the new pairs apply to the `text` of each line in the session with `edited = false`, so the same mistake in other lines is fixed at once. `raw` does not change, and a re-run gives the same text.
 - **Config after review.** The wrap-up starts again from the saved config after the review screen closes, so a re-run and the summary prompt use the new words.
+
+## D56. Delete the transcript files of a session (Decided, 2026-12-18, Paul asked, details can be overruled)
+
+Amends D28 and D38. Paul could delete audio, but the JSON and other files from transcription stayed for ever. He wants to delete them by hand or automatically. The note in the vault is the output and stays.
+
+- **Files.** `transcript.jsonl`, `transcript.prev.jsonl`, `live.jsonl`, `events.jsonl`, `annotations.jsonl`, `summary.md` and `note.md`. `meta.toml` stays, so the session keeps its row (date, title, length). The audio keeps its own retention.
+- **By hand.** `t` on the sessions list, "Delete transcript", after a `y`/`n` confirm, like `x` for audio. Only on a transcribed session.
+- **Automatic.** `general.transcript_retention_days`, default `0` (off). A config without the key gets `0`. At app start, smolscribe deletes the files of each session with a transcript whose `retention.note_written_at` is that many days or more before today. `WrapUp.write` sets `note_written_at` when the vault write succeeds. A session with no note in the vault has no `note_written_at`, so it is never deleted automatically: the transcript is then the only copy of the text.
+- **After.** `meta.toml` gets `retention.transcript_deleted_at`. The row state is "Scrubbed". It cannot be reviewed or processed again, and its words leave the start screen count. Its audio can still be deleted, by `x` or by audio retention.
+- **Wrap-up save** now keeps the other `[retention]` values (`audio_deleted_at`, `note_written_at`). Before, each save replaced the table.

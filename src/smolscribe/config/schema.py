@@ -19,6 +19,7 @@ class General:
     ask_keep_audio: bool
     require_consent: bool
     templates_dir: str = "templates"
+    transcript_retention_days: int = 0
 
     @property
     def vault_path(self) -> Path:
@@ -166,6 +167,7 @@ def config_to_data(config: Config) -> dict[str, object]:
             "ask_keep_audio": g.ask_keep_audio,
             "require_consent": g.require_consent,
             "templates_dir": g.templates_dir,
+            "transcript_retention_days": g.transcript_retention_days,
         },
         "capture": {"mic_device": c.mic_device, "warn_speakers": c.warn_speakers},
         "asr": {"backend": a.backend, "model": a.model},
@@ -204,6 +206,7 @@ def _general(f: Fields) -> General:
         ask_keep_audio=f.flag("ask_keep_audio"),
         require_consent=f.flag("require_consent"),
         templates_dir=_opt_filled(f, "templates_dir", "templates"),
+        transcript_retention_days=f.count("transcript_retention_days", default=0),
     )
     f.done()
     return value

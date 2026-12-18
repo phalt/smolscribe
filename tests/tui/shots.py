@@ -336,6 +336,16 @@ async def sessions_deleted(pilot, app) -> None:
     await pilot.press("y")
 
 
+async def sessions_delete_transcript(pilot, app) -> None:
+    await sessions(pilot, app)
+    await pilot.press("t")
+
+
+async def sessions_transcript_deleted(pilot, app) -> None:
+    await sessions_delete_transcript(pilot, app)
+    await pilot.press("y")
+
+
 async def _settings(pilot: Pilot, app: SmolscribeApp) -> None:
     scenes.settings(cast(FakeBackend, app.backend).editor)
     await pilot.press("c")
@@ -362,7 +372,7 @@ async def settings_ollama(pilot, app) -> None:
 
 async def settings_theme(pilot, app) -> None:
     await _settings(pilot, app)
-    await pilot.press("enter", *["down"] * 7, "enter")
+    await pilot.press("enter", *["down"] * 8, "enter")
 
 
 async def settings_mascot(pilot, app, *keys: str) -> None:
@@ -571,6 +581,8 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("91-models-deleted", models_deleted, {}),
     ("92-review-add-words", review_add_words, {}),
     ("93-review-words-added", review_words_added, {}),
+    ("94-sessions-delete-transcript", sessions_delete_transcript, {"rows": scenes.SESSIONS}),
+    ("95-sessions-transcript-deleted", sessions_transcript_deleted, {"rows": scenes.SESSIONS}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
@@ -580,6 +592,7 @@ TOASTS = {
     "40-sessions-deleted",
     "91-models-deleted",
     "93-review-words-added",
+    "95-sessions-transcript-deleted",
 }
 
 

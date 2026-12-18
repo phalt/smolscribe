@@ -142,3 +142,52 @@ def test_enter_on_a_transcribed_session_reopens_review_and_w_asks_where_to_write
     assert wrap.transcribed == 0
     assert [c.title for c in wrap.written] == ["Release sync"]
     assert wrap.saved[-1].title == "Release sync"
+
+
+def test_t_asks_first_and_y_deletes_the_transcript(backend: FakeBackend):
+    async def steps(pilot, app):
+        await pilot.press("l", "t")
+        assert isinstance(app.screen, ConfirmDelete)
+        await pilot.press("y")
+        await pilot.pause()
+        assert isinstance(app.screen, SessionsScreen)
+        assert app.screen.rows[0].state == "scrubbed"
+        assert not {"scrub", "open"} & footer_keys(app)
+        assert "delete" in footer_keys(app)
+
+    run(backend, steps)
+    assert backend.scrubbed == [TRANSCRIBED]
+    assert backend.deleted == []
+
+
+def test_t_n_keeps_the_transcript(backend: FakeBackend):
+    async def steps(pilot, app):
+        await pilot.press("l", "t", "n")
+        assert isinstance(app.screen, SessionsScreen)
+
+    run(backend, steps)
+    assert backend.scrubbed == []
+
+
+@pytest.mark.parametrize("down", [1, 2, 3, 7])
+def test_t_does_nothing_without_a_transcript(backend: FakeBackend, down: int):
+    async def steps(pilot, app):
+        await pilot.press("l", *["down"] * down)
+        assert "scrub" not in footer_keys(app)
+        await pilot.press("t")
+        assert isinstance(app.screen, SessionsScreen)
+
+    run(backend, steps)
+    assert backend.scrubbed == []
+
+
+def test_start_says_what_transcript_retention_deleted(backend: FakeBackend):
+    backend.expired_transcripts = Expired(3, 920_000)
+
+    async def main() -> list[str]:
+        app = SmolscribeApp(backend)
+        async with app.run_test(size=(100, 30), notifications=True) as pilot:
+            await pilot.pause()
+            return [n.message for n in app._notifications]
+
+    assert asyncio.run(main()) == ["Transcripts deleted: 3 sessions, 920 KB"]

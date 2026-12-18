@@ -18,6 +18,7 @@ audio_retention_days = 7
 ask_keep_audio = true
 require_consent = true
 templates_dir = "templates"
+transcript_retention_days = 0
 
 [capture]
 mic_device = "default"
