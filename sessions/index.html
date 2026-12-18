@@ -828,6 +828,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#delete-a-transcript" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete a transcript
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transcript-retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Transcript retention
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1277,6 +1299,28 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#delete-a-transcript" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete a transcript
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#transcript-retention" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Transcript retention
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1298,7 +1342,7 @@
 
 
 <h1 id="sessions-and-audio">Sessions and audio</h1>
-<p>The sessions list shows each session in the sessions folder, newest first. Use it to process a session later, to review a session again, and to delete audio that you do not need.</p>
+<p>The sessions list shows each session in the sessions folder, newest first. Use it to process a session later, to review a session again, and to delete audio and transcripts that you do not need.</p>
 <p>Press <code>l</code> on the start screen to open the list.</p>
 <p><img alt="The sessions list" src="../screens/37-sessions.svg" /></p>
 <h2 id="columns">Columns</h2>
@@ -1336,6 +1380,7 @@
 </tr>
 </tbody>
 </table>
+<p>A size below 1 MB shows in KB.</p>
 <p>The top bar shows the total size of the audio of all the sessions.</p>
 <h2 id="states">States</h2>
 <table>
@@ -1349,6 +1394,10 @@
 <tr>
 <td>Transcribed</td>
 <td>The session has a <code>transcript.jsonl</code>.</td>
+</tr>
+<tr>
+<td>Scrubbed</td>
+<td>You or smolscribe deleted the transcript files. See <a href="#delete-a-transcript">Delete a transcript</a>.</td>
 </tr>
 <tr>
 <td>Not processed</td>
@@ -1388,7 +1437,11 @@
 </tr>
 <tr>
 <td><code>x</code></td>
-<td>Deletes the audio of a transcribed session, after a question.</td>
+<td>Deletes the audio of a transcribed or scrubbed session, after a question.</td>
+</tr>
+<tr>
+<td><code>t</code></td>
+<td>Deletes the transcript files of a transcribed session, after a question.</td>
 </tr>
 <tr>
 <td><code>Esc</code></td>
@@ -1413,7 +1466,30 @@
 </ul>
 <p>A message shows the number of sessions and the size that smolscribe deleted.</p>
 <p>The wrap-up screen sets these values. "Delete in N days" sets <code>delete_after</code> to today plus <code>general.audio_retention_days</code>. "Keep" sets <code>keep_audio = true</code> and no date. See <a href="../config/">Configuration</a>.</p>
-<p>smolscribe never deletes the audio of a session that has no transcript, because the audio is the only copy of that session. It never deletes a text file. If <code>meta.toml</code> is unreadable, smolscribe keeps the audio of that session.</p>
+<p>smolscribe never deletes the audio of a session that has no transcript, because the audio is the only copy of that session. A scrubbed session is the exception: you deleted the transcript, so the audio can go too. Audio retention never deletes a text file. If <code>meta.toml</code> is unreadable, smolscribe keeps the audio of that session.</p>
+<h2 id="delete-a-transcript">Delete a transcript</h2>
+<p><code>t</code> asks before it deletes. Press <code>y</code> to delete the transcript files, or <code>n</code> to keep them.</p>
+<p><img alt="The delete transcript question" src="../screens/94-sessions-delete-transcript.svg" /></p>
+<p>smolscribe deletes these files in the session folder:</p>
+<ul>
+<li><code>transcript.jsonl</code> and <code>transcript.prev.jsonl</code></li>
+<li><code>live.jsonl</code></li>
+<li><code>events.jsonl</code> and <code>annotations.jsonl</code></li>
+<li><code>summary.md</code></li>
+<li><code>note.md</code></li>
+</ul>
+<p>It keeps <code>meta.toml</code>, so the session stays in the list with its date, title and length. It keeps the audio, which has its own <a href="#audio-retention">retention</a>. It never changes the note in your vault. Then it writes the time to <code>transcript_deleted_at</code> in <code>meta.toml</code>.</p>
+<p><img alt="After the delete" src="../screens/95-sessions-transcript-deleted.svg" /></p>
+<p>The state of the session changes to "Scrubbed". You cannot review the session or write the note again. The start screen does not count its words.</p>
+<h2 id="transcript-retention">Transcript retention</h2>
+<p>Set <code>general.transcript_retention_days</code> to more than <code>0</code> to delete transcripts automatically. In Settings, this is General &gt; Delete text after. The default is <code>0</code>, and smolscribe then keeps all transcripts.</p>
+<p>When smolscribe writes a note into the vault, it writes the time to <code>note_written_at</code> in <code>meta.toml</code>. When the app starts, it deletes the transcript files of each session that agrees with all these conditions:</p>
+<ul>
+<li>The session has a <code>transcript.jsonl</code>.</li>
+<li><code>note_written_at</code> in <code>meta.toml</code> is <code>transcript_retention_days</code> days or more before today.</li>
+</ul>
+<p>A message shows the number of sessions and the size that smolscribe deleted.</p>
+<p>smolscribe never deletes the transcript of a session that has no note in the vault, because the transcript is then the only copy of the text. A session that you processed before this setting existed has no <code>note_written_at</code>. Use <code>t</code> to delete its transcript.</p>
 
 
 

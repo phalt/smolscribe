@@ -1524,6 +1524,13 @@
 <td>If <code>true</code>, smolscribe asks the consent questions before a meeting records.</td>
 </tr>
 <tr>
+<td><code>transcript_retention_days</code></td>
+<td>whole number, 0 or more</td>
+<td><code>0</code></td>
+<td>General &gt; Delete text after</td>
+<td>smolscribe deletes the transcript files of a session this number of days after it writes the note. <code>0</code> keeps them. A file without this key gets the default. See <a href="../sessions/#transcript-retention">Transcript retention</a>.</td>
+</tr>
+<tr>
 <td><code>templates_dir</code></td>
 <td>path, not empty</td>
 <td><code>"templates"</code></td>
