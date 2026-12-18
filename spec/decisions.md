@@ -639,6 +639,8 @@ Paul chose voice labels in review, with no LLM step. This replaces the proposed 
 4. **Models screen.** The last row "Speaker voices" (pyannote segmentation 3.0 and wespeaker ResNet34 LM, 32.5 MB in two Hugging Face repos) downloads and deletes like the ASR models. It is not an `asr.model` choice.
 5. **Dependency.** `sherpa-onnx>=2.0.4`, imported only in `smolscribe.asr.voices`.
 6. **Later additions (Paul, 2026-12-18).** Each name and each unlabelled voice has its own colour from a per-theme palette (`Palette.people`), on the review and recording screens. `asr.voices` (Settings > Transcription > Voices, default true) turns the split off. `v` labels only the lines with the same label as the cursor line, so hand labels stay. D56 (delete transcript) also deletes `voices.jsonl`.
+7. **Skip per session (Paul, 2026-12-18).** The wrap-up form has a Voices row (`Choices.voices`, not saved in `meta.toml`). It starts at off, and `update_voices` skips the split, when the speaker marks name exactly one person (not counting group names).
+8. **Processing line (Paul, 2026-12-18).** The processing screen shows a short, light line under the bars for the step that runs, from a small set per step, changing every 4 s. Paul asked for it, so it is an exception to the terse UI text rule.
 
 ## D55. Offer dictionary words after an edit in review (Decided, 2026-12-18, Paul asked, details can be overruled)
 

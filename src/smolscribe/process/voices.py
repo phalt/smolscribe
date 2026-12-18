@@ -37,7 +37,7 @@ def update_voices(
         return False
     if session.voices_path.is_file():
         assign_voices(session)
-    elif open_splitter is not None:
+    elif open_splitter is not None and not one_person(session.read_events()):
         split_voices(session, open_splitter(), progress)
     else:
         return False
@@ -66,6 +66,11 @@ def assign_voices(session: Session) -> None:
 def people(events: Iterable[Event]) -> int | None:
     names = {e.speaker.casefold() for e in events if isinstance(e, SpeakerMark) and e.channel == "system"}
     return len(names - GROUP_NAMES) or None
+
+
+def one_person(events: Iterable[Event]) -> bool:
+    """The speaker marks name one person, so the call has one voice and the split has nothing to do."""
+    return people(events) == 1
 
 
 def spans(parts: Iterable[VoicePart], offset: float) -> list[VoiceSpan]:
