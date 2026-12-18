@@ -135,6 +135,8 @@ To open the dictionary, select **Dictionary** in the settings and press `Enter`.
 
 A replacement with a source of one word gets the mark **⚠ one word**. smolscribe replaces that word in all of the transcript. For example, `crack` to `Kraken` also changes "crack the code". Use a phrase if you can. For the rules of a replacement, see [Dictionary](notes.md#dictionary).
 
+You can also add a replacement when you edit a line on the review screen. See [Add words to the dictionary](review.md#add-words-to-the-dictionary).
+
 Type a sentence in **Test**. The line below it shows the sentence after the replacements. The replaced text has the accent colour.
 
 | Key | What it does |

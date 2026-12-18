@@ -136,7 +136,7 @@ TRANSCRIPT: list[tuple[Channel, float, str]] = [
     ("system", 27.9, "Safari revokes the URL before the download starts."),
     ("mic", 28.4, "OK. Let's ship the rest on Thursday and leave Safari for next week."),
     ("system", 35.0, "Works for me. I'll write it up in the channel."),
-    ("system", 41.2, "Can I add one thing about the crack end migration?"),
+    ("system", 41.2, "Can I add one thing about the flu mocks rollout?"),
     ("mic", 44.8, "Sure, go ahead."),
     ("system", 46.1, "The backfill finished last night. Error rate is flat."),
     ("system", 51.7, "So we can turn off the old reader on Monday."),

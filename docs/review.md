@@ -11,7 +11,7 @@ Each change goes to the session folder immediately. If you quit the app, you kee
 | Key | Action |
 | --- | --- |
 | `↑` `↓` | Moves to the next line or the previous line. |
-| `Enter` | Edits the text of the line. |
+| `Enter` | Edits the text of the line. See [Edit the text](#edit-the-text). |
 | `l` | Labels the speaker of the line. |
 | `shift+L` | Labels the speaker of the line and of the lines next to it. See [Label many lines](#label-many-lines). |
 | `a` | Adds a note after the line. |
@@ -44,6 +44,32 @@ The prompt shows the number of lines, for example "Speaker for 3 lines".
 `Enter` opens the text of the line. Change it and press `Enter` to save. `Esc` keeps the old text.
 
 smolscribe writes the new text to the `text` field and sets `edited` to `true`. The `raw` field keeps the text from the speech model. An edited line shows "edited" after its text.
+
+### Add words to the dictionary
+
+After you save an edit, smolscribe compares the old text and the new text word by word. Each changed group of up to four words can become a replacement in the dictionary. smolscribe shows these replacements in a list, for example `flu mocks = Flumox`.
+
+![The list of words to add to the dictionary](screens/92-review-add-words.svg)
+
+| Key | Action |
+| --- | --- |
+| `Space` | Selects or clears the replacement under the cursor. All replacements start selected. |
+| `e` | Edits the replacement under the cursor. Type it as `heard = correct`. |
+| `Enter` | Adds the selected replacements to the dictionary. |
+| `Esc` | Closes the list. The dictionary does not change. |
+
+smolscribe does not show a replacement in these cases:
+
+- The edit adds words or removes words, but does not change words.
+- The new words are short and in lower case, for example `a` to `the`.
+- The edit only adds a capital letter to the first word.
+- The dictionary already has a replacement for the old words.
+
+A replacement with one old word gets the mark **⚠ one word**, as on the [Dictionary screen](settings.md#dictionary).
+
+smolscribe saves the replacements to `config.toml`. Then it applies them to the other lines of this session that you did not edit. The message at the bottom shows the number of lines that changed. The next transcript of each session also uses the replacements.
+
+![The message after smolscribe adds the words](screens/93-review-words-added.svg)
 
 ## Delete a line
 

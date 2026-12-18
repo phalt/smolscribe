@@ -1,6 +1,6 @@
 import pytest
 
-from smolscribe.asr.dictionary import Dictionary
+from smolscribe.asr.dictionary import Dictionary, suggest
 from smolscribe.model import Utterance
 
 KRAKEN = Dictionary(terms=["Kraken"], replace={"crack end": "Kraken", "cracken": "Kraken"})
@@ -78,3 +78,24 @@ def test_spans_mark_the_replaced_parts():
 
 def test_one_word_sources_lists_only_single_words():
     assert KRAKEN.one_word_sources() == ["cracken"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "pairs"),
+    [
+        ("Show the zo etty clip first.", "Show the zoetty clip first.", [("zo etty", "zoetty")]),
+        ("we use cube and eighties", "we use Kubernetes", [("cube and eighties", "Kubernetes")]),
+        ("Ask sam about tea roads.", "Ask Sam about Teroads.", [("sam", "Sam"), ("tea roads", "Teroads")]),
+        ("the kraken thing", "the Kraken thing", [("kraken", "Kraken")]),
+        ("so we ship", "So we ship", []),
+        ("a cat sat", "the cat sat", []),
+        ("we ship", "we ship today", []),
+        ("we ship today", "we ship", []),
+        ("one two three four five six", "A rewrite of it", []),
+        ("So for crack end we", "So for Kraken we", []),
+        ("So for cracken we", "So for Kraken we", []),
+        ("tea roads and tea roads", "Teroads and Teroads", [("tea roads", "Teroads")]),
+    ],
+)
+def test_suggest_gives_the_replacements_that_an_edit_implies(old: str, new: str, pairs: list[tuple[str, str]]):
+    assert suggest(old, new, KRAKEN) == pairs

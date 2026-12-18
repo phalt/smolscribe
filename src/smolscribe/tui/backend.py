@@ -157,6 +157,14 @@ class Review(Protocol):
 
     def edit(self, id: str, text: str) -> None: ...
 
+    def suggest(self, old: str, new: str, replace: Mapping[str, str]) -> list[tuple[str, str]]:
+        """Dictionary replacements that an edit implies, without the ones in `replace`."""
+        ...
+
+    def fix(self, replace: Mapping[str, str]) -> int:
+        """Applies new replacements to the lines that have no hand edit. Gives the number of changed lines."""
+        ...
+
     def run(self, id: str) -> list[str]:
         """The ids of the same speaker's lines next to `id` on its channel."""
         ...

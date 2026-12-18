@@ -1,3 +1,4 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -44,10 +45,10 @@ def test_a_label_goes_to_the_transcript_and_the_rendered_note(review: Review, se
 
 
 def test_an_edit_keeps_the_raw_text(review: Review, session: Session):
-    review.edit("u0009", "Can I add one thing about the Kraken migration?")
+    review.edit("u0009", "Can I add one thing about the Flumox rollout?")
     changed = next(u for u in session.read_transcript() if u.id == "u0009")
-    assert changed.text == "Can I add one thing about the Kraken migration?"
-    assert changed.raw == "Can I add one thing about the crack end migration?"
+    assert changed.text == "Can I add one thing about the Flumox rollout?"
+    assert changed.raw == "Can I add one thing about the flu mocks rollout?"
     assert changed.edited
 
 
@@ -106,3 +107,25 @@ def test_delete_keeps_the_rest_and_undo_puts_it_back_in_its_place(review: Review
     assert session.transcript_path.read_bytes() == transcript
     assert session.read_annotations() == [Note(16.2, "Ask Sam for the review"), Bookmark(34.5, "Ship on Thursday")]
     assert session.events_path.read_bytes() == events
+
+
+def test_suggest_leaves_out_a_replacement_that_the_config_has(review: Review):
+    old, new = "about the flu mocks rollout", "about the Flumox rollout"
+    assert review.suggest(old, new, {}) == [("flu mocks", "Flumox")]
+    assert review.suggest(old, new, {"Flu Mocks": "Flumox"}) == []
+
+
+def test_fix_changes_lines_without_a_hand_edit(review: Review, session: Session):
+    review.edit("u0001", "Morning, flu mocks team.")
+    session.write_transcript(
+        [
+            replace(u, text="The flu mocks backfill finished.") if u.id == "u0011" else u
+            for u in session.read_transcript()
+        ]
+    )
+    assert review.fix({"flu mocks": "Flumox"}) == 2
+    texts = {u.id: u.text for u in session.read_transcript()}
+    assert texts["u0001"] == "Morning, flu mocks team."
+    assert texts["u0009"] == "Can I add one thing about the Flumox rollout?"
+    assert texts["u0011"] == "The Flumox backfill finished."
+    assert review.fix({"flu mocks": "Flumox"}) == 0

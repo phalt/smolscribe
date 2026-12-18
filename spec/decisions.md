@@ -586,3 +586,12 @@ Amends D18. Paul downloaded all four MLX models and uses one. The Models screen 
 - The delete uses `huggingface_hub.scan_cache_dir().delete_revisions(...)` on every cached revision of the repo, in `asr/cache.py`. This API also handles blobs that other repos share. The models folder can hold models from other apps. The docs say so.
 - The top bar shows "On disk" with the sum of the catalog sizes of the models on disk.
 - Later models, for example a speaker model, use the same rows: a catalog entry with a repo and files. Download and delete go by repo, so they need no change. Only "use" is specific to the ASR model.
+## D55. Offer dictionary words after an edit in review (Decided, 2026-12-18, Paul asked, details can be overruled)
+
+Amends D39, D48. Paul found the Dictionary screen in Settings hard to reach, and an edit in review is where he sees a misheard word.
+
+- **When.** After `Enter` saves an edit on the review screen, a list "Add to dictionary?" opens if the edit implies a replacement. No list opens otherwise.
+- **How.** A word diff (`difflib.SequenceMatcher`) of the old text and the new text, in `asr/dictionary.suggest`. No model: the diff is fast, gives the same result each time, and works without Ollama. Each `replace` run of up to 4 words on each side gives `heard = correct`. Added or removed words, new words that are all lower case and 3 letters or fewer, a capital on the first word, and a source that the dictionary already has (case-insensitive) give no pair.
+- **List.** Each pair starts selected. `Space` toggles, `e` edits a pair as `heard = correct` (Paul, 2026-12-18: adjacent changed words make one broad pair, so he trims it), `Enter` adds, `Esc` skips. A one-word source gets "⚠ one word", as on the Dictionary screen.
+- **Save.** The pairs go into `dictionary.replace` with `config.save` (backup, comments kept). Then the new pairs apply to the `text` of each line in the session with `edited = false`, so the same mistake in other lines is fixed at once. `raw` does not change, and a re-run gives the same text.
+- **Config after review.** The wrap-up starts again from the saved config after the review screen closes, so a re-run and the summary prompt use the new words.

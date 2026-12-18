@@ -2,9 +2,10 @@
 and deleted notes go to `annotations.jsonl`. `events.jsonl` never changes.
 """
 
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, replace
 
+from smolscribe.asr.dictionary import Dictionary, suggest
 from smolscribe.model import Bookmark, Note, Utterance
 from smolscribe.process.merge import Line, Paused, Timeline, merge
 from smolscribe.recording import recent_speakers, session_speakers
@@ -21,6 +22,10 @@ class Deleted:
 
     item: Utterance | Annotation
     index: int
+
+
+def with_text(utterance: Utterance, text: str) -> Utterance:
+    return utterance if utterance.text == text else replace(utterance, text=text)
 
 
 class Review:
@@ -46,6 +51,18 @@ class Review:
 
     def edit(self, id: str, text: str) -> None:
         self._change([id], lambda u: u if u.text == text else replace(u, text=text, edited=True))
+
+    def suggest(self, old: str, new: str, replace: Mapping[str, str]) -> list[tuple[str, str]]:
+        """Dictionary replacements that an edit implies, without the ones in `replace` (D55)."""
+        return suggest(old, new, Dictionary(replace=replace))
+
+    def fix(self, replace: Mapping[str, str]) -> int:
+        """Applies new replacements to the lines that have no hand edit. Gives the number of changed lines."""
+        dictionary = Dictionary(replace=replace)
+        utterances = self.session.read_transcript()
+        fixed = [u if u.edited else with_text(u, dictionary.apply_text(u.text)) for u in utterances]
+        self.session.write_transcript(fixed)
+        return sum(a is not b for a, b in zip(utterances, fixed, strict=True))
 
     def run(self, id: str) -> list[str]:
         """The utterance and its neighbours on the same channel with the same speaker. Lines of the other channel

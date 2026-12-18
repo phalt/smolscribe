@@ -20,6 +20,7 @@ from pathlib import Path
 
 KEYS = {"enter": "\r", "escape": "\x1b", "up": "\x1b[A", "down": "\x1b[B", "right": "\x1b[C", "left": "\x1b[D"}
 KEYS |= {"ctrl+q": "\x11", "ctrl+s": "\x13", "tab": "\t", "question_mark": "?"}
+KEYS |= {"ctrl+a": "\x01", "ctrl+k": "\x0b", "space": " "}
 ESCAPE = re.compile(rb"\x1b(?:\[([0-9;?<>=$]*)[ -/]*([@-~])|\][^\x07\x1b]*(?:\x07|\x1b\\)|[()][0-9A-Za-z]|[=>78DEM])")
 
 

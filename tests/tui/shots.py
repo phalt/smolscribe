@@ -241,10 +241,21 @@ async def review_edit(pilot, app) -> None:
     await pilot.press(*["down"] * 10, "enter")
 
 
-async def review_move(pilot, app) -> None:
+async def review_add_words(pilot, app) -> None:
     await review_edit(pilot, app)
-    await pilot.press("ctrl+a", "ctrl+k", *"Can I add one thing about the Kraken migration?", "enter")
-    await pilot.press(*["up"] * 6, "m", "down", "down")
+    await pilot.press("ctrl+a", "ctrl+k", *"Can I add one thing about the Flumox rollout?", "enter")
+    await pilot.pause()
+
+
+async def review_words_added(pilot, app) -> None:
+    await review_add_words(pilot, app)
+    await pilot.press("enter")
+    await pilot.pause()
+
+
+async def review_move(pilot, app) -> None:
+    await review_add_words(pilot, app)
+    await pilot.press("escape", *["up"] * 6, "m", "down", "down")
 
 
 async def review_rerun(pilot, app) -> None:
@@ -558,10 +569,18 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("89-doctor-linux", doctor, {"checks": scenes.LINUX_CHECKS}),
     ("90-models-delete", models_delete, {}),
     ("91-models-deleted", models_deleted, {}),
+    ("92-review-add-words", review_add_words, {}),
+    ("93-review-words-added", review_words_added, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
-TOASTS = {"12-meeting-speakers", "36-start-unprocessed", "40-sessions-deleted", "91-models-deleted"}
+TOASTS = {
+    "12-meeting-speakers",
+    "36-start-unprocessed",
+    "40-sessions-deleted",
+    "91-models-deleted",
+    "93-review-words-added",
+}
 
 
 async def shoot(out: Path) -> None:

@@ -119,10 +119,11 @@ class SmolscribeApp(App[None]):
             on_cancel()
 
     def _review(self, wrap: WrapUp, choices: Choices) -> None:
-        screen = ReviewScreen(wrap.review(), choices.title or wrap.path.name)
+        screen = ReviewScreen(wrap.review(), choices.title or wrap.path.name, self.backend.editor)
         self.push_screen(screen, lambda done: self._reviewed(wrap, choices, done))
 
     def _reviewed(self, wrap: WrapUp, choices: Choices, done: str | None) -> None:
+        wrap = self.backend.wrap_up(wrap.path)
         if done == "write":
             screen = ProcessingScreen(wrap, choices, "write")
             self.push_screen(screen, lambda written: self._written(wrap, choices, written))
@@ -159,10 +160,11 @@ class SmolscribeApp(App[None]):
     def _reopen(self, wrap: WrapUp) -> None:
         """`w` opens the wizard because `meta.toml` stores no folder or running note."""
         defaults = wrap.defaults()
-        screen = ReviewScreen(wrap.review(), defaults.title or wrap.path.name)
+        screen = ReviewScreen(wrap.review(), defaults.title or wrap.path.name, self.backend.editor)
         self.push_screen(screen, lambda done: self._reopened(wrap, done))
 
     def _reopened(self, wrap: WrapUp, done: str | None) -> None:
+        wrap = self.backend.wrap_up(wrap.path)
         if done == "write":
             self.push_screen(WizardScreen(wrap), lambda choices: self._rewrite(wrap, choices))
         elif done == "rerun":
