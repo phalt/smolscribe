@@ -24,6 +24,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("general.sessions_dir", "Sessions", "path"),
         ("general.audio_retention_days", "Delete audio after", "days"),
         ("general.ask_keep_audio", "Ask to keep audio", "flag"),
+        ("general.transcript_retention_days", "Delete text after", "days_off"),
         ("general.require_consent", "Ask for consent", "flag"),
         ("ui.theme", "Theme", "theme"),
     ],
@@ -80,6 +81,9 @@ HELP = {
     "general.sessions_dir": "The folder that keeps the audio, the notes and the transcript of each session.",
     "general.audio_retention_days": "smolscribe deletes the audio of a processed session after this number of days.",
     "general.ask_keep_audio": "On: after each session, smolscribe asks if it must keep the audio.",
+    "general.transcript_retention_days": (
+        "smolscribe deletes the transcript files this number of days after it writes the note. 0: Off."
+    ),
     "general.require_consent": "On: smolscribe asks the consent questions before a meeting records.",
     "ui.theme": "The colours of the app. The change shows at once.",
     "capture.mic_device": "The microphone. Default is the input device that the system uses.",
@@ -145,6 +149,8 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return ("On" if value else "Off"), False
         case "days":
             return f"{value} days", False
+        case "days_off":
+            return ("Off" if value == 0 else f"{value} days"), False
         case "seconds":
             return f"{value:g} s", False
         case "asr_model":

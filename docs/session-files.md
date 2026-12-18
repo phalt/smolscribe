@@ -59,13 +59,15 @@ processed_at = 2026-12-13T15:10:00+00:00
 keep_audio = false
 delete_after = 2026-12-20
 audio_deleted_at = 2026-12-20T09:02:11+00:00  # after smolscribe deletes the audio
+note_written_at = 2026-12-13T15:12:40+00:00   # after smolscribe writes the note into the vault
+transcript_deleted_at = 2027-01-12T09:02:11+00:00  # after smolscribe deletes the transcript
 ```
 
 On Linux, `[capture]` has `system_source = "pulse-monitor"` and `[asr]` has `backend = "onnx-parakeet"`.
 
 Each date and time includes your local UTC offset, for example `+01:00` in UK summer time.
 
-`[retention]` tells smolscribe when it can delete the audio. See [Sessions and audio](sessions.md#audio-retention).
+`[retention]` tells smolscribe when it can delete the audio and the transcript. See [Audio retention](sessions.md#audio-retention) and [Transcript retention](sessions.md#transcript-retention).
 
 A session with no `ended_at` is unfinished. smolscribe did not stop the recording correctly, for example because it crashed. The audio and the events are valid up to the last write.
 

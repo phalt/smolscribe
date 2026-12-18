@@ -23,6 +23,7 @@ STATES = {
     "unfinished": ("Unfinished", "rec"),
     "unprocessed": ("Not processed", "warning"),
     "transcribed": ("Transcribed", "muted"),
+    "scrubbed": ("Scrubbed", "dim"),
     "empty": ("No audio", "dim"),
     "broken": ("Unreadable", "rec"),
 }
@@ -47,15 +48,21 @@ class SessionsScreen(Screen[tuple[Action, Path] | None]):
         Binding("enter", "open('process')", "Process", priority=True),
         Binding("enter", "open('review')", "Review", priority=True),
         Binding("x", "delete", "Delete audio"),
+        Binding("t", "scrub", "Delete transcript"),
         Binding("escape", "back", "Back"),
     ]
 
     def __init__(
-        self, rows: Callable[[], list[SessionRow]], delete_audio: Callable[[Path], int], today: date | None = None
+        self,
+        rows: Callable[[], list[SessionRow]],
+        delete_audio: Callable[[Path], int],
+        delete_transcript: Callable[[Path], int],
+        today: date | None = None,
     ) -> None:
         super().__init__()
         self._rows = rows
         self._delete_audio = delete_audio
+        self._delete_transcript = delete_transcript
         self.today = today or date.today()
         self.rows: list[SessionRow] = []
 
@@ -100,6 +107,8 @@ class SessionsScreen(Screen[tuple[Action, Path] | None]):
             return row.can_process if parameters == ("process",) else row.state == "transcribed"
         if action == "delete":
             return row is not None and row.can_delete_audio
+        if action == "scrub":
+            return row is not None and row.can_delete_transcript
         return True
 
     def action_open(self, action: Action) -> None:
@@ -117,6 +126,18 @@ class SessionsScreen(Screen[tuple[Action, Path] | None]):
         freed = self._delete_audio(row.path)
         self._load()
         self.notify(f"Audio deleted: {size(freed)}", timeout=6)
+
+    def action_scrub(self) -> None:
+        row = self.current
+        if row is None or not row.can_delete_transcript:
+            return
+        confirm = ConfirmDelete("Delete transcript?", title(row), size(row.transcript_size))
+        self.app.push_screen(confirm, lambda yes: self._scrubbed(row) if yes else None)
+
+    def _scrubbed(self, row: SessionRow) -> None:
+        freed = self._delete_transcript(row.path)
+        self._load()
+        self.notify(f"Transcript deleted: {size(freed)}", timeout=6)
 
     def action_back(self) -> None:
         self.dismiss(None)
@@ -177,4 +198,6 @@ def title(row: SessionRow) -> str:
 def size(count: int) -> str:
     if count >= 1e9:
         return f"{count / 1e9:.1f} GB"
-    return f"{count / 1e6:.0f} MB"
+    if count >= 1e6:
+        return f"{count / 1e6:.0f} MB"
+    return f"{count / 1e3:.0f} KB"

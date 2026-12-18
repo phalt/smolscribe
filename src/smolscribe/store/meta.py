@@ -46,6 +46,8 @@ def meta_to_toml(meta: Meta) -> str:
             "keep_audio": meta.retention.keep_audio,
             "delete_after": meta.retention.delete_after,
             "audio_deleted_at": meta.retention.audio_deleted_at,
+            "note_written_at": meta.retention.note_written_at,
+            "transcript_deleted_at": meta.retention.transcript_deleted_at,
         }
     # TOML has no null.
     without_nulls = {name: {k: v for k, v in table.items() if v is not None} for name, table in tables.items()}
@@ -120,6 +122,8 @@ def _retention(f: Fields) -> Retention:
         keep_audio=f.flag("keep_audio"),
         delete_after=f.opt_day("delete_after"),
         audio_deleted_at=f.opt_timestamp("audio_deleted_at"),
+        note_written_at=f.opt_timestamp("note_written_at"),
+        transcript_deleted_at=f.opt_timestamp("transcript_deleted_at"),
     )
     f.done()
     return value

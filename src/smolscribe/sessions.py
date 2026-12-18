@@ -8,7 +8,7 @@ from smolscribe.store import retention
 from smolscribe.store.fields import FormatError
 from smolscribe.store.session import Session, list_sessions
 
-State = Literal["unfinished", "unprocessed", "transcribed", "empty", "broken"]
+State = Literal["unfinished", "unprocessed", "transcribed", "scrubbed", "empty", "broken"]
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,7 @@ class SessionRow:
     delete_after: date | None = None
     audio_deleted: bool = False
     words: int = 0
+    transcript_size: int = 0
 
     @property
     def can_process(self) -> bool:
@@ -31,7 +32,11 @@ class SessionRow:
 
     @property
     def can_delete_audio(self) -> bool:
-        return self.state == "transcribed" and self.audio_size > 0
+        return self.state in ("transcribed", "scrubbed") and self.audio_size > 0
+
+    @property
+    def can_delete_transcript(self) -> bool:
+        return self.state == "transcribed"
 
 
 def row(session: Session) -> SessionRow:
@@ -43,6 +48,8 @@ def row(session: Session) -> SessionRow:
     kept = meta.retention
     if session.transcript_path.is_file():
         state: State = "transcribed"
+    elif kept is not None and kept.transcript_deleted_at is not None:
+        state = "scrubbed"
     elif size == 0:
         state = "empty"
     else:
@@ -59,6 +66,7 @@ def row(session: Session) -> SessionRow:
         keep_audio=kept is not None and kept.keep_audio,
         delete_after=None if kept is None or kept.keep_audio else kept.delete_after,
         audio_deleted=kept is not None and kept.audio_deleted_at is not None,
+        transcript_size=retention.transcript_size(session) if state == "transcribed" else 0,
     )
 
 
@@ -77,6 +85,10 @@ def delete_audio(path: Path, now: datetime) -> int:
     return retention.delete_audio(Session.open(path), now).size
 
 
+def delete_transcript(path: Path, now: datetime) -> int:
+    return retention.delete_transcript(Session.open(path), now).size
+
+
 class Expired(NamedTuple):
     sessions: int
     freed: int
@@ -84,6 +96,11 @@ class Expired(NamedTuple):
 
 def expire(root: Path, now: datetime) -> Expired:
     deleted = retention.expire(root, now)
+    return Expired(len(deleted), sum(d.size for d in deleted))
+
+
+def expire_transcripts(root: Path, now: datetime, days: int) -> Expired:
+    deleted = retention.expire_transcripts(root, now, days)
     return Expired(len(deleted), sum(d.size for d in deleted))
 
 

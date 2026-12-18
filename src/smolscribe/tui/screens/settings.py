@@ -211,7 +211,7 @@ class SettingsScreen(Screen[None]):
                 self._ask(key, label, str(value), str, suggester)
             case "seed":
                 self._seed()
-            case "days" | "count":
+            case "days" | "days_off" | "count":
                 self._ask(key, label, str(value), int)
             case "seconds":
                 self._ask(key, label, f"{value:g}", float)

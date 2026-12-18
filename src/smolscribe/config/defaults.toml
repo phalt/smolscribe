@@ -10,6 +10,7 @@ audio_retention_days = 7
 ask_keep_audio = true
 require_consent = true
 templates_dir = "templates"        # note templates; a relative path starts in the config folder
+transcript_retention_days = 0      # delete the transcript files this many days after the note is written; 0 is off
 
 [capture]
 mic_device = "default"

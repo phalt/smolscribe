@@ -5,7 +5,15 @@ from pathlib import Path
 import pytest
 
 from smolscribe.model import Consent, Retention, Utterance
-from smolscribe.store.retention import can_delete_audio, delete_audio, expire, is_due
+from smolscribe.store.retention import (
+    can_delete_audio,
+    delete_audio,
+    delete_transcript,
+    expire,
+    expire_transcripts,
+    is_due,
+    transcript_is_due,
+)
 from smolscribe.store.session import Session
 
 NOW = datetime(2026, 12, 21, 9, 0, tzinfo=UTC)
@@ -106,3 +114,62 @@ def test_delete_by_hand_ignores_the_date_and_records_the_time(tmp_path: Path):
     assert files(session) == {*TEXT_FILES, "mic.wav.bak"}
     assert session.read_meta().retention == Retention(keep_audio=True, audio_deleted_at=NOW)
     assert not can_delete_audio(session)
+
+
+WRITTEN = Retention(keep_audio=False, note_written_at=datetime(2026, 12, 14, 10, 0, tzinfo=UTC))
+
+
+def test_delete_transcript_keeps_meta_audio_and_other_files(tmp_path: Path):
+    session = make(tmp_path, 0, retention=Retention(keep_audio=True))
+    session.write_annotations([])
+    session.previous_transcript_path.write_text("old")
+
+    deleted = delete_transcript(session, NOW)
+
+    assert files(session) == {"meta.toml", "mic.wav", "system.wav", "mic.wav.bak"}
+    assert {p.name for p in deleted.files} == {
+        "transcript.jsonl",
+        "transcript.prev.jsonl",
+        "events.jsonl",
+        "annotations.jsonl",
+        "summary.md",
+        "note.md",
+        "live.jsonl",
+    }
+    assert session.read_meta().retention == Retention(keep_audio=True, transcript_deleted_at=NOW)
+    with pytest.raises(ValueError, match="no transcript"):
+        delete_transcript(session, NOW)
+
+
+def test_audio_of_a_scrubbed_session_still_expires(tmp_path: Path):
+    session = make(tmp_path, 0, retention=DUE)
+    delete_transcript(session, NOW)
+    assert can_delete_audio(session)
+    assert [d.size for d in expire(tmp_path, NOW)] == [4000]
+    assert files(session) == {"meta.toml", "mic.wav.bak"}
+
+
+@pytest.mark.parametrize(("days", "due"), [(0, False), (8, False), (7, True), (1, True)])
+def test_transcripts_expire_days_after_the_note_was_written(tmp_path: Path, days: int, due: bool):
+    session = make(tmp_path, 0, retention=WRITTEN)
+    assert transcript_is_due(session, NOW.date(), days) is due
+    assert len(expire_transcripts(tmp_path, NOW, days)) == int(due)
+    assert session.transcript_path.is_file() is not due
+    assert {"mic.wav", "system.wav"} <= files(session)
+
+
+@pytest.mark.parametrize(
+    "retention", [None, Retention(keep_audio=False), DUE], ids=["no-table", "no-note-time", "audio-date-only"]
+)
+def test_never_expires_a_transcript_whose_note_was_not_written(tmp_path: Path, retention):
+    session = make(tmp_path, 0, retention=retention)
+    assert expire_transcripts(tmp_path, NOW, 1) == []
+    assert session.transcript_path.is_file()
+
+
+def test_a_broken_meta_keeps_its_transcript_and_the_others_still_expire(tmp_path: Path):
+    broken = make(tmp_path, 0, retention=WRITTEN)
+    broken.meta_path.write_text("not = [valid")
+    good = make(tmp_path, 1, retention=WRITTEN)
+    assert [d.session.id for d in expire_transcripts(tmp_path, NOW, 1)] == [good.id]
+    assert broken.transcript_path.is_file()

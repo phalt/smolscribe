@@ -59,6 +59,27 @@ def test_a_transcribed_row_counts_its_words(tmp_path: Path):
     assert [r.words for r in sessions.rows(tmp_path)] == [0, 1]
 
 
+def test_delete_transcript_then_the_row_says_scrubbed(tmp_path: Path):
+    session = make(tmp_path, 0, transcript=True)
+    (row,) = sessions.rows(tmp_path)
+    assert row.can_delete_transcript and row.transcript_size == session.transcript_path.stat().st_size
+
+    assert sessions.delete_transcript(session.path, NOW) == row.transcript_size
+    (row,) = sessions.rows(tmp_path)
+    assert (row.state, row.words, row.transcript_size) == ("scrubbed", 0, 0)
+    assert not (row.can_process or row.can_delete_transcript)
+    assert row.can_delete_audio
+    assert sessions.delete_audio(session.path, NOW) == 2000
+
+
+def test_expire_transcripts_counts_the_sessions_and_bytes(tmp_path: Path):
+    session = make(tmp_path, 0, transcript=True, retention=Retention(False, note_written_at=NOW))
+    size = session.transcript_path.stat().st_size
+    assert sessions.expire_transcripts(tmp_path, NOW, 0) == (0, 0)
+    assert sessions.expire_transcripts(tmp_path, NOW, 1) == (0, 0)
+    assert sessions.expire_transcripts(tmp_path, datetime(2026, 12, 22, tzinfo=UTC), 1) == (1, size)
+
+
 def _at(day: int, state: sessions.State = "transcribed", **fields) -> sessions.SessionRow:
     created = datetime(2026, 12, day, 9, 0, tzinfo=UTC)
     return sessions.SessionRow(Path(f"{day}"), state, created=created, **fields)

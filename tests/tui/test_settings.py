@@ -7,6 +7,7 @@ from rich.console import Console
 from textual.widgets import OptionList, Static, TextArea
 
 from smolscribe import config
+from smolscribe.tui.screens import settings_fields
 from smolscribe.tui.screens.dialogs import Confirm, TextPrompt
 from smolscribe.tui.screens.dictionary import DictionaryScreen
 from smolscribe.tui.screens.picker import Picker
@@ -16,6 +17,7 @@ from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.theme import THEMES, colors
 from smolscribe.tui.widgets import smol
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.widgets.field import LABEL_WIDTH
 from smolscribe.tui.widgets.smol import Smol
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend
@@ -51,7 +53,7 @@ def status(app) -> str:
 def test_a_flag_flips_and_ctrl_s_saves(backend: FakeBackend):
     async def steps(pilot, app):
         await open_section(pilot, GENERAL)
-        await pilot.press("down", "down", "down", "down", "down", "down", "enter")
+        await pilot.press(*["down"] * 7, "enter")
         assert status(app) == "Unsaved"
         assert backend.editor.saved == []
         await pilot.press("ctrl+s")
@@ -61,6 +63,19 @@ def test_a_flag_flips_and_ctrl_s_saves(backend: FakeBackend):
     run(backend, steps)
     [saved] = backend.editor.saved
     assert saved.general.require_consent is False
+
+
+def test_transcript_retention_shows_off_and_takes_days(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, GENERAL)
+        await pilot.press(*["down"] * 6, "enter")
+        assert isinstance(app.screen, TextPrompt)
+        await pilot.press("backspace", *"30", "enter", "ctrl+s")
+        await pilot.pause()
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.general.transcript_retention_days == 30
 
 
 def test_the_live_values_take_numbers_only(backend: FakeBackend):
@@ -234,7 +249,7 @@ def test_the_focused_setting_shows_what_it_does(backend: FakeBackend):
 def test_a_theme_shows_at_once_and_ctrl_s_saves_it(backend: FakeBackend):
     async def steps(pilot, app):
         await open_section(pilot, GENERAL)
-        await pilot.press(*["down"] * 7, "enter")
+        await pilot.press(*["down"] * 8, "enter")
         assert isinstance(app.screen, Picker)
         await pilot.press(*"tokyo", "enter")
         await pilot.pause()
@@ -314,3 +329,13 @@ def test_discarding_mascot_changes_restores_the_mascot(backend: FakeBackend):
         assert smol.look == config.MascotConfig()
 
     run(backend, steps)
+
+
+@pytest.mark.parametrize(("days", "text"), [(0, "Off"), (30, "30 days")])
+def test_transcript_retention_zero_shows_off(days: int, text: str):
+    assert settings_fields.shown("days_off", days) == (text, False)
+
+
+def test_every_label_fits_its_column():
+    labels = [label for rows in settings_fields.FIELDS.values() for _, label, _ in rows]
+    assert [label for label in labels if len(label) >= LABEL_WIDTH] == []

@@ -54,9 +54,13 @@ class SmolscribeApp(App[None]):
 
     def on_mount(self) -> None:
         expired = self.backend.expire_audio()
+        scrubbed = self.backend.expire_transcripts()
         self.show_start()
         if expired.sessions:
             message = f"Audio deleted: {expired.sessions} sessions, {size(expired.freed)}"
+            self.call_after_refresh(self.notify, message, timeout=8)
+        if scrubbed.sessions:
+            message = f"Transcripts deleted: {scrubbed.sessions} sessions, {size(scrubbed.freed)}"
             self.call_after_refresh(self.notify, message, timeout=8)
 
     def show_start(self) -> None:
@@ -142,7 +146,10 @@ class SmolscribeApp(App[None]):
         self.push_screen(DoctorScreen(self.backend.doctor, self.backend.models), self._refresh_start)
 
     def action_sessions(self) -> None:
-        self.push_screen(SessionsScreen(self.backend.sessions, self.backend.delete_audio), self._opened)
+        self.push_screen(
+            SessionsScreen(self.backend.sessions, self.backend.delete_audio, self.backend.delete_transcript),
+            self._opened,
+        )
 
     def _opened(self, picked: tuple[Action, Path] | None) -> None:
         """The flow pushes a new start screen at its end, so the old one goes now."""

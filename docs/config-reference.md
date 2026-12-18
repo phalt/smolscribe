@@ -33,6 +33,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 | `audio_retention_days` | whole number, 0 or more | `7` | General > Delete audio after | The number of days that smolscribe keeps the audio of a processed session. See [Audio retention](sessions.md#audio-retention). |
 | `ask_keep_audio` | `true` or `false` | `true` | General > Ask to keep audio | If `true`, the wrap-up screen asks if you want to keep the audio. |
 | `require_consent` | `true` or `false` | `true` | General > Ask for consent | If `true`, smolscribe asks the consent questions before a meeting records. |
+| `transcript_retention_days` | whole number, 0 or more | `0` | General > Delete text after | smolscribe deletes the transcript files of a session this number of days after it writes the note. `0` keeps them. A file without this key gets the default. See [Transcript retention](sessions.md#transcript-retention). |
 | `templates_dir` | path, not empty | `"templates"` | Templates > Folder | The folder for your note templates. A relative path starts in `~/.config/smolscribe/`. A file without this key gets the default. See [Where templates live](templates.md#where-templates-live). |
 
 ## `[capture]`

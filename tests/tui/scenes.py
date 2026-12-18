@@ -181,15 +181,38 @@ SESSIONS = [
         duration=2530.0,
         audio_size=486_000_000,
         delete_after=date(2026, 12, 21),
+        transcript_size=312_000,
     ),
     _row(_at(14, 8, 58), "empty", duration=0.0),
     _row(_at(13, 16, 5), "unprocessed", voice_note=True, duration=192.0, audio_size=18_400_000),
     _row(_at(13, 11, 0), "unfinished", title="Kraken planning", audio_size=311_000_000),
-    _row(_at(12, 14, 0), "transcribed", title="Sam 1:1", duration=1745.0, audio_size=335_000_000, keep_audio=True),
-    _row(_at(11, 10, 2), "transcribed", title="Onboarding idea", voice_note=True, duration=410.0, audio_deleted=True),
     _row(
-        _at(8, 9, 30), "transcribed", title="Design review with the platform team", duration=3320.0, audio_deleted=True
+        _at(12, 14, 0),
+        "transcribed",
+        title="Sam 1:1",
+        duration=1745.0,
+        audio_size=335_000_000,
+        keep_audio=True,
+        transcript_size=201_000,
     ),
+    _row(
+        _at(11, 10, 2),
+        "transcribed",
+        title="Onboarding idea",
+        voice_note=True,
+        duration=410.0,
+        audio_deleted=True,
+        transcript_size=48_000,
+    ),
+    _row(
+        _at(8, 9, 30),
+        "transcribed",
+        title="Design review with the platform team",
+        duration=3320.0,
+        audio_deleted=True,
+        transcript_size=405_000,
+    ),
+    _row(_at(5, 15, 0), "scrubbed", title="Hiring sync", duration=1810.0, audio_deleted=True),
 ]
 
 
