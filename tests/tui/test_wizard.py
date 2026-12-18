@@ -122,6 +122,19 @@ def test_audio_and_summary_toggle(backend: FakeBackend):
     assert choices.keep_audio is True and choices.summary is False
 
 
+def test_voices_toggles_off_for_one_session(backend: FakeBackend):
+    wrap_of(backend).voice_split = True
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("down", "down", "down", "down", "enter", "ctrl+s")
+        await pilot.pause(0.3)
+
+    run(backend, steps)
+    (choices,) = wrap_of(backend).processed
+    assert choices.voices is False
+
+
 def test_rows_hide_when_the_config_has_no_question(backend: FakeBackend):
     wrap_of(backend).ask_keep_audio = False
     wrap_of(backend).summary_ready = False
@@ -131,6 +144,7 @@ def test_rows_hide_when_the_config_has_no_question(backend: FakeBackend):
         assert not app.screen.query_one("#audio").display
         assert not app.screen.query_one("#summary").display
         assert not app.screen.query_one("#note").display
+        assert not app.screen.query_one("#voices").display
 
     run(backend, steps)
 

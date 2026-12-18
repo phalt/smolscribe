@@ -13,6 +13,8 @@
 - `u` on the review screen also undoes the last label.
 - Each speaker and each voice has its own colour on the recording and review screens.
 - Settings > Transcription > Voices turns the voice split on or off (`asr.voices`).
+- The wrap-up screen has a Voices row to skip the voice split for one session. smolscribe skips it when your speaker marks name only one person.
+- The processing screen tells you what each step does, with a line under the bars.
 
 ## 0.1.0
 

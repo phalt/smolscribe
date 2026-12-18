@@ -31,13 +31,13 @@ def update_voices(
     session: Session, open_splitter: Callable[[], Splitter] | None, progress: Callable[[float], None] | None = None
 ) -> bool:
     """After a new transcript: the voices from `voices.jsonl` when it exists, else a new split when `open_splitter`
-    is given. Returns True when the call lines have voices.
+    is given and the speaker marks do not name exactly one person. Returns True when the call lines have voices.
     """
     if not session.system_wav.is_file() and not session.voices_path.is_file():
         return False
     if session.voices_path.is_file():
         assign_voices(session)
-    elif open_splitter is not None:
+    elif open_splitter is not None and not one_person(session.read_events()):
         split_voices(session, open_splitter(), progress)
     else:
         return False
@@ -66,6 +66,10 @@ def assign_voices(session: Session) -> None:
 def people(events: Iterable[Event]) -> int | None:
     names = {e.speaker.casefold() for e in events if isinstance(e, SpeakerMark) and e.channel == "system"}
     return len(names - GROUP_NAMES) or None
+
+
+def one_person(events: Iterable[Event]) -> bool:
+    return people(events) == 1
 
 
 def spans(parts: Iterable[VoicePart], offset: float) -> list[VoiceSpan]:

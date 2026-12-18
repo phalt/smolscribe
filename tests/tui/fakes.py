@@ -151,7 +151,8 @@ class FakeWrapUp:
     def defaults(self) -> Choices:
         name = "voice_note" if self.voice_note else "meeting"
         profile = next(p for p in self.profiles if p.name == name)
-        return Choices(name, "", profile.folder, None, keep_audio=False, summary=profile.summary and self.summary_ready)
+        summary = profile.summary and self.summary_ready
+        return Choices(name, "", profile.folder, None, keep_audio=False, summary=summary, voices=self.voices)
 
     def folders(self) -> list[str]:
         return self.vault_folders

@@ -332,3 +332,39 @@ def test_no_voice_step_when_voices_is_off(
     off = replace(settings, asr=replace(settings.asr, voices=False))
     wrap = WrapUp(api.Session.open(meeting.path), off, transcriber=FakeTranscriber, splitter=FakeSplitter)
     assert not wrap.voices
+
+
+def test_marks_with_one_person_skip_the_voice_split(
+    meeting: api.Session,  # noqa: F811
+    settings: config.Config,
+):
+    with meeting.events_path.open("a") as log:
+        log.write('{"t": 1.0, "type": "speaker_mark", "speaker": "Sam", "channel": "system"}\n')
+    splitter = FakeSplitter()
+    wrap = WrapUp(
+        api.Session.open(meeting.path),
+        settings,
+        transcriber=FakeTranscriber,
+        splitter=lambda: splitter,
+        today=lambda: TODAY,
+    )
+    assert wrap.voices and not wrap.defaults().voices
+    wrap.transcribe(choices(voices=True), lambda *_: None)
+    assert splitter.calls == 0
+
+
+def test_voices_off_in_the_choices_skips_the_split(
+    meeting: api.Session,  # noqa: F811
+    settings: config.Config,
+):
+    splitter = FakeSplitter()
+    wrap = WrapUp(
+        api.Session.open(meeting.path),
+        settings,
+        transcriber=FakeTranscriber,
+        splitter=lambda: splitter,
+        today=lambda: TODAY,
+    )
+    wrap.transcribe(choices(voices=False), lambda *_: None)
+    assert splitter.calls == 0
+    assert {u.voice for u in wrap.session.read_transcript()} == {None}

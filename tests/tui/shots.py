@@ -192,6 +192,11 @@ async def processing(pilot, app) -> None:
     screen.tick()
 
 
+async def wizard_voices(pilot, app) -> None:
+    await _wizard(pilot, app, voice_split=True)
+    await pilot.press(*"Release sync")
+
+
 async def processing_voices(pilot, app) -> None:
     script: list = [("mic", 1.0), ("system", 1.0), ("voices", 0.37)]
     wrap = await _wizard(pilot, app, script=script, gate=threading.Event(), voice_split=True)
@@ -628,6 +633,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("90-models-delete", models_delete, {}),
     ("91-models-deleted", models_deleted, {}),
     ("96-processing-voices", processing_voices, {}),
+    ("100-wizard-voices", wizard_voices, {}),
     ("97-review-voices", review_voices, {}),
     ("98-review-voice-label", review_voice_label, {}),
     ("99-review-voice-labelled", review_voice_labelled, {}),
@@ -635,9 +641,9 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("93-review-words-added", review_words_added, {}),
     ("94-sessions-delete-transcript", sessions_delete_transcript, {"rows": scenes.SESSIONS}),
     ("95-sessions-transcript-deleted", sessions_transcript_deleted, {"rows": scenes.SESSIONS}),
-    ("100-wizard-auto-title", wizard_auto_title, {}),
-    ("101-written-tags", written_tags, {}),
-    ("102-settings-summary", settings_summary, {}),
+    ("101-wizard-auto-title", wizard_auto_title, {}),
+    ("102-written-tags", written_tags, {}),
+    ("103-settings-summary", settings_summary, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.

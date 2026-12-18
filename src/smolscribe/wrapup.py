@@ -15,7 +15,7 @@ from smolscribe.asr.catalog import VOICES
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.model import Channel, Retention
 from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
-from smolscribe.process.voices import update_voices
+from smolscribe.process.voices import one_person, update_voices
 from smolscribe.render.render import slug
 from smolscribe.review import Review
 from smolscribe.settings import Settings, vault_folders
@@ -43,6 +43,7 @@ class Choices:
     note: str | None
     keep_audio: bool
     summary: bool
+    voices: bool = True
 
 
 class Cancelled(Exception):
@@ -147,6 +148,7 @@ class WrapUp:
             note=None,
             keep_audio=keep,
             summary=profile.summary and self.summary_ready,
+            voices=self.voices and not one_person(self.session.read_events()),
         )
 
     def folders(self) -> list[str]:
@@ -189,7 +191,7 @@ class WrapUp:
         dictionary = Dictionary(settings.dictionary.terms, settings.dictionary.replace)
         keep_reviewed_transcript(self.session)
         transcribe_session(self.session, transcriber, dictionary, datetime.now().astimezone(), progress)
-        if self.voices:
+        if self.voices and choices.voices:
             opener = self._splitter or open_splitter
             update_voices(self.session, opener, lambda fraction: progress("voices", fraction))
 
