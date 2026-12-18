@@ -26,7 +26,6 @@ WHIMSY: dict[Step, tuple[str, ...]] = {
     "summary": ("Asking Ollama for the gist", "Boiling it down to the good bits", "Finding the decisions"),
     "write": ("Writing the note into your vault", "Putting the note on the shelf"),
 }
-"""A line under the bars for the step that runs. It changes every WHIMSY_S seconds (Paul, 2026-12-18)."""
 WHIMSY_S = 4.0
 TICK_S = 0.1
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
