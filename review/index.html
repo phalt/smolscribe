@@ -1391,7 +1391,7 @@
 <td>Labels the speaker of the line.</td>
 </tr>
 <tr>
-<td><code>L</code></td>
+<td><code>shift+L</code></td>
 <td>Labels the speaker of the line and of the lines next to it. See <a href="#label-many-lines">Label many lines</a>.</td>
 </tr>
 <tr>
@@ -1423,17 +1423,18 @@
 <td>Closes the review screen. The session stays in the sessions folder.</td>
 </tr>
 <tr>
-<td><code>?</code></td>
+<td><code>shift+?</code></td>
 <td>Shows the keys.</td>
 </tr>
 </tbody>
 </table>
+<p>The bar at the bottom of the screen shows <code>u</code> only after you delete a line, a note or a bookmark.</p>
 <h2 id="speakers">Speakers</h2>
 <p>A line from the call shows "Them" in grey when it has no label and no speaker mark. A name in blue comes from a label or from a speaker mark. Your lines show your name.</p>
 <p>When you type a name, press Tab to complete it. The names come from the labels and speaker marks of this session first, then of your other sessions.</p>
 <p>A label goes into the <code>speaker</code> field of the line in <code>transcript.jsonl</code>. A label always wins over a speaker mark. See <a href="../notes/#speakers">Speakers</a>.</p>
 <h3 id="label-many-lines">Label many lines</h3>
-<p><code>L</code> labels a group of lines on the same channel. The group starts at the line under the cursor. It includes each line before and after it on the same channel that has the same speaker. Lines from the other channel do not stop the group. For example, if three call lines in a row show "Sam", <code>L</code> on one of them labels all three, also when your lines are between them.</p>
+<p><code>shift+L</code> labels a group of lines on the same channel. The group starts at the line under the cursor. It includes each line before and after it on the same channel that has the same speaker. Lines from the other channel do not stop the group. For example, if three call lines in a row show "Sam", <code>shift+L</code> on one of them labels all three, also when your lines are between them.</p>
 <p>The prompt shows the number of lines, for example "Speaker for 3 lines".</p>
 <h2 id="edit-the-text">Edit the text</h2>
 <p><code>Enter</code> opens the text of the line. Change it and press <code>Enter</code> to save. <code>Esc</code> keeps the old text.</p>
