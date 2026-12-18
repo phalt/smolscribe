@@ -1517,6 +1517,10 @@ We agreed to ship Kraken before Friday.
 <td>Summary</td>
 <td>On or off. The row shows only when <code>llm.enabled</code> is <code>true</code> and <code>llm.model</code> has a model name. The profile sets the first value.</td>
 </tr>
+<tr>
+<td>Voices</td>
+<td>On or off: split the call into voices for this session. See <a href="../review/#voices">Voices</a>. The row shows only for a meeting when <code>asr.voices</code> is <code>true</code> and the speaker voices model is on your computer. It starts at off when your speaker marks name only one person, because then the call has only one voice. smolscribe does not keep this choice in <code>meta.toml</code>.</td>
+</tr>
 </tbody>
 </table>
 <p>These are the keys:</p>
@@ -1534,7 +1538,7 @@ We agreed to ship Kraken before Friday.
 </tr>
 <tr>
 <td><code>Enter</code></td>
-<td>Opens the list for Profile, Note or Folder, or changes Audio or Summary.</td>
+<td>Opens the list for Profile, Note or Folder, or changes Audio, Summary or Voices.</td>
 </tr>
 <tr>
 <td><code>ctrl+s</code></td>
@@ -1548,7 +1552,7 @@ We agreed to ship Kraken before Friday.
 </table>
 <p>In a list, type some letters to filter it. The letters must be in the same order as in the name, but they do not have to be next to each other. For example, <code>mip</code> finds <code>Meetings/Inbox/Planning</code>. Press <code>Enter</code> to pick the line that is highlighted.</p>
 <p>smolscribe writes each choice to <code>meta.toml</code> immediately. If you quit the app, you keep your choices.</p>
-<p>Then the processing screen shows a bar for each channel. A spinner turns beside the step that runs, so you can see that the summary is not stuck. <code>Esc</code> stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. <code>transcript.jsonl</code> does not change when you stop processing.</p>
+<p>Then the processing screen shows a bar for each channel. A spinner turns beside the step that runs, so you can see that the summary is not stuck. A line under the bars tells you what the step does, for example "Telling the voices apart". The line changes every 4 seconds. <code>Esc</code> stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. <code>transcript.jsonl</code> does not change when you stop processing.</p>
 <p><img alt="The processing screen" src="../screens/23-processing.svg" /></p>
 <p>Then the review screen opens. There you label the speakers, correct the text and move your notes. Press <code>w</code> to write the note. See <a href="../review/">Review a transcript</a>.</p>
 <p>If the summary is on, smolscribe sends the transcript to Ollama after the transcription. If the summary fails, smolscribe writes the note without it, and the app shows the reason.</p>
