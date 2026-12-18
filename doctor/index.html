@@ -904,6 +904,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#delete-a-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete a model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#privacy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1223,6 +1234,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#delete-a-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Delete a model
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#privacy" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1254,7 +1276,7 @@
 
 
 <h1 id="doctor-and-models">Doctor and models</h1>
-<p><code>smolscribe doctor</code> checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads the speech model.</p>
+<p><code>smolscribe doctor</code> checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads and deletes speech models.</p>
 <h2 id="run-the-checks">Run the checks</h2>
 <div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>doctor
 </code></pre></div>
@@ -1343,7 +1365,7 @@
 <p>The microphone check records one second of audio. smolscribe does not keep this audio.</p>
 <p>Linux has different checks for the audio. See <a href="../linux/#doctor-on-linux">Doctor on Linux</a>.</p>
 <h2 id="download-a-model">Download a model</h2>
-<p>In the app, press <code>s</code> on the start screen, or <code>m</code> on the Doctor screen. The Models screen shows each model with its languages and its size. <code>◆</code> marks the model in your config. <code>✓</code> marks a model that is on your computer.</p>
+<p>In the app, press <code>s</code> on the start screen, or <code>m</code> on the Doctor screen. The Models screen shows each model with its languages and its size. <code>◆</code> marks the model in your config. <code>✓</code> marks a model that is on your computer. The top bar shows the disk space that the models on your computer use.</p>
 <table>
 <thead>
 <tr>
@@ -1385,6 +1407,17 @@
 <p>To stop a download, press <code>Esc</code>. smolscribe deletes the part of the file that it downloaded. The next download starts from zero.</p>
 <p>When the download ends, the screen shows <code>✓ Downloaded</code> or <code>Cancelled</code> and the model name.</p>
 <p>A model goes into the Hugging Face cache, <code>~/.cache/huggingface/hub/</code>. smolscribe downloads only <code>config.json</code> and <code>model.safetensors</code>.</p>
+<h2 id="delete-a-model">Delete a model</h2>
+<p>You need only the model in your config. To get disk space back, delete the other models:</p>
+<ol>
+<li>Select a model that has <code>✓</code> with the arrow keys.</li>
+<li>Press <code>d</code>.</li>
+<li>Press <code>y</code> to delete the model, or <code>n</code> to keep it.</li>
+</ol>
+<p><img alt="Delete a model" src="../screens/90-models-delete.svg" /></p>
+<p>smolscribe deletes the model folder from the Hugging Face cache and shows the disk space that it got back. You cannot delete the model in your config. To delete it, use a different model first.</p>
+<p><img alt="The model is deleted" src="../screens/91-models-deleted.svg" /></p>
+<p>Other apps can use the same Hugging Face cache. If an app uses a model that you delete, that app must download it again. To get a deleted model again, press <code>Enter</code> on it.</p>
 <h2 id="privacy">Privacy</h2>
 <p>smolscribe connects to Hugging Face only when you start a download. The Models screen does not connect to Hugging Face when it opens. The sizes in the list are part of smolscribe.</p>
 <p>During a session, smolscribe sets <code>HF_HUB_OFFLINE=1</code>, so recording and processing do not connect to Hugging Face. The download runs in a separate process that turns offline mode off for that process only.</p>
