@@ -212,6 +212,10 @@ class Models(Protocol):
 
     def download(self, repo: str) -> Download: ...
 
+    def delete(self, repo: str) -> int:
+        """Deletes a model that is not in use from the disk. Returns the bytes freed."""
+        ...
+
 
 class Editor(Protocol):
     """The settings, dictionary and prompt screens (P14). A saved config is used from the next session."""

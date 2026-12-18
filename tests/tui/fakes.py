@@ -211,6 +211,7 @@ class FakeModels:
     installed: set[str] = field(default_factory=lambda: {MODELS[0].repo})
     next_download: FakeDownload | None = None
     downloads: list[str] = field(default_factory=list)
+    deleted: list[str] = field(default_factory=list)
 
     def ready(self) -> bool:
         return self.current in self.installed
@@ -228,6 +229,12 @@ class FakeModels:
         if not (download.hold or download.error):
             self.installed.add(repo)
         return download
+
+    def delete(self, repo: str) -> int:
+        assert repo != self.current
+        self.deleted.append(repo)
+        self.installed.discard(repo)
+        return next(m.size for m in MODELS if m.repo == repo)
 
 
 def default_settings() -> config.Config:

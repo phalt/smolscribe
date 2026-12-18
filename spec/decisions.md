@@ -576,3 +576,13 @@ Paul cannot test on Linux (2026-12-16: "we will have to go based on our educated
 - **Found by the test: cut at digital silence (amends D2).** The batch transcript lost the turn "A man said to the universe, Sir, I exist." on the call channel in 3 of 6 runs. The model stopped early on a 32 s file that was 67% exact zeros, and gave the full text with 1 s of zeros added at the end, so the cause is the model, not the capture. `process/pipeline.py` now transcribes each part between runs of 1 s or more of exact zeros on its own, with 0.25 s of the silence on each side (`asr/audio.sound_spans`). Exact zeros come from the call channel when nobody talks (the Mac tap and a PulseAudio monitor) and from a pause (D19). A real mic always has some hiss, so the mic channel is not cut. Both backends use the cut, because parakeet-mlx stops early too (L4). After the change: 6 of 6 runs pass, and 0 of 28 offline variants lose a turn (2 of 28 before).
 - **What it does not prove.** PipeWire (`pipewire-pulse`) instead of PulseAudio, a real sound card, a Bluetooth headset, the TUI screens on Linux, and CPUs with fewer than 4 cores.
 - **Installer job.** L5 (PR 58) adds the Ubuntu installer job to `installer.yml`.
+
+## D53. Delete a model on the Models screen (Decided, 2026-12-18, Paul asked, details can be overruled)
+
+Amends D18. Paul downloaded all four MLX models and uses one. The Models screen could download a model but not delete it.
+
+- `d` on the Models screen deletes the highlighted model after a `y`/`n` confirm. A delete cannot be undone (the model must download again), so this screen asks first, unlike review (D48).
+- `d` works only on a model that is on disk and is not the model in the config. This keeps `ready()` true. To delete the model in use, use a different model first.
+- The delete uses `huggingface_hub.scan_cache_dir().delete_revisions(...)` on every cached revision of the repo, in `asr/cache.py`. This API also handles blobs that other repos share. The models folder can hold models from other apps. The docs say so.
+- The top bar shows "On disk" with the sum of the catalog sizes of the models on disk.
+- Later models, for example a speaker model, use the same rows: a catalog entry with a repo and files. Download and delete go by repo, so they need no change. Only "use" is specific to the ASR model.

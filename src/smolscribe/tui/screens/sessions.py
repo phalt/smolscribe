@@ -7,12 +7,12 @@ from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
 from textual.containers import Center, Vertical
-from textual.screen import ModalScreen, Screen
+from textual.screen import Screen
 from textual.widgets import Footer, OptionList, Static
 from textual.widgets.option_list import Option
 
 from smolscribe.sessions import SessionRow
-from smolscribe.tui.screens.dialogs import keys
+from smolscribe.tui.screens.dialogs import ConfirmDelete
 from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 
@@ -110,7 +110,8 @@ class SessionsScreen(Screen[tuple[Action, Path] | None]):
         row = self.current
         if row is None or not row.can_delete_audio:
             return
-        self.app.push_screen(ConfirmDelete(row), lambda yes: self._deleted(row) if yes else None)
+        confirm = ConfirmDelete("Delete audio?", title(row), size(row.audio_size))
+        self.app.push_screen(confirm, lambda yes: self._deleted(row) if yes else None)
 
     def _deleted(self, row: SessionRow) -> None:
         freed = self._delete_audio(row.path)
@@ -119,37 +120,6 @@ class SessionsScreen(Screen[tuple[Action, Path] | None]):
 
     def action_back(self) -> None:
         self.dismiss(None)
-
-
-class ConfirmDelete(ModalScreen[bool]):
-    DEFAULT_CSS = """
-    ConfirmDelete { align: center middle; background: $background 60%; }
-    ConfirmDelete > Vertical { width: 50; height: auto; background: $panel; border: round $error; padding: 1 3; }
-    ConfirmDelete .title { text-style: bold; color: $foreground; }
-    ConfirmDelete .body { padding: 1 0; }
-    """
-    BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("y", "answer(True)", "Delete", priority=True),
-        Binding("n,escape", "answer(False)", "Cancel", priority=True),
-    ]
-
-    def __init__(self, row: SessionRow) -> None:
-        super().__init__()
-        self.row = row
-
-    def compose(self) -> ComposeResult:
-        with Vertical():
-            yield Static("Delete audio?", classes="title")
-            yield Static(
-                Text.assemble(
-                    (title(self.row), colors.foreground), ("   ", ""), (size(self.row.audio_size), colors.muted)
-                ),
-                classes="body",
-            )
-            yield Static(keys(("y", "delete"), ("n", "cancel")))
-
-    def action_answer(self, yes: bool) -> None:
-        self.dismiss(yes)
 
 
 def _head() -> Text:

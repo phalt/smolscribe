@@ -12,12 +12,16 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import tomlkit
 import typer
 from textual.screen import Screen
+from tomlkit.items import Table
 from typer.core import TyperGroup
 
 from smolscribe import platform, wrapup
+from smolscribe.asr.catalog import CATALOG
 from smolscribe.cli import app as cli_app
+from smolscribe.model import AsrModel
 from smolscribe.tui import screens
 from smolscribe.tui.screens.settings_fields import FIELDS, SECTIONS
 from smolscribe.tui.screens.start import StartScreen
@@ -76,7 +80,7 @@ SCREENS: dict[str, list[Step] | str] = {
     "SavedScreen": "opens after a recording",
     "ReviewScreen": [Step(("l", "enter"), "Review", REVIEW)],
     "MoveNote": [Step(("l", "enter"), "Review", REVIEW), Step(("m",), "Move note", "Moving note")],
-    "ConfirmDelete": "needs a session with audio",
+    "ConfirmDelete": "needs a second model on disk, see test_models_screen_deletes_a_model_not_in_use",
     "ConfirmStop": "opens from the recording screen",
 }
 JOURNEYS = [name for name, steps in SCREENS.items() if isinstance(steps, list) and name != "SettingsScreen"]
@@ -194,6 +198,52 @@ def test_start_screen_shows_the_session_totals(user_home: Path, size: tuple[int,
         assert "Sprint planning: Kraken" in text, text
         assert "Sessions" in text and "Words" in text, text
         assert ("Notes per day" in text) == (size[1] >= 30), text
+
+
+def cache_model(home: Path, model: AsrModel) -> Path:
+    folder = home / ".cache/huggingface/hub" / f"models--{model.repo.replace('/', '--')}"
+    commit = "0" * 40
+    (folder / "refs").mkdir(parents=True)
+    (folder / "refs/main").write_text(commit)
+    for index, name in enumerate(model.files):
+        blob = folder / "blobs" / f"{index:040d}"
+        blob.parent.mkdir(exist_ok=True)
+        blob.write_bytes(b"x" * 1000)
+        link = folder / "snapshots" / commit / name
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(f"../../blobs/{blob.name}")
+    return folder
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_models_screen_deletes_a_model_not_in_use(user_home: Path, size: tuple[int, int]) -> None:
+    config_file = user_home / ".config/smolscribe/config.toml"
+    document = tomlkit.parse(config_file.read_text(encoding="utf-8"))
+    asr = document["asr"]
+    assert isinstance(asr, Table)
+    asr["model"] = "paul-hallett/parakeet-tdt-0.6b-v3-finetuned-kraken"
+    config_file.write_text(tomlkit.dumps(document), encoding="utf-8")
+    other = CATALOG[str(asr["backend"])][0]
+    folder = cache_model(user_home, other)
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.press("s")
+        term.wait_for("smolscribe · Models")
+        term.wait_for("d Delete")
+        term.press("d")
+        term.wait_for("Delete model?")
+        assert other.name in term.text(), term.text()
+        term.press("n")
+        term.wait_for("d Delete")
+        assert folder.exists()
+        term.press("d")
+        term.wait_for("Delete model?")
+        term.press("y")
+        term.wait_for(f"Deleted {other.name}")
+        term.settle()
+        assert "d Delete" not in term.text(), term.text()
+    assert not folder.exists()
 
 
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)

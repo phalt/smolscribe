@@ -1,11 +1,11 @@
-"""Picks and downloads the ASR model (D18)."""
+"""Picks, downloads and deletes the ASR models (D18)."""
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from pathlib import Path
 
 from smolscribe import config
-from smolscribe.asr.cache import model_on_disk
+from smolscribe.asr.cache import delete_model, model_on_disk
 from smolscribe.asr.catalog import CATALOG
 from smolscribe.asr.download import ModelDownload
 from smolscribe.model import AsrModel
@@ -17,6 +17,7 @@ class ModelSetup:
     on_change: Callable[[config.Config], None] | None = None
     on_disk: Callable[[str], bool] = model_on_disk
     start_download: Callable[[str], ModelDownload] = ModelDownload
+    remove: Callable[[str], int] = delete_model
     config_dir: Path | None = None
 
     @property
@@ -43,3 +44,8 @@ class ModelSetup:
 
     def download(self, repo: str) -> ModelDownload:
         return self.start_download(repo)
+
+    def delete(self, repo: str) -> int:
+        if repo == self.current:
+            raise ValueError(f"{repo} is the model in use")
+        return self.remove(repo)

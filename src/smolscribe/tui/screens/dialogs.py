@@ -152,3 +152,34 @@ class Help(ModalScreen[None]):
             if self.hint:
                 yield Static(Text(self.hint, colors.muted), classes="hint")
             yield Static(keys(("Esc", "close")), classes="hint")
+
+
+class ConfirmDelete(ModalScreen[bool]):
+    DEFAULT_CSS = """
+    ConfirmDelete { align: center middle; background: $background 60%; }
+    ConfirmDelete > Vertical { width: 50; height: auto; background: $panel; border: round $error; padding: 1 3; }
+    ConfirmDelete .title { text-style: bold; color: $foreground; }
+    ConfirmDelete .body { padding: 1 0; }
+    """
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("y", "answer(True)", "Delete", priority=True),
+        Binding("n,escape", "answer(False)", "Cancel", priority=True),
+    ]
+
+    def __init__(self, heading: str, item: str, item_size: str) -> None:
+        super().__init__()
+        self.heading = heading
+        self.item = item
+        self.item_size = item_size
+
+    def compose(self) -> ComposeResult:
+        with Vertical():
+            yield Static(self.heading, classes="title")
+            yield Static(
+                Text.assemble((self.item, colors.foreground), ("   ", ""), (self.item_size, colors.muted)),
+                classes="body",
+            )
+            yield Static(keys(("y", "delete"), ("n", "cancel")))
+
+    def action_answer(self, yes: bool) -> None:
+        self.dismiss(yes)

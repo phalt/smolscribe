@@ -26,7 +26,7 @@ from smolscribe.tui.theme import THEMES
 from smolscribe.tui.widgets import smol
 from smolscribe.wrapup import ProfileChoice, Written
 from tests.tui import scenes
-from tests.tui.fakes import PROFILES, FakeBackend, FakeDownload, FakeWrapUp
+from tests.tui.fakes import MODELS, PROFILES, FakeBackend, FakeDownload, FakeWrapUp
 from tests.tui.svg import glyphs_to_shapes
 
 SIZE = (100, 30)
@@ -292,6 +292,19 @@ async def models_cancelled(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def models_delete(pilot, app) -> None:
+    backend = cast(FakeBackend, app.backend)
+    backend.models.installed = {m.repo for m in MODELS[:2]} | {MODELS[3].repo}
+    await pilot.press("s", "down", "d")
+    await pilot.pause(0.2)
+
+
+async def models_deleted(pilot, app) -> None:
+    await models_delete(pilot, app)
+    await pilot.press("y")
+    await pilot.pause(0.3)
+
+
 async def sessions(pilot, app) -> None:
     await pilot.press("l")
     await pilot.pause(0.2)
@@ -543,10 +556,12 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("87-settings-mic-linux", settings_mic_linux, {}),
     ("88-settings-mic-linux-picker", settings_mic_linux_picker, {}),
     ("89-doctor-linux", doctor, {"checks": scenes.LINUX_CHECKS}),
+    ("90-models-delete", models_delete, {}),
+    ("91-models-deleted", models_deleted, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
-TOASTS = {"12-meeting-speakers", "36-start-unprocessed", "40-sessions-deleted"}
+TOASTS = {"12-meeting-speakers", "36-start-unprocessed", "40-sessions-deleted", "91-models-deleted"}
 
 
 async def shoot(out: Path) -> None:

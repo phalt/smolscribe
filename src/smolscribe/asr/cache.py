@@ -1,4 +1,6 @@
-"""Finds a model in the Hugging Face cache. It never downloads (D18), and it does not load a model library."""
+"""Finds and deletes a model in the Hugging Face cache. It never downloads (D18), and it does not load a model
+library.
+"""
 
 import os
 from pathlib import Path
@@ -30,6 +32,27 @@ def model_on_disk(model: str) -> bool:
     except (ModelMissingError, ImportError):
         return False
     return True
+
+
+def delete_model(model: str, cache_dir: Path | None = None) -> int:
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    from huggingface_hub import CacheNotFound, scan_cache_dir
+
+    try:
+        cache = scan_cache_dir(cache_dir)
+    except CacheNotFound:
+        return 0
+    revisions = [
+        revision.commit_hash
+        for repo in cache.repos
+        if repo.repo_id == model and repo.repo_type == "model"
+        for revision in repo.revisions
+    ]
+    if not revisions:
+        return 0
+    strategy = cache.delete_revisions(*revisions)
+    strategy.execute()
+    return strategy.expected_freed_size
 
 
 def download_command(model: str) -> str:

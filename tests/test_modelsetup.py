@@ -1,6 +1,8 @@
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from smolscribe import api, config
 from smolscribe.asr.catalog import CATALOG
 from smolscribe.modelsetup import ModelSetup
@@ -48,3 +50,18 @@ def test_the_recordings_backend_uses_the_new_model(home: Path):
     assert recordings.settings.asr.model == V2
     assert recordings.live_status().state == "off"
     assert config.load().asr.model == V2
+
+
+def test_delete_removes_a_model_that_is_not_in_use():
+    removed = []
+    setup = ModelSetup(config.load(), remove=lambda repo: removed.append(repo) or 7)
+    assert setup.delete(V2) == 7
+    assert removed == [V2]
+
+
+def test_delete_refuses_the_model_in_use():
+    removed = []
+    setup = ModelSetup(config.load(), remove=lambda repo: removed.append(repo) or 0)
+    with pytest.raises(ValueError, match="in use"):
+        setup.delete(V3)
+    assert removed == []
