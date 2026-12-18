@@ -1517,9 +1517,14 @@
 <p>For the config keys, see <a href="../config-reference/#mascot">Config reference</a>.</p>
 <h3 id="live-text">Live text</h3>
 <p><img alt="The Transcription section" src="../screens/51-settings-live.svg" /></p>
-<p>The Transcription section has the speech model and the live text settings:</p>
+<p>The Transcription section has the speech model, the voice split and the live text settings:</p>
 <ul>
-<li><strong>Chunk</strong> is the number of seconds between two passes of the live text. A lower value shows the text sooner and uses more of the GPU. On Linux, it uses more of the CPU.</li>
+<li>
+<p><strong>Voices</strong> turns the voice split on or off. When it is on and the <a href="../doctor/#speaker-voices">speaker voices model</a> is on your computer, processing splits the call into voices. See <a href="../review/#voices">Voices</a>.</p>
+</li>
+<li>
+<p><strong>Chunk</strong> is the number of seconds between two passes of the live text. A lower value shows the text sooner and uses more of the GPU. On Linux, it uses more of the CPU.</p>
+</li>
 <li><strong>Window</strong> is the number of seconds of audio that each pass hears again. It must be at least 3 times <strong>Chunk</strong>.</li>
 </ul>
 <h3 id="summary">Summary</h3>

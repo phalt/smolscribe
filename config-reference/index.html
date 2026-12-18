@@ -1593,6 +1593,13 @@
 <td>Transcription &gt; Model</td>
 <td>The speech model on Hugging Face. The Models screen sets this key when you download a model. The default on Linux is <code>"istupakov/parakeet-tdt-0.6b-v3-onnx"</code>. See <a href="../doctor/">Doctor and models</a>.</td>
 </tr>
+<tr>
+<td><code>voices</code></td>
+<td>true or false</td>
+<td><code>true</code></td>
+<td>Transcription &gt; Voices</td>
+<td><code>true</code>: after the transcript, smolscribe splits the call into voices. It needs the <a href="../doctor/#speaker-voices">speaker voices model</a>. <code>false</code>: no split. See <a href="../review/#voices">Voices</a>.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="live"><code>[live]</code></h2>

@@ -904,6 +904,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#speaker-voices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Speaker voices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#delete-a-model" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1234,6 +1245,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#speaker-voices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Speaker voices
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#delete-a-model" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1276,7 +1298,7 @@
 
 
 <h1 id="doctor-and-models">Doctor and models</h1>
-<p><code>smolscribe doctor</code> checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads and deletes speech models.</p>
+<p><code>smolscribe doctor</code> checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads and deletes speech models and the speaker voices model.</p>
 <h2 id="run-the-checks">Run the checks</h2>
 <div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>doctor
 </code></pre></div>
@@ -1407,6 +1429,14 @@
 <p>To stop a download, press <code>Esc</code>. smolscribe deletes the part of the file that it downloaded. The next download starts from zero.</p>
 <p>When the download ends, the screen shows <code>✓ Downloaded</code> or <code>Cancelled</code> and the model name.</p>
 <p>A model goes into the Hugging Face cache, <code>~/.cache/huggingface/hub/</code>. smolscribe downloads only <code>config.json</code> and <code>model.safetensors</code>.</p>
+<h2 id="speaker-voices">Speaker voices</h2>
+<p>The last row, "Speaker voices", is not a speech model. It splits the call audio into voices after the transcript. The review screen then shows a voice for each call line, and you can label a voice with one key. See <a href="../review/#voices">Voices</a>. It works on a Mac and on Linux, and it is optional. To stop the voice split and keep the model, set Settings &gt; Transcription &gt; Voices to off.</p>
+<p>Press <code>Enter</code> on the row to download it, and <code>d</code> to delete it. It does not change <code>asr.model</code>. The download is about 33 MB:</p>
+<ul>
+<li><code>model.onnx</code> from <code>csukuangfj/sherpa-onnx-pyannote-segmentation-3-0</code>: pyannote segmentation 3.0, which finds the speech.</li>
+<li><code>wespeaker_en_voxceleb_resnet34_LM.onnx</code> from <code>csukuangfj/speaker-embedding-models</code>: a WeSpeaker model, which tells the voices apart.</li>
+</ul>
+<p>The voice split runs on the CPU with sherpa-onnx. In tests on 4 CPU cores, it needed about 0.1 seconds for each second of call audio. So a call of one hour adds about 6 minutes to processing.</p>
 <h2 id="delete-a-model">Delete a model</h2>
 <p>You need only the model in your config. To get disk space back, delete the other models:</p>
 <ol>

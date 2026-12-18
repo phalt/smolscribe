@@ -1360,6 +1360,7 @@
 <li>It adds the start offset of each WAV file from <code>meta.toml</code>, so each utterance has a session time.</li>
 <li>It applies the dictionary to each utterance and keeps the original text in <code>raw</code>.</li>
 <li>It writes <code>transcript.jsonl</code>, and it adds the <code>[asr]</code> table to <code>meta.toml</code>.</li>
+<li>If the <a href="../doctor/#speaker-voices">speaker voices model</a> is on your computer, it splits <code>system.wav</code> into voices. It writes <code>voices.jsonl</code> and gives each call line in <code>transcript.jsonl</code> a voice. It prints the number of voices. See <a href="../review/#voices">Voices</a>.</li>
 <li>It puts your notes, bookmarks and pauses into the transcript, and writes <code>note.md</code> in the session folder.</li>
 </ol>
 <p>In the P2 tests on an Apple Silicon Mac, the model needed 0.01 to 0.07 seconds for each second of audio. So one hour of audio on one channel takes about 1 to 4 minutes.</p>
@@ -1373,7 +1374,7 @@
 </ul>
 <p>The note uses the template of a profile. A session with consent uses the <code>meeting</code> profile. A voice note uses the <code>voice_note</code> profile. See <a href="../config/#profiles">Profiles</a>.</p>
 <h2 id="run-it-again">Run it again</h2>
-<p>You can process a session again at any time. smolscribe transcribes the audio again and replaces <code>transcript.jsonl</code> and <code>note.md</code>. The same audio and the same model give the same <code>transcript.jsonl</code>. A new run cannot keep speaker labels or text edits, because the utterances are new. If <code>transcript.jsonl</code> has labels or edits, smolscribe copies it to <code>transcript.prev.jsonl</code> before it writes the new file, and tells you.</p>
+<p>You can process a session again at any time. smolscribe transcribes the audio again and replaces <code>transcript.jsonl</code> and <code>note.md</code>. If the session has <code>voices.jsonl</code>, smolscribe gives the new lines their voices from it, and does not split the audio again. To split the audio again, delete <code>voices.jsonl</code> first. The same audio and the same model give the same <code>transcript.jsonl</code>. A new run cannot keep speaker labels or text edits, because the utterances are new. If <code>transcript.jsonl</code> has labels or edits, smolscribe copies it to <code>transcript.prev.jsonl</code> before it writes the new file, and tells you.</p>
 <p>The note in the session folder is not the note in your vault. smolscribe never replaces a note in your vault.</p>
 <h2 id="unfinished-sessions">Unfinished sessions</h2>
 <p>If the recording stopped without Ctrl-C, <code>meta.toml</code> has no <code>ended_at</code>. smolscribe processes the audio up to the last second that was saved. It reads the session duration from the WAV files.</p>

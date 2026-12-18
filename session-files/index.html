@@ -1091,6 +1091,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#voicesjsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>voices.jsonl</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#annotationsjsonl" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1267,6 +1278,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#voicesjsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>voices.jsonl</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#annotationsjsonl" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1308,6 +1330,7 @@
 ├── live.jsonl          # live text preview from the app, written live
 ├── transcript.jsonl    # utterances, written by the process stage, changed by review
 ├── transcript.prev.jsonl  # the reviewed transcript before the last process run
+├── voices.jsonl        # the voices on the call, written by the process stage
 ├── annotations.jsonl   # notes and bookmarks, written by review
 ├── summary.md          # optional summary, kept for re-renders
 └── note.md             # the rendered note, written by the process stage
@@ -1376,7 +1399,13 @@
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"u0001"</span><span class="p">,</span><span class="w"> </span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="mf">14.2</span><span class="p">,</span><span class="w"> </span><span class="nt">"end"</span><span class="p">:</span><span class="w"> </span><span class="mf">17.8</span><span class="p">,</span><span class="w"> </span><span class="nt">"channel"</span><span class="p">:</span><span class="w"> </span><span class="s2">"system"</span><span class="p">,</span><span class="w"> </span><span class="nt">"speaker"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"So for Kraken we need to…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"raw"</span><span class="p">:</span><span class="w"> </span><span class="s2">"So for crack end we need to…"</span><span class="p">,</span><span class="w"> </span><span class="nt">"edited"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
 </code></pre></div>
 <p><code>start</code> and <code>end</code> are seconds from the start of the session, the same clock as <code>events.jsonl</code>. <code>raw</code> is the text before dictionary replacement, so you can see and undo each replacement. <code>speaker</code> is <code>null</code> until you label it in review. <code>edited</code> is <code>true</code> after you change the text by hand. When you delete a line in review, smolscribe removes it from the file.</p>
+<p>A call line can also have a <code>voice</code> key, for example <code>"voice": "A"</code>. The process stage adds it when the <a href="../doctor/#speaker-voices">speaker voices model</a> is on your computer. A line without a voice has no <code>voice</code> key.</p>
 <p>If <code>transcript.jsonl</code> has labels or edits, a new process run first copies it to <code>transcript.prev.jsonl</code>. The new run has new utterances, so it cannot keep the labels and edits. The copy keeps them for you. Each copy replaces the copy before it.</p>
+<h2 id="voicesjsonl"><code>voices.jsonl</code></h2>
+<p>One time span of the call audio per line, and the voice that speaks in it. The process stage writes this file when the speaker voices model is on your computer. It does not change after that.</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"start"</span><span class="p">:</span><span class="w"> </span><span class="mf">14.1</span><span class="p">,</span><span class="w"> </span><span class="nt">"end"</span><span class="p">:</span><span class="w"> </span><span class="mf">18.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"voice"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A"</span><span class="p">}</span>
+</code></pre></div>
+<p><code>start</code> and <code>end</code> are seconds from the start of the session. smolscribe names the voices A, B, C, in the order that they first speak. A new process run reads this file and does not split the audio again. Delete the file to split the audio again.</p>
 <h2 id="annotationsjsonl"><code>annotations.jsonl</code></h2>
 <p>The review screen writes this file when you add, move or delete a note. It holds all the notes and bookmarks of the session, in the same format as <code>events.jsonl</code>. Speaker marks, pauses and mutes stay in <code>events.jsonl</code> only.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"t"</span><span class="p">:</span><span class="w"> </span><span class="mf">27.9</span><span class="p">,</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"note"</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Ask Sam for the review"</span><span class="p">}</span>

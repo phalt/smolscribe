@@ -1,7 +1,8 @@
 [1m                                                                                                    [0m
 [1m [0m[1;33mUsage: [0m[1msmolscribe process [OPTIONS] {session}[0m[1m                                                     [0m[1m [0m
 [1m                                                                                                    [0m
- Transcribe a session, then write transcript.jsonl and note.md in the session folder.               
+ Transcribe a session, then write transcript.jsonl and note.md in the session folder. With the      
+ speaker voices model and asr.voices on, it also splits the call into voices.                       
                                                                                                     
 [2m╭─[0m[2m Arguments [0m[2m─────────────────────────────────────────────────────────────────────────────────────[0m[2m─╮[0m
 [2m│[0m [31m*[0m    session      [1;2;33m<[0m[1;33mstr[0m[1;2;33m>[0m  A session folder, or a session id in the sessions folder. [2;31m[required][0m    [2m│[0m

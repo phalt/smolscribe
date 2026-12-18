@@ -769,6 +769,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#voices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Voices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1296,6 +1307,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#voices" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Voices
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -1429,6 +1451,10 @@
 <td>Labels the speaker of the line and of the lines next to it. See <a href="#label-many-lines">Label many lines</a>.</td>
 </tr>
 <tr>
+<td><code>v</code></td>
+<td>Labels the lines of the voice of the line. See <a href="#voices">Voices</a>.</td>
+</tr>
+<tr>
 <td><code>a</code></td>
 <td>Adds a note after the line.</td>
 </tr>
@@ -1442,7 +1468,7 @@
 </tr>
 <tr>
 <td><code>u</code></td>
-<td>Puts back the last line, note or bookmark that you deleted.</td>
+<td>Undoes the last label, or puts back the last line, note or bookmark that you deleted.</td>
 </tr>
 <tr>
 <td><code>r</code></td>
@@ -1462,7 +1488,7 @@
 </tr>
 </tbody>
 </table>
-<p>The bar at the bottom of the screen shows <code>u</code> only after you delete a line, a note or a bookmark.</p>
+<p>The bar at the bottom of the screen shows <code>u</code> only after you label or delete. It shows <code>v</code> only on a line that has a voice.</p>
 <h2 id="speakers">Speakers</h2>
 <p>A line from the call shows "Them" in grey when it has no label and no speaker mark. A name in blue comes from a label or from a speaker mark. Your lines show your name.</p>
 <p>When you type a name, press Tab to complete it. The names come from the labels and speaker marks of this session first, then of your other sessions.</p>
@@ -1470,6 +1496,22 @@
 <h3 id="label-many-lines">Label many lines</h3>
 <p><code>shift+L</code> labels a group of lines on the same channel. The group starts at the line under the cursor. It includes each line before and after it on the same channel that has the same speaker. Lines from the other channel do not stop the group. For example, if three call lines in a row show "Sam", <code>shift+L</code> on one of them labels all three, also when your lines are between them.</p>
 <p>The prompt shows the number of lines, for example "Speaker for 3 lines".</p>
+<h3 id="voices">Voices</h3>
+<p>If the <a href="../doctor/#speaker-voices">speaker voices model</a> is on your computer and Settings &gt; Transcription &gt; Voices is on, processing splits the call audio into voices: A, B, C. Your microphone is always you. Each call line gets the voice that speaks most of it.</p>
+<p><img alt="Call lines with their voices" src="../screens/97-review-voices.svg" /></p>
+<p>Each speaker name and each voice has its own colour from the theme, in the order that they first speak. A label is bold. A voice without a label is not bold. Your own lines use the main colour of the theme, and "Them" is grey.</p>
+<p>A call line without a label shows its voice. If smolscribe can suggest a name, the line also shows the name and a question mark, for example <code>A · Priya?</code>. The suggestion comes from:</p>
+<ul>
+<li>A speaker mark. The voice of the first call line in the 15 seconds after the mark gets the name of the mark. "All", "Everyone", "Them", "Others" and "Room" are not names.</li>
+<li>An introduction in the text, for example "I'm Henry".</li>
+</ul>
+<p>If the marks and the text give a voice more than one name, the name that occurs most is the suggestion.</p>
+<p><code>v</code> labels the lines of the voice under the cursor. It changes only the lines with the same label as the line under the cursor, so a line that you labelled with <code>l</code> keeps its label. On a line without a label, <code>v</code> labels all the lines of the voice that have no label. The prompt shows the voice and the number of lines, and the suggestion is already in it. Press <code>Enter</code> to use the suggestion, or type a different name.</p>
+<p><img alt="The voice label prompt" src="../screens/98-review-voice-label.svg" /></p>
+<p><img alt="The voice is labelled" src="../screens/99-review-voice-labelled.svg" /></p>
+<p>A suggestion is not a label. The note and the summary do not use it. Only a name that you give with <code>l</code>, <code>shift+L</code> or <code>v</code> goes into the note. A line without a label uses the speaker mark before it, or "Them".</p>
+<p>The voice split is not always correct. In tests with 5 real calls, about 80% of the lines were in the correct voice, and about 70% of the suggestions were correct. So check the lines after you label a voice, and use <code>l</code> to correct a line. <code>u</code> undoes the last label.</p>
+<p>When you have speaker marks, smolscribe uses the number of different names in the marks as the number of voices. Then the number of voices is usually correct. Without marks, smolscribe finds the number of voices itself, and can find more voices than people. Then two voices can be the same person. Label both with the same name.</p>
 <h2 id="edit-the-text">Edit the text</h2>
 <p><code>Enter</code> opens the text of the line. Change it and press <code>Enter</code> to save. <code>Esc</code> keeps the old text.</p>
 <p>smolscribe writes the new text to the <code>text</code> field and sets <code>edited</code> to <code>true</code>. The <code>raw</code> field keeps the text from the speech model. An edited line shows "edited" after its text.</p>
@@ -1525,7 +1567,7 @@
 <p>The recording log <code>events.jsonl</code> never changes. When you add, move or delete a note, smolscribe writes all the notes and bookmarks to <code>annotations.jsonl</code>. The note and the summary use that file. See <a href="../session-files/#annotationsjsonl">Session files</a>.</p>
 <h2 id="transcribe-again">Transcribe again</h2>
 <p><code>r</code> asks a question first. If you answer <code>y</code>, smolscribe transcribes the audio again and opens the review screen with the new transcript.</p>
-<p>A new transcript has new lines, so smolscribe cannot keep the labels and edits. Before the new run, smolscribe copies the reviewed transcript to <code>transcript.prev.jsonl</code>. Your notes stay in their places, because each note has a time.</p>
+<p>A new transcript has new lines, so smolscribe cannot keep the labels and edits. Before the new run, smolscribe copies the reviewed transcript to <code>transcript.prev.jsonl</code>. Your notes stay in their places, because each note has a time. The voices stay too: smolscribe gives the new lines their voices from <code>voices.jsonl</code>, and does not split the audio again.</p>
 <p>If you stop the new run with <code>Esc</code>, <code>transcript.jsonl</code> does not change.</p>
 
 
