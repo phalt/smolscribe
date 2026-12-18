@@ -1,9 +1,12 @@
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
+from smolscribe.config import DictionaryConfig
 from smolscribe.model import Note
 from smolscribe.store.session import Session
+from smolscribe.tui.screens.add_words import AddWords
 from smolscribe.tui.screens.dialogs import Confirm, TextPrompt
 from smolscribe.tui.screens.review import MoveNote, ReviewScreen
 from smolscribe.tui.screens.saved import SavedScreen
@@ -136,3 +139,72 @@ def test_w_writes_and_esc_leaves_for_later(backend: FakeBackend):
 
     run(backend, steps)
     assert backend.wrap is not None and len(backend.wrap.written) == 1
+
+
+FLUMOX_LINE = ("down",) * 10
+
+
+async def edit_flumox(pilot) -> None:
+    await to_review(pilot)
+    await pilot.press(*FLUMOX_LINE, "enter", "ctrl+a", "ctrl+k", *"Can I add one thing about the Flumox rollout?")
+    await pilot.press("enter")
+    await pilot.pause()
+
+
+def test_an_edit_offers_the_new_dictionary_words_and_enter_adds_them(backend: FakeBackend):
+    async def steps(pilot, app):
+        await edit_flumox(pilot)
+        assert isinstance(app.screen, AddWords) and app.screen.pairs == [("flu mocks", "Flumox")]
+        await pilot.press("enter")
+        await pilot.pause()
+        assert isinstance(app.screen, ReviewScreen)
+
+    run(backend, steps)
+    assert backend.editor.settings.dictionary.replace == {"flu mocks": "Flumox"}
+    edited = next(u for u in session_of(backend).read_transcript() if u.id == "u0009")
+    assert edited.text == "Can I add one thing about the Flumox rollout?" and edited.edited
+
+
+def test_space_unpicks_a_word_and_esc_skips(backend: FakeBackend):
+    async def steps(pilot, app):
+        await edit_flumox(pilot)
+        await pilot.press("space", "enter")
+        await pilot.pause()
+        assert isinstance(app.screen, ReviewScreen)
+        await pilot.press("enter", "ctrl+a", "ctrl+k", *"Can I add one thing about the Flumox move?", "enter")
+        await pilot.pause()
+        assert isinstance(app.screen, AddWords)
+        await pilot.press("escape")
+
+    run(backend, steps)
+    assert backend.editor.saved == []
+
+
+def test_no_offer_for_a_word_in_the_dictionary(backend: FakeBackend):
+    settings = backend.editor.settings
+    backend.editor.settings = replace(settings, dictionary=DictionaryConfig(replace={"flu mocks": "Flumox"}))
+
+    async def steps(pilot, app):
+        await edit_flumox(pilot)
+        assert isinstance(app.screen, ReviewScreen)
+
+    run(backend, steps)
+    assert backend.editor.saved == []
+
+
+def test_e_edits_a_suggestion_before_it_is_added(backend: FakeBackend):
+    async def steps(pilot, app):
+        await edit_flumox(pilot)
+        await pilot.press("e")
+        assert isinstance(app.screen, TextPrompt) and app.screen.value == "flu mocks = Flumox"
+        await pilot.press("ctrl+a", "ctrl+k", *"flu mocks rollout = Flumox rollout", "enter")
+        await pilot.pause()
+        assert isinstance(app.screen, AddWords) and app.screen.pairs == [("flu mocks rollout", "Flumox rollout")]
+        await pilot.press("e", "ctrl+a", "ctrl+k", *"no equals sign", "enter")
+        await pilot.pause()
+        assert app.screen.pairs == [("flu mocks rollout", "Flumox rollout")]
+        await pilot.press("enter")
+        await pilot.pause()
+
+    run(backend, steps)
+    assert backend.editor.settings.dictionary.replace == {"flu mocks rollout": "Flumox rollout"}

@@ -6,6 +6,7 @@ The replacement map is the reliable fix for names that the ASR mishears (D2).
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import replace as with_fields
+from difflib import SequenceMatcher
 
 from smolscribe.model import Utterance
 
@@ -64,6 +65,34 @@ class Dictionary:
 
     def one_word_sources(self) -> list[str]:
         return [source for source in self.replace if len(source.split()) == 1]
+
+
+MAX_SUGGESTED_WORDS = 4
+_WORD = re.compile(r"[\w'’-]+")
+
+
+def suggest(old: str, new: str, dictionary: Dictionary) -> list[tuple[str, str]]:
+    """Replacements that a hand edit from `old` to `new` implies, as `(heard, correct)` pairs (D55).
+
+    Each changed run of up to four words gives one pair. Added and removed words, short lower-case fixes such
+    as `a` to `the`, a capital at the start of the text and pairs that `dictionary` already makes are left out.
+    """
+    before, after = _WORD.findall(old), _WORD.findall(new)
+    known = {source.casefold() for source in dictionary.replace}
+    found: list[tuple[str, str]] = []
+    for op, i1, i2, j1, j2 in SequenceMatcher(None, before, after, autojunk=False).get_opcodes():
+        if op != "replace" or max(i2 - i1, j2 - j1) > MAX_SUGGESTED_WORDS:
+            continue
+        heard, correct = " ".join(before[i1:i2]), " ".join(after[j1:j2])
+        if all(w.islower() and len(w) <= 3 for w in after[j1:j2]):
+            continue
+        if j1 == 0 and heard.casefold() == correct.casefold() and heard[1:] == correct[1:]:
+            continue
+        if heard.casefold() in known or dictionary.apply_text(heard) == correct:
+            continue
+        if (heard, correct) not in found:
+            found.append((heard, correct))
+    return found
 
 
 def _phrase(source: str) -> str:

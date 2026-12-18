@@ -8,6 +8,7 @@ import importlib
 import inspect
 import os
 import pkgutil
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -38,6 +39,7 @@ if os.environ.get(MINE):
 START = "Recorded time, last 7 days"
 SETTINGS = "smolscribe · Settings"
 REVIEW = "smolscribe · Review"
+EDIT_ZOETTY = ("l", "enter", *["down"] * 6, "enter", "ctrl+a", "ctrl+k", *"Show the zoetty clip in the demo.", "enter")
 # A real PulseAudio source name, from `pactl list sources short` with a USB mic. Also in homes/linux/.
 LINUX_MIC = "alsa_input.usb-Generic_Blue_Microphones_2021-00.analog-stereo"
 
@@ -81,6 +83,7 @@ SCREENS: dict[str, list[Step] | str] = {
     "ReviewScreen": [Step(("l", "enter"), "Review", REVIEW)],
     "MoveNote": [Step(("l", "enter"), "Review", REVIEW), Step(("m",), "Move note", "Moving note")],
     "ConfirmDelete": "needs a second model on disk, see test_models_screen_deletes_a_model_not_in_use",
+    "AddWords": [Step(EDIT_ZOETTY, "Add to dictionary", "Add to dictionary?")],
     "ConfirmStop": "opens from the recording screen",
 }
 JOURNEYS = [name for name, steps in SCREENS.items() if isinstance(steps, list) and name != "SettingsScreen"]
@@ -98,7 +101,12 @@ def screen_classes() -> set[str]:
 
 def drive(home: Path, size: tuple[int, int], steps: list[Step]) -> tuple[list[str], list[str]]:
     """Runs the steps in process and in the terminal. Gives the screen class after each step, and the problems."""
-    plan = intended(size, steps)
+    plan_home = home.parent / f"{home.name}-plan"
+    shutil.copytree(home, plan_home, symlinks=True)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setenv("HOME", str(plan_home))
+        plan = intended(size, steps)
+    shutil.rmtree(plan_home)
     problems: list[str] = []
     with Terminal(home, size) as term:
         term.wait_for(START)
@@ -157,7 +165,7 @@ def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size:
         term.press("d", "d")
         term.settle()
         assert "So for Kraken we need to ship." not in term.text()
-        term.press(*["down"] * 4, "d")
+        term.press(*["down"] * 6, "d")
         term.settle()
         assert "Paused" in term.text()
     transcript = (session / "transcript.jsonl").read_text()
@@ -165,6 +173,27 @@ def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size:
     assert "So for Kraken" not in transcript and "Agreed." in transcript
     assert "Sam joins late" not in annotations and "Check quarterly targets" in annotations
     assert (session / "events.jsonl").read_bytes() == events
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_review_edit_adds_a_dictionary_word(user_home: Path, size: tuple[int, int]) -> None:
+    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    config = user_home / ".config/smolscribe/config.toml"
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.press(*EDIT_ZOETTY)
+        term.wait_for("Add to dictionary?")
+        assert "zo etty = zoetty" in term.text(), term.text()
+        assert "Space: pick" in term.text() and "Esc: skip" in term.text()
+        term.press("enter")
+        term.wait_for("Added zo etty = zoetty,")
+        assert "1 more line" in term.text(), term.text()
+        assert "The zoetty docs need it too." in term.text(), term.text()
+    assert '"zo etty" = "zoetty"' in config.read_text()
+    assert '"Crack end" = "Kraken"' in config.read_text()
+    transcript = (session / "transcript.jsonl").read_text()
+    assert "The zoetty docs need it too." in transcript and "The zo etty docs need it too." in transcript
 
 
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)

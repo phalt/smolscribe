@@ -12,7 +12,8 @@ from textual.widgets.option_list import Option
 
 from smolscribe.model import Bookmark, Note
 from smolscribe.review import Deleted, Line, Paused, Timeline
-from smolscribe.tui.backend import Review
+from smolscribe.tui.backend import Editor, Review
+from smolscribe.tui.screens import add_words
 from smolscribe.tui.screens.dialogs import Confirm, Help, TextPrompt
 from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
@@ -25,7 +26,7 @@ WHO_MAX = 16
 
 KEYS = [
     ("↑ ↓", "Move between lines"),
-    ("enter", "Edit the text of the line"),
+    ("enter", "Edit the text of the line (offers new dictionary words)"),
     ("l", "Label the speaker of the line"),
     ("⇧L", "Label the speaker of the line and its neighbours"),
     ("a", "Add a note after the line"),
@@ -72,9 +73,10 @@ class ReviewScreen(Screen[Done | None]):
         Binding("question_mark", "help", "Help", key_display="⇧?"),
     ]
 
-    def __init__(self, review: Review, title: str) -> None:
+    def __init__(self, review: Review, title: str, editor: Editor) -> None:
         super().__init__()
         self.review = review
+        self.editor = editor
         self.title_text = title
         self.moving: Moving | None = None
         self.deleted: list[Deleted] = []
@@ -149,6 +151,13 @@ class ReviewScreen(Screen[Done | None]):
         line = self.current
         if text and isinstance(line, Line):
             self.review.edit(line.utterance.id, text)
+            self.reload()
+            if pairs := add_words.suggestions(self.review, self.editor, line.utterance.text, text):
+                self.app.push_screen(add_words.AddWords(pairs), self._add_words)
+
+    def _add_words(self, pairs: list[add_words.Pair] | None) -> None:
+        if pairs:
+            self.notify(add_words.add(self.review, self.editor, pairs), timeout=4)
             self.reload()
 
     def action_label(self) -> None:
