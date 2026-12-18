@@ -77,12 +77,14 @@ class WizardScreen(Screen[Choices | None]):
             yield Row("folder", "Folder")
             yield Row("audio", "Audio")
             yield Row("summary", "Summary")
+            yield Row("voices", "Voices")
             yield Row("go", "")
         yield Footer()
 
     def on_mount(self) -> None:
         self.query_one("#audio").display = self.wrap.ask_keep_audio
         self.query_one("#summary").display = self.wrap.summary_ready
+        self.query_one("#voices").display = self.wrap.voices
         self.query_one("#name", Input).focus()
         self.refresh_rows()
 
@@ -100,6 +102,7 @@ class WizardScreen(Screen[Choices | None]):
         days = self.wrap.retention_days
         self.query_one("#audio", Row).show("Keep" if c.keep_audio else f"Delete in {days} days")
         self.query_one("#summary", Row).show("On" if c.summary else "Off")
+        self.query_one("#voices", Row).show("On" if c.voices else "Off")
         go = self.query_one("#go", Row)
         style = f"bold {colors.accent}" if go.has_focus else colors.accent
         go.update(Text("▶ Process", style))
@@ -143,6 +146,8 @@ class WizardScreen(Screen[Choices | None]):
                 self._set(keep_audio=not self.choices.keep_audio)
             case "summary":
                 self._set(summary=not self.choices.summary)
+            case "voices":
+                self._set(voices=not self.choices.voices)
             case "go":
                 self.action_go()
 

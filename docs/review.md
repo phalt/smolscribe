@@ -65,6 +65,8 @@ A suggestion is not a label. The note and the summary do not use it. Only a name
 
 The voice split is not always correct. In tests with 5 real calls, about 80% of the lines were in the correct voice, and about 70% of the suggestions were correct. So check the lines after you label a voice, and use `l` to correct a line. `u` undoes the last label.
 
+To skip the split for one session, set Voices to off on the wrap-up screen. See [Wrap up in the app](notes.md#wrap-up-in-the-app). When your speaker marks name only one person, smolscribe does not split the call, because it has only one voice. `smolscribe process` also skips it then.
+
 When you have speaker marks, smolscribe uses the number of different names in the marks as the number of voices. Then the number of voices is usually correct. Without marks, smolscribe finds the number of voices itself, and can find more voices than people. Then two voices can be the same person. Label both with the same name.
 
 ## Edit the text

@@ -139,13 +139,14 @@ When you stop a recording in the app, the wrap-up screen opens. It has one row f
 | Folder | The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. The folder can have [placeholders](#folders-from-the-date-and-the-title). |
 | Audio | "Delete in N days" or "Keep". N is `general.audio_retention_days`. The row shows only when `general.ask_keep_audio` is `true`. |
 | Summary | On or off. The row shows only when `llm.enabled` is `true` and `llm.model` has a model name. The profile sets the first value. |
+| Voices | On or off: split the call into voices for this session. See [Voices](review.md#voices). The row shows only for a meeting when `asr.voices` is `true` and the speaker voices model is on your computer. It starts at off when your speaker marks name only one person, because then the call has only one voice. smolscribe does not keep this choice in `meta.toml`. |
 
 These are the keys:
 
 | Key | Action |
 | --- | --- |
 | `↑` `↓` | Moves to the next row or the previous row. |
-| `Enter` | Opens the list for Profile, Note or Folder, or changes Audio or Summary. |
+| `Enter` | Opens the list for Profile, Note or Folder, or changes Audio, Summary or Voices. |
 | `ctrl+s` | Transcribes the session and opens the review screen. |
 | `Esc` | Closes the wrap-up screen. The session stays in the sessions folder. You can process it later with `smolscribe process`. |
 
@@ -153,7 +154,7 @@ In a list, type some letters to filter it. The letters must be in the same order
 
 smolscribe writes each choice to `meta.toml` immediately. If you quit the app, you keep your choices.
 
-Then the processing screen shows a bar for each channel. A spinner turns beside the step that runs, so you can see that the summary is not stuck. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. `transcript.jsonl` does not change when you stop processing.
+Then the processing screen shows a bar for each channel. A spinner turns beside the step that runs, so you can see that the summary is not stuck. A line under the bars tells you what the step does, for example "Telling the voices apart". The line changes every 4 seconds. `Esc` stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. `transcript.jsonl` does not change when you stop processing.
 
 ![The processing screen](screens/23-processing.svg)
 

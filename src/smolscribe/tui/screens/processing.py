@@ -19,6 +19,15 @@ from smolscribe.wrapup import Cancelled, Choices, Step, Written
 
 BAR = 30
 LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "voices": "Voices", "summary": "Summary", "write": "Write"}
+WHIMSY: dict[Step, tuple[str, ...]] = {
+    "mic": ("Writing down every word you said", "Catching your ums and ahs", "Turning your voice into text"),
+    "system": ("Listening back to the call", "Writing down what they said", "Untangling the crosstalk"),
+    "voices": ("Learning who sounds like whom", "Sorting voices into little piles", "Telling the voices apart"),
+    "summary": ("Asking Ollama for the gist", "Boiling it down to the good bits", "Finding the decisions"),
+    "write": ("Writing the note into your vault", "Putting the note on the shelf"),
+}
+"""A line under the bars for the step that runs. It changes every WHIMSY_S seconds (Paul, 2026-12-18)."""
+WHIMSY_S = 4.0
 TICK_S = 0.1
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
@@ -31,6 +40,7 @@ class ProcessingScreen(Screen[Written | bool | None]):
     ProcessingScreen { background: $background; }
     ProcessingScreen #card { width: 72; height: auto; border: round $primary; padding: 1 3; background: $background; }
     ProcessingScreen #name { text-style: bold; padding: 0 0 1 0; }
+    ProcessingScreen #whimsy { padding: 1 0 0 0; }
     ProcessingScreen Smol { margin-right: 2; }
     ProcessingScreen #corner { height: auto; align-horizontal: right; }
     """
@@ -42,7 +52,7 @@ class ProcessingScreen(Screen[Written | bool | None]):
         self.choices = choices
         self.stage = stage
         transcript: list[Step] = [*wrap.channels]
-        if wrap.voices:
+        if wrap.voices and choices.voices:
             transcript.append("voices")
         steps = list(transcript)
         if choices.summary:
@@ -60,6 +70,7 @@ class ProcessingScreen(Screen[Written | bool | None]):
         with Middle(), Center(), Vertical(id="card"):
             yield Static(Text(self.choices.title or self.wrap.path.name, colors.foreground), id="name")
             yield Static(id="steps")
+            yield Static(id="whimsy")
         with Horizontal(id="corner"):
             yield Smol(self._mood())
         yield Footer()
@@ -79,11 +90,18 @@ class ProcessingScreen(Screen[Written | bool | None]):
         for step, fraction in self.done.items():
             table.add_row(*_row(step, fraction, self._ticks))
         self.query_one("#steps", Static).update(table)
+        self.query_one("#whimsy", Static).update(Text(self._whimsy(), f"italic {colors.muted}"))
         self.query_one(Smol).action = self._mood()
 
+    def _busy(self) -> Step:
+        return next((step for step, fraction in self.done.items() if fraction is None or fraction < 1), "write")
+
     def _mood(self) -> Action:
-        busy = next((step for step, fraction in self.done.items() if fraction is None or fraction < 1), "write")
-        return "thinking" if busy == "summary" else "writing"
+        return "thinking" if self._busy() == "summary" else "writing"
+
+    def _whimsy(self) -> str:
+        lines = WHIMSY[self._busy()]
+        return lines[int((time.monotonic() - self.started) / WHIMSY_S) % len(lines)] + " …"
 
     def show(self, step: Step, fraction: float) -> None:
         self.done[step] = fraction
