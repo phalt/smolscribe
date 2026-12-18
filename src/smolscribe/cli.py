@@ -11,13 +11,16 @@ from typing import Annotated
 import typer
 
 from smolscribe import __version__, api, config, doctor, templates_cli, upgrade, wrapup
-from smolscribe.asr.base import ModelMissingError, open_transcriber
+from smolscribe.asr.base import ModelMissingError, open_splitter, open_transcriber
+from smolscribe.asr.cache import model_on_disk
+from smolscribe.asr.catalog import VOICES
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import SPEAKERS_WARNING, open_source, speakers_on
 from smolscribe.capture.recorder import PERMISSION_HINT, NamedSource, Recorder, RecordError
 from smolscribe.model import Consent
 from smolscribe.platform import UnsupportedPlatformError, default_sources, require_supported
 from smolscribe.process.pipeline import NoAudioError, channel_wavs, keep_reviewed_transcript, transcribe_session
+from smolscribe.process.voices import update_voices
 from smolscribe.summary.base import SummaryError
 
 PAUSE_COMMAND = "/p"
@@ -137,7 +140,8 @@ def process(
         ),
     ] = None,
 ) -> None:
-    """Transcribe a session, then write transcript.jsonl and note.md in the session folder."""
+    """Transcribe a session, then write transcript.jsonl and note.md in the session folder. With the speaker voices
+    model and asr.voices on, it also splits the call into voices."""
     try:
         settings = config.load()
         folder = _session_folder(session, sessions or settings.general.sessions_path)
@@ -159,6 +163,10 @@ def process(
             typer.echo(f"Warning: the transcript had review edits. smolscribe copied it to {kept}.", err=True)
         started = time.monotonic()
         utterances = transcribe_session(folder, transcriber, dictionary, datetime.now().astimezone())
+        voices = settings.asr.voices and (folder.voices_path.is_file() or model_on_disk(VOICES.repo))
+        if voices and update_voices(folder, open_splitter if model_on_disk(VOICES.repo) else None):
+            voices = {u.voice for u in folder.read_transcript() if u.voice is not None}
+            typer.echo(f"Found {len(voices)} voices on the call.")
     except (FileNotFoundError, ValueError, UnsupportedPlatformError, ModelMissingError, NoAudioError) as error:
         typer.echo(f"Error: {error}", err=True)
         raise typer.Exit(1) from error

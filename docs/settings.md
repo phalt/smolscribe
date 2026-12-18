@@ -73,7 +73,9 @@ For the config keys, see [Config reference](config-reference.md#mascot).
 
 ![The Transcription section](screens/51-settings-live.svg)
 
-The Transcription section has the speech model and the live text settings:
+The Transcription section has the speech model, the voice split and the live text settings:
+
+- **Voices** turns the voice split on or off. When it is on and the [speaker voices model](doctor.md#speaker-voices) is on your computer, processing splits the call into voices. See [Voices](review.md#voices).
 
 - **Chunk** is the number of seconds between two passes of the live text. A lower value shows the text sooner and uses more of the GPU. On Linux, it uses more of the CPU.
 - **Window** is the number of seconds of audio that each pass hears again. It must be at least 3 times **Chunk**.

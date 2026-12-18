@@ -1,4 +1,4 @@
-"""The review stage (P12, D27, D48). Labels, text edits and deleted lines go to `transcript.jsonl`. Added, moved
+"""The review stage (P12, D27, D48, D54). Labels, text edits and deleted lines go to `transcript.jsonl`. Added, moved
 and deleted notes go to `annotations.jsonl`. `events.jsonl` never changes.
 """
 
@@ -8,10 +8,11 @@ from dataclasses import dataclass, replace
 from smolscribe.asr.dictionary import Dictionary, suggest
 from smolscribe.model import Bookmark, Note, Utterance
 from smolscribe.process.merge import Line, Paused, Timeline, merge
+from smolscribe.process.voices import suggestions
 from smolscribe.recording import recent_speakers, session_speakers
 from smolscribe.store.session import Session
 
-__all__ = ["Deleted", "Line", "Paused", "Review", "Timeline"]
+__all__ = ["Deleted", "Labelled", "Line", "Paused", "Review", "Timeline"]
 
 Annotation = Note | Bookmark
 
@@ -22,6 +23,13 @@ class Deleted:
 
     item: Utterance | Annotation
     index: int
+
+
+@dataclass(frozen=True)
+class Labelled:
+    """The speakers of the lines before a label, so that `Review.undo` can put them back."""
+
+    before: dict[str, str | None]
 
 
 def with_text(utterance: Utterance, text: str) -> Utterance:
@@ -46,8 +54,19 @@ class Review:
             found.setdefault(name.casefold(), name)
         return list(found.values())
 
-    def label(self, ids: Collection[str], speaker: str) -> None:
+    def label(self, ids: Collection[str], speaker: str) -> Labelled:
+        wanted = set(ids)
+        before = {u.id: u.speaker for u in self.session.read_transcript() if u.id in wanted}
         self._change(ids, lambda u: replace(u, speaker=speaker))
+        return Labelled(before)
+
+    def suggestions(self) -> dict[str, str]:
+        """A suggested name per voice (D54). A suggestion is never a label."""
+        return suggestions(self.session.read_transcript(), self.session.read_events())
+
+    def voice_lines(self, voice: str, speaker: str | None) -> list[str]:
+        """Matches `speaker` too, so a voice label keeps other labels."""
+        return [u.id for u in self.session.read_transcript() if u.voice == voice and u.speaker == speaker]
 
     def edit(self, id: str, text: str) -> None:
         self._change([id], lambda u: u if u.text == text else replace(u, text=text, edited=True))
@@ -109,7 +128,11 @@ class Review:
         self.session.write_annotations(annotations)
         return deleted
 
-    def undo(self, deleted: Deleted) -> None:
+    def undo(self, change: Deleted | Labelled) -> None:
+        if isinstance(change, Labelled):
+            self._change(change.before, lambda u: replace(u, speaker=change.before[u.id]))
+            return
+        deleted = change
         if isinstance(deleted.item, Utterance):
             utterances = self.session.read_transcript()
             utterances.insert(deleted.index, deleted.item)

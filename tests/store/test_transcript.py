@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import pytest
 
 from smolscribe.model import Utterance
@@ -49,3 +51,10 @@ def test_a_missing_edited_flag_fails():
     content = encode_transcript([UTTERANCES[0]]).replace(b', "edited": false', b"")
     with pytest.raises(FormatError, match=r"'edited' is missing"):
         parse_transcript(content, "transcript.jsonl")
+
+
+def test_a_voice_round_trips_and_a_line_without_one_has_no_voice_key():
+    voiced = replace(UTTERANCES[0], voice="B")
+    assert parse_transcript(encode_transcript([voiced]), "transcript.jsonl") == [voiced]
+    assert encode_transcript([voiced]).decode().endswith('"edited": false, "voice": "B"}\n')
+    assert '"voice"' not in encode_transcript(UTTERANCES).decode()

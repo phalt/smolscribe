@@ -1,7 +1,9 @@
+import io
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from rich.console import Console
 
 from smolscribe.config import DictionaryConfig
 from smolscribe.model import Note
@@ -139,6 +141,47 @@ def test_w_writes_and_esc_leaves_for_later(backend: FakeBackend):
 
     run(backend, steps)
     assert backend.wrap is not None and len(backend.wrap.written) == 1
+
+
+def option_text(app, index: int) -> str:
+    console = Console(width=120, record=True, file=io.StringIO())
+    console.print(app.screen.options.get_option_at_index(index).prompt)
+    return console.export_text()
+
+
+def test_v_names_the_whole_voice_with_the_suggestion_and_u_undoes_it(tmp_path: Path):
+    backend = FakeBackend(tmp_path, require_consent=False)
+    backend.wrap = FakeWrapUp(tmp_path / "2026-12-14_093000")
+    scenes.wrap_up(backend.wrap)
+    scenes.transcript_with_voices(backend.wrap, tmp_path / "review")
+
+    async def steps(pilot, app):
+        await to_review(pilot)
+        assert isinstance(app.screen, ReviewScreen)
+        assert "A · Priya?" in option_text(app, 0)
+        await pilot.press("v")
+        assert isinstance(app.screen, TextPrompt) and app.screen.label == "Voice A, 6 lines"
+        await pilot.press("enter")
+        await pilot.pause()
+        assert "Priya" in option_text(app, 0) and "A ·" not in option_text(app, 0)
+        await pilot.press("u")
+        await pilot.pause()
+        assert "A · Priya?" in option_text(app, 0)
+        await pilot.press("v", "ctrl+a", "ctrl+k", *"Pri Patel", "enter")
+        await pilot.pause()
+
+    run(backend, steps)
+    speakers = {u.id: u.speaker for u in session_of(backend).read_transcript() if u.voice == "A"}
+    assert set(speakers.values()) == {"Pri Patel"}
+
+
+def test_v_is_off_on_a_line_without_a_voice(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_review(pilot)
+        await pilot.press("v")
+        assert isinstance(app.screen, ReviewScreen)
+
+    run(backend, steps)
 
 
 FLUMOX_LINE = ("down",) * 10

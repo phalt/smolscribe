@@ -51,7 +51,7 @@ def test_the_child_turns_offline_mode_off(folder: Path, monkeypatch: pytest.Monk
     script = "import os, json; print(json.dumps({'folder': os.environ['HF_HUB_OFFLINE']}))"
     download = ModelDownload("repo", command=[sys.executable, "-c", script])
     list(download.progress())
-    assert download._folder == Path("0")
+    assert download._folders == [Path("0")]
 
 
 def test_the_child_reports_the_larger_of_the_received_and_written_bytes(

@@ -13,6 +13,7 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 ├── live.jsonl          # live text preview from the app, written live
 ├── transcript.jsonl    # utterances, written by the process stage, changed by review
 ├── transcript.prev.jsonl  # the reviewed transcript before the last process run
+├── voices.jsonl        # the voices on the call, written by the process stage
 ├── annotations.jsonl   # notes and bookmarks, written by review
 ├── summary.md          # optional summary, kept for re-renders
 └── note.md             # the rendered note, written by the process stage
@@ -109,7 +110,19 @@ One utterance per line. The process stage writes this file, and each run replace
 
 `start` and `end` are seconds from the start of the session, the same clock as `events.jsonl`. `raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand. When you delete a line in review, smolscribe removes it from the file.
 
+A call line can also have a `voice` key, for example `"voice": "A"`. The process stage adds it when the [speaker voices model](doctor.md#speaker-voices) is on your computer. A line without a voice has no `voice` key.
+
 If `transcript.jsonl` has labels or edits, a new process run first copies it to `transcript.prev.jsonl`. The new run has new utterances, so it cannot keep the labels and edits. The copy keeps them for you. Each copy replaces the copy before it.
+
+## `voices.jsonl`
+
+One time span of the call audio per line, and the voice that speaks in it. The process stage writes this file when the speaker voices model is on your computer. It does not change after that.
+
+```json
+{"start": 14.1, "end": 18.0, "voice": "A"}
+```
+
+`start` and `end` are seconds from the start of the session. smolscribe names the voices A, B, C, in the order that they first speak. A new process run reads this file and does not split the audio again. Delete the file to split the audio again.
 
 ## `annotations.jsonl`
 

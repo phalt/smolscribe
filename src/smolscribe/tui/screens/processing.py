@@ -18,7 +18,7 @@ from smolscribe.tui.widgets.smol import Action, Smol
 from smolscribe.wrapup import Cancelled, Choices, Step, Written
 
 BAR = 30
-LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "summary": "Summary", "write": "Write"}
+LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "voices": "Voices", "summary": "Summary", "write": "Write"}
 TICK_S = 0.1
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
@@ -41,13 +41,16 @@ class ProcessingScreen(Screen[Written | bool | None]):
         self.wrap = wrap
         self.choices = choices
         self.stage = stage
-        steps: list[Step] = [*wrap.channels]
+        transcript: list[Step] = [*wrap.channels]
+        if wrap.voices:
+            transcript.append("voices")
+        steps = list(transcript)
         if choices.summary:
             steps.append("summary")
         steps.append("write")
         self.done: dict[Step, float | None] = dict.fromkeys(steps)
         if stage == "write":
-            self.done.update(dict.fromkeys(wrap.channels, 1.0))
+            self.done.update(dict.fromkeys(transcript, 1.0))
         self.cancelled = False
         self.started = time.monotonic()
         self._ticks = 0
@@ -119,7 +122,7 @@ def _row(step: Step, fraction: float | None, tick: int = 0) -> tuple[Text, Text,
     else:
         spin = Text(SPINNER[tick % len(SPINNER)], colors.accent)
         icon, label, done = spin, Text(LABELS[step], f"bold {colors.foreground}"), fraction
-    if step not in ("mic", "system"):
+    if step not in ("mic", "system", "voices"):
         # Ollama and the writer give no fraction, so these steps show only their state.
         return icon, label, Text(), Text()
     filled = round(done * BAR)

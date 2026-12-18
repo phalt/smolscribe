@@ -6,6 +6,7 @@ the screen, so a row that should show a value and shows none fails. See tests/e2
 
 import importlib
 import inspect
+import json
 import os
 import pkgutil
 import shutil
@@ -358,6 +359,27 @@ def test_linux_mic_picker_lists_the_pulseaudio_sources(user_home: Path, pulse_se
         subprocess.run(["pactl", "unload-module", module], check=True)
     assert "Default" in text and "mic" in text, text
     assert ".monitor" not in text, text
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_review_labels_a_voice_from_its_suggestion(user_home: Path, size: tuple[int, int]) -> None:
+    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.press("l", "enter")
+        term.wait_for(REVIEW)
+        assert "B · Sam?" in term.text() and "Alex" in term.text()
+        term.press(*["down"] * 5, "v")
+        term.wait_for("Voice B, 2 lines")
+        assert "Sam" in term.text()
+        term.press("enter")
+        term.settle()
+        assert "B · Sam?" not in term.text() and "u Undo" in term.text()
+    speakers = [
+        (u["voice"], u["speaker"]) for u in map(json.loads, (session / "transcript.jsonl").open()) if "voice" in u
+    ]
+    assert speakers == [("A", None), ("B", "Sam"), ("B", "Sam"), ("B", "Alex")]
 
 
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])

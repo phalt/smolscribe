@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from smolscribe.asr.base import ModelMissingError
-from smolscribe.asr.catalog import model_files
+from smolscribe.asr.catalog import model_files, model_parts
 from smolscribe.model import Check
 
 
@@ -28,7 +28,8 @@ def cached_model_dir(model: str) -> Path:
 
 def model_on_disk(model: str) -> bool:
     try:
-        cached_model_dir(model)
+        for part in model_parts(model):
+            cached_model_dir(part)
     except (ModelMissingError, ImportError):
         return False
     return True
@@ -42,10 +43,11 @@ def delete_model(model: str, cache_dir: Path | None = None) -> int:
         cache = scan_cache_dir(cache_dir)
     except CacheNotFound:
         return 0
+    parts = model_parts(model)
     revisions = [
         revision.commit_hash
         for repo in cache.repos
-        if repo.repo_id == model and repo.repo_type == "model"
+        if repo.repo_id in parts and repo.repo_type == "model"
         for revision in repo.revisions
     ]
     if not revisions:
@@ -56,7 +58,9 @@ def delete_model(model: str, cache_dir: Path | None = None) -> int:
 
 
 def download_command(model: str) -> str:
-    return f"uvx --from huggingface-hub hf download {model} {' '.join(model_files(model))}"
+    return " && ".join(
+        f"uvx --from huggingface-hub hf download {part} {' '.join(model_files(part))}" for part in model_parts(model)
+    )
 
 
 def checks(model: str) -> list[Check]:

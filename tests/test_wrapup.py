@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from smolscribe import api, config
+from smolscribe.asr.base import VoicePart
 from smolscribe.config.file import defaults_text
 from smolscribe.model import Retention
 from smolscribe.wrapup import Backend, Cancelled, Choices, Step, WrapUp, Written, slug
@@ -27,7 +28,13 @@ def settings(tmp_path: Path) -> config.Config:
 
 @pytest.fixture
 def wrap(meeting: api.Session, settings: config.Config) -> WrapUp:  # noqa: F811
-    return WrapUp(api.Session.open(meeting.path), settings, transcriber=FakeTranscriber, today=lambda: TODAY)
+    return WrapUp(
+        api.Session.open(meeting.path),
+        settings,
+        transcriber=FakeTranscriber,
+        on_disk=lambda _: False,
+        today=lambda: TODAY,
+    )
 
 
 def choices(**changes) -> Choices:
@@ -244,3 +251,49 @@ def test_a_root_or_empty_profile_folder_uses_the_default_folder(meeting: api.Ses
     general = replace(settings.general, default_folder="Transcriptions/")
     wrap = WrapUp(api.Session.open(meeting.path), replace(settings, general=general, profiles=profiles))
     assert wrap.defaults().folder == "Transcriptions"
+
+
+class FakeSplitter:
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def split(self, audio, people, progress=None) -> list[VoicePart]:
+        self.calls += 1
+        if progress is not None:
+            progress(0.5)
+        return [VoicePart(0.0, 60.0, 0)]
+
+
+def test_the_voice_split_runs_after_the_transcript_and_a_rerun_reuses_it(
+    meeting: api.Session,  # noqa: F811
+    settings: config.Config,
+):
+    splitter = FakeSplitter()
+    wrap = WrapUp(
+        api.Session.open(meeting.path),
+        settings,
+        transcriber=FakeTranscriber,
+        splitter=lambda: splitter,
+        today=lambda: TODAY,
+    )
+    assert wrap.voices
+    seen: list[tuple[str, float]] = []
+    wrap.transcribe(choices(), lambda step, f: seen.append((step, f)))
+    assert seen[-2:] == [("voices", 0.5), ("voices", 1.0)]
+    assert {u.voice for u in wrap.session.read_transcript() if u.channel == "system"} == {"A"}
+    assert {u.voice for u in wrap.session.read_transcript() if u.channel == "mic"} == {None}
+    wrap.transcribe(choices(), lambda *_: None)
+    assert splitter.calls == 1
+
+
+def test_no_voice_step_without_the_model(wrap: WrapUp):
+    assert not wrap.voices
+
+
+def test_no_voice_step_when_voices_is_off(
+    meeting: api.Session,  # noqa: F811
+    settings: config.Config,
+):
+    off = replace(settings, asr=replace(settings.asr, voices=False))
+    wrap = WrapUp(api.Session.open(meeting.path), off, transcriber=FakeTranscriber, splitter=FakeSplitter)
+    assert not wrap.voices

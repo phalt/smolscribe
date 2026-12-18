@@ -193,6 +193,9 @@ class ModelsScreen(Screen[bool]):
         if action == "delete":
             model = None if downloading else self.highlighted
             return model is not None and self._can_delete(model)
+        if action == "use":
+            model = self.highlighted
+            return not downloading and not (model is not None and model.kind == "voices" and model.installed)
         return not downloading
 
 
@@ -215,8 +218,12 @@ def _row(model: AsrModel, current: bool) -> Text:
 
 
 def _size(size: int) -> str:
-    return f"{size / 1e9:.1f} GB" if size else ""
+    if not size:
+        return ""
+    return f"{size / 1e6:.0f} MB" if size < 1e8 else f"{size / 1e9:.1f} GB"
 
 
 def _bytes(done: int, total: int) -> Text:
+    if total and total < 1e8:
+        return Text(f"{done / 1e6:.0f} / {total / 1e6:.0f} MB", colors.muted)
     return Text(f"{done / 1e9:.1f} / {total / 1e9:.1f} GB" if total else f"{done / 1e9:.1f} GB", colors.muted)

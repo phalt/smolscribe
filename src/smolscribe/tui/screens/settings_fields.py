@@ -34,6 +34,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
     ],
     "asr": [
         ("asr.model", "Model", "asr_model"),
+        ("asr.voices", "Voices", "flag"),
         (None, "Live text", ""),
         ("live.chunk_s", "Chunk", "seconds"),
         ("live.window_s", "Window", "seconds"),
@@ -89,6 +90,7 @@ HELP = {
     "capture.mic_device": "The microphone. Default is the input device that the system uses.",
     "capture.warn_speakers": "On: a warning shows when a meeting records through speakers, not headphones.",
     "asr.model": "The speech model that makes the transcript. Enter opens the Models screen.",
+    "asr.voices": "On: smolscribe splits the call into voices after the transcript. Needs the Speaker voices model.",
     "live.chunk_s": "Seconds between two live text passes. Less shows text sooner and uses more GPU.",
     "live.window_s": "Seconds of audio that each live pass hears again. At least 3 times Chunk.",
     "llm.enabled": "On: smolscribe writes a summary with Ollama.",

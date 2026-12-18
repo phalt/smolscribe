@@ -83,6 +83,7 @@ smolscribe never deletes the audio of a session that has no transcript, because 
 smolscribe deletes these files in the session folder:
 
 - `transcript.jsonl` and `transcript.prev.jsonl`
+- `voices.jsonl`
 - `live.jsonl`
 - `events.jsonl` and `annotations.jsonl`
 - `summary.md`

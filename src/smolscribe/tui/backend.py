@@ -7,7 +7,7 @@ from typing import Literal, Protocol
 
 from smolscribe.config import Config, MascotConfig
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
-from smolscribe.review import Deleted, Timeline
+from smolscribe.review import Deleted, Labelled, Timeline
 from smolscribe.sessions import Expired, SessionRow
 from smolscribe.templates import Seeded
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
@@ -101,6 +101,11 @@ class WrapUp(Protocol):
         ...
 
     @property
+    def voices(self) -> bool:
+        """The voice split runs after the transcript (D54)."""
+        ...
+
+    @property
     def profiles(self) -> list[ProfileChoice]: ...
 
     @property
@@ -153,7 +158,11 @@ class Review(Protocol):
         """Names for the label prompt, this session first."""
         ...
 
-    def label(self, ids: Collection[str], speaker: str) -> None: ...
+    def label(self, ids: Collection[str], speaker: str) -> Labelled: ...
+
+    def suggestions(self) -> dict[str, str]: ...
+
+    def voice_lines(self, voice: str, speaker: str | None) -> list[str]: ...
 
     def edit(self, id: str, text: str) -> None: ...
 
@@ -179,7 +188,7 @@ class Review(Protocol):
 
     def delete_note(self, annotation: Note | Bookmark) -> Deleted: ...
 
-    def undo(self, deleted: Deleted) -> None: ...
+    def undo(self, change: Deleted | Labelled) -> None: ...
 
 
 class Progress(Protocol):
