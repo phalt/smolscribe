@@ -258,10 +258,30 @@ def _history() -> list[SessionRow]:
             voice = (back + n) % 5 == 0
             title = None if voice else MEETING_TITLES[(back + n) % len(MEETING_TITLES)]
             seconds = 180.0 if voice else 900.0 + ((back * 13 + n * 7) % 9) * 300
+            talk = () if voice else _talk(back + n, seconds)
             rows.append(
-                _row(stamp, "transcribed", title=title, voice_note=voice, duration=seconds, words=int(seconds * 2.3))
+                _row(
+                    stamp,
+                    "transcribed",
+                    title=title,
+                    voice_note=voice,
+                    duration=seconds,
+                    words=int(seconds * 2.3),
+                    talk=talk,
+                )
             )
     return rows
+
+
+PEOPLE = ["Sam", "Priya", "Jeremy Fairweather", "Alex", "Morgan", "Chris", "Dana"]
+TALKY = [1.6, 0.9, 1.1, 0.5, 1.4, 0.4, 0.8]
+
+
+def _talk(seed: int, seconds: float) -> tuple[tuple[str, float], ...]:
+    first = [0, 0, 1, 0, 2, 1, 3, 0, 4, 1, 5, 2, 6][seed % 13]
+    names = {PEOPLE[first], PEOPLE[(first + seed // 13) % len(PEOPLE)]}
+    share = seconds * 0.6 / len(names)
+    return (("Paul", seconds * 0.3), ("All", 20.0), *((name, share * TALKY[PEOPLE.index(name)]) for name in names))
 
 
 HISTORY = [

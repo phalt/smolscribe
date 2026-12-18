@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from smolscribe.tui.screens.start import Recent, duration
-from smolscribe.tui.widgets.charts import NoteMap, WeekBars, months
+from smolscribe.tui.screens.start import Recent
+from smolscribe.tui.widgets.charts import NoteMap, WeekBars, duration, months
+from smolscribe.tui.widgets.people import People
 from tests.tui import scenes
 from tests.tui.fakes import FakeBackend
 from tests.tui.test_app import run
@@ -46,3 +47,22 @@ def test_month_names_that_do_not_fit_are_left_out():
 
 def test_duration_shows_hours_and_minutes():
     assert [duration(s) for s in (0, 59, 61 * 60, 7 * 3600 + 6 * 60)] == ["0m", "1m", "1h 01m", "7h 06m"]
+
+
+@pytest.mark.parametrize("size", [(80, 24), (100, 30), (160, 45)])
+def test_people_shows_who_you_meet_most_without_you_or_all(tmp_path: Path, size: tuple[int, int]):
+    async def steps(pilot, app):
+        lines = text(app.screen.query_one(People)).splitlines()
+        assert lines[0] == ("People" if size[0] < 100 else "People, last 30 days")
+        assert lines[1].split()[0] == "Sam" and lines[1].split()[-1 if size[0] < 100 else -3] == "19"
+        assert not any(line.split()[0] in ("Paul", "All") for line in lines[1:])
+        assert len(lines) == (8 if size[1] >= 40 else 6)
+
+    run(FakeBackend(tmp_path, rows=scenes.HISTORY), steps, size=size, today=scenes.TODAY)
+
+
+def test_people_without_named_speakers_says_so(tmp_path: Path):
+    async def steps(pilot, app):
+        assert text(app.screen.query_one(People)) == "People, last 30 days\nNo named speakers"
+
+    run(FakeBackend(tmp_path), steps, today=scenes.TODAY)

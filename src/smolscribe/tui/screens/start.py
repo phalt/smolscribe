@@ -10,12 +10,13 @@ from textual.widgets import Footer, OptionList, Static
 from textual.widgets.option_list import Option
 
 from smolscribe import __version__
-from smolscribe.sessions import SessionRow, Stats, stats
+from smolscribe.sessions import SessionRow, Stats, people, stats
 from smolscribe.tui.backend import Mode, Status
 from smolscribe.tui.screens.sessions import fit, title
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
-from smolscribe.tui.widgets.charts import NoteMap, WeekBars
+from smolscribe.tui.widgets.charts import NoteMap, WeekBars, duration
+from smolscribe.tui.widgets.people import People
 from smolscribe.tui.widgets.smol import Smol
 
 
@@ -45,8 +46,12 @@ class StartScreen(Screen[Mode]):
     StartScreen #right { width: 1fr; padding-left: 2; }
     StartScreen #tiles { height: 5; }
     StartScreen .tile { width: 1fr; height: 5; border: round $panel; padding: 0 1; text-wrap: nowrap; }
-    StartScreen WeekBars { margin-top: 1; height: 5; }
-    StartScreen.-tall WeekBars { height: 10; }
+    StartScreen #trends { height: auto; margin-top: 1; }
+    StartScreen WeekBars { width: 30; height: 6; }
+    StartScreen.-tall WeekBars { height: 11; }
+    StartScreen People { width: 1fr; height: 6; margin-left: 2; }
+    StartScreen.-tall People { height: 11; }
+    StartScreen.-tiny People { display: none; }
     StartScreen #recent { margin-top: 1; height: 5; }
     StartScreen.-tall #recent { height: 7; }
     StartScreen NoteMap { margin-top: 1; height: 9; }
@@ -65,11 +70,14 @@ class StartScreen(Screen[Mode]):
         Binding("c", "app.settings", "Settings"),
     ]
 
-    def __init__(self, live: Status, rows: list[SessionRow] | None = None, today: date | None = None) -> None:
+    def __init__(
+        self, live: Status, rows: list[SessionRow] | None = None, today: date | None = None, user_name: str = ""
+    ) -> None:
         super().__init__()
         self.live = live
         self.rows = rows or []
         self.today = today or date.today()
+        self.user_name = user_name
         self.unprocessed = sum(row.can_process for row in self.rows)
 
     def compose(self) -> ComposeResult:
@@ -96,7 +104,9 @@ class StartScreen(Screen[Mode]):
                     yield Static(_tile("Week", duration(totals.week), _change(totals)), classes="tile")
                     yield Static(_tile("Sessions", f"{totals.sessions:,}"), classes="tile")
                     yield Static(_tile("Words", _count(totals.words)), classes="tile", id="words")
-                yield WeekBars(totals.last_7_days, self.today)
+                with Horizontal(id="trends"):
+                    yield WeekBars(totals.last_7_days, self.today)
+                    yield People(people(self.rows, self.today, self.user_name))
                 yield Recent(self.rows, self.today, id="recent")
                 yield NoteMap(totals.notes_per_day, self.today)
         yield Footer()
@@ -172,13 +182,6 @@ def _when(row: SessionRow, today: date) -> str:
     if 0 < (today - day).days < 7:
         return row.created.strftime("%a")
     return row.created.strftime("%d %b")
-
-
-def duration(seconds: float) -> str:
-    minutes = round(seconds / 60)
-    if minutes < 60:
-        return f"{minutes}m"
-    return f"{minutes // 60}h {minutes % 60:02}m"
 
 
 def live_hint(live: Status) -> Text:

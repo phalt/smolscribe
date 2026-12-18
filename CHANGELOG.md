@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Press `a` on the start screen to ask a question about your past notes. Smol answers from the notes in your profile folders with a local Ollama model and shows the sources. `Enter` opens a source in Obsidian. Run `ollama pull embeddinggemma` first.
+- The start screen shows **People**: the people in your sessions of the last 30 days, with how many sessions and how long each one spoke.
 - Press `t` in the sessions list to delete the transcript files of a session. The note in your vault stays. Set `general.transcript_retention_days` to delete them automatically some days after the note is written.
 - After you edit a line on the review screen, smolscribe shows the changed words as replacements for the dictionary. Press `Enter` to add them. smolscribe also fixes the same words in the other lines of the session.
 - Press `d` on the Models screen to delete a model that you do not use. The top bar shows the disk space that the models use.

@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 from smolscribe import sessions
-from smolscribe.model import Retention, Utterance
+from smolscribe.model import Retention, SpeakerMark, Utterance
 from smolscribe.store.session import Session
 
 NOW = datetime(2026, 12, 21, 9, 0, tzinfo=UTC)
@@ -106,3 +106,42 @@ def test_stats_sum_the_last_7_days_and_count_notes_per_day():
         date(2026, 12, 8): 1,
         date(2026, 12, 1): 1,
     }
+
+
+def test_a_row_adds_up_how_long_each_named_speaker_spoke(tmp_path: Path):
+    session = make(tmp_path, 0)
+    session.write_transcript(
+        [
+            Utterance("u0001", 0.0, 4.0, "mic", "Hi all", "Hi all"),
+            Utterance("u0002", 5.0, 15.0, "system", "Hi Paul", "Hi Paul"),
+            Utterance("u0003", 20.0, 26.0, "system", "Me too", "Me too", speaker="Priya"),
+            Utterance("u0004", 30.0, 32.0, "system", "Thanks", "Thanks"),
+        ]
+    )
+    with session.event_log() as log:
+        log.append(SpeakerMark(4.5, "Sam", "system"))
+        log.append(SpeakerMark(29.0, "Sam", "system"))
+
+    (row,) = sessions.rows(tmp_path)
+
+    assert row.words == 7
+    assert dict(row.talk) == {"Sam": 12.0, "Priya": 6.0}
+
+
+def test_people_are_the_named_speakers_of_the_last_30_days_most_sessions_first():
+    rows = [
+        _at(15, talk=(("Paul", 900.0), ("Sam", 60.0), ("All", 30.0))),
+        _at(14, talk=(("Priya", 600.0), ("Sam", 120.0), ("paul", 10.0))),
+        _at(13, talk=(("Priya", 300.0),)),
+        _at(12, talk=(("Alex", 600.0),)),
+        _at(14, "scrubbed"),
+        sessions.SessionRow(Path("x"), "transcribed", created=datetime(2026, 11, 15, tzinfo=UTC), talk=(("Old", 1.0),)),
+    ]
+
+    people = sessions.people(rows, date(2026, 12, 15), "Paul")
+
+    assert people == [
+        sessions.Person("Priya", 2, 900.0),
+        sessions.Person("Sam", 2, 180.0),
+        sessions.Person("Alex", 1, 600.0),
+    ]

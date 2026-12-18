@@ -674,3 +674,12 @@ Paul wants to ask a question about past meetings and have Smol answer it. Local 
 - **Screen.** `a` on the start screen. Smol, a speech bubble, sources, a question field. `Enter` asks, or opens the selected source with an empty field. `↑↓` select. `Esc` stops an answer, then goes back. Smol: writing while it reads notes, thinking while it answers, done after, sleeping on a problem.
 - **Open.** `obsidian://open?vault=<vault folder name>&file=<path>#<block or heading>`, with `open` on the Mac and `xdg-open` on Linux (`platform.Profile.opener`).
 - **Doctor.** An "Ask" check: info when `llm.model` is empty, warn when Ollama or the embedding model is missing.
+
+## D58. People on the start screen (Decided, 2026-12-18, Paul picked layout A, details can be overruled)
+
+Paul asked for talk-time stats: the people he is in sessions with most, and how much each speaks. Paul picked mockup A from two: a **People** panel beside the 7-day bars.
+
+- **Data.** No new stored data. For each transcribed session, smolscribe merges `transcript.jsonl` and `events.jsonl` as the note does: a review label first, else the last speaker mark on that channel. Talk time is the sum of `end - start` of the lines of each name. A line with no label and no mark has no name and does not count. Unconfirmed voice suggestions (D54) do not count.
+- **Who.** The names from the last 30 days. Not `general.user_name`, and not "All", "Them" or "Everyone" (case is ignored). Most sessions first, then most talk time.
+- **Panel.** Name, a bar of talk time (scaled to the top person on screen), the session count and the talk time. Below about 20 columns it shows only the name and the count, and the title is "People". The `-tiny` layout (under 80 columns) hides it. Colours are the person colours of the theme (D54).
+- A session whose transcript was deleted (D56) does not count.
