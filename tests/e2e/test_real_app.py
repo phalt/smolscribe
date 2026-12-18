@@ -309,6 +309,21 @@ def test_wrap_up_folder_keeps_the_profile_folder(user_home: Path) -> None:
         assert folder_row(term.lines()) == folder, term.text()
 
 
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_wrap_up_empty_title_says_auto(user_home: Path) -> None:
+    with Terminal(user_home, (100, 30)) as term:
+        term.wait_for(START)
+        term.press("l", "enter", "w")
+        term.wait_for("smolscribe · Wrap up")
+        term.wait_for("Sprint planning: Kraken")
+        term.settle()
+        term.press("ctrl+a", "ctrl+k")
+        term.wait_for("Auto")
+        term.settle()
+        title = next(line for line in term.lines() if "Title  " in line)
+        assert "Auto" in title and "Kraken" not in title, term.text()
+
+
 def folder_row(lines: list[str]) -> str:
     row = next(line for line in lines if "Folder  " in line)
     return row.split("Folder", 1)[1].strip(" │")

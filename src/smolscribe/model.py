@@ -87,6 +87,12 @@ class SessionInfo:
 
 
 @dataclass(frozen=True)
+class Labels:
+    title: str | None = None
+    tags: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class Consent:
     confirmed_at: datetime
     participants_consent: bool

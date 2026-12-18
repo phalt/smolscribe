@@ -56,7 +56,8 @@ These are all the values that a template gets.
 
 | Value | Type | Example | Description |
 | --- | --- | --- | --- |
-| `title` | text | `Sprint planning: Kraken` | The title from the wrap-up screen. If the session has no title, the session id, for example `2026-12-13_140005`. |
+| `title` | text | `Sprint planning: Kraken` | The title from the wrap-up screen. If the session has no title, the title from Ollama (see [Title and tags](summary.md#title-and-tags)). Without either, the session id, for example `2026-12-13_140005`. |
+| `tags` | list of text | `["kraken", "pricing"]` | The tags from Ollama, without `#`. Empty if the session has no tags. |
 | `date` | text | `2026-12-13` | The date when the recording started, in local time, as `YYYY-MM-DD`. |
 | `time` | text | `14:00` | The time when the recording started, in local time, as `HH:MM`. |
 | `profile` | text or empty | `meeting` | The profile name of the session. Empty if the session has no profile. |

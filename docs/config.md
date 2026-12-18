@@ -39,6 +39,7 @@ model = ""
 num_ctx = 32768
 prompt_file = "prompts/summary.md"
 send_dictionary = true
+title_and_tags = true
 
 [live]
 chunk_s = 2.0

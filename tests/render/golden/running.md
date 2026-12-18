@@ -8,6 +8,8 @@ source: smolscribe
 
 *01:00:12* · Them, Paul, Sam, Alex
 
+#kraken #pricing
+
 ### Summary
 
 We agreed to ship Kraken before Friday.

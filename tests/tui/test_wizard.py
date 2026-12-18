@@ -2,7 +2,7 @@ import threading
 from pathlib import Path
 
 import pytest
-from textual.widgets import Static
+from textual.widgets import Input, Static
 
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.picker import Picker
@@ -213,5 +213,33 @@ def test_a_writer_error_shows_the_note_in_the_session_folder(backend: FakeBacken
         await pilot.pause(0.3)
         text = card_text(app)
         assert "Not written" in text and "Permission denied" in text and "note.md" in text
+
+    run(backend, steps)
+
+
+def test_an_empty_title_shows_auto_while_the_summary_is_on(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        name = app.screen.query_one("#name", Input)
+        assert name.placeholder == "Auto"
+        await pilot.press("down", "down", "down", "enter")
+        assert name.placeholder == "Meeting"
+
+    run(backend, steps)
+
+
+def test_the_saved_screen_shows_the_tags_and_a_title_and_tags_error(backend: FakeBackend):
+    path = backend.root / "2026-12-14 Kraken pricing.md"
+    wrap_of(backend).result = Written(path, tags=("kraken", "pricing"), labels_error="Ollama is not running")
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("ctrl+s")
+        await pilot.pause(0.3)
+        await pilot.press("w")
+        await pilot.pause(0.3)
+        text = card_text(app)
+        assert "#kraken #pricing" in text
+        assert "No title or tags: Ollama is not running" in text
 
     run(backend, steps)

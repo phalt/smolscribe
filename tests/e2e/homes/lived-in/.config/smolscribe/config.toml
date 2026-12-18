@@ -31,6 +31,7 @@ model = "gemma4:e4b" # an Ollama model name
 num_ctx = 32768
 prompt_file = "prompts/summary.md" # relative to the config folder
 send_dictionary = true
+title_and_tags = true
 
 [live]                             # live text on the recording screen (a preview; the note uses the full transcript)
 chunk_s = 2.0 # seconds between passes; less is faster and uses more GPU

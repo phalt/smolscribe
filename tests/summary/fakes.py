@@ -15,6 +15,7 @@ class FakeOllama:
     requests: list[dict[str, Any]] = field(default_factory=list)
     url: str = ""
     tags: dict[str, Any] = field(default_factory=dict)
+    json_reply: str = '{"title": "Kraken ships Friday", "tags": ["kraken", "Release Plan"]}'
 
 
 def reply(*parts: str, done_reason: str = "stop", prompt_tokens: int = 120, output_tokens: int = 30) -> list[dict]:
@@ -40,7 +41,8 @@ def fake_ollama(fake: FakeOllama) -> Generator[FakeOllama]:
             self.send_response(fake.status)
             self.send_header("Content-Type", "application/x-ndjson")
             self.end_headers()
-            for line in fake.lines:
+            lines = reply(fake.json_reply) if "format" in fake.requests[-1] and fake.status == 200 else fake.lines
+            for line in lines:
                 self.wfile.write(json.dumps(line).encode() + b"\n")
                 self.wfile.flush()
 

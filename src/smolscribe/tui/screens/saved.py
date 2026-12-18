@@ -39,6 +39,8 @@ class SavedScreen(Screen[None]):
             if written.path is not None:
                 yield Static(Text("✓ Written", f"bold {colors.accent}"))
                 yield Static(Text(f"\n{short(written.path)}", colors.foreground))
+                if written.tags:
+                    yield Static(Text(" ".join(f"#{tag}" for tag in written.tags), colors.muted))
             else:
                 yield Static(Text("✗ Not written", f"bold {colors.rec}"))
                 yield Static(Text(f"\n{written.error}", colors.foreground))
@@ -46,6 +48,8 @@ class SavedScreen(Screen[None]):
                     yield Static(Text(f"\n{short(written.fallback)}", colors.muted))
             if written.summary_error:
                 yield Static(Text(f"\nNo summary: {written.summary_error}", colors.warning))
+            if written.labels_error:
+                yield Static(Text(f"\nNo title or tags: {written.labels_error}", colors.warning))
         if not failed:
             with Horizontal(id="corner"):
                 yield Smol("done")

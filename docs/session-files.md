@@ -15,6 +15,7 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 ├── transcript.prev.jsonl  # the reviewed transcript before the last process run
 ├── annotations.jsonl   # notes and bookmarks, written by review
 ├── summary.md          # optional summary, kept for re-renders
+├── labels.toml         # optional title and tags from Ollama
 └── note.md             # the rendered note, written by the process stage
 ```
 

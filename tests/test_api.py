@@ -1,13 +1,15 @@
 import shutil
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from smolscribe import api
+from smolscribe import api, config
 from smolscribe.config import WriteMode
 from smolscribe.config.file import defaults_text
+from smolscribe.model import Labels
 from smolscribe.summary.base import Prompt
 
 FIXTURE = Path(__file__).parent / "fixtures" / "2026-12-13_140005"
@@ -138,6 +140,48 @@ class FakeSummariser:
     def summarise(self, prompt: Prompt, on_text: object = None) -> api.Summary:
         self.prompts.append(prompt)
         return api.Summary("  Ship it.  \n\n")
+
+    def complete_json(self, prompt: Prompt, schema: object) -> str:
+        self.prompts.append(prompt)
+        return '{"title": "  Kraken ships.  ", "tags": ["#Kraken", "Release Plan", "2026", "kraken"]}'
+
+
+def test_suggest_labels_sends_the_known_tags_and_writes_labels_toml(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    config_dir = paul_config(tmp_path / "config")
+    settings = config.load(config_dir)
+    sessions = settings.general.sessions_path
+    earlier = api.Session.open(shutil.copytree(FIXTURE, sessions / "2026-12-12_090000"))
+    meta = earlier.read_meta()
+    earlier.write_meta(replace(meta, session=replace(meta.session, id="2026-12-12_090000")))
+    earlier.write_labels(Labels("Old", ("pricing", "kraken")))
+    session = api.Session.open(shutil.copytree(FIXTURE, sessions / FIXTURE.name))
+    fake = FakeSummariser()
+    labels = api.suggest_labels(session, "meeting", settings=settings, summariser=fake)
+    assert labels == Labels("Kraken ships", ("kraken", "release-plan"))
+    assert session.read_labels() == labels
+    [prompt] = fake.prompts
+    assert "Known tags: kraken, pricing\n" in prompt.user
+    assert "The user named the session: Sprint planning: Kraken\n" in prompt.user
+    assert "We agreed to ship Kraken before Friday." in prompt.user
+
+
+def test_suggest_labels_needs_a_summary(tmp_path: Path):
+    session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    session.summary_path.unlink()
+    with pytest.raises(api.SummaryError, match="no summary"):
+        api.suggest_labels(session, "meeting", config_dir=paul_config(tmp_path / "config"), summariser=FakeSummariser())
+
+
+def test_the_suggested_title_names_an_untitled_note_and_its_folder(tmp_path: Path):
+    session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    meta = session.read_meta()
+    session.write_meta(replace(meta, session=replace(meta.session, title=None, slug=None)))
+    session.write_labels(Labels("Kraken ships", ("kraken",)))
+    settings = settings_for(tmp_path, "new", folder="meetings/{{ slug }}")
+    path = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
+    assert path == tmp_path / "vault" / "meetings" / "kraken-ships" / "2026-12-13 Kraken ships.md"
+    assert 'tags: ["kraken"]\n' in path.read_text(encoding="utf-8")
 
 
 def test_summarise_sends_the_dictionary_and_writes_summary_md(tmp_path: Path):

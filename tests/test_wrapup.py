@@ -141,8 +141,9 @@ class FakeSummariser:
     model = "fake"
     num_ctx = 32768
 
-    def __init__(self, error: str | None = None) -> None:
+    def __init__(self, error: str | None = None, labels: str = '{"title": "Ship on Thursday", "tags": ["release"]}'):
         self.error = error
+        self.labels = labels
 
     def summarise(self, prompt, on_text=None) -> api.Summary:
         if on_text is not None:
@@ -150,6 +151,9 @@ class FakeSummariser:
         if self.error:
             raise api.SummaryError(self.error)
         return api.Summary("We agreed to ship on Thursday.")
+
+    def complete_json(self, prompt, schema) -> str:
+        return self.labels
 
 
 def test_the_summary_row_needs_an_ollama_model(wrap: WrapUp, settings: config.Config):
@@ -165,6 +169,37 @@ def test_process_adds_the_summary_to_the_note(meeting: api.Session, settings: co
     assert written.path is not None and written.summary_error is None
     assert "We agreed to ship on Thursday." in written.path.read_text(encoding="utf-8")
     assert [s for s in seen if s[0] == "summary"] == [("summary", 0.0), ("summary", 0.5), ("summary", 1.0)]
+    assert written.tags == ("release",)
+    assert written.path.name == "2026-12-13 Release sync!.md"
+
+
+def test_an_untitled_session_takes_the_suggested_title(meeting: api.Session, settings: config.Config):  # noqa: F811
+    wrap = WrapUp(meeting, settings, transcriber=FakeTranscriber, summariser=FakeSummariser())
+    written = process(wrap, choices(title="", summary=True), lambda *_: None)
+    assert written.path is not None and written.path.name == "2026-12-13 Ship on Thursday.md"
+    note = written.path.read_text(encoding="utf-8")
+    assert note.startswith('---\ntitle: "Ship on Thursday"\n')
+    assert 'tags: ["release"]\n' in note
+    assert wrap.session.read_meta().session.title is None
+
+
+def test_a_failed_title_and_tags_call_still_writes_the_note(
+    meeting: api.Session,  # noqa: F811
+    settings: config.Config,
+):
+    wrap = WrapUp(meeting, settings, transcriber=FakeTranscriber, summariser=FakeSummariser(labels="[]"))
+    written = process(wrap, choices(summary=True), lambda *_: None)
+    assert written.path is not None and written.summary_error is None
+    assert written.labels_error is not None and "not a JSON object" in written.labels_error
+    assert written.tags == ()
+
+
+def test_title_and_tags_off_makes_no_labels(meeting: api.Session, settings: config.Config):  # noqa: F811
+    off = replace(settings, llm=replace(settings.llm, title_and_tags=False))
+    wrap = WrapUp(meeting, off, transcriber=FakeTranscriber, summariser=FakeSummariser())
+    written = process(wrap, choices(summary=True), lambda *_: None)
+    assert written.tags == () and written.labels_error is None
+    assert not wrap.session.labels_path.exists()
 
 
 def test_a_failed_summary_still_writes_the_note(meeting: api.Session, settings: config.Config):  # noqa: F811

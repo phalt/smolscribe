@@ -8,9 +8,10 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
-from smolscribe.model import Bookmark, Consent, Event, LiveLine, Meta, Note, SessionInfo, Utterance
+from smolscribe.model import Bookmark, Consent, Event, Labels, LiveLine, Meta, Note, SessionInfo, Utterance
 from smolscribe.store.annotations import Annotation, encode_annotations, parse_annotations
 from smolscribe.store.events import encode_event, parse_events
+from smolscribe.store.labels import labels_to_toml, parse_labels
 from smolscribe.store.live import encode_line, parse_live
 from smolscribe.store.meta import meta_to_toml, parse_meta
 from smolscribe.store.transcript import encode_transcript, parse_transcript
@@ -88,6 +89,10 @@ class Session:
         return self.path / "summary.md"
 
     @property
+    def labels_path(self) -> Path:
+        return self.path / "labels.toml"
+
+    @property
     def note_path(self) -> Path:
         return self.path / "note.md"
 
@@ -151,6 +156,14 @@ class Session:
 
     def write_summary(self, content: str) -> None:
         _write_atomic(self.summary_path, content.encode())
+
+    def read_labels(self) -> Labels:
+        if not self.labels_path.is_file():
+            return Labels()
+        return parse_labels(self.labels_path.read_text(encoding="utf-8"), str(self.labels_path))
+
+    def write_labels(self, labels: Labels) -> None:
+        _write_atomic(self.labels_path, labels_to_toml(labels).encode())
 
     def write_note(self, content: str) -> None:
         """Each render replaces this copy. D5 covers only the vault."""
