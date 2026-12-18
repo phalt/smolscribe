@@ -126,6 +126,7 @@ class FakeWrapUp:
     ask_keep_audio: bool = True
     retention_days: int = 7
     summary_ready: bool = True
+    auto_title: bool = True
     vault_folders: list[str] = field(default_factory=list)
     vault_notes: dict[str, list[str]] = field(default_factory=dict)
     model: bool = True

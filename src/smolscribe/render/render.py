@@ -1,14 +1,15 @@
 """Renders a merged session to a Markdown note with a Jinja template (handoff §7.5, D8)."""
 
 import json
+import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, PackageLoader, StrictUndefined
 
-from smolscribe.model import Bookmark, Meta, Note
+from smolscribe.model import Bookmark, Labels, Meta, Note
 from smolscribe.process.merge import Annotation, Line, Paused, Timeline, merge
 from smolscribe.store.session import Session
 
@@ -49,6 +50,7 @@ def render_note(
     template: str = DEFAULT_TEMPLATE,
     template_dirs: Sequence[Path] = (),
     running_note: RunningNote | None = None,
+    tags: Sequence[str] = (),
 ) -> str:
     """A template in `template_dirs` wins over a shipped template with the same name."""
     session = meta.session
@@ -58,6 +60,7 @@ def render_note(
     context = {
         "running_note": running_note,
         "title": session.title or session.id,
+        "tags": list(tags),
         "date": session.created.strftime("%Y-%m-%d"),
         "time": session.created.strftime("%H:%M"),
         "profile": session.profile,
@@ -81,14 +84,26 @@ def render_session(
     running_note: RunningNote | None = None,
 ) -> str:
     timeline = merge(session.read_transcript(), session.read_timeline_events(), user_name=user_name)
+    labels = session.read_labels()
     return render_note(
-        session.read_meta(),
+        with_suggested_title(session.read_meta(), labels),
         timeline,
         session.read_summary(),
         template=template,
         template_dirs=template_dirs,
         running_note=running_note,
+        tags=labels.tags,
     )
+
+
+def with_suggested_title(meta: Meta, labels: Labels) -> Meta:
+    if meta.session.title or not labels.title:
+        return meta
+    return replace(meta, session=replace(meta.session, title=labels.title, slug=slug(labels.title)))
+
+
+def slug(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-")
 
 
 def note_stem(meta: Meta) -> str:

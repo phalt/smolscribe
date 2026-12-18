@@ -119,6 +119,11 @@ class WrapUp(Protocol):
         """True when the summary step can run."""
         ...
 
+    @property
+    def auto_title(self) -> bool:
+        """True when Ollama names a note that has no title (D57)."""
+        ...
+
     def defaults(self) -> Choices: ...
 
     def folders(self) -> list[str]:

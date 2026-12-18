@@ -96,6 +96,7 @@ class LlmConfig:
     num_ctx: int
     prompt_file: str
     send_dictionary: bool
+    title_and_tags: bool = True
 
 
 WriteMode = Literal["new", "append"]
@@ -181,6 +182,7 @@ def config_to_data(config: Config) -> dict[str, object]:
             "num_ctx": llm.num_ctx,
             "prompt_file": llm.prompt_file,
             "send_dictionary": llm.send_dictionary,
+            "title_and_tags": llm.title_and_tags,
         },
         "live": {"chunk_s": live.chunk_s, "window_s": live.window_s},
         "ui": {"theme": config.ui.theme},
@@ -292,6 +294,7 @@ def _llm(f: Fields) -> LlmConfig:
         num_ctx=f.count("num_ctx", positive=True),
         prompt_file=_filled(f, "prompt_file"),
         send_dictionary=f.flag("send_dictionary"),
+        title_and_tags=f.flag("title_and_tags", default=True),
     )
     f.done()
     if value.enabled and not value.model:

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After the summary, Ollama suggests tags and a title for the note. The tags go into the frontmatter. The title names the note if you typed no title. Set `llm.title_and_tags` to `false` to turn this off.
+- The included summary prompt writes each action item as an Obsidian task that you can tick.
 - Press `t` in the sessions list to delete the transcript files of a session. The note in your vault stays. Set `general.transcript_retention_days` to delete them automatically some days after the note is written.
 - After you edit a line on the review screen, smolscribe shows the changed words as replacements for the dictionary. Press `Enter` to add them. smolscribe also fixes the same words in the other lines of the session.
 - Press `d` on the Models screen to delete a model that you do not use. The top bar shows the disk space that the models use.

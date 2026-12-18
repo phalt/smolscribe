@@ -1,6 +1,5 @@
 """After stop: the wizard choices, processing with progress, and the write to the vault (P10)."""
 
-import re
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
@@ -17,6 +16,7 @@ from smolscribe.asr.dictionary import Dictionary
 from smolscribe.model import Channel, Retention
 from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
 from smolscribe.process.voices import one_person, update_voices
+from smolscribe.render.render import slug
 from smolscribe.review import Review
 from smolscribe.settings import Settings, vault_folders
 from smolscribe.writers.folder import note_folder
@@ -60,6 +60,8 @@ class Written:
     fallback: Path | None = None
     error: str | None = None
     summary_error: str | None = None
+    tags: tuple[str, ...] = ()
+    labels_error: str | None = None
 
 
 class WrapUp:
@@ -130,6 +132,10 @@ class WrapUp:
         llm = self.settings.llm
         return self._summariser is not None or (llm.enabled and bool(llm.model))
 
+    @property
+    def auto_title(self) -> bool:
+        return self.settings.llm.title_and_tags
+
     def defaults(self) -> Choices:
         meta = self.session.read_meta()
         name = api.default_profile(self.session, self.settings)
@@ -194,7 +200,11 @@ class WrapUp:
 
     def write(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
         """Runs the summary when `choices.summary` is true, then writes the note from the session files."""
-        summary_error = self._summary_error(choices, progress) if choices.summary else None
+        summary_error = labels_error = None
+        if choices.summary:
+            summary_error = self._summary_error(choices, progress)
+            labels_error = None if summary_error else self._suggest_labels(choices)
+            progress("summary", 1.0)
         progress("write", 0.0)
         settings = self.settings
         profile = settings.profile(choices.profile)
@@ -205,15 +215,31 @@ class WrapUp:
             path = api.write(self.session, profile.name, name=choices.note, settings=settings)
         except (OSError, ValueError) as error:
             self.session.write_note(api.render(self.session, profile.name, settings=settings))
-            return Written(None, fallback=self.session.note_path, error=str(error), summary_error=summary_error)
+            return Written(
+                None,
+                fallback=self.session.note_path,
+                error=str(error),
+                summary_error=summary_error,
+                labels_error=labels_error,
+            )
         self._record_note_written(datetime.now().astimezone())
         progress("write", 1.0)
-        return Written(path, summary_error=summary_error)
+        tags = self.session.read_labels().tags
+        return Written(path, summary_error=summary_error, tags=tags, labels_error=labels_error)
 
     def _record_note_written(self, now: datetime) -> None:
         meta = self.session.read_meta()
         retention = meta.retention or Retention(keep_audio=False)
         self.session.write_meta(replace(meta, retention=replace(retention, note_written_at=now)))
+
+    def _suggest_labels(self, choices: Choices) -> str | None:
+        if not self.settings.llm.title_and_tags:
+            return None
+        try:
+            api.suggest_labels(self.session, choices.profile, settings=self.settings, summariser=self._summariser)
+        except api.SummaryError as error:
+            return str(error)
+        return None
 
     def _summary_error(self, choices: Choices, progress: Callable[[Step, float], None]) -> str | None:
         progress("summary", 0.0)
@@ -226,9 +252,7 @@ class WrapUp:
                 on_text=lambda _: progress("summary", 0.5),
             )
         except api.SummaryError as error:
-            progress("summary", 1.0)
             return str(error)
-        progress("summary", 1.0)
         return None
 
 
@@ -258,8 +282,3 @@ class Backend(api.Recordings):
     @property
     def editor(self) -> Settings:
         return Settings(on_change=self._use_settings)
-
-
-def slug(title: str) -> str:
-    """`Release sync!` gives `release-sync`."""
-    return re.sub(r"[^a-z0-9]+", "-", title.casefold()).strip("-")

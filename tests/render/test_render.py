@@ -1,8 +1,9 @@
+from dataclasses import replace
 from pathlib import Path
 
-from smolscribe.model import Meta
+from smolscribe.model import Labels, Meta
 from smolscribe.process.merge import merge
-from smolscribe.render.render import clock, note_stem, render_note
+from smolscribe.render.render import RunningNote, clock, note_stem, render_note, with_suggested_title
 from smolscribe.store.session import Session
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "2026-12-13_140005"
@@ -12,7 +13,8 @@ GOLDEN = Path(__file__).parent / "golden" / "default.md"
 def render_fixture() -> str:
     session = Session.open(FIXTURE)
     timeline = merge(session.read_transcript(), session.read_events(), user_name="Paul")
-    return render_note(session.read_meta(), timeline, session.summary_path.read_text(encoding="utf-8"))
+    summary = session.summary_path.read_text(encoding="utf-8")
+    return render_note(session.read_meta(), timeline, summary, tags=session.read_labels().tags)
 
 
 def test_default_template_matches_the_golden_note():
@@ -76,3 +78,23 @@ def test_a_voice_note_has_no_consent_line():
     assert "consent:" not in note
     assert "**Paul**" in note
     assert "**Them**" not in note
+
+
+def test_tags_go_in_the_frontmatter_and_in_each_running_note_entry():
+    session = Session.open(FIXTURE)
+    timeline = merge(session.read_transcript(), session.read_events(), user_name="Paul")
+    note = render_note(session.read_meta(), timeline, "Ship it.", tags=("kraken", "release-plan"))
+    assert '\nparticipants: ["Them", "Paul", "Sam", "Alex"]\ntags: ["kraken", "release-plan"]\nconsent:' in note
+    running = render_note(
+        session.read_meta(), timeline, "Ship it.", tags=("kraken",), running_note=RunningNote("Sam", appending=True)
+    )
+    assert "Them, Paul, Sam, Alex\n\n#kraken\n\n### Summary\n" in running
+
+
+def test_a_title_in_meta_wins_over_the_suggested_title():
+    meta = Session.open(FIXTURE).read_meta()
+    assert with_suggested_title(meta, Labels("Other", ())) == meta
+    untitled = replace(meta, session=replace(meta.session, title=None, slug=None))
+    named = with_suggested_title(untitled, Labels("Kraken ships", ()))
+    assert (named.session.title, named.session.slug) == ("Kraken ships", "kraken-ships")
+    assert note_stem(named) == "2026-12-13 Kraken ships"

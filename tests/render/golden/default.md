@@ -5,6 +5,7 @@ time: "14:00"
 type: "planning"
 duration: "01:00:12"
 participants: ["Them", "Paul", "Sam", "Alex"]
+tags: ["kraken", "pricing"]
 consent: "confirmed 2026-12-13T13:59"
 source: smolscribe
 ---

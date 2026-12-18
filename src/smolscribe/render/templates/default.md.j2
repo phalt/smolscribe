@@ -32,6 +32,9 @@ type: {{ profile | yaml }}
 duration: "{{ duration }}"
 {% endif %}
 participants: [{{ participants | map("yaml") | join(", ") }}]
+{% if tags %}
+tags: [{{ tags | map("yaml") | join(", ") }}]
+{% endif %}
 {% if consent %}
 consent: "confirmed {{ consent }}"
 {% endif %}
@@ -52,6 +55,10 @@ source: smolscribe
 {% if duration or participants %}
 
 {% if duration %}*{{ duration }}*{% endif %}{% if duration and participants %} · {% endif %}{{ participants | join(", ") }}
+{% endif %}
+{% if tags %}
+
+#{{ tags | join(" #") }}
 {% endif %}
 {% endif %}
 {% if summary %}

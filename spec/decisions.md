@@ -661,3 +661,17 @@ Amends D28 and D38. Paul could delete audio, but the JSON and other files from t
 - **Automatic.** `general.transcript_retention_days`, default `0` (off). A config without the key gets `0`. At app start, smolscribe deletes the files of each session with a transcript whose `retention.note_written_at` is that many days or more before today. `WrapUp.write` sets `note_written_at` when the vault write succeeds. A session with no note in the vault has no `note_written_at`, so it is never deleted automatically: the transcript is then the only copy of the text.
 - **After.** `meta.toml` gets `retention.transcript_deleted_at`. The row state is "Scrubbed". It cannot be reviewed or processed again, and its words leave the start screen count. Its audio can still be deleted, by `x` or by audio retention.
 - **Wrap-up save** now keeps the other `[retention]` values (`audio_deleted_at`, `note_written_at`). Before, each save replaced the table.
+
+## D57. A title and tags from the summary (Decided, 2026-12-18, Paul asked, details can be overruled)
+
+Amends D15, D33. Paul liked "auto title and tags" so the vault stays tidy, and asked that action items come out of the summary prompt.
+
+- **One more Ollama call, after the summary.** The input is the summary, not the transcript, so the call is short (a few hundred tokens). The request uses Ollama structured outputs: `format` is a JSON schema with `title` and `tags` (verified against `docs/api.md` and `api/types.go` on Ollama `main`, 2026-12-18). The summary stays free Markdown, so a custom prompt file keeps working. No call when there is no summary.
+- **Known tags.** The prompt lists the tags of the other sessions in `sessions_dir` (from their `labels.toml`, most used first, up to 200), and asks for a known tag when one fits. This keeps one tag for one subject. The vault is not read.
+- **Clean up.** Tags become Obsidian tags: lowercase, `#` removed, other characters to `-`, digits-only tags dropped, at most 5. The title loses quotes and a final full stop, at most 80 characters.
+- **Storage.** `labels.toml` in the session folder (`title`, `tags`). `meta.toml` does not change, so the wizard field stays empty and a re-run of `summarise` replaces the suggestion. The transcript scrub (D56) keeps `labels.toml`: it is the title of the row.
+- **Title.** A title from the wizard always wins. Without one, the suggested title names the note, the `{{ title }}`/`{{ slug }}` folder placeholders and the sessions list. The wizard Title placeholder is `Auto` when the summary is on and the feature is on.
+- **Tags in the note.** The template gets `tags` (a list). The default template writes `tags: [...]` in the frontmatter of a new note, and a `#tag #tag` line under each running-note entry, since a running note's frontmatter never changes.
+- **Config.** `llm.title_and_tags`, default `true`. A config without the key gets `true`. Settings > Summary > Title and tags.
+- **Failure.** A failed or bad reply is a warning (CLI) or a "No title or tags" line (Saved screen). The note is still written with the summary.
+- **Action items.** The shipped prompt already asked for action items with owners. They are now Obsidian tasks (`- [ ] Sam: ...`), so Paul can tick them in the vault. A prompt file in the config folder does not change.

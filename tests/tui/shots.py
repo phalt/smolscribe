@@ -140,6 +140,17 @@ async def wizard(pilot, app) -> None:
     await pilot.press(*"Release sync")
 
 
+async def wizard_auto_title(pilot, app) -> None:
+    await _wizard(pilot, app)
+
+
+async def written_tags(pilot, app) -> None:
+    path = Path("~/Vault/Meetings/Inbox/2026-12-14 Kraken pricing and launch date.md").expanduser()
+    await _review(pilot, app, result=Written(path, tags=("kraken", "pricing", "release-plan")))
+    await pilot.press("w")
+    await pilot.pause(0.5)
+
+
 async def wizard_folder(pilot, app) -> None:
     await wizard(pilot, app)
     await pilot.press("down", "enter", *"meet")
@@ -406,6 +417,12 @@ async def settings_ollama(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def settings_summary(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "down", "enter", *["down"] * 6)
+    await pilot.pause(0.3)
+
+
 async def settings_theme(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press("enter", *["down"] * 8, "enter")
@@ -624,6 +641,9 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("93-review-words-added", review_words_added, {}),
     ("94-sessions-delete-transcript", sessions_delete_transcript, {"rows": scenes.SESSIONS}),
     ("95-sessions-transcript-deleted", sessions_transcript_deleted, {"rows": scenes.SESSIONS}),
+    ("101-wizard-auto-title", wizard_auto_title, {}),
+    ("102-written-tags", written_tags, {}),
+    ("103-settings-summary", settings_summary, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.

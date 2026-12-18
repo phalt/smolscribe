@@ -1,4 +1,5 @@
 import shutil
+from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
 
@@ -62,10 +63,48 @@ def test_summarise_writes_the_summary_and_the_note(processed: Session, home: Pat
     assert "The prompt was 120 tokens." in result.output
     assert processed.read_summary() == "**Decisions**\n- Ship Kraken before Friday.\n"
     assert "## Summary\n\n**Decisions**\n- Ship Kraken before Friday.\n" in processed.note_path.read_text("utf-8")
-    [request] = fake.requests
+    request, labels = fake.requests
     assert request["options"] == {"num_ctx": 8192}
     assert "**Action items**" in request["messages"][0]["content"]
     assert "[00:21] Paul: Agreed." in request["messages"][1]["content"]
+    assert labels["format"]["required"] == ["title", "tags"]
+    assert "- Ship Kraken before Friday." in labels["messages"][1]["content"]
+    assert "Title: Kraken ships Friday (not used: the session has a title)" in result.output
+    assert "Tags: kraken, release-plan" in result.output
+    assert 'tags: ["kraken", "release-plan"]' in processed.note_path.read_text("utf-8")
+
+
+def test_summarise_titles_an_untitled_session(processed: Session, home: Path):
+    meta = processed.read_meta()
+    processed.write_meta(replace(meta, session=replace(meta.session, title=None, slug=None)))
+    with fake_ollama(FakeOllama(reply("- Ship Kraken."))) as fake:
+        write_config(home, fake.url)
+        result = CliRunner().invoke(cli.app, ["summarise", str(processed.path)])
+    assert result.exit_code == 0, result.output
+    assert "Title: Kraken ships Friday\n" in result.output
+    assert processed.read_meta().session.title is None
+    assert processed.note_path.read_text("utf-8").startswith('---\ntitle: "Kraken ships Friday"\n')
+
+
+def test_summarise_with_title_and_tags_off_makes_one_call(processed: Session, home: Path):
+    processed.labels_path.write_text('title = "Kraken ships Friday"\ntags = []\n', encoding="utf-8")
+    with fake_ollama(FakeOllama(reply("- Ship Kraken."))) as fake:
+        write_config(home, fake.url)
+        config = home / ".config" / "smolscribe" / "config.toml"
+        config.write_text(config.read_text("utf-8").replace("title_and_tags = true", "title_and_tags = false"))
+        result = CliRunner().invoke(cli.app, ["summarise", str(processed.path)])
+    assert result.exit_code == 0, result.output
+    assert len(fake.requests) == 1
+    assert processed.read_labels().title == "Kraken ships Friday"
+
+
+def test_a_bad_title_and_tags_reply_is_a_warning(processed: Session, home: Path):
+    with fake_ollama(FakeOllama(reply("- Ship Kraken."), json_reply="not json")) as fake:
+        write_config(home, fake.url)
+        result = CliRunner().invoke(cli.app, ["summarise", str(processed.path)])
+    assert result.exit_code == 0, result.output
+    assert "Warning: no title or tags. The title and tags reply is not JSON" in result.output
+    assert processed.read_summary() == "- Ship Kraken.\n"
 
 
 def test_summarise_with_ollama_down_fails_and_keeps_the_old_summary(processed: Session, home: Path):

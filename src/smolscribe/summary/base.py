@@ -1,7 +1,7 @@
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 CHARS_PER_TOKEN = 4
 MAX_PROMPT_SHARE = 0.8
@@ -40,6 +40,10 @@ class Summariser(Protocol):
 
     def summarise(self, prompt: Prompt, on_text: Callable[[str], object] | None = None) -> Summary:
         """Calls `on_text` with each part of the reply as it arrives."""
+        ...
+
+    def complete_json(self, prompt: Prompt, schema: dict[str, Any]) -> str:
+        """The reply as JSON text that matches the JSON schema `schema`."""
         ...
 
 
