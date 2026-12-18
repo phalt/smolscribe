@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Press `d` on the Models screen to delete a model that you do not use. The top bar shows the disk space that the models use.
 - The review screen shows `d Delete` at the bottom. It shows `u Undo` after you delete a line, a note or a bookmark.
 - The footer and help screens mark each key that needs Shift with `⇧`, for example `⇧?` for help and `⇧L` to label many lines.
 

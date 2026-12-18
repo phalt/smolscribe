@@ -8,9 +8,11 @@ from textual.widgets import OptionList, Static
 from smolscribe.asr.catalog import CATALOG
 from smolscribe.model import Check
 from smolscribe.tui.backend import LiveStatus
+from smolscribe.tui.screens.dialogs import ConfirmDelete
 from smolscribe.tui.screens.doctor import DoctorScreen
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.start import StartScreen
+from smolscribe.tui.widgets.bar import TopBar
 from tests.tui.fakes import FakeBackend, FakeDownload
 from tests.tui.test_app import run
 
@@ -163,3 +165,79 @@ def test_models_opens_from_the_doctor_and_the_checks_run_again(backend: FakeBack
         assert len(calls) == 2
 
     run(backend, steps)
+
+
+def footer_keys(app) -> set[str]:
+    return {b.binding.action for b in app.screen.active_bindings.values() if b.binding.show and b.enabled}
+
+
+def test_d_offers_delete_only_on_a_model_on_disk_that_is_not_in_use(backend: FakeBackend):
+    backend.models.installed = {V3, V2}
+
+    async def steps(pilot, app) -> None:
+        await pilot.press("s")
+        await pilot.pause()
+        assert "delete" not in footer_keys(app)
+        await pilot.press("d")
+        assert isinstance(app.screen, ModelsScreen)
+        await pilot.press("down")
+        assert "delete" in footer_keys(app)
+        await pilot.press("down")
+        assert "delete" not in footer_keys(app)
+
+    run(backend, steps)
+    assert backend.models.deleted == []
+
+
+def test_d_asks_first_and_n_keeps_the_model(backend: FakeBackend):
+    backend.models.installed = {V3, V2}
+
+    async def steps(pilot, app) -> None:
+        await pilot.press("s", "down", "d")
+        assert isinstance(app.screen, ConfirmDelete)
+        await pilot.press("n")
+        assert isinstance(app.screen, ModelsScreen)
+
+    run(backend, steps)
+    assert backend.models.deleted == []
+
+
+def test_y_deletes_the_model_and_the_row_and_disk_total_change(backend: FakeBackend):
+    backend.models.installed = {V3, V2}
+
+    async def steps(pilot, app) -> None:
+        await pilot.press("s")
+        await pilot.pause()
+        assert "On disk 5.0 GB" in text(app.screen.query_one(TopBar).query_one("#status", Static))
+        await pilot.press("down", "d", "y")
+        await pilot.pause()
+        assert isinstance(app.screen, ModelsScreen)
+        assert not app.screen.rows[1].installed
+        assert "delete" not in footer_keys(app)
+        assert "On disk 2.5 GB" in text(app.screen.query_one(TopBar).query_one("#status", Static))
+        assert [n.message for n in app._notifications] == ["Deleted parakeet-tdt-0.6b-v2: 2.5 GB"]
+        await pilot.press("escape")
+        assert isinstance(app.screen, StartScreen)
+
+    run(backend, steps)
+    assert backend.models.deleted == [V2]
+    assert backend.models.current == V3
+
+
+def test_delete_is_off_while_a_download_runs(backend: FakeBackend):
+    backend.models.installed = {V3, MODELS[3].repo}
+    download = FakeDownload(MODELS[1].size, [1_000_000_000], hold=True)
+    backend.models.next_download = download
+
+    async def steps(pilot, app) -> None:
+        await pilot.press("s", "down", "enter")
+        assert download.shown.wait(2)
+        await pilot.press("down", "down")
+        assert "delete" not in footer_keys(app)
+        await pilot.press("d")
+        assert isinstance(app.screen, ModelsScreen)
+        await pilot.press("escape")
+        await finish(pilot, app)
+
+    run(backend, steps)
+    assert backend.models.deleted == []

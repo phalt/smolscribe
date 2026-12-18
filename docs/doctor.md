@@ -1,6 +1,6 @@
 # Doctor and models
 
-`smolscribe doctor` checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads the speech model.
+`smolscribe doctor` checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads and deletes speech models.
 
 ## Run the checks
 
@@ -42,7 +42,7 @@ Linux has different checks for the audio. See [Doctor on Linux](linux.md#doctor-
 
 ## Download a model
 
-In the app, press `s` on the start screen, or `m` on the Doctor screen. The Models screen shows each model with its languages and its size. `◆` marks the model in your config. `✓` marks a model that is on your computer.
+In the app, press `s` on the start screen, or `m` on the Doctor screen. The Models screen shows each model with its languages and its size. `◆` marks the model in your config. `✓` marks a model that is on your computer. The top bar shows the disk space that the models on your computer use.
 
 | Model | Languages | Size |
 |---|---|---|
@@ -64,6 +64,22 @@ To stop a download, press `Esc`. smolscribe deletes the part of the file that it
 When the download ends, the screen shows `✓ Downloaded` or `Cancelled` and the model name.
 
 A model goes into the Hugging Face cache, `~/.cache/huggingface/hub/`. smolscribe downloads only `config.json` and `model.safetensors`.
+
+## Delete a model
+
+You need only the model in your config. To get disk space back, delete the other models:
+
+1. Select a model that has `✓` with the arrow keys.
+2. Press `d`.
+3. Press `y` to delete the model, or `n` to keep it.
+
+![Delete a model](screens/90-models-delete.svg)
+
+smolscribe deletes the model folder from the Hugging Face cache and shows the disk space that it got back. You cannot delete the model in your config. To delete it, use a different model first.
+
+![The model is deleted](screens/91-models-deleted.svg)
+
+Other apps can use the same Hugging Face cache. If an app uses a model that you delete, that app must download it again. To get a deleted model again, press `Enter` on it.
 
 ## Privacy
 

@@ -11,6 +11,7 @@ from textual.widgets.option_list import Option
 
 from smolscribe.model import AsrModel
 from smolscribe.tui.backend import Download, Models
+from smolscribe.tui.screens.dialogs import ConfirmDelete
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 
@@ -19,8 +20,8 @@ LANGUAGES_WIDTH = 14
 
 
 class ModelsScreen(Screen[bool]):
-    """Model setup (D18). Enter uses the highlighted model and downloads it first when it is not on disk. Returns
-    True when the model in the config is on disk.
+    """Model setup (D18). Enter uses the highlighted model and downloads it first when it is not on disk. `d` deletes
+    a model that is on disk and not in use. Returns True when the model in the config is on disk.
     """
 
     DEFAULT_CSS = """
@@ -43,6 +44,7 @@ class ModelsScreen(Screen[bool]):
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("enter", "use", "Use", priority=True),
+        Binding("d", "delete", "Delete"),
         Binding("escape", "back", "Back"),
         Binding("escape", "cancel", "Cancel"),
     ]
@@ -53,6 +55,7 @@ class ModelsScreen(Screen[bool]):
         self.download: Download | None = None
         self.downloading: AsrModel | None = None
         self.cancelled = False
+        self.rows: list[AsrModel] = []
 
     def compose(self) -> ComposeResult:
         yield TopBar("smolscribe · Models")
@@ -65,8 +68,12 @@ class ModelsScreen(Screen[bool]):
                 yield Static(id="bytes")
         yield Footer()
 
+    def on_mount(self) -> None:
+        self._status()
+
     def _options(self) -> list[Option]:
-        return [Option(_row(m, m.repo == self.models.current), m.repo) for m in self.models.options()]
+        self.rows = self.models.options()
+        return [Option(_row(m, m.repo == self.models.current), m.repo) for m in self.rows]
 
     def _refresh(self) -> None:
         options = self.query_one(OptionList)
@@ -74,17 +81,31 @@ class ModelsScreen(Screen[bool]):
         options.clear_options()
         options.add_options(self._options())
         options.highlighted = highlighted
+        self._status()
+        self.refresh_bindings()
+
+    def _status(self) -> None:
+        used = sum(m.size for m in self.rows if m.installed)
+        self.query_one(TopBar).set_status(
+            Text.assemble(("On disk ", colors.dim), (_size(used) or "0 GB", colors.muted))
+        )
+
+    @property
+    def highlighted(self) -> AsrModel | None:
+        highlighted = self.query_one(OptionList).highlighted
+        return None if highlighted is None else self.rows[highlighted]
+
+    def on_option_list_option_highlighted(self, _: OptionList.OptionHighlighted) -> None:
+        self.refresh_bindings()
 
     def on_option_list_option_selected(self, event: OptionList.OptionSelected) -> None:
         if self.download is None:
             self.action_use()
 
     def action_use(self) -> None:
-        options = self.query_one(OptionList)
-        if options.highlighted is None:
+        model = self.highlighted
+        if model is None:
             return
-        repo = options.get_option_at_index(options.highlighted).id
-        model = next(m for m in self.models.options() if m.repo == repo)
         if model.installed:
             self._use(model)
         else:
@@ -138,6 +159,25 @@ class ModelsScreen(Screen[bool]):
             label.update(Text.assemble(("✓ Downloaded ", colors.accent), (model.name, colors.foreground)))
             self._use(model)
 
+    def action_delete(self) -> None:
+        model = self.highlighted
+        if model is None or not self._can_delete(model):
+            return
+        confirm = ConfirmDelete("Delete model?", model.name, _size(model.size))
+        self.app.push_screen(confirm, lambda yes: self._delete(model) if yes else None)
+
+    def _delete(self, model: AsrModel) -> None:
+        try:
+            freed = self.models.delete(model.repo)
+        except OSError as error:
+            self.notify(str(error), severity="error", timeout=20)
+        else:
+            self.notify(f"Deleted {model.name}: {_size(freed) or '0 GB'}", timeout=6)
+        self._refresh()
+
+    def _can_delete(self, model: AsrModel) -> bool:
+        return model.installed and model.repo != self.models.current
+
     def action_back(self) -> None:
         self.dismiss(self.models.ready())
 
@@ -148,7 +188,12 @@ class ModelsScreen(Screen[bool]):
 
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
         downloading = self.download is not None
-        return downloading if action == "cancel" else not downloading
+        if action == "cancel":
+            return downloading
+        if action == "delete":
+            model = None if downloading else self.highlighted
+            return model is not None and self._can_delete(model)
+        return not downloading
 
 
 def _head() -> Text:
