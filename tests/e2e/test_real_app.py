@@ -11,6 +11,7 @@ import os
 import pkgutil
 import shutil
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -229,6 +230,34 @@ def test_start_screen_shows_the_session_totals(user_home: Path, size: tuple[int,
         assert "Sprint planning: Kraken" in text, text
         assert "Sessions" in text and "Words" in text, text
         assert ("Notes per day" in text) == (size[1] >= 30), text
+
+
+def move_session_to_today_with_a_label(home: Path, label: str) -> Path:
+    (old,) = (home / ".local/share/smolscribe/sessions").iterdir()
+    now = datetime.now(UTC).replace(microsecond=0)
+    new = old.with_name(now.strftime("%Y-%m-%d_%H%M%S"))
+    old.rename(new)
+    meta = (new / "meta.toml").read_text()
+    meta = meta.replace(old.name, new.name).replace("2026-12-13T14:00:05+00:00", now.isoformat())
+    (new / "meta.toml").write_text(meta)
+    lines = (new / "transcript.jsonl").read_text().splitlines()
+    labelled = json.loads(lines[2]) | {"speaker": label}
+    (new / "transcript.jsonl").write_text("\n".join([*lines[:2], json.dumps(labelled), *lines[3:]]) + "\n")
+    return new
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_start_screen_shows_the_people_you_meet(user_home: Path, size: tuple[int, int]) -> None:
+    move_session_to_today_with_a_label(user_home, "Priya Ramaswamy-Okonkwo")
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.settle()
+        text = term.text()
+        assert ("People, last 30 days" if size[0] >= 100 else "People") in text, text
+        rows = [line for line in term.lines() if "Sam" in line or "Priya" in line]
+        assert len(rows) == 2 and all(" 1 " in row or row.rstrip().endswith(" 1") for row in rows), text
+        assert any("Priya" in row and "…" in row for row in rows), text
 
 
 def cache_model(home: Path, model: AsrModel) -> Path:

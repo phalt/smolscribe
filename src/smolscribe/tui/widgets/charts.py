@@ -19,6 +19,13 @@ def blend(a: str, b: str, t: float) -> str:
     return Color.parse(a).blend(Color.parse(b), t).hex
 
 
+def duration(seconds: float) -> str:
+    minutes = round(seconds / 60)
+    if minutes < 60:
+        return f"{minutes}m"
+    return f"{minutes // 60}h {minutes % 60:02}m"
+
+
 def title(text: str) -> Text:
     return Text.assemble((text, f"bold {colors.muted}"))
 

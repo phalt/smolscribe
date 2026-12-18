@@ -43,10 +43,11 @@ The start screen also shows your sessions. smolscribe reads these values from th
 | **Sessions** | The number of sessions that have audio or a transcript. |
 | **Words** | The number of words in all your transcripts. |
 | **Recorded time, last 7 days** | One bar for each day. The last bar is today. |
+| **People, last 30 days** | The people in your sessions of the last 30 days, most sessions first. The bar and the time at the right show how long each person spoke. The number is the sessions. smolscribe uses the speaker labels from review and the speaker marks. Lines with no name, your own name (`general.user_name`) and the names "All", "Them" and "Everyone" do not count. |
 | **Recent** | Your newest sessions, with the start time and the length. `◆` is a meeting and `◇` is a voice note. |
 | **Notes per day** | One square for each day. Each column is a week, from Monday to Sunday. A brighter square shows more transcribed sessions on that day. |
 
-The terminal size changes what the start screen shows. A terminal with fewer than 30 rows does not show **Notes per day**. A terminal with 40 rows or more shows more recent sessions, taller bars and the number of notes today. The grid shows as many weeks as the width allows, up to one year.
+The terminal size changes what the start screen shows. A terminal with fewer than 30 rows does not show **Notes per day**. In a narrow terminal, **People** shows only the names and the number of sessions. A terminal with fewer than 80 columns does not show **People**. A terminal with 40 rows or more shows more recent sessions, more people, taller bars and the number of notes today. The grid shows as many weeks as the width allows, up to one year.
 
 ![The recording screen](screens/05-meeting.svg)
 

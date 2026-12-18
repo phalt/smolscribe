@@ -65,7 +65,10 @@ class SmolscribeApp(App[None]):
             self.call_after_refresh(self.notify, message, timeout=8)
 
     def show_start(self) -> None:
-        self.push_screen(StartScreen(self.backend.live_status(), self.backend.sessions(), self.today()), self._picked)
+        self.push_screen(
+            StartScreen(self.backend.live_status(), self.backend.sessions(), self.today(), self.backend.user_name),
+            self._picked,
+        )
 
     def today(self) -> date:
         return date.today()

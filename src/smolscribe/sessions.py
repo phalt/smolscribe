@@ -1,9 +1,10 @@
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from typing import Literal, NamedTuple
 
+from smolscribe.process.merge import Line, merge
 from smolscribe.store import retention
 from smolscribe.store.fields import FormatError
 from smolscribe.store.session import Session, list_sessions
@@ -24,6 +25,7 @@ class SessionRow:
     delete_after: date | None = None
     audio_deleted: bool = False
     words: int = 0
+    talk: tuple[tuple[str, float], ...] = ()
     transcript_size: int = 0
 
     @property
@@ -54,10 +56,12 @@ def row(session: Session) -> SessionRow:
         state = "empty"
     else:
         state = "unfinished" if meta.unfinished else "unprocessed"
+    words, talk = _transcript(session) if state == "transcribed" else Transcript(0, ())
     return SessionRow(
         path=session.path,
         state=state,
-        words=_words(session) if state == "transcribed" else 0,
+        words=words,
+        talk=talk,
         created=meta.session.created,
         title=meta.session.title,
         voice_note=meta.consent is None,
@@ -70,11 +74,25 @@ def row(session: Session) -> SessionRow:
     )
 
 
-def _words(session: Session) -> int:
+class Transcript(NamedTuple):
+    words: int
+    talk: tuple[tuple[str, float], ...]
+
+
+def _transcript(session: Session) -> Transcript:
     try:
-        return sum(len(u.text.split()) for u in session.read_transcript())
+        utterances = session.read_transcript()
     except (FormatError, OSError):
-        return 0
+        return Transcript(0, ())
+    try:
+        events = session.read_timeline_events()
+    except (FormatError, OSError):
+        events = []
+    talk: defaultdict[str, float] = defaultdict(float)
+    for entry in merge(utterances, events, user_name="", other_name="").entries:
+        if isinstance(entry, Line) and entry.speaker:
+            talk[entry.speaker] += max(0.0, entry.utterance.end - entry.utterance.start)
+    return Transcript(sum(len(u.text.split()) for u in utterances), tuple(talk.items()))
 
 
 def rows(root: Path) -> list[SessionRow]:
@@ -105,6 +123,13 @@ def expire_transcripts(root: Path, now: datetime, days: int) -> Expired:
 
 
 @dataclass(frozen=True)
+class Person:
+    name: str
+    sessions: int
+    seconds: float
+
+
+@dataclass(frozen=True)
 class Stats:
     week: float
     previous_week: float
@@ -112,6 +137,25 @@ class Stats:
     words: int
     last_7_days: list[float]
     notes_per_day: Counter[date]
+
+
+PEOPLE_DAYS = 30
+NOT_PEOPLE = frozenset({"all", "them", "everyone"})
+
+
+def people(rows: list[SessionRow], today: date, user_name: str) -> list[Person]:
+    skip = NOT_PEOPLE | {user_name.casefold()}
+    sessions: Counter[str] = Counter()
+    seconds: defaultdict[str, float] = defaultdict(float)
+    for r in rows:
+        if r.created is None or not 0 <= (today - r.created.date()).days < PEOPLE_DAYS:
+            continue
+        for name, spoke in r.talk:
+            if name.casefold() not in skip:
+                sessions[name] += 1
+                seconds[name] += spoke
+    ranked = sorted(sessions, key=lambda name: (-sessions[name], -seconds[name], name))
+    return [Person(name, sessions[name], seconds[name]) for name in ranked]
 
 
 def stats(rows: list[SessionRow], today: date) -> Stats:
