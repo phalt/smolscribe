@@ -29,7 +29,8 @@ smolscribe then does these steps:
 3. It adds the start offset of each WAV file from `meta.toml`, so each utterance has a session time.
 4. It applies the dictionary to each utterance and keeps the original text in `raw`.
 5. It writes `transcript.jsonl`, and it adds the `[asr]` table to `meta.toml`.
-6. It puts your notes, bookmarks and pauses into the transcript, and writes `note.md` in the session folder.
+6. If the [speaker voices model](doctor.md#speaker-voices) is on your computer, it splits `system.wav` into voices. It writes `voices.jsonl` and gives each call line in `transcript.jsonl` a voice. It prints the number of voices. See [Voices](review.md#voices).
+7. It puts your notes, bookmarks and pauses into the transcript, and writes `note.md` in the session folder.
 
 In the P2 tests on an Apple Silicon Mac, the model needed 0.01 to 0.07 seconds for each second of audio. So one hour of audio on one channel takes about 1 to 4 minutes.
 
@@ -46,7 +47,7 @@ The note uses the template of a profile. A session with consent uses the `meetin
 
 ## Run it again
 
-You can process a session again at any time. smolscribe transcribes the audio again and replaces `transcript.jsonl` and `note.md`. The same audio and the same model give the same `transcript.jsonl`. A new run cannot keep speaker labels or text edits, because the utterances are new. If `transcript.jsonl` has labels or edits, smolscribe copies it to `transcript.prev.jsonl` before it writes the new file, and tells you.
+You can process a session again at any time. smolscribe transcribes the audio again and replaces `transcript.jsonl` and `note.md`. If the session has `voices.jsonl`, smolscribe gives the new lines their voices from it, and does not split the audio again. To split the audio again, delete `voices.jsonl` first. The same audio and the same model give the same `transcript.jsonl`. A new run cannot keep speaker labels or text edits, because the utterances are new. If `transcript.jsonl` has labels or edits, smolscribe copies it to `transcript.prev.jsonl` before it writes the new file, and tells you.
 
 The note in the session folder is not the note in your vault. smolscribe never replaces a note in your vault.
 

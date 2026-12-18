@@ -8,12 +8,13 @@ from pathlib import Path
 from types import TracebackType
 from typing import Self
 
-from smolscribe.model import Bookmark, Consent, Event, LiveLine, Meta, Note, SessionInfo, Utterance
+from smolscribe.model import Bookmark, Consent, Event, LiveLine, Meta, Note, SessionInfo, Utterance, VoiceSpan
 from smolscribe.store.annotations import Annotation, encode_annotations, parse_annotations
 from smolscribe.store.events import encode_event, parse_events
 from smolscribe.store.live import encode_line, parse_live
 from smolscribe.store.meta import meta_to_toml, parse_meta
 from smolscribe.store.transcript import encode_transcript, parse_transcript
+from smolscribe.store.voices import encode_voices, parse_voices
 
 SESSION_ID_FORMAT = "%Y-%m-%d_%H%M%S"
 
@@ -145,6 +146,19 @@ class Session:
 
     def write_transcript(self, utterances: Iterable[Utterance]) -> None:
         _write_atomic(self.transcript_path, encode_transcript(utterances))
+
+    @property
+    def voices_path(self) -> Path:
+        return self.path / "voices.jsonl"
+
+    def read_voices(self) -> list[VoiceSpan] | None:
+        """None when the voice split has not run."""
+        if not self.voices_path.is_file():
+            return None
+        return parse_voices(self.voices_path.read_bytes(), str(self.voices_path))
+
+    def write_voices(self, spans: Iterable[VoiceSpan]) -> None:
+        _write_atomic(self.voices_path, encode_voices(spans))
 
     def read_summary(self) -> str | None:
         return self.summary_path.read_text(encoding="utf-8") if self.summary_path.is_file() else None

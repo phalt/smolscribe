@@ -1,8 +1,7 @@
 from collections.abc import Callable
-from dataclasses import dataclass, replace
-from typing import ClassVar, Literal
+from dataclasses import dataclass
+from typing import ClassVar
 
-from rich.table import Table
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.binding import Binding, BindingType
@@ -11,28 +10,24 @@ from textual.widgets import Footer, OptionList
 from textual.widgets.option_list import Option
 
 from smolscribe.model import Bookmark, Note
-from smolscribe.review import Deleted, Line, Paused, Timeline
+from smolscribe.review import Deleted, Labelled, Line
 from smolscribe.tui.backend import Editor, Review
 from smolscribe.tui.screens import add_words
 from smolscribe.tui.screens.dialogs import Confirm, Help, TextPrompt
-from smolscribe.tui.theme import clock, colors
+from smolscribe.tui.screens.review_rows import Done, Entry, flatten, people, place, row, same, who_width
+from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
-from smolscribe.tui.widgets.events import SYSTEM_SPEAKER
-
-Done = Literal["write", "rerun"]
-Entry = Line | Note | Bookmark | Paused
-WHO_MIN = 7
-WHO_MAX = 16
 
 KEYS = [
     ("↑ ↓", "Move between lines"),
     ("enter", "Edit the text of the line (offers new dictionary words)"),
     ("l", "Label the speaker of the line"),
     ("⇧L", "Label the speaker of the line and its neighbours"),
+    ("v", "Label the lines of this voice"),
     ("a", "Add a note after the line"),
     ("m", "Move the note to a different line"),
     ("d", "Delete the line, note or bookmark"),
-    ("u", "Undo the last delete"),
+    ("u", "Undo the last label or delete"),
     ("r", "Transcribe again (asks first)"),
     ("w", "Write the note"),
     ("esc", "Leave the session for later"),
@@ -67,6 +62,7 @@ class ReviewScreen(Screen[Done | None]):
         Binding("m", "move_note", "Move"),
         Binding("d", "delete", "Delete"),
         Binding("u", "undo", "Undo"),
+        Binding("v", "label_voice", "Voice"),
         Binding("w", "write", "Write"),
         Binding("r", "rerun", "Re-run", show=False),
         Binding("escape", "later", "Later"),
@@ -79,8 +75,9 @@ class ReviewScreen(Screen[Done | None]):
         self.editor = editor
         self.title_text = title
         self.moving: Moving | None = None
-        self.deleted: list[Deleted] = []
+        self.changes: list[Deleted | Labelled] = []
         self.entries: list[Entry] = []
+        self.suggestions: dict[str, str] = {}
 
     def compose(self) -> ComposeResult:
         yield TopBar("smolscribe · Review", Text(self.title_text, colors.muted))
@@ -96,21 +93,22 @@ class ReviewScreen(Screen[Done | None]):
 
     def reload(self, focus: Entry | None = None) -> None:
         current = focus or self.current
-        timeline = self.review.timeline()
-        self.entries = _flatten(timeline)
+        self.suggestions = self.review.suggestions()
+        self.entries = flatten(self.review.timeline())
         if self.moving is not None:
-            self.entries, at = _place(self.entries, self.moving)
+            self.entries, at = place(self.entries, self.moving.annotation, self.moving.after)
             current = self.entries[at]
         self._draw(current)
 
     def _draw(self, current: Entry | None) -> None:
         options = self.options
-        width = _who_width(self.entries)
+        width = who_width(self.entries, self.suggestions)
         index = options.highlighted or 0
         options.clear_options()
-        options.add_options(Option(_row(entry, width)) for entry in self.entries)
+        colours = people(self.entries)
+        options.add_options(Option(row(entry, width, self.suggestions, colours)) for entry in self.entries)
         if current is not None:
-            index = next((i for i, e in enumerate(self.entries) if _same(e, current)), index)
+            index = next((i for i, e in enumerate(self.entries) if same(e, current)), index)
         if self.entries:
             options.highlighted = min(index, len(self.entries) - 1)
 
@@ -128,7 +126,15 @@ class ReviewScreen(Screen[Done | None]):
         return next((e for e in reversed(self.entries[: index + 1]) if isinstance(e, Line)), None)
 
     def check_action(self, action: str, parameters: tuple[object, ...]) -> bool | None:
-        return action != "undo" or bool(self.deleted)
+        if action == "undo":
+            return bool(self.changes)
+        if action == "label_voice":
+            line = self.line_at_cursor
+            return line is not None and line.utterance.voice is not None
+        return True
+
+    def on_option_list_option_highlighted(self, _: OptionList.OptionHighlighted) -> None:
+        self.refresh_bindings()
 
     def action_cursor(self, step: int) -> None:
         if step > 0:
@@ -168,14 +174,25 @@ class ReviewScreen(Screen[Done | None]):
         if (line := self.line_at_cursor) is not None:
             self._ask_label(self.review.run(line.utterance.id))
 
-    def _ask_label(self, ids: list[str]) -> None:
-        label = "Speaker" if len(ids) == 1 else f"Speaker for {len(ids)} lines"
-        prompt = TextPrompt(label, "Name", self.review.names())
+    def action_label_voice(self) -> None:
+        line = self.line_at_cursor
+        if line is None or line.utterance.voice is None:
+            return
+        voice = line.utterance.voice
+        ids = self.review.voice_lines(voice, line.utterance.speaker)
+        self._ask_label(
+            ids, f"Voice {voice}, {len(ids)} line{'' if len(ids) == 1 else 's'}", self.suggestions.get(voice, "")
+        )
+
+    def _ask_label(self, ids: list[str], label: str | None = None, value: str = "") -> None:
+        label = label or ("Speaker" if len(ids) == 1 else f"Speaker for {len(ids)} lines")
+        prompt = TextPrompt(label, "Name", self.review.names(), value=value)
         self.app.push_screen(prompt, lambda name: self._labelled(ids, name))
 
     def _labelled(self, ids: list[str], name: str | None) -> None:
         if name:
-            self.review.label(ids, name)
+            self.changes.append(self.review.label(ids, name))
+            self.refresh_bindings()
             self.reload()
 
     def action_note(self) -> None:
@@ -216,21 +233,24 @@ class ReviewScreen(Screen[Done | None]):
     def action_delete(self) -> None:
         entry = self.current
         if isinstance(entry, Line):
-            self.deleted.append(self.review.delete_line(entry.utterance.id))
+            self.changes.append(self.review.delete_line(entry.utterance.id))
         elif isinstance(entry, Note | Bookmark):
-            self.deleted.append(self.review.delete_note(entry))
+            self.changes.append(self.review.delete_note(entry))
         else:
             return
         self.refresh_bindings()
         self.reload()
 
     def action_undo(self) -> None:
-        if not self.deleted:
+        if not self.changes:
             return
-        deleted = self.deleted.pop()
-        self.review.undo(deleted)
+        change = self.changes.pop()
+        self.review.undo(change)
         self.refresh_bindings()
-        item = deleted.item
+        if isinstance(change, Labelled):
+            self.reload()
+            return
+        item = change.item
         self.reload(item if isinstance(item, Note | Bookmark) else Line(item, ""))
 
     def action_rerun(self) -> None:
@@ -271,58 +291,3 @@ class MoveNote(ModalScreen[bool]):
 
     def action_step(self, step: int) -> None:
         self.step(step)
-
-
-def _flatten(timeline: Timeline) -> list[Entry]:
-    return [*timeline.before, *timeline.entries]
-
-
-def _place(entries: list[Entry], moving: Moving) -> tuple[list[Entry], int]:
-    rest = list(entries)
-    rest.remove(moving.annotation)
-    if moving.after < 0:
-        return [replace(moving.annotation, t=0.0), *rest], 0
-    line = [e for e in rest if isinstance(e, Line)][moving.after]
-    at = rest.index(line) + 1
-    return [*rest[:at], replace(moving.annotation, t=line.utterance.start), *rest[at:]], at
-
-
-def _same(a: Entry, b: Entry) -> bool:
-    if isinstance(a, Line) and isinstance(b, Line):
-        return a.utterance.id == b.utterance.id
-    return a == b
-
-
-def _who_width(entries: list[Entry]) -> int:
-    names = [len(e.speaker) for e in entries if isinstance(e, Line)]
-    return max(WHO_MIN, min(WHO_MAX, max(names, default=0)))
-
-
-def _row(entry: Entry, width: int) -> Table:
-    table = Table.grid(padding=(0, 2))
-    table.add_column(width=8, no_wrap=True)
-    table.add_column(width=width, no_wrap=True)
-    table.add_column(ratio=1)
-    match entry:
-        case Line(utterance=u, speaker=speaker):
-            text = Text(u.text, colors.foreground)
-            if u.edited:
-                text.append("  edited", colors.dim)
-            table.add_row(Text(clock(u.start), colors.dim), Text(speaker, f"bold {_colour(entry)}"), text)
-        case Note(t=t, text=text):
-            table.add_row(
-                Text(clock(t), colors.dim), Text("✎ note", f"bold {colors.accent}"), Text(text, colors.accent)
-            )
-        case Bookmark(t=t, label=label):
-            table.add_row(
-                Text(clock(t), colors.dim), Text("★ mark", f"bold {colors.bookmark}"), Text(label, colors.bookmark)
-            )
-        case Paused(start=start):
-            table.add_row(Text(clock(start), colors.dim), Text("‖ pause", colors.dim), Text("Paused", colors.dim))
-    return table
-
-
-def _colour(line: Line) -> str:
-    if line.utterance.channel == "mic":
-        return colors.accent
-    return colors.muted if line.speaker == SYSTEM_SPEAKER else colors.speaker

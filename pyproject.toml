@@ -13,6 +13,7 @@ dependencies = [
     "numpy>=2.2.5",
     "onnx-asr[cpu,hub]>=0.13.0 ; sys_platform == 'linux'",
     "parakeet-mlx>=0.8.1 ; sys_platform == 'darwin'",
+    "sherpa-onnx>=2.0.4",
     "sounddevice>=0.5.6",
     "textual>=8.2.8",
     "tomlkit>=0.15.3",
@@ -54,7 +55,7 @@ type = "forbidden"
 source_modules = ["smolscribe"]
 forbidden_modules = [
     "catap", "sounddevice", "soundfile", "mlx", "mlx_whisper", "parakeet_mlx", "onnx_asr", "onnxruntime", "huggingface_hub",
-    "urllib", "http",
+    "sherpa_onnx", "urllib", "http",
 ]
 ignore_imports = [
     "smolscribe.capture.mic -> sounddevice",
@@ -63,6 +64,7 @@ ignore_imports = [
     "smolscribe.asr.parakeet -> parakeet_mlx",
     "smolscribe.asr.onnx -> onnx_asr",
     "smolscribe.asr.onnx -> onnxruntime",
+    "smolscribe.asr.voices -> sherpa_onnx",
     "smolscribe.asr.cache -> huggingface_hub",
     "smolscribe.asr.download -> huggingface_hub",
     "smolscribe.doctor -> urllib",

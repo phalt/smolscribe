@@ -81,7 +81,7 @@ def test_transcript_retention_shows_off_and_takes_days(backend: FakeBackend):
 def test_the_live_values_take_numbers_only(backend: FakeBackend):
     async def steps(pilot, app):
         await open_section(pilot, ASR)
-        await pilot.press("down", "enter")
+        await pilot.press("down", "down", "enter")
         assert isinstance(app.screen, TextPrompt)
         await pilot.press("backspace", *"1.5", "enter")
         await pilot.press("down", "enter", "ctrl+a", *"x", "enter")
@@ -94,12 +94,23 @@ def test_the_live_values_take_numbers_only(backend: FakeBackend):
     assert (saved.live.chunk_s, saved.live.window_s) == (1.5, 12.0)
 
 
+def test_voices_turns_the_voice_split_off(backend: FakeBackend):
+    async def steps(pilot, app):
+        await open_section(pilot, ASR)
+        await pilot.press("down", "enter", "ctrl+s")
+        await pilot.pause()
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.asr.voices is False
+
+
 def test_a_rejected_config_stays_unsaved(backend: FakeBackend):
     backend.editor.reject = "'window_s' must be at least 3 times 'chunk_s'"
 
     async def steps(pilot, app):
         await open_section(pilot, ASR)
-        await pilot.press("down", "enter", "backspace", *"9", "enter", "ctrl+s")
+        await pilot.press("down", "down", "enter", "backspace", *"9", "enter", "ctrl+s")
         await pilot.pause()
         assert status(app) == "Unsaved"
         assert any("window_s" in str(n.message) for n in app._notifications)
@@ -238,6 +249,8 @@ def test_the_focused_setting_shows_what_it_does(backend: FakeBackend):
         await open_section(pilot, ASR)
         help_line = app.screen.query_one("#help", Static)
         assert text(help_line).startswith("The speech model")
+        await pilot.press("down")
+        assert text(help_line).startswith("On: smolscribe splits the call into voices")
         await pilot.press("down")
         assert text(help_line).startswith("Seconds between two live text passes")
         await pilot.press("left")

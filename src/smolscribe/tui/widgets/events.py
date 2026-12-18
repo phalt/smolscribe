@@ -10,7 +10,7 @@ from textual.containers import VerticalScroll
 from textual.widgets import Static
 
 from smolscribe.model import Bookmark, Channel, Event, LiveLine, Mute, Note, Pause, SpeakerMark
-from smolscribe.tui.theme import clock, colors
+from smolscribe.tui.theme import clock, colors, person
 
 SYSTEM_SPEAKER = "Them"
 
@@ -41,8 +41,9 @@ class Timeline(VerticalScroll):
         yield self._body
 
     def add_line(self, line: LiveLine) -> None:
-        colour = colors.accent if line.channel == "mic" else colors.muted
-        who = Text(self._speaker(line.channel, line.start), style=f"bold {colour}")
+        speaker = self._speaker(line.channel, line.start)
+        colour = colors.accent if line.channel == "mic" else self._colour(speaker)
+        who = Text(speaker, style=f"bold {colour}")
         self._insert(Row(line.start, who, Text(line.text, style=colors.foreground)))
 
     def add_event(self, event: Event) -> None:
@@ -53,7 +54,8 @@ class Timeline(VerticalScroll):
                 row = Row(t, Text("★ mark", style=f"bold {colors.bookmark}"), Text(label, style=colors.bookmark))
             case SpeakerMark(t=t, speaker=speaker):
                 bisect.insort(self._marks, event, key=lambda mark: mark.t)
-                row = Row(t, Text("◆ voice", style=f"bold {colors.speaker}"), Text(speaker, colors.speaker))
+                colour = self._colour(speaker)
+                row = Row(t, Text("◆ voice", style=f"bold {colour}"), Text(speaker, colour))
             case Pause(t=t, action="start"):
                 row = Row(t, Text("‖ pause", style=colors.dim), Text("Paused", colors.dim))
             case Pause(t=t):
@@ -68,6 +70,13 @@ class Timeline(VerticalScroll):
         if drafts != self._drafts:
             self._drafts = dict(drafts)
             self._refresh()
+
+    def _colour(self, speaker: str) -> str:
+        """A colour per speaker, in the order of their first speaker mark."""
+        if speaker == SYSTEM_SPEAKER:
+            return colors.muted
+        names = list(dict.fromkeys(mark.speaker for mark in self._marks))
+        return person(names.index(speaker)) if speaker in names else colors.speaker
 
     def _speaker(self, channel: Channel, t: float) -> str:
         if channel == "mic":

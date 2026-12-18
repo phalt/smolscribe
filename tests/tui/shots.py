@@ -181,6 +181,18 @@ async def processing(pilot, app) -> None:
     screen.tick()
 
 
+async def processing_voices(pilot, app) -> None:
+    script: list = [("mic", 1.0), ("system", 1.0), ("voices", 0.37)]
+    wrap = await _wizard(pilot, app, script=script, gate=threading.Event(), voice_split=True)
+    scenes.transcript_with_voices(wrap, Path(tempfile.mkdtemp()))
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.5)
+    screen = app.screen
+    assert isinstance(screen, ProcessingScreen)
+    screen.started = time.monotonic() - 41
+    screen.tick()
+
+
 async def summarising(pilot, app) -> None:
     script: list = [("mic", 1.0), ("system", 1.0), ("summary", 0.0)]
     wrap = await _wizard(pilot, app, script=script, gate=threading.Event())
@@ -224,6 +236,25 @@ async def _review(pilot: Pilot, app: SmolscribeApp, **options) -> None:
 async def review(pilot, app) -> None:
     await _review(pilot, app)
     await pilot.press("down", "down")
+
+
+async def review_voices(pilot, app) -> None:
+    wrap = await _wizard(pilot, app)
+    scenes.transcript_with_voices(wrap, Path(tempfile.mkdtemp()))
+    await pilot.press(*"Release sync", "ctrl+s")
+    await pilot.pause(0.5)
+
+
+async def review_voice_label(pilot, app) -> None:
+    await review_voices(pilot, app)
+    await pilot.press("v")
+    await pilot.pause(0.2)
+
+
+async def review_voice_labelled(pilot, app) -> None:
+    await review_voice_label(pilot, app)
+    await pilot.press("enter")
+    await pilot.pause(0.2)
 
 
 async def review_label(pilot, app) -> None:
@@ -579,6 +610,10 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("89-doctor-linux", doctor, {"checks": scenes.LINUX_CHECKS}),
     ("90-models-delete", models_delete, {}),
     ("91-models-deleted", models_deleted, {}),
+    ("96-processing-voices", processing_voices, {}),
+    ("97-review-voices", review_voices, {}),
+    ("98-review-voice-label", review_voice_label, {}),
+    ("99-review-voice-labelled", review_voice_labelled, {}),
     ("92-review-add-words", review_add_words, {}),
     ("93-review-words-added", review_words_added, {}),
     ("94-sessions-delete-transcript", sessions_delete_transcript, {"rows": scenes.SESSIONS}),

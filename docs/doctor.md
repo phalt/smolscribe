@@ -1,6 +1,6 @@
 # Doctor and models
 
-`smolscribe doctor` checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads and deletes speech models.
+`smolscribe doctor` checks that your computer can record and process a session. The app shows the same checks on the Doctor screen. The Models screen downloads and deletes speech models and the speaker voices model.
 
 ## Run the checks
 
@@ -64,6 +64,17 @@ To stop a download, press `Esc`. smolscribe deletes the part of the file that it
 When the download ends, the screen shows `✓ Downloaded` or `Cancelled` and the model name.
 
 A model goes into the Hugging Face cache, `~/.cache/huggingface/hub/`. smolscribe downloads only `config.json` and `model.safetensors`.
+
+## Speaker voices
+
+The last row, "Speaker voices", is not a speech model. It splits the call audio into voices after the transcript. The review screen then shows a voice for each call line, and you can label a voice with one key. See [Voices](review.md#voices). It works on a Mac and on Linux, and it is optional. To stop the voice split and keep the model, set Settings > Transcription > Voices to off.
+
+Press `Enter` on the row to download it, and `d` to delete it. It does not change `asr.model`. The download is about 33 MB:
+
+- `model.onnx` from `csukuangfj/sherpa-onnx-pyannote-segmentation-3-0`: pyannote segmentation 3.0, which finds the speech.
+- `wespeaker_en_voxceleb_resnet34_LM.onnx` from `csukuangfj/speaker-embedding-models`: a WeSpeaker model, which tells the voices apart.
+
+The voice split runs on the CPU with sherpa-onnx. In tests on 4 CPU cores, it needed about 0.1 seconds for each second of call audio. So a call of one hour adds about 6 minutes to processing.
 
 ## Delete a model
 
