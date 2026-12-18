@@ -783,6 +783,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Edit the text">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-words-to-the-dictionary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add words to the dictionary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1293,6 +1310,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Edit the text">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#add-words-to-the-dictionary" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Add words to the dictionary
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1384,7 +1418,7 @@
 </tr>
 <tr>
 <td><code>Enter</code></td>
-<td>Edits the text of the line.</td>
+<td>Edits the text of the line. See <a href="#edit-the-text">Edit the text</a>.</td>
 </tr>
 <tr>
 <td><code>l</code></td>
@@ -1439,6 +1473,45 @@
 <h2 id="edit-the-text">Edit the text</h2>
 <p><code>Enter</code> opens the text of the line. Change it and press <code>Enter</code> to save. <code>Esc</code> keeps the old text.</p>
 <p>smolscribe writes the new text to the <code>text</code> field and sets <code>edited</code> to <code>true</code>. The <code>raw</code> field keeps the text from the speech model. An edited line shows "edited" after its text.</p>
+<h3 id="add-words-to-the-dictionary">Add words to the dictionary</h3>
+<p>After you save an edit, smolscribe compares the old text and the new text word by word. Each changed group of up to four words can become a replacement in the dictionary. smolscribe shows these replacements in a list, for example <code>flu mocks = Flumox</code>.</p>
+<p><img alt="The list of words to add to the dictionary" src="../screens/92-review-add-words.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Space</code></td>
+<td>Selects or clears the replacement under the cursor. All replacements start selected.</td>
+</tr>
+<tr>
+<td><code>e</code></td>
+<td>Edits the replacement under the cursor. Type it as <code>heard = correct</code>.</td>
+</tr>
+<tr>
+<td><code>Enter</code></td>
+<td>Adds the selected replacements to the dictionary.</td>
+</tr>
+<tr>
+<td><code>Esc</code></td>
+<td>Closes the list. The dictionary does not change.</td>
+</tr>
+</tbody>
+</table>
+<p>smolscribe does not show a replacement in these cases:</p>
+<ul>
+<li>The edit adds words or removes words, but does not change words.</li>
+<li>The new words are short and in lower case, for example <code>a</code> to <code>the</code>.</li>
+<li>The edit only adds a capital letter to the first word.</li>
+<li>The dictionary already has a replacement for the old words.</li>
+</ul>
+<p>A replacement with one old word gets the mark <strong>⚠ one word</strong>, as on the <a href="../settings/#dictionary">Dictionary screen</a>.</p>
+<p>smolscribe saves the replacements to <code>config.toml</code>. Then it applies them to the other lines of this session that you did not edit. The message at the bottom shows the number of lines that changed. The next transcript of each session also uses the replacements.</p>
+<p><img alt="The message after smolscribe adds the words" src="../screens/93-review-words-added.svg" /></p>
 <h2 id="delete-a-line">Delete a line</h2>
 <p><code>d</code> deletes the line under the cursor immediately. You can delete a transcript line, a note or a bookmark. You cannot delete a pause.</p>
 <p><code>u</code> puts back the last line that you deleted, in its old place. Press <code>u</code> again to put back the line that you deleted before that. <code>u</code> works until you close the review screen.</p>
