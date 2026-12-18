@@ -31,7 +31,7 @@ def update_voices(
     session: Session, open_splitter: Callable[[], Splitter] | None, progress: Callable[[float], None] | None = None
 ) -> bool:
     """After a new transcript: the voices from `voices.jsonl` when it exists, else a new split when `open_splitter`
-    is given. Returns True when the call lines have voices.
+    is given and the speaker marks do not name exactly one person. Returns True when the call lines have voices.
     """
     if not session.system_wav.is_file() and not session.voices_path.is_file():
         return False
@@ -69,7 +69,6 @@ def people(events: Iterable[Event]) -> int | None:
 
 
 def one_person(events: Iterable[Event]) -> bool:
-    """The speaker marks name one person, so the call has one voice and the split has nothing to do."""
     return people(events) == 1
 
 
