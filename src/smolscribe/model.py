@@ -51,7 +51,9 @@ Event = Note | Bookmark | SpeakerMark | Pause | Mute
 
 @dataclass(frozen=True)
 class Utterance:
-    """`raw` is the text before dictionary replacement. `speaker` is None until review labels it."""
+    """`raw` is the text before dictionary replacement. `speaker` is None until review labels it. `voice` is the
+    letter of the voice that the voice split gave a call line (D54), else None.
+    """
 
     id: str
     start: float
@@ -61,6 +63,16 @@ class Utterance:
     raw: str
     speaker: str | None = None
     edited: bool = False
+    voice: str | None = None
+
+
+@dataclass(frozen=True)
+class VoiceSpan:
+    """A part of `system.wav` in one voice (D54). Times are session seconds."""
+
+    start: float
+    end: float
+    voice: str
 
 
 @dataclass(frozen=True)
@@ -156,16 +168,24 @@ class Check:
 MLX_FILES = ("config.json", "model.safetensors")
 
 
+ModelKind = Literal["asr", "voices"]
+
+
 @dataclass(frozen=True)
 class AsrModel:
-    """A model that the model setup screen offers (D18). `size` is the download of `files` in bytes."""
+    """A model that the model setup screen offers (D18). `size` is the download of `files` in bytes, and of the
+    files of the repos in `also`, which download and delete with it. The "voices" model splits the call channel into
+    voices (D54). It is not an ASR model, so the config does not name it.
+    """
 
     repo: str
     size: int
     languages: str
     installed: bool = False
     files: tuple[str, ...] = MLX_FILES
+    kind: ModelKind = "asr"
+    also: tuple[str, ...] = ()
 
     @property
     def name(self) -> str:
-        return self.repo.rsplit("/", 1)[-1]
+        return "Speaker voices" if self.kind == "voices" else self.repo.rsplit("/", 1)[-1]

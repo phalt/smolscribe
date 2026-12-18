@@ -140,7 +140,7 @@ When you stop a recording in the app, the wrap-up screen opens. It has one row f
 | Audio | "Delete in N days" or "Keep". N is `general.audio_retention_days`. The row shows only when `general.ask_keep_audio` is `true`. |
 | Summary | On or off. The row shows only when `llm.enabled` is `true` and `llm.model` has a model name. The profile sets the first value. |
 
-![The wrap-up screen with an empty title](screens/96-wizard-auto-title.svg)
+![The wrap-up screen with an empty title](screens/100-wizard-auto-title.svg)
 
 These are the keys:
 

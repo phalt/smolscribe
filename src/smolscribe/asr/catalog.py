@@ -27,6 +27,30 @@ CATALOG: dict[str, tuple[AsrModel, ...]] = {
 }
 
 
+VOICE_EMBEDDING = "csukuangfj/speaker-embedding-models"
+VOICE_SEGMENTATION = "csukuangfj/sherpa-onnx-pyannote-segmentation-3-0"
+VOICES = AsrModel(
+    VOICE_EMBEDDING,
+    26_530_589 + 5_992_913,
+    "Any",
+    files=("wespeaker_en_voxceleb_resnet34_LM.onnx",),
+    kind="voices",
+    also=(VOICE_SEGMENTATION,),
+)
+"""The voice split (D54): wespeaker ResNet34 embeddings and pyannote segmentation 3.0, for sherpa-onnx. The
+embedding repo holds many models, so only the one file downloads.
+"""
+
+PART_FILES = {VOICE_SEGMENTATION: ("model.onnx",)}
+
+
 def model_files(repo: str) -> tuple[str, ...]:
-    known = (m.files for models in CATALOG.values() for m in models if m.repo == repo)
+    if repo in PART_FILES:
+        return PART_FILES[repo]
+    known = (m.files for models in [*CATALOG.values(), (VOICES,)] for m in models if m.repo == repo)
     return next(known, MLX_FILES)
+
+
+def model_parts(repo: str) -> tuple[str, ...]:
+    """The repos that download, sit on disk and delete together with `repo`."""
+    return (repo, *VOICES.also) if repo == VOICES.repo else (repo,)

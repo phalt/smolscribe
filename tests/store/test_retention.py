@@ -123,6 +123,7 @@ def test_delete_transcript_keeps_meta_audio_and_other_files(tmp_path: Path):
     session = make(tmp_path, 0, retention=Retention(keep_audio=True))
     session.write_annotations([])
     session.previous_transcript_path.write_text("old")
+    session.write_voices([])
 
     deleted = delete_transcript(session, NOW)
 
@@ -130,6 +131,7 @@ def test_delete_transcript_keeps_meta_audio_and_other_files(tmp_path: Path):
     assert {p.name for p in deleted.files} == {
         "transcript.jsonl",
         "transcript.prev.jsonl",
+        "voices.jsonl",
         "events.jsonl",
         "annotations.jsonl",
         "summary.md",

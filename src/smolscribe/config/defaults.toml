@@ -19,6 +19,7 @@ warn_speakers = true
 [asr]
 backend = "parakeet-mlx"
 model = "mlx-community/parakeet-tdt-0.6b-v3"
+voices = true                      # split the call into voices; needs the Speaker voices model
 
 [dictionary]
 terms = []                         # names the transcriber should expect, for example ["Kraken"]

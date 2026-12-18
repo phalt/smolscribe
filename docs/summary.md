@@ -65,13 +65,13 @@ smolscribe sends two messages:
 
 After the summary, smolscribe asks Ollama for a title and tags for the note. Ollama reads only the summary, so this request is short. The tags go into the frontmatter of a new note as `tags`. In a running note, each entry gets its tags on a line below its heading, for example `#kraken #pricing`. Obsidian finds the tags in both places.
 
-![The tags after the note is written](screens/97-written-tags.svg)
+![The tags after the note is written](screens/101-written-tags.svg)
 
 The prompt also has the tags of your earlier sessions, the most used first. Ollama uses a known tag when one fits, so one subject keeps one tag. A tag is lowercase, with `-` between words. smolscribe removes `#`, changes spaces to `-` and keeps up to 5 tags.
 
 The title from the wrap-up screen always wins. If you typed no title, the note gets the title from Ollama. The Title row shows `Auto` when this can occur. Without a summary, there is no suggested title, and smolscribe uses the session id.
 
-![The Title and tags row in the settings](screens/98-settings-summary.svg)
+![The Title and tags row in the settings](screens/102-settings-summary.svg)
 
 smolscribe writes the title and the tags to `labels.toml` in the session folder. `smolscribe summarise` makes them again. To turn this step off, set `llm.title_and_tags` to `false`, or turn off **Title and tags** in the Summary section of the settings.
 

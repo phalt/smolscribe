@@ -7,7 +7,7 @@ from pathlib import Path
 
 from smolscribe import config
 from smolscribe import templates as note_templates
-from smolscribe.asr.catalog import CATALOG
+from smolscribe.asr.catalog import CATALOG, VOICES
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.asr.download import Progress
 from smolscribe.config.file import defaults_text
@@ -30,7 +30,7 @@ from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus, Mode
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
 
-MODELS = CATALOG["parakeet-mlx"]
+MODELS = (*CATALOG["parakeet-mlx"], VOICES)
 
 PROFILES = [
     ProfileChoice("meeting", "Meeting", "Meetings/Inbox", append=False, summary=True),
@@ -130,6 +130,7 @@ class FakeWrapUp:
     vault_folders: list[str] = field(default_factory=list)
     vault_notes: dict[str, list[str]] = field(default_factory=dict)
     model: bool = True
+    voice_split: bool = False
     saved: list[Choices] = field(default_factory=list)
     processed: list[Choices] = field(default_factory=list)
     script: list[tuple[Step, float]] | None = None
@@ -142,6 +143,10 @@ class FakeWrapUp:
     @property
     def channels(self) -> list[Channel]:
         return ["mic"] if self.voice_note else ["mic", "system"]
+
+    @property
+    def voices(self) -> bool:
+        return self.voice_split and not self.voice_note
 
     def defaults(self) -> Choices:
         name = "voice_note" if self.voice_note else "meeting"
@@ -221,7 +226,8 @@ class FakeModels:
         return [replace(m, installed=m.repo in self.installed) for m in MODELS]
 
     def use(self, repo: str) -> None:
-        self.current = repo
+        if repo != VOICES.repo:
+            self.current = repo
 
     def download(self, repo: str) -> FakeDownload:
         self.downloads.append(repo)

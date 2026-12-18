@@ -9,6 +9,10 @@
 - Press `d` on the Models screen to delete a model that you do not use. The top bar shows the disk space that the models use.
 - The review screen shows `d Delete` at the bottom. It shows `u Undo` after you delete a line, a note or a bookmark.
 - The footer and help screens mark each key that needs Shift with `⇧`, for example `⇧?` for help and `⇧L` to label many lines.
+- Download "Speaker voices" on the Models screen (about 33 MB). Then processing splits the call audio into voices, and the review screen shows the voice of each call line and a suggested name, for example `A · Priya?`. Press `v` to label all the lines of a voice.
+- `u` on the review screen also undoes the last label.
+- Each speaker and each voice has its own colour on the recording and review screens.
+- Settings > Transcription > Voices turns the voice split on or off (`asr.voices`).
 
 ## 0.1.0
 

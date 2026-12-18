@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from smolscribe import api, config
-from smolscribe.asr.catalog import CATALOG
+from smolscribe.asr.catalog import CATALOG, VOICES
 from smolscribe.modelsetup import ModelSetup
 
 MODELS = CATALOG["parakeet-mlx"]
@@ -13,7 +13,7 @@ V3, V2 = MODELS[0].repo, MODELS[1].repo
 
 def test_options_mark_the_models_on_disk():
     setup = ModelSetup(config.load(), on_disk=lambda repo: repo == V2)
-    assert [(m.repo, m.installed) for m in setup.options()] == [(m.repo, m.repo == V2) for m in MODELS]
+    assert [(m.repo, m.installed) for m in setup.options()] == [(m.repo, m.repo == V2) for m in (*MODELS, VOICES)]
     assert setup.current == V3
     assert not setup.ready()
 
@@ -22,16 +22,17 @@ def test_a_model_from_the_config_that_the_catalog_lacks_is_listed_last():
     settings = config.load()
     settings = replace(settings, asr=replace(settings.asr, model="me/my-parakeet"))
     options = ModelSetup(settings, on_disk=lambda repo: True).options()
-    assert options[-1].repo == "me/my-parakeet"
-    assert options[-1].name == "my-parakeet"
-    assert options[-1].size == 0
+    assert options[-2].repo == "me/my-parakeet"
+    assert options[-2].name == "my-parakeet"
+    assert options[-2].size == 0
+    assert options[-1] == replace(VOICES, installed=True)
 
 
 def test_options_come_from_the_catalog_of_the_configured_backend():
     settings = config.load()
     onnx = CATALOG["onnx-parakeet"][0].repo
     settings = replace(settings, asr=replace(settings.asr, backend="onnx-parakeet", model=onnx))
-    assert [m.repo for m in ModelSetup(settings, on_disk=lambda repo: False).options()] == [onnx]
+    assert [m.repo for m in ModelSetup(settings, on_disk=lambda repo: False).options()] == [onnx, VOICES.repo]
 
 
 def test_use_saves_the_model_to_the_config(tmp_path: Path):
@@ -65,3 +66,10 @@ def test_delete_refuses_the_model_in_use():
     with pytest.raises(ValueError, match="in use"):
         setup.delete(V3)
     assert removed == []
+
+
+def test_use_leaves_the_config_alone_for_the_voices_model(tmp_path: Path):
+    changed = []
+    ModelSetup(config.load(tmp_path), on_change=changed.append, config_dir=tmp_path).use(VOICES.repo)
+    assert changed == []
+    assert config.load(tmp_path).asr.model == V3

@@ -49,6 +49,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 | --- | --- | --- | --- | --- |
 | `backend` | text | `"parakeet-mlx"` | - | The speech model library. On a Mac, use `parakeet-mlx`. On Linux, use `onnx-parakeet`, which is the default there. Other values are an error. |
 | `model` | text, not empty | `"mlx-community/parakeet-tdt-0.6b-v3"` | Transcription > Model | The speech model on Hugging Face. The Models screen sets this key when you download a model. The default on Linux is `"istupakov/parakeet-tdt-0.6b-v3-onnx"`. See [Doctor and models](doctor.md). |
+| `voices` | true or false | `true` | Transcription > Voices | `true`: after the transcript, smolscribe splits the call into voices. It needs the [speaker voices model](doctor.md#speaker-voices). `false`: no split. See [Voices](review.md#voices). |
 
 ## `[live]`
 

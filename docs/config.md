@@ -27,6 +27,7 @@ warn_speakers = true
 [asr]
 backend = "parakeet-mlx"
 model = "mlx-community/parakeet-tdt-0.6b-v3"
+voices = true
 
 [dictionary]
 terms = []

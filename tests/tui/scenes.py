@@ -3,7 +3,8 @@
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-from smolscribe.model import Bookmark, Channel, Check, LiveLine, Note, SpeakerMark, Utterance
+from smolscribe.model import Bookmark, Channel, Check, LiveLine, Note, SpeakerMark, Utterance, VoiceSpan
+from smolscribe.process.voices import assign_voices
 from smolscribe.sessions import SessionRow, State
 from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus
@@ -163,6 +164,18 @@ def transcript(wrap, root: Path) -> None:
         log.append(SpeakerMark(41.0, "Priya", "system"))
         log.append(SpeakerMark(58.5, "Sam", "system"))
     wrap.review_path = session.path
+
+
+VOICES = {3.2: "A", 12.3: "A", 24.0: "B", 27.9: "B", 35.0: "B", 41.2: "A", 46.1: "A", 51.7: "A", 58.9: "B"}
+VOICES.update({65.4: "A", 67.2: "C"})
+"""The voice split of `TRANSCRIPT` (D54). The speaker marks suggest Sam for B and Priya for A. C has no mark."""
+
+
+def transcript_with_voices(wrap, root: Path) -> None:
+    transcript(wrap, root)
+    session = Session(wrap.review_path)
+    session.write_voices(VoiceSpan(start, start + 2.5, voice) for start, voice in VOICES.items())
+    assign_voices(session)
 
 
 def _at(day: int, hour: int, minute: int) -> datetime:

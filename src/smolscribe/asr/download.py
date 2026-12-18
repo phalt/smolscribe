@@ -2,7 +2,8 @@
 
 The app keeps `HF_HUB_OFFLINE=1`, and huggingface-hub reads it once, at import. So the download runs in its own
 process: `python -m smolscribe.asr.download REPO`. The child writes one JSON object per line to stdout:
-`{"folder": ...}`, then `{"total": ...}`, then `{"done": ...}` as bytes arrive, then `{"path": ...}`. Cancel stops
+`{"folder": ...}` per repo, then `{"total": ...}`, then `{"done": ...}` as bytes arrive, then `{"path": ...}`. A
+model with parts (D54) downloads each repo in turn, with one total. Cancel stops
 the child and deletes the partial files it left.
 """
 
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
-from smolscribe.asr.catalog import model_files
+from smolscribe.asr.catalog import model_files, model_parts
 
 REPORT_EVERY_S = 0.2
 BYTES_RECEIVED = "Downloading"
@@ -41,7 +42,7 @@ class ModelDownload:
         self.repo = repo
         self.cancelled = False
         self._started = time.time()
-        self._folder: Path | None = None
+        self._folders: list[Path] = []
         self._stderr = tempfile.TemporaryFile("w+", encoding="utf-8")
         env = {**os.environ, "HF_HUB_OFFLINE": "0"}
         env.pop("HF_HUB_DISABLE_PROGRESS_BARS", None)
@@ -61,7 +62,7 @@ class ModelDownload:
         for line in self._child.stdout:
             message = json.loads(line)
             if "folder" in message:
-                self._folder = Path(message["folder"])
+                self._folders.append(Path(message["folder"]))
             elif "total" in message:
                 total = message["total"]
                 yield Progress(0, total)
@@ -82,11 +83,10 @@ class ModelDownload:
 
     def _remove_partial_files(self) -> None:
         """huggingface-hub 2.7.0 writes each file to `blobs/<etag>.<random>.incomplete` and never resumes it."""
-        if self._folder is None:
-            return
-        for path in (self._folder / "blobs").glob("*.incomplete"):
-            if path.stat().st_mtime >= self._started:
-                path.unlink(missing_ok=True)
+        for folder in self._folders:
+            for path in (folder / "blobs").glob("*.incomplete"):
+                if path.stat().st_mtime >= self._started:
+                    path.unlink(missing_ok=True)
 
     def _last_error(self) -> str:
         self._stderr.seek(0)
@@ -110,14 +110,19 @@ def main(repo: str, out: IO[str] = sys.stdout) -> None:
     from huggingface_hub.file_download import repo_folder_name
     from huggingface_hub.utils import tqdm
 
-    _report(out, folder=str(Path(constants.HF_HUB_CACHE) / repo_folder_name(repo_id=repo, repo_type="model")))
-    files = list(model_files(repo))
-    plan = snapshot_download(repo, allow_patterns=files, dry_run=True)
-    _report(out, total=sum(info.file_size or 0 for info in plan if info.will_download))
+    parts = model_parts(repo)
+    for part in parts:
+        _report(out, folder=str(Path(constants.HF_HUB_CACHE) / repo_folder_name(repo_id=part, repo_type="model")))
+    sizes = []
+    for part in parts:
+        plan = snapshot_download(part, allow_patterns=list(model_files(part)), dry_run=True)
+        sizes.append(sum(info.file_size or 0 for info in plan if info.will_download))
+    _report(out, total=sum(sizes))
 
     sink = open(os.devnull, "w")  # noqa: SIM115 (the bars write to it until the child exits)
     seen = {BYTES_RECEIVED: 0, BYTES_WRITTEN: 0}
     sent = [0.0]
+    before = [0]
 
     class Bytes(tqdm):
         """snapshot_download makes three bars from `tqdm_class`: bytes received, bytes written, and files. Xet writes
@@ -138,10 +143,14 @@ def main(repo: str, out: IO[str] = sys.stdout) -> None:
                 now = time.monotonic()
                 if now - sent[0] >= REPORT_EVERY_S:
                     sent[0] = now
-                    _report(out, done=max(seen.values()))
+                    _report(out, done=before[0] + max(seen.values()))
             return shown
 
-    path = snapshot_download(repo, allow_patterns=files, tqdm_class=Bytes)
+    path = ""
+    for part, size in zip(parts, sizes, strict=True):
+        seen.update(dict.fromkeys(seen, 0))
+        path = snapshot_download(part, allow_patterns=list(model_files(part)), tqdm_class=Bytes)
+        before[0] += size
     _report(out, path=path)
 
 

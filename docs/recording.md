@@ -117,7 +117,7 @@ Each note, bookmark and speaker mark goes to `events.jsonl` with the time when y
 {"t": 96.0, "type": "speaker_mark", "speaker": "Sam", "channel": "system"}
 ```
 
-A speaker mark always applies to the call audio (`system`). The microphone is you.
+A speaker mark always applies to the call audio (`system`). The microphone is you. Each name gets its own colour in the live text, and the call lines after a mark use the colour of that name.
 
 ## Voice notes
 

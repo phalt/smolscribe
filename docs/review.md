@@ -14,16 +14,17 @@ Each change goes to the session folder immediately. If you quit the app, you kee
 | `Enter` | Edits the text of the line. See [Edit the text](#edit-the-text). |
 | `l` | Labels the speaker of the line. |
 | `shift+L` | Labels the speaker of the line and of the lines next to it. See [Label many lines](#label-many-lines). |
+| `v` | Labels the lines of the voice of the line. See [Voices](#voices). |
 | `a` | Adds a note after the line. |
 | `m` | Moves the note under the cursor. See [Move a note](#move-a-note). |
 | `d` | Deletes the line, note or bookmark under the cursor. See [Delete a line](#delete-a-line). |
-| `u` | Puts back the last line, note or bookmark that you deleted. |
+| `u` | Undoes the last label, or puts back the last line, note or bookmark that you deleted. |
 | `r` | Transcribes the session again, after a question. See [Transcribe again](#transcribe-again). |
 | `w` | Makes the summary if it is on, then writes the note into the vault. |
 | `Esc` | Closes the review screen. The session stays in the sessions folder. |
 | `shift+?` | Shows the keys. |
 
-The bar at the bottom of the screen shows `u` only after you delete a line, a note or a bookmark.
+The bar at the bottom of the screen shows `u` only after you label or delete. It shows `v` only on a line that has a voice.
 
 ## Speakers
 
@@ -38,6 +39,33 @@ A label goes into the `speaker` field of the line in `transcript.jsonl`. A label
 `shift+L` labels a group of lines on the same channel. The group starts at the line under the cursor. It includes each line before and after it on the same channel that has the same speaker. Lines from the other channel do not stop the group. For example, if three call lines in a row show "Sam", `shift+L` on one of them labels all three, also when your lines are between them.
 
 The prompt shows the number of lines, for example "Speaker for 3 lines".
+
+### Voices
+
+If the [speaker voices model](doctor.md#speaker-voices) is on your computer and Settings > Transcription > Voices is on, processing splits the call audio into voices: A, B, C. Your microphone is always you. Each call line gets the voice that speaks most of it.
+
+![Call lines with their voices](screens/97-review-voices.svg)
+
+Each speaker name and each voice has its own colour from the theme, in the order that they first speak. A label is bold. A voice without a label is not bold. Your own lines use the main colour of the theme, and "Them" is grey.
+
+A call line without a label shows its voice. If smolscribe can suggest a name, the line also shows the name and a question mark, for example `A · Priya?`. The suggestion comes from:
+
+- A speaker mark. The voice of the first call line in the 15 seconds after the mark gets the name of the mark. "All", "Everyone", "Them", "Others" and "Room" are not names.
+- An introduction in the text, for example "I'm Henry".
+
+If the marks and the text give a voice more than one name, the name that occurs most is the suggestion.
+
+`v` labels the lines of the voice under the cursor. It changes only the lines with the same label as the line under the cursor, so a line that you labelled with `l` keeps its label. On a line without a label, `v` labels all the lines of the voice that have no label. The prompt shows the voice and the number of lines, and the suggestion is already in it. Press `Enter` to use the suggestion, or type a different name.
+
+![The voice label prompt](screens/98-review-voice-label.svg)
+
+![The voice is labelled](screens/99-review-voice-labelled.svg)
+
+A suggestion is not a label. The note and the summary do not use it. Only a name that you give with `l`, `shift+L` or `v` goes into the note. A line without a label uses the speaker mark before it, or "Them".
+
+The voice split is not always correct. In tests with 5 real calls, about 80% of the lines were in the correct voice, and about 70% of the suggestions were correct. So check the lines after you label a voice, and use `l` to correct a line. `u` undoes the last label.
+
+When you have speaker marks, smolscribe uses the number of different names in the marks as the number of voices. Then the number of voices is usually correct. Without marks, smolscribe finds the number of voices itself, and can find more voices than people. Then two voices can be the same person. Label both with the same name.
 
 ## Edit the text
 
@@ -97,6 +125,6 @@ The recording log `events.jsonl` never changes. When you add, move or delete a n
 
 `r` asks a question first. If you answer `y`, smolscribe transcribes the audio again and opens the review screen with the new transcript.
 
-A new transcript has new lines, so smolscribe cannot keep the labels and edits. Before the new run, smolscribe copies the reviewed transcript to `transcript.prev.jsonl`. Your notes stay in their places, because each note has a time.
+A new transcript has new lines, so smolscribe cannot keep the labels and edits. Before the new run, smolscribe copies the reviewed transcript to `transcript.prev.jsonl`. Your notes stay in their places, because each note has a time. The voices stay too: smolscribe gives the new lines their voices from `voices.jsonl`, and does not split the audio again.
 
 If you stop the new run with `Esc`, `transcript.jsonl` does not change.

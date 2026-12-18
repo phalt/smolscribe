@@ -13,6 +13,8 @@
 [2m╭─[0m[2m Commands [0m[2m──────────────────────────────────────────────────────────────────────────────────────[0m[2m─╮[0m
 [2m│[0m [1;36mrecord   [0m[1;36m [0m Record the microphone and the system audio until Ctrl-C.                              [2m│[0m
 [2m│[0m [1;36mprocess  [0m[1;36m [0m Transcribe a session, then write transcript.jsonl and note.md in the session folder.  [2m│[0m
+[2m│[0m [1;36m          [0m With the speaker voices                                                               [2m│[0m
+[2m│[0m [1;36m          [0m model and asr.voices on, it also splits the call into voices.                         [2m│[0m
 [2m│[0m [1;36mdoctor   [0m[1;36m [0m Check the Mac, the permissions, the disk, the ASR model and Ollama. Exits with 1 when [2m│[0m
 [2m│[0m [1;36m          [0m a check blocks.                                                                       [2m│[0m
 [2m│[0m [1;36mupgrade  [0m[1;36m [0m Upgrade smolscribe to the newest version with uv.                                     [2m│[0m

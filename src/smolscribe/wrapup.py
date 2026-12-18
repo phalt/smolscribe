@@ -9,17 +9,19 @@ from typing import Literal
 from smolscribe import api, config
 from smolscribe import sessions as session_list
 from smolscribe.asr.audio import wav_seconds
-from smolscribe.asr.base import open_transcriber
+from smolscribe.asr.base import open_splitter, open_transcriber
 from smolscribe.asr.cache import model_on_disk
+from smolscribe.asr.catalog import VOICES
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.model import Channel, Retention
 from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
+from smolscribe.process.voices import update_voices
 from smolscribe.render.render import slug
 from smolscribe.review import Review
 from smolscribe.settings import Settings, vault_folders
 from smolscribe.writers.folder import note_folder
 
-Step = Literal["mic", "system", "summary", "write"]
+Step = Literal["mic", "system", "voices", "summary", "write"]
 
 
 @dataclass(frozen=True)
@@ -62,7 +64,9 @@ class Written:
 
 
 class WrapUp:
-    """One stopped session, from the wizard to the vault. `transcriber` and `today` are for tests."""
+    """One stopped session, from the wizard to the vault. `transcriber`, `splitter`, `on_disk` and `today` are for
+    tests.
+    """
 
     def __init__(
         self,
@@ -70,12 +74,16 @@ class WrapUp:
         settings: config.Config,
         *,
         transcriber: Callable[[], api.Transcriber] | None = None,
+        splitter: Callable[[], api.Splitter] | None = None,
+        on_disk: Callable[[str], bool] = model_on_disk,
         summariser: api.Summariser | None = None,
         today: Callable[[], date] = date.today,
     ) -> None:
         self.session = session
         self.settings = settings
         self._transcriber = transcriber
+        self._splitter = splitter
+        self._on_disk = on_disk
         self._summariser = summariser
         self._today = today
 
@@ -94,6 +102,13 @@ class WrapUp:
     @property
     def channels(self) -> list[Channel]:
         return list(channel_wavs(self.session))
+
+    @property
+    def voices(self) -> bool:
+        """The voice split runs after the transcript (D54)."""
+        if "system" not in self.channels or not self.settings.asr.voices:
+            return False
+        return self.session.voices_path.is_file() or self._splitter is not None or self._on_disk(VOICES.repo)
 
     @property
     def profiles(self) -> list[ProfileChoice]:
@@ -163,9 +178,9 @@ class WrapUp:
         self.session.write_meta(replace(meta, session=info, retention=retention))
 
     def transcribe(self, choices: Choices, progress: Callable[[Step, float], None]) -> None:
-        """Saves the choices, then writes `transcript.jsonl`. A reviewed transcript is copied to
-        `transcript.prev.jsonl` first (D27). Raises Cancelled when `progress` raises it, before the transcript
-        changes.
+        """Saves the choices, then writes `transcript.jsonl` and the voices of its call lines (D54). A reviewed
+        transcript is copied to `transcript.prev.jsonl` first (D27). Raises Cancelled when `progress` raises it,
+        before the transcript changes.
         """
         self.save(choices)
         settings = self.settings
@@ -174,6 +189,9 @@ class WrapUp:
         dictionary = Dictionary(settings.dictionary.terms, settings.dictionary.replace)
         keep_reviewed_transcript(self.session)
         transcribe_session(self.session, transcriber, dictionary, datetime.now().astimezone(), progress)
+        if self.voices:
+            opener = self._splitter or open_splitter
+            update_voices(self.session, opener, lambda fraction: progress("voices", fraction))
 
     def review(self) -> Review:
         return Review(self.session, self.settings.general.user_name)

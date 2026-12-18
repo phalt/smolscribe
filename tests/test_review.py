@@ -109,6 +109,37 @@ def test_delete_keeps_the_rest_and_undo_puts_it_back_in_its_place(review: Review
     assert session.events_path.read_bytes() == events
 
 
+@pytest.fixture
+def voiced(tmp_path: Path) -> Review:
+    wrap = Wrap()
+    scenes.transcript_with_voices(wrap, tmp_path / "sessions")
+    assert wrap.review_path is not None
+    return Review(Session(wrap.review_path), "Paul")
+
+
+def test_suggestions_come_from_the_speaker_marks(voiced: Review):
+    assert voiced.suggestions() == {"A": "Priya", "B": "Sam"}
+
+
+def test_a_voice_label_names_the_unlabelled_lines_in_the_voice_and_undo_puts_them_back(voiced: Review):
+    voiced.label(["u0003"], "Alex")
+    ids = voiced.voice_lines("A", None)
+    assert ids == ["u0001", "u0009", "u0011", "u0012", "u0016"]
+    change = voiced.label(ids, "Priya")
+    labels = {u.id: u.speaker for u in voiced.session.read_transcript() if u.voice == "A"}
+    assert labels == {**dict.fromkeys(ids, "Priya"), "u0003": "Alex"}
+    assert voiced.voice_lines("A", "Priya") == ids
+    voiced.undo(change)
+    labels = {u.id: u.speaker for u in voiced.session.read_transcript() if u.voice == "A"}
+    assert labels == {**dict.fromkeys(ids), "u0003": "Alex"}
+
+
+def test_a_suggestion_never_reaches_the_note(voiced: Review):
+    note = render_session(voiced.session, user_name="Paul")
+    assert "Priya?" not in note
+    assert "A ·" not in note
+
+
 def test_suggest_leaves_out_a_replacement_that_the_config_has(review: Review):
     old, new = "about the flu mocks rollout", "about the Flumox rollout"
     assert review.suggest(old, new, {}) == [("flu mocks", "Flumox")]

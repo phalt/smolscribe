@@ -586,6 +586,60 @@ Amends D18. Paul downloaded all four MLX models and uses one. The Models screen 
 - The delete uses `huggingface_hub.scan_cache_dir().delete_revisions(...)` on every cached revision of the repo, in `asr/cache.py`. This API also handles blobs that other repos share. The models folder can hold models from other apps. The docs say so.
 - The top bar shows "On disk" with the sum of the catalog sizes of the models on disk.
 - Later models, for example a speaker model, use the same rows: a catalog entry with a repo and files. Download and delete go by repo, so they need no change. Only "use" is specific to the ASR model.
+
+## D54. Speaker suggestions after a recording (Decided, 2026-12-18)
+
+Amends the handoff non-goal "Speaker diarisation beyond the two channels". Paul asked for a step after the recording that suggests who spoke. He picked "voice clusters, then LLM names" (2026-12-18). The mic channel stays the user. Only the system channel is split.
+
+Other tools use the same two steps. MacWhisper splits voices on the Mac. AssemblyAI maps "Speaker A" to a name from cues in the text. Google's DiarizationLM uses an LLM to correct the voice split, not to replace it. Granola reads names from the meeting app window, which smolscribe cannot do. Text alone cannot tell two voices apart, so an LLM-only step was not chosen.
+
+Spike `spikes/diarise.py`, cloud container (x86_64, 4 vCPU):
+
+- **Library.** `sherpa-onnx` 2.0.4 (Apache 2.0, 2.9 MB macOS arm64 wheel, Linux wheels too). Offline diarisation: pyannote segmentation 3.0 (5.7 MB) and a speaker embedding model (titanet small 40 MB, or wespeaker ResNet34 26 MB). CPU only. It is a new dependency, and the models are a new download for the models screen.
+- **Real meetings.** AMI IS1009a (14 min, 4 people in one room, a hard case with much overlap). With the count of speakers given: DER 21% to 25%, and 86% of turns of 3 s or more get the right voice. With the count found from a threshold: titanet 0.8 gives 9 voices, 0.9 gives 6, DER 26% and 29%. Too many voices is the safer error: the user gives two voices the same name. Too few voices puts two people under one name. Time: about 0.1 of the audio length on 4 threads (6 min for a 1 hour call).
+- **Test call.** 69 s, three TTS voices on the system channel and the user on the mic, with name cues in the text. Wespeaker at threshold 0.7 found 3 voices and put 14 of 16 lines in the right voice. Titanet joined two of the voices at 0.6 and higher. Same-model TTS voices are closer than real voices, so this test is harder on the voice split and easier on the names than a real call.
+- **Names from text rules.** "Priya, can you..." votes for the next other voice. "Thanks Sam" and "Morning Sam" vote for the voice before. On the test call: 2 of 3 voices named, both correct, and the third left empty.
+- **Names from Ollama.** A free-form name was wrong with `llama3.2:3b` (copied whole lines as names) and `qwen3:4b`. With the names said in the call as a fixed list (JSON schema enum): `qwen3:8b` named all 3 voices correctly in 35 s on the CPU. `llama3.2:3b` and `qwen3:4b` named 1 of 3. So the LLM step needs an 8B model or larger, and it must pick from a list.
+- **Not measured.** A real call on Paul's Mac, call codecs, and speed on Apple Silicon.
+
+Proposed app change, for Paul to approve:
+
+1. `process` runs the voice split on `system.wav` after the transcript, when a diarisation model is installed. It writes `voices.jsonl` (segments). Each system utterance in `transcript.jsonl` gets a `voice` key ("A", "B"). It re-runs from files, as every stage does.
+2. Review shows the voice letter on unlabelled system lines. A new key names a voice: every line of that voice gets the name, and `u` undoes it.
+3. The name step uses the text rules first. When the summary model is set, Ollama picks from the names said in the call. Review shows the names as suggestions, not as labels, until the user accepts them.
+4. The models screen lists the diarisation models, and can download and delete them. PR 74 (D53) adds delete to that screen.
+
+### D54 addendum: Paul's recordings (2026-12-18)
+
+Paul ran `spikes/diarise_report.py` on 5 real calls (7 to 30 min, 3 to 5 people in his speaker marks, no review labels), with wespeaker at threshold 0.7 and `gemma4:e4b`.
+
+- **Too many voices.** Threshold 0.7 gave 4 to 18 voices for 1 to 5 people. With the count of people given, it gave the right count. The test call (TTS) needed 0.7, so real call audio needs a higher threshold. Round 2 runs 0.8 and 0.9.
+- **Names from text failed.** The name list held filler words ("Um", "Oh", "Like"), because the rules took any capitalised word at the start of a sentence. The LLM picked from that list or made up names. Real calls rarely address people by name. Round 2 takes a name only when the call has it capitalised inside a sentence, or when it is in the speaker marks, and adds "I'm Henry".
+- **Speaker marks are a coarse truth.** A mark stays on every line until the next mark, and Paul uses "All" for several people. Round 2 scores against the first 2 call lines after each mark, and checks each mark against the voices named by the other marks.
+- **Marks name voices.** New in round 2: the voice that speaks first after a mark gets that name. This uses what the user already does live, and a voice then carries the name to all of its lines, not only the lines up to the next mark.
+- **LLM order effect.** On the test call, `qwen3:8b` named 3 of 3 voices right when the names came in the order they were said, and 0 of 3 when the same names came in alphabetical order. The LLM step is not reliable enough to build first.
+
+### D54 addendum: round 2 on Paul's recordings (2026-12-18)
+
+Same 5 calls, wespeaker, `gemma4:e4b`. Truth is the first 2 call lines after each speaker mark (80 lines). "Mark check" names the voice at each mark from the other marks only.
+
+- **Voice count.** Threshold 0.9 gave 1 to 7 voices for 1 to 5 people, and 0.8 gave 2 to 10. The count from the marks gave the right count. Near-mark lines in a voice whose main person is theirs: 63 of 80 at 0.9, 62 of 80 with the count.
+- **Names from marks.** Mark check at 0.9: 31 right, 14 wrong, 21 no vote. With the count: 33 right, 14 wrong, 18 no vote. So a name from the marks is right about 70% of the time. Per call it went from 14 of 18 and 10 of 10 down to 0 of 3 (a call with 3 marks).
+- **Names from text.** Now almost never wrong, and almost never there: only "I'm Henry" fired.
+- **LLM.** `gemma4:e4b` was wrong on most lines, and timed out after 900 s on a call with one voice. Not worth building.
+- **Result.** A voice split helps the user label: one label per voice, not per line. It is not exact enough to label lines without the user. Names from marks are a useful first guess, not an answer.
+
+### D54 decision: voice labels in review (Paul, 2026-12-18)
+
+Paul chose voice labels in review, with no LLM step. This replaces the proposed change above.
+
+1. **Process.** When the "Speaker voices" model is on disk, `process` (CLI and TUI) splits `system.wav` after the transcript. The count of people is the count of different names in the speaker marks ("All", "Everyone", "Them", "Others", "Room" are not names). Without marks, the threshold is 0.9. It writes `voices.jsonl` (`start`, `end`, `voice`) and gives each call utterance the `voice` with the most overlap. Voices are lettered by first speech. A re-run reads `voices.jsonl` and does not split again. Mic lines never get a voice.
+2. **Suggestions.** Not stored. Review works them out each time: a speaker mark votes for the voice of the first call line from 1 s before to 15 s after it, and "I'm X", "I am X", "my name is X", "this is X" vote for the voice that says it. The most votes wins.
+3. **Review.** An unlabelled call line shows `A · Priya?` (or `A` with no suggestion), muted. `v` labels every line of the voice under the cursor, with the suggestion prefilled. `u` undoes any label. The note and summary use only labels, never suggestions.
+4. **Models screen.** The last row "Speaker voices" (pyannote segmentation 3.0 and wespeaker ResNet34 LM, 32.5 MB in two Hugging Face repos) downloads and deletes like the ASR models. It is not an `asr.model` choice.
+5. **Dependency.** `sherpa-onnx>=2.0.4`, imported only in `smolscribe.asr.voices`.
+6. **Later additions (Paul, 2026-12-18).** Each name and each unlabelled voice has its own colour from a per-theme palette (`Palette.people`), on the review and recording screens. `asr.voices` (Settings > Transcription > Voices, default true) turns the split off. `v` labels only the lines with the same label as the cursor line, so hand labels stay. D56 (delete transcript) also deletes `voices.jsonl`.
+
 ## D55. Offer dictionary words after an edit in review (Decided, 2026-12-18, Paul asked, details can be overruled)
 
 Amends D39, D48. Paul found the Dictionary screen in Settings hard to reach, and an edit in review is where he sees a misheard word.

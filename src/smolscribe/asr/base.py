@@ -24,8 +24,23 @@ class Segment:
     text: str
 
 
+@dataclass(frozen=True)
+class VoicePart:
+    """`start` and `end` are seconds from the first sample. `voice` numbers start at 0 (D54)."""
+
+    start: float
+    end: float
+    voice: int
+
+
 class ModelMissingError(RuntimeError):
     """Processing never downloads a model (D18)."""
+
+
+class Splitter(Protocol):
+    """`people` is the count of voices when the user knows it (D54)."""
+
+    def split(self, audio: Audio, people: int | None, progress: Progress | None = None) -> list[VoicePart]: ...
 
 
 class Transcriber(Protocol):
@@ -63,3 +78,11 @@ def open_transcriber(backend: str, model: str | None = None) -> Transcriber:
     except KeyError:
         raise ValueError(f"unknown ASR backend {backend!r}, expected one of {', '.join(TRANSCRIBERS)}") from None
     return factory(model)
+
+
+def open_splitter() -> Splitter:
+    """Raises ModelMissingError when the speaker voices model is not on disk."""
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    from smolscribe.asr.voices import VoiceSplitter
+
+    return VoiceSplitter()

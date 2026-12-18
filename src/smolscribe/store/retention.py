@@ -10,6 +10,7 @@ AUDIO_FILES = ("mic.wav", "system.wav")
 TRANSCRIPT_FILES = (
     "transcript.jsonl",
     "transcript.prev.jsonl",
+    "voices.jsonl",
     "live.jsonl",
     "events.jsonl",
     "annotations.jsonl",

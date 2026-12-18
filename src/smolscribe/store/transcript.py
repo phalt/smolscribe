@@ -17,7 +17,7 @@ def utterance_to_json(utterance: Utterance) -> dict[str, object]:
         "text": utterance.text,
         "raw": utterance.raw,
         "edited": utterance.edited,
-    }
+    } | ({"voice": utterance.voice} if utterance.voice is not None else {})
 
 
 def utterance_from_json(data: object, where: str) -> Utterance:
@@ -31,6 +31,7 @@ def utterance_from_json(data: object, where: str) -> Utterance:
         text=fields.text("text"),
         raw=fields.text("raw"),
         edited=fields.flag("edited"),
+        voice=fields.opt_text("voice"),
     )
     fields.done()
     if utterance.end < utterance.start:

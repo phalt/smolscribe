@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Self
 
 from smolscribe import config
-from smolscribe.asr.base import Transcriber
+from smolscribe.asr.base import Splitter, Transcriber
 from smolscribe.model import Labels, Utterance
 from smolscribe.recording import LiveRecording, Recordings
 from smolscribe.render.render import RunningNote, note_stem, render_session, with_suggested_title
@@ -23,6 +23,7 @@ __all__ = [
     "LiveRecording",
     "Recordings",
     "Session",
+    "Splitter",
     "Summariser",
     "Summary",
     "SummaryError",

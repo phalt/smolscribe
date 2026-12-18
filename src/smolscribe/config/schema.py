@@ -40,6 +40,8 @@ class CaptureConfig:
 class AsrConfig:
     backend: str
     model: str
+    voices: bool = True
+    """Split the call into voices after the transcript, when the speaker voices model is on disk (D54)."""
 
 
 @dataclass(frozen=True)
@@ -171,7 +173,7 @@ def config_to_data(config: Config) -> dict[str, object]:
             "transcript_retention_days": g.transcript_retention_days,
         },
         "capture": {"mic_device": c.mic_device, "warn_speakers": c.warn_speakers},
-        "asr": {"backend": a.backend, "model": a.model},
+        "asr": {"backend": a.backend, "model": a.model, "voices": a.voices},
         "dictionary": {"terms": list(d.terms), "replace": dict(d.replace)},
         "llm": {
             "enabled": llm.enabled,
@@ -228,7 +230,9 @@ def _asr(f: Fields) -> AsrConfig:
         raise FormatError(
             f.where, f"'backend' {backend!r} runs only on {', '.join(others)}. Use {here.backend!r} on {here.machine}"
         )
-    value = AsrConfig(backend=f.choice("backend", here.backends), model=_filled(f, "model"))
+    value = AsrConfig(
+        backend=f.choice("backend", here.backends), model=_filled(f, "model"), voices=f.flag("voices", True)
+    )
     f.done()
     return value
 

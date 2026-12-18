@@ -5,7 +5,7 @@ import pytest
 from rich.console import Console
 from textual.widgets import OptionList, Static
 
-from smolscribe.asr.catalog import CATALOG
+from smolscribe.asr.catalog import CATALOG, VOICES
 from smolscribe.model import Check
 from smolscribe.tui.backend import LiveStatus
 from smolscribe.tui.screens.dialogs import ConfirmDelete
@@ -138,7 +138,7 @@ def test_the_models_screen_returns_whether_the_model_is_on_disk(backend: FakeBac
     async def steps(pilot, app) -> None:
         app.push_screen(ModelsScreen(backend.models), results.append)
         await pilot.pause()
-        assert app.screen.query_one(OptionList).option_count == len(MODELS)
+        assert app.screen.query_one(OptionList).option_count == len(MODELS) + 1
         await pilot.press("escape")
         assert results == [False]
 
@@ -241,3 +241,30 @@ def test_delete_is_off_while_a_download_runs(backend: FakeBackend):
 
     run(backend, steps)
     assert backend.models.deleted == []
+
+
+def test_the_speaker_voices_model_downloads_without_changing_the_asr_model(backend: FakeBackend):
+    async def steps(pilot, app) -> None:
+        await pilot.press("s", *["down"] * len(MODELS), "enter")
+        await finish(pilot, app)
+        assert backend.models.downloads == [VOICES.repo]
+        assert backend.models.current == V3
+        assert "✓ Downloaded Speaker voices" in text(app.screen.query_one("#label", Static))
+        assert "use" not in footer_keys(app)
+        await pilot.press("enter")
+        assert backend.models.downloads == [VOICES.repo]
+
+    run(backend, steps)
+
+
+def test_d_deletes_the_speaker_voices_model(backend: FakeBackend):
+    backend.models.installed = {V3, VOICES.repo}
+
+    async def steps(pilot, app) -> None:
+        await pilot.press("s", *["down"] * len(MODELS), "d")
+        assert isinstance(app.screen, ConfirmDelete)
+        await pilot.press("y")
+
+    run(backend, steps)
+    assert backend.models.deleted == [VOICES.repo]
+    assert backend.models.current == V3
