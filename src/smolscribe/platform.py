@@ -17,6 +17,7 @@ class Profile:
     backends: tuple[str, ...]
     """Names in `asr.base.TRANSCRIBERS`."""
     default_model: str
+    url_opener: tuple[str, ...] = ()
 
     @property
     def backend(self) -> str:
@@ -29,6 +30,7 @@ MAC = Profile(
     sources={"mic": "sounddevice", "system": "coreaudio-tap"},
     backends=("parakeet-mlx",),
     default_model="mlx-community/parakeet-tdt-0.6b-v3",
+    url_opener=("open",),
 )
 LINUX = Profile(
     machine="linux-x86_64",
@@ -36,6 +38,7 @@ LINUX = Profile(
     sources={"mic": "pulse", "system": "pulse-monitor"},
     backends=("onnx-parakeet",),
     default_model="istupakov/parakeet-tdt-0.6b-v3-onnx",
+    url_opener=("xdg-open",),
 )
 PROFILES = {p.machine: p for p in (MAC, LINUX)}
 

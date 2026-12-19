@@ -51,6 +51,14 @@ Each table gives the type, the default value and the row on the [Settings screen
 | `model` | text, not empty | `"mlx-community/parakeet-tdt-0.6b-v3"` | Transcription > Model | The speech model on Hugging Face. The Models screen sets this key when you download a model. The default on Linux is `"istupakov/parakeet-tdt-0.6b-v3-onnx"`. See [Doctor and models](doctor.md). |
 | `voices` | true or false | `true` | Transcription > Voices | `true`: after the transcript, smolscribe splits the call into voices. It needs the [speaker voices model](doctor.md#speaker-voices). `false`: no split. See [Voices](review.md#voices). |
 
+## `[ask]`
+
+[Ask your notes](ask.md). The answers use `llm.base_url` and `llm.model`. A config without this table gets the default.
+
+| Key | Type | Default | Settings | What it does |
+| --- | --- | --- | --- | --- |
+| `embed_model` | text, not empty | `"embeddinggemma"` | Summary > Ask model | The Ollama embedding model that finds the notes for a question. When you change it, smolscribe makes the index again. |
+
 ## `[live]`
 
 The live text on the recording screen. If the table is missing, smolscribe uses the default values.

@@ -352,6 +352,31 @@ async def models_deleted(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def ask(pilot, app) -> None:
+    await pilot.press("a")
+    await pilot.pause()
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.2)
+
+
+async def ask_reading(pilot, app) -> None:
+    await pilot.press("a")
+    await pilot.pause(0.3)
+
+
+async def ask_question(pilot, app) -> None:
+    await ask(pilot, app)
+    app.screen.query_one(Input).value = "what did we decide about pricing?"
+    await pilot.press("enter")
+    await pilot.pause(0.3)
+
+
+async def ask_answer(pilot, app) -> None:
+    await ask_question(pilot, app)
+    await app.workers.wait_for_complete()
+    await pilot.pause(0.3)
+
+
 async def sessions(pilot, app) -> None:
     await pilot.press("l")
     await pilot.pause(0.2)
@@ -624,6 +649,11 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("93-review-words-added", review_words_added, {}),
     ("94-sessions-delete-transcript", sessions_delete_transcript, {"rows": scenes.SESSIONS}),
     ("95-sessions-transcript-deleted", sessions_transcript_deleted, {"rows": scenes.SESSIONS}),
+    ("101-ask", ask, {}),
+    ("102-ask-reading", ask_reading, {"asker": scenes.asker(reading=(41, 312))}),
+    ("103-ask-thinking", ask_question, {"asker": scenes.asker(gate=True)}),
+    ("104-ask-answer", ask_answer, {}),
+    ("105-ask-no-model", ask, {"asker": scenes.asker(problem=("No embedding model", "ollama pull embeddinggemma"))}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.
@@ -660,6 +690,9 @@ async def shoot(out: Path) -> None:
             wrap = cast(FakeBackend, app.backend).wrap
             if wrap is not None and wrap.gate is not None:
                 wrap.gate.set()
+            asker = cast(FakeBackend, app.backend).asker
+            if asker.gate is not None:
+                asker.gate.set()
             download = cast(FakeBackend, app.backend).models.next_download
             if download is not None:
                 download.cancel()

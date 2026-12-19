@@ -9,6 +9,7 @@ from typing import Literal
 
 from smolscribe import api, config
 from smolscribe import sessions as session_list
+from smolscribe.ask.service import Ask
 from smolscribe.asr.audio import wav_seconds
 from smolscribe.asr.base import open_splitter, open_transcriber
 from smolscribe.asr.cache import model_on_disk
@@ -254,6 +255,9 @@ class Backend(api.Recordings):
         general = self.settings.general
         now = datetime.now().astimezone()
         return session_list.expire_transcripts(general.sessions_path, now, general.transcript_retention_days)
+
+    def ask(self) -> Ask:
+        return Ask(self.settings)
 
     @property
     def editor(self) -> Settings:

@@ -274,7 +274,7 @@ class SettingsScreen(Screen[None]):
 
     def _ollama_set(self, key: str, name: str | None) -> None:
         if name:
-            self._set(key, name, enabled=True)
+            self._set(key, name, **({"enabled": True} if key == "llm.model" else {}))
 
     def _model_set(self, _: bool | None) -> None:
         current = self.models.current

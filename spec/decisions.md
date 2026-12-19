@@ -661,3 +661,16 @@ Amends D28 and D38. Paul could delete audio, but the JSON and other files from t
 - **Automatic.** `general.transcript_retention_days`, default `0` (off). A config without the key gets `0`. At app start, smolscribe deletes the files of each session with a transcript whose `retention.note_written_at` is that many days or more before today. `WrapUp.write` sets `note_written_at` when the vault write succeeds. A session with no note in the vault has no `note_written_at`, so it is never deleted automatically: the transcript is then the only copy of the text.
 - **After.** `meta.toml` gets `retention.transcript_deleted_at`. The row state is "Scrubbed". It cannot be reviewed or processed again, and its words leave the start screen count. Its audio can still be deleted, by `x` or by audio retention.
 - **Wrap-up save** now keeps the other `[retention]` values (`audio_deleted_at`, `note_written_at`). Before, each save replaced the table.
+
+## D57. Ask your notes (Decided, 2026-12-18, Paul asked, details can be overruled)
+
+Paul wants to ask a question about past meetings and have Smol answer it. Local models only. Paul approved the mockups on 2026-12-18 and picked "profile folders only".
+
+- **Source.** The vault notes in the folders of the profiles and `general.default_folder`, with subfolders. A folder pattern stops at the first placeholder (`Meetings/{{ date }}` gives `Meetings`). Not the session files: D56 can delete them, and the note has Paul's edits. Not the whole vault (Paul, 2026-12-18).
+- **Index.** `notes-index.jsonl` in the sessions folder: a head line with the embedding model, then one line per note with path, mtime, SHA-256 and chunks with their vectors. Plain text, as the rules ask. Each open of the Ask screen embeds new and changed notes and drops deleted ones. It saves every 25 notes and when it stops. A different model starts the index again.
+- **Chunks.** Split at headings, then packed paragraphs up to 900 characters. Each chunk keeps its title, date (front matter, or a dated heading in a running note), heading path, first block ID (else the heading, for the Obsidian link) and first clock.
+- **Models.** Ollama `/api/embed` with `ask.embed_model` (default `embeddinggemma`, with its document and query prompts), and `llm.model` for the answer, streamed with the summary client. No new Python dependency: numpy does the cosine search.
+- **Answer.** The 6 nearest chunks with a score of at least 0.15. With none, Smol says it cannot find it and calls no model. The prompt asks for `[n]` citations and one to four sentences. The sources are the cited chunks; with no citation, the best ones within 0.1 of the top score, up to 3. Each source shows the chunk line that shares the most words with the question and the answer.
+- **Screen.** `a` on the start screen. Smol, a speech bubble, sources, a question field. `Enter` asks, or opens the selected source with an empty field. `↑↓` select. `Esc` stops an answer, then goes back. Smol: writing while it reads notes, thinking while it answers, done after, sleeping on a problem.
+- **Open.** `obsidian://open?vault=<vault folder name>&file=<path>#<block or heading>`, with `open` on the Mac and `xdg-open` on Linux (`platform.Profile.opener`).
+- **Doctor.** An "Ask" check: info when `llm.model` is empty, warn when Ollama or the embedding model is missing.

@@ -33,6 +33,9 @@ num_ctx = 32768
 prompt_file = "prompts/summary.md" # relative to the config folder
 send_dictionary = true
 
+[ask]                              # ask your notes; the answers use llm.model
+embed_model = "embeddinggemma"     # an Ollama embedding model
+
 [live]                             # live text on the recording screen (a preview; the note uses the full transcript)
 chunk_s = 2.0                      # seconds between passes; less is faster and uses more GPU
 window_s = 12.0                    # seconds that each pass hears again; at least 3 times chunk_s

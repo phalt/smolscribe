@@ -98,6 +98,11 @@ class LlmConfig:
     send_dictionary: bool
 
 
+@dataclass(frozen=True)
+class AskConfig:
+    embed_model: str = "embeddinggemma"
+
+
 WriteMode = Literal["new", "append"]
 WRITE_MODES: tuple[WriteMode, ...] = ("new", "append")
 
@@ -123,6 +128,7 @@ class Config:
     live: LiveConfig = field(default_factory=LiveConfig)
     ui: UiConfig = field(default_factory=UiConfig)
     mascot: MascotConfig = field(default_factory=MascotConfig)
+    ask: AskConfig = field(default_factory=AskConfig)
 
     def profile(self, name: str) -> Profile:
         try:
@@ -150,6 +156,7 @@ def parse_config(content: str, source: str) -> Config:
         live=_live(root.opt_table("live")),
         ui=_ui(root.opt_table("ui")),
         mascot=_mascot(root.opt_table("mascot")),
+        ask=_ask(root.opt_table("ask")),
     )
     root.done()
     return config
@@ -184,6 +191,7 @@ def config_to_data(config: Config) -> dict[str, object]:
         },
         "live": {"chunk_s": live.chunk_s, "window_s": live.window_s},
         "ui": {"theme": config.ui.theme},
+        "ask": {"embed_model": config.ask.embed_model},
         "mascot": {"body": m.body, "colour": m.colour, "size": m.size, "animate": m.animate, "recording": m.recording},
         "profiles": {
             p.name: {
@@ -262,6 +270,14 @@ def _mascot(f: Fields | None) -> MascotConfig:
         animate=f.flag("animate", True),
         recording=f.flag("recording", False),
     )
+    f.done()
+    return value
+
+
+def _ask(f: Fields | None) -> AskConfig:
+    if f is None:
+        return AskConfig()
+    value = AskConfig(embed_model=_opt_filled(f, "embed_model", AskConfig.embed_model))
     f.done()
     return value
 

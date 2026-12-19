@@ -19,6 +19,8 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 └── note.md             # the rendered note, written by the process stage
 ```
 
+The sessions folder also holds `notes-index.jsonl`, the index for [Ask your notes](ask.md). It is not part of a session. You can delete it at any time.
+
 smolscribe checks each file when it reads it. If a field is missing, unknown, or has the wrong type, smolscribe stops and shows the file name, the line, and the reason.
 
 ## Disk space

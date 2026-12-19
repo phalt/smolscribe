@@ -114,6 +114,7 @@ def test_the_mac_runs_each_adapter_check(monkeypatch: pytest.MonkeyPatch):
         ("Disk", "ok"),
         ("ASR model", "fail"),
         ("Ollama", "info"),
+        ("Ask", "info"),
     ]
     assert checks[2].value == "Silent default"
     assert checks[5].fix.startswith("uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3")
@@ -131,3 +132,15 @@ def test_the_command_prints_each_check_and_fails_on_a_blocking_one(monkeypatch: 
 def test_warnings_do_not_fail_the_command(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(doctor, "run", lambda settings: [Check("Microphone", "warn", "Silent", "System Settings")])
     assert CliRunner().invoke(cli.app, ["doctor"]).exit_code == 0
+
+
+def test_ask_needs_the_embedding_model(llm: config.LlmConfig):
+    ask = config.AskConfig()
+    assert doctor.check_ask(llm, ask, lambda url: {}) == Check("Ask", "info", "Off")
+    llm = replace(llm, model="gemma4:e4b")
+    tags = {"models": [{"name": "gemma4:e4b"}]}
+    assert doctor.check_ask(llm, ask, lambda url: tags) == Check(
+        "Ask", "warn", "No model embeddinggemma", "ollama pull embeddinggemma"
+    )
+    tags["models"].append({"name": "embeddinggemma:latest"})
+    assert doctor.check_ask(llm, ask, lambda url: tags) == Check("Ask", "ok", "embeddinggemma")

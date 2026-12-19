@@ -9,6 +9,7 @@ from textual.binding import Binding, BindingType
 from smolscribe.config import FormatError
 from smolscribe.model import Consent
 from smolscribe.tui.backend import Backend, Mode, WrapUp
+from smolscribe.tui.screens.ask import AskScreen
 from smolscribe.tui.screens.consent import ConsentScreen
 from smolscribe.tui.screens.dialogs import ConfirmStop
 from smolscribe.tui.screens.doctor import DoctorScreen
@@ -186,6 +187,9 @@ class SmolscribeApp(App[None]):
         wrap.save(choices)
         screen = ProcessingScreen(wrap, choices, "write")
         self.push_screen(screen, lambda written: self._written(wrap, choices, written))
+
+    def action_ask(self) -> None:
+        self.push_screen(AskScreen(self.backend.ask(), self.today()))
 
     def action_models(self) -> None:
         self.push_screen(ModelsScreen(self.backend.models), self._refresh_start)

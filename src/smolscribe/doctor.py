@@ -30,6 +30,7 @@ def run(settings: config.Config) -> list[Check]:
     found.append(check_disk(settings.general.sessions_path, _free_bytes_near(settings.general.sessions_path)))
     found += cache.checks(settings.asr.model)
     found.append(check_ollama(settings.llm, _fetch_json))
+    found.append(check_ask(settings.llm, settings.ask, _fetch_json))
     return found
 
 
@@ -81,6 +82,21 @@ def check_ollama(llm: config.LlmConfig, fetch: FetchJson) -> Check:
     if llm.model in names or f"{llm.model}:latest" in names:
         return Check("Ollama", "ok", llm.model)
     return Check("Ollama", "warn", f"No model {llm.model}", f"ollama pull {llm.model}")
+
+
+def check_ask(llm: config.LlmConfig, ask: config.AskConfig, fetch: FetchJson) -> Check:
+    """Ask (D57) needs the summary model and an embedding model. It is optional, so it only warns."""
+    if not llm.model:
+        return Check("Ask", "info", "Off")
+    try:
+        tags = fetch(f"{llm.base_url.rstrip('/')}/api/tags")
+    except (OSError, ValueError):
+        return Check("Ask", "warn", f"Ollama not running at {llm.base_url}", "ollama serve")
+    names = {entry.get("name") for entry in tags.get("models", [])} if isinstance(tags, dict) else set()
+    model = ask.embed_model
+    if model in names or f"{model}:latest" in names:
+        return Check("Ask", "ok", model)
+    return Check("Ask", "warn", f"No model {model}", f"ollama pull {model}")
 
 
 def _free_bytes_near(folder: Path) -> int:

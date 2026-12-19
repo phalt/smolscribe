@@ -111,3 +111,30 @@ def list_models(base_url: str, timeout_s: float = TAGS_TIMEOUT_S) -> list[str]:
         raise SummaryError(f"Ollama is not running at {base_url}") from error
     models = tags.get("models", []) if isinstance(tags, dict) else []
     return sorted({entry["name"] for entry in models if isinstance(entry, dict) and isinstance(entry.get("name"), str)})
+
+
+EMBED_TIMEOUT_S = 120.0
+
+
+def embed(base_url: str, model: str, texts: list[str], timeout_s: float = EMBED_TIMEOUT_S) -> list[list[float]]:
+    request = urllib.request.Request(
+        f"{base_url.rstrip('/')}/api/embed",
+        data=json.dumps({"model": model, "input": texts}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with _OPENER.open(request, timeout=timeout_s) as response:
+            body = json.load(response)
+    except urllib.error.HTTPError as error:
+        if error.code == 404:
+            raise SummaryError(
+                f"Ollama does not have the model {model}. Download it with: ollama pull {model}"
+            ) from error
+        raise SummaryError(f"Ollama answered HTTP {error.code}: {error.reason}") from error
+    except (urllib.error.URLError, OSError, ValueError) as error:
+        raise SummaryError(f"Ollama is not running at {base_url}") from error
+    vectors = body.get("embeddings") if isinstance(body, dict) else None
+    if not isinstance(vectors, list) or len(vectors) != len(texts):
+        raise SummaryError(f"Ollama sent no embeddings for the model {model}")
+    return vectors
