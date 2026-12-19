@@ -701,6 +701,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../ask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ask your notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sessions/" class="md-nav__link">
         
   
@@ -1039,6 +1066,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ask" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>[ask]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#live" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1337,6 +1375,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#ask" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code>[ask]</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#live" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1599,6 +1648,28 @@
 <td><code>true</code></td>
 <td>Transcription &gt; Voices</td>
 <td><code>true</code>: after the transcript, smolscribe splits the call into voices. It needs the <a href="../doctor/#speaker-voices">speaker voices model</a>. <code>false</code>: no split. See <a href="../review/#voices">Voices</a>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="ask"><code>[ask]</code></h2>
+<p><a href="../ask/">Ask your notes</a>. The answers use <code>llm.base_url</code> and <code>llm.model</code>. A config without this table gets the default.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Type</th>
+<th>Default</th>
+<th>Settings</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>embed_model</code></td>
+<td>text, not empty</td>
+<td><code>"embeddinggemma"</code></td>
+<td>Summary &gt; Ask model</td>
+<td>The Ollama embedding model that finds the notes for a question. When you change it, smolscribe makes the index again.</td>
 </tr>
 </tbody>
 </table>

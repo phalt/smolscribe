@@ -699,6 +699,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../ask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ask your notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sessions/" class="md-nav__link">
         
   
@@ -1335,6 +1362,7 @@
 ├── summary.md          # optional summary, kept for re-renders
 └── note.md             # the rendered note, written by the process stage
 </code></pre></div>
+<p>The sessions folder also holds <code>notes-index.jsonl</code>, the index for <a href="../ask/">Ask your notes</a>. It is not part of a session. You can delete it at any time.</p>
 <p>smolscribe checks each file when it reads it. If a field is missing, unknown, or has the wrong type, smolscribe stops and shows the file name, the line, and the reason.</p>
 <h2 id="disk-space">Disk space</h2>
 <p>The audio files use the most space. Each WAV file stores 16-bit audio at the rate of its source. One hour of mono audio at 48 kHz is about 330 MiB. One hour at 24 kHz, the AirPods microphone rate, is about 165 MiB. A one-hour session with both channels at 48 kHz uses about 660 MiB. The text files of a one-hour session use less than 1 MiB.</p>

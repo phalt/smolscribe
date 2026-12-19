@@ -704,6 +704,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../ask/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Ask your notes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sessions/" class="md-nav__link">
         
   
@@ -1381,6 +1408,11 @@
 <td>Ollama</td>
 <td>The summary is on (<code>llm.enabled</code>), and Ollama does not run or does not have the model. The summary is optional, so this is a warning.</td>
 <td>Run <code>ollama serve</code>, or <code>ollama pull</code> the model.</td>
+</tr>
+<tr>
+<td>Ask</td>
+<td><code>llm.model</code> has a model, but Ollama does not run or does not have the embedding model for <a href="../ask/">Ask your notes</a>. Ask is optional, so this is a warning.</td>
+<td>Run <code>ollama serve</code>, or <code>ollama pull embeddinggemma</code>.</td>
 </tr>
 </tbody>
 </table>
