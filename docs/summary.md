@@ -69,7 +69,11 @@ After the summary, smolscribe asks Ollama for a title and tags for the note. Oll
 
 The prompt also has the tags of your earlier sessions, the most used first. Ollama uses a known tag when one fits, so one subject keeps one tag. A tag is lowercase, with `-` between words. smolscribe removes `#`, changes spaces to `-` and keeps up to 5 tags.
 
-The title from the wrap-up screen always wins. If you typed no title, the note gets the title from Ollama. The Title row shows `Auto` when this can occur. Without a summary, there is no suggested title, and smolscribe uses the session id.
+The title from the wrap-up screen always wins. If you typed no title, the Title row shows `Auto`. After the summary, the app shows the title from Ollama in a Title field. Press `Enter` to write the note with it, or change it first. Press `Esc` to go back to the review screen. Without a summary, there is no suggested title, and smolscribe uses the session id.
+
+![The suggested title before the write](screens/104-title-suggested.svg)
+
+`smolscribe summarise` and `smolscribe process` ask nothing. They use the title from Ollama when the session has no title.
 
 ![The Title and tags row in the settings](screens/103-settings-summary.svg)
 

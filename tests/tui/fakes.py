@@ -28,7 +28,7 @@ from smolscribe.review import Review
 from smolscribe.sessions import Expired, SessionRow
 from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus, Mode
-from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
+from smolscribe.wrapup import Choices, ProfileChoice, Step, Summarised, Written
 
 MODELS = (*CATALOG["parakeet-mlx"], VOICES)
 
@@ -127,6 +127,7 @@ class FakeWrapUp:
     retention_days: int = 7
     summary_ready: bool = True
     auto_title: bool = True
+    suggested_title: str | None = None
     vault_folders: list[str] = field(default_factory=list)
     vault_notes: dict[str, list[str]] = field(default_factory=dict)
     model: bool = True
@@ -179,10 +180,16 @@ class FakeWrapUp:
         assert self.review_path is not None, "set review_path with scenes.transcript"
         return Review(Session(self.review_path), "Paul")
 
-    def write(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
+    def summarise(self, choices: Choices, progress: Callable[[Step, float], None]) -> Summarised:
+        if not choices.summary:
+            return Summarised()
+        progress("summary", 1.0)
+        return Summarised(title=None if choices.title else self.suggested_title)
+
+    def write(
+        self, choices: Choices, progress: Callable[[Step, float], None], summarised: Summarised | None = None
+    ) -> Written:
         self.written.append(choices)
-        if choices.summary:
-            progress("summary", 1.0)
         progress("write", 1.0)
         return self.result or Written(Path("~/Vault").expanduser() / choices.folder / f"2026-12-14 {choices.title}.md")
 

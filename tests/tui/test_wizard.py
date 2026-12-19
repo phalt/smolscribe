@@ -257,3 +257,40 @@ def test_the_saved_screen_shows_the_tags_and_a_title_and_tags_error(backend: Fak
         assert "No title or tags: Ollama is not running" in text
 
     run(backend, steps)
+
+
+def test_a_suggested_title_opens_for_editing_before_the_write(backend: FakeBackend):
+    wrap_of(backend).suggested_title = "Kraken pricing"
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("ctrl+s")
+        await pilot.pause(0.3)
+        await pilot.press("w")
+        await pilot.pause(0.3)
+        field = app.screen.query_one(Input)
+        assert field.value == "Kraken pricing"
+        await pilot.press("end", *" v2", "enter")
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, SavedScreen)
+
+    run(backend, steps)
+    (written,) = wrap_of(backend).written
+    assert written.title == "Kraken pricing v2"
+
+
+def test_esc_on_the_suggested_title_goes_back_to_review(backend: FakeBackend):
+    wrap_of(backend).suggested_title = "Kraken pricing"
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("ctrl+s")
+        await pilot.pause(0.3)
+        await pilot.press("w")
+        await pilot.pause(0.3)
+        await pilot.press("escape")
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, ReviewScreen)
+
+    run(backend, steps)
+    assert wrap_of(backend).written == []

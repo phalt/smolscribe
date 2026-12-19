@@ -134,7 +134,7 @@ When you stop a recording in the app, the wrap-up screen opens. It has one row f
 | Row | What it sets |
 | --- | --- |
 | Profile | The profile for the note. A meeting starts with the `meeting` profile. A voice note starts with the `voice_note` profile. |
-| Title | The note title. The file name is the date and the title. If you type no title and the summary is on, Ollama suggests a title, and the row shows `Auto`. See [Title and tags](summary.md#title-and-tags). Without a summary, smolscribe uses the session id. |
+| Title | The note title. The file name is the date and the title. If you type no title and the summary is on, the row shows `Auto`, and you get the title from Ollama to edit after the summary. See [Title and tags](summary.md#title-and-tags). Without a summary, smolscribe uses the session id. |
 | Note | Only for a profile with `write = "append"`. The note that gets this session. Pick a note in the folder, or type a new name. |
 | Folder | The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. The folder can have [placeholders](#folders-from-the-date-and-the-title). |
 | Audio | "Delete in N days" or "Keep". N is `general.audio_retention_days`. The row shows only when `general.ask_keep_audio` is `true`. |

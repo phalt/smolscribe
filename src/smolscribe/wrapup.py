@@ -51,6 +51,15 @@ class Cancelled(Exception):
 
 
 @dataclass(frozen=True)
+class Summarised:
+    """`title` is the suggested title when the user typed none (D57). The app shows it in an input before the write."""
+
+    summary_error: str | None = None
+    labels_error: str | None = None
+    title: str | None = None
+
+
+@dataclass(frozen=True)
 class Written:
     """`path` is the note in the vault. When the write fails, `path` is None, `error` says why, and the note is
     in `fallback` in the session folder (handoff §13). `summary_error` says why there is no summary.
@@ -198,13 +207,23 @@ class WrapUp:
     def review(self) -> Review:
         return Review(self.session, self.settings.general.user_name)
 
-    def write(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
-        """Runs the summary when `choices.summary` is true, then writes the note from the session files."""
-        summary_error = labels_error = None
-        if choices.summary:
-            summary_error = self._summary_error(choices, progress)
-            labels_error = None if summary_error else self._suggest_labels(choices)
-            progress("summary", 1.0)
+    def summarise(self, choices: Choices, progress: Callable[[Step, float], None]) -> Summarised:
+        """Runs the summary, then the title and tags, when `choices.summary` is true."""
+        if not choices.summary:
+            return Summarised()
+        summary_error = self._summary_error(choices, progress)
+        labels_error = None if summary_error else self._suggest_labels(choices)
+        progress("summary", 1.0)
+        suggested = None if choices.title or summary_error or labels_error else self.session.read_labels().title
+        return Summarised(summary_error, labels_error, suggested)
+
+    def write(
+        self, choices: Choices, progress: Callable[[Step, float], None], summarised: Summarised | None = None
+    ) -> Written:
+        """Writes the note from the session files, with the title in `choices`."""
+        summarised = summarised or Summarised()
+        summary_error, labels_error = summarised.summary_error, summarised.labels_error
+        self._save_title(choices.title or None)
         progress("write", 0.0)
         settings = self.settings
         profile = settings.profile(choices.profile)
@@ -226,6 +245,12 @@ class WrapUp:
         progress("write", 1.0)
         tags = self.session.read_labels().tags
         return Written(path, summary_error=summary_error, tags=tags, labels_error=labels_error)
+
+    def _save_title(self, title: str | None) -> None:
+        meta = self.session.read_meta()
+        if title != meta.session.title:
+            info = replace(meta.session, title=title, slug=slug(title) if title else None)
+            self.session.write_meta(replace(meta, session=info))
 
     def _record_note_written(self, now: datetime) -> None:
         meta = self.session.read_meta()

@@ -151,6 +151,15 @@ async def written_tags(pilot, app) -> None:
     await pilot.pause(0.5)
 
 
+async def title_suggested(pilot, app) -> None:
+    wrap = await _wizard(pilot, app, suggested_title="Kraken pricing and launch date")
+    scenes.transcript(wrap, Path(tempfile.mkdtemp()))
+    await pilot.press("ctrl+s")
+    await pilot.pause(0.5)
+    await pilot.press("w")
+    await pilot.pause(0.5)
+
+
 async def wizard_folder(pilot, app) -> None:
     await wizard(pilot, app)
     await pilot.press("down", "enter", *"meet")
@@ -644,6 +653,7 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("101-wizard-auto-title", wizard_auto_title, {}),
     ("102-written-tags", written_tags, {}),
     ("103-settings-summary", settings_summary, {}),
+    ("104-title-suggested", title_suggested, {}),
 ]
 
 # Textual run_test hides toasts by default. These shots show them.

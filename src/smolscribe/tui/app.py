@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 from typing import ClassVar
@@ -24,7 +25,7 @@ from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
 from smolscribe.tui.theme import THEMES, textual_theme, use_theme
 from smolscribe.tui.widgets.smol import use_mascot
-from smolscribe.wrapup import Choices, Written
+from smolscribe.wrapup import Choices, Summarised, Written
 
 
 class SmolscribeApp(App[None]):
@@ -129,12 +130,22 @@ class SmolscribeApp(App[None]):
     def _reviewed(self, wrap: WrapUp, choices: Choices, done: str | None) -> None:
         wrap = self.backend.wrap_up(wrap.path)
         if done == "write":
-            screen = ProcessingScreen(wrap, choices, "write")
-            self.push_screen(screen, lambda written: self._written(wrap, choices, written))
+            screen = ProcessingScreen(wrap, choices, "summary")
+            self.push_screen(screen, lambda summarised: self._summarised(wrap, choices, summarised))
         elif done == "rerun":
             self._transcribe(wrap, choices, lambda: self._review(wrap, choices))
         else:
             self.show_start()
+
+    def _summarised(self, wrap: WrapUp, choices: Choices, summarised: object) -> None:
+        """`summarised.title` is the suggested title after the user confirmed or changed it (D57)."""
+        if not isinstance(summarised, Summarised):
+            self._review(wrap, choices)
+            return
+        if summarised.title is not None:
+            choices = replace(choices, title=summarised.title)
+        screen = ProcessingScreen(wrap, choices, "write", summarised)
+        self.push_screen(screen, lambda written: self._written(wrap, choices, written))
 
     def _written(self, wrap: WrapUp, choices: Choices, written: object) -> None:
         if isinstance(written, Written):

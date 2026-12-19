@@ -10,7 +10,7 @@ from smolscribe import api, config
 from smolscribe.asr.base import VoicePart
 from smolscribe.config.file import defaults_text
 from smolscribe.model import Retention
-from smolscribe.wrapup import Backend, Cancelled, Choices, Step, WrapUp, Written, slug
+from smolscribe.wrapup import Backend, Cancelled, Choices, Step, Summarised, WrapUp, Written, slug
 from tests.asr.fakes import FakeTranscriber
 from tests.process.test_pipeline import meeting  # noqa: F401  (fixture)
 
@@ -86,7 +86,10 @@ def test_folders_skip_hidden_ones_and_notes_are_newest_first(wrap: WrapUp, setti
 
 def process(wrap: WrapUp, chosen: Choices, progress: Callable[[Step, float], None]) -> Written:
     wrap.transcribe(chosen, progress)
-    return wrap.write(chosen, progress)
+    summarised = wrap.summarise(chosen, progress)
+    if summarised.title is not None:
+        chosen = replace(chosen, title=summarised.title)
+    return wrap.write(chosen, progress, summarised)
 
 
 def test_process_reports_each_channel_and_writes_a_new_note(wrap: WrapUp, settings: config.Config):
@@ -187,7 +190,25 @@ def test_an_untitled_session_takes_the_suggested_title(meeting: api.Session, set
     note = written.path.read_text(encoding="utf-8")
     assert note.startswith('---\ntitle: "Ship on Thursday"\n')
     assert 'tags: ["release"]\n' in note
-    assert wrap.session.read_meta().session.title is None
+    assert wrap.session.read_meta().session.title == "Ship on Thursday"
+
+
+def test_summarise_suggests_a_title_only_when_none_was_typed(meeting: api.Session, settings: config.Config):  # noqa: F811
+    wrap = WrapUp(meeting, settings, transcriber=FakeTranscriber, summariser=FakeSummariser())
+    wrap.transcribe(choices(title=""), lambda *_: None)
+    assert wrap.summarise(choices(title="", summary=True), lambda *_: None).title == "Ship on Thursday"
+    assert wrap.summarise(choices(summary=True), lambda *_: None).title is None
+    assert wrap.summarise(choices(title=""), lambda *_: None) == Summarised()
+
+
+def test_write_saves_the_confirmed_title(wrap: WrapUp):
+    wrap.transcribe(choices(title=""), lambda *_: None)
+    written = wrap.write(choices(title="Edited title"), lambda *_: None, Summarised(title="Edited title"))
+    assert written.path is not None and written.path.name == "2026-12-13 Edited title.md"
+    assert (wrap.session.read_meta().session.title, wrap.session.read_meta().session.slug) == (
+        "Edited title",
+        "edited-title",
+    )
 
 
 def test_a_failed_title_and_tags_call_still_writes_the_note(

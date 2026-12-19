@@ -10,7 +10,7 @@ from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLi
 from smolscribe.review import Deleted, Labelled, Timeline
 from smolscribe.sessions import Expired, SessionRow
 from smolscribe.templates import Seeded
-from smolscribe.wrapup import Choices, ProfileChoice, Step, Written
+from smolscribe.wrapup import Choices, ProfileChoice, Step, Summarised, Written
 
 Mode = Literal["meeting", "voice_note"]
 LiveState = Literal["loading", "on", "off", "failed"]
@@ -146,8 +146,14 @@ class WrapUp(Protocol):
 
     def review(self) -> "Review": ...
 
-    def write(self, choices: Choices, progress: Callable[[Step, float], None]) -> Written:
-        """Runs in a thread, after `transcribe`."""
+    def summarise(self, choices: Choices, progress: Callable[[Step, float], None]) -> Summarised:
+        """Runs in a thread, after review. Does nothing when `choices.summary` is false."""
+        ...
+
+    def write(
+        self, choices: Choices, progress: Callable[[Step, float], None], summarised: Summarised | None = None
+    ) -> Written:
+        """Runs in a thread, after `summarise`."""
         ...
 
 

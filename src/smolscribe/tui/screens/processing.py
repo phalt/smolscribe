@@ -1,4 +1,5 @@
 import time
+from dataclasses import replace
 from typing import ClassVar, Literal
 
 from rich.table import Table
@@ -12,10 +13,11 @@ from textual.widgets import Footer, Static
 from textual.worker import get_current_worker
 
 from smolscribe.tui.backend import WrapUp
+from smolscribe.tui.screens.dialogs import TextPrompt
 from smolscribe.tui.theme import clock, colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.smol import Action, Smol
-from smolscribe.wrapup import Cancelled, Choices, Step, Written
+from smolscribe.wrapup import Cancelled, Choices, Step, Summarised, Written
 
 BAR = 30
 LABELS: dict[Step, str] = {"mic": "Mic", "system": "Call", "voices": "Voices", "summary": "Summary", "write": "Write"}
@@ -31,10 +33,10 @@ TICK_S = 0.1
 SPINNER = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
 
-Stage = Literal["transcribe", "write"]
+Stage = Literal["transcribe", "summary", "write"]
 
 
-class ProcessingScreen(Screen[Written | bool | None]):
+class ProcessingScreen(Screen[Written | Summarised | bool | None]):
     DEFAULT_CSS = """
     ProcessingScreen { background: $background; }
     ProcessingScreen #card { width: 72; height: auto; border: round $primary; padding: 1 3; background: $background; }
@@ -45,11 +47,14 @@ class ProcessingScreen(Screen[Written | bool | None]):
     """
     BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
 
-    def __init__(self, wrap: WrapUp, choices: Choices, stage: Stage = "transcribe") -> None:
+    def __init__(
+        self, wrap: WrapUp, choices: Choices, stage: Stage = "transcribe", summarised: Summarised | None = None
+    ) -> None:
         super().__init__()
         self.wrap = wrap
         self.choices = choices
         self.stage = stage
+        self.summarised = summarised
         transcript: list[Step] = [*wrap.channels]
         if wrap.voices and choices.voices:
             transcript.append("voices")
@@ -58,8 +63,10 @@ class ProcessingScreen(Screen[Written | bool | None]):
             steps.append("summary")
         steps.append("write")
         self.done: dict[Step, float | None] = dict.fromkeys(steps)
-        if stage == "write":
+        if stage != "transcribe":
             self.done.update(dict.fromkeys(transcript, 1.0))
+        if stage == "write" and choices.summary:
+            self.done["summary"] = 1.0
         self.cancelled = False
         self.started = time.monotonic()
         self._ticks = 0
@@ -118,13 +125,28 @@ class ProcessingScreen(Screen[Written | bool | None]):
         try:
             if self.stage == "transcribe":
                 self.wrap.transcribe(self.choices, progress)
-                result: Written | bool = True
+                result: Written | Summarised | bool = True
+            elif self.stage == "summary":
+                result = self.wrap.summarise(self.choices, progress)
             else:
-                result = self.wrap.write(self.choices, progress)
+                result = self.wrap.write(self.choices, progress, self.summarised)
         except Cancelled:
             self.app.call_from_thread(self.dismiss, None)
             return
+        if isinstance(result, Summarised) and result.title is not None:
+            self.app.call_from_thread(self._ask_title, result)
+            return
         self.app.call_from_thread(self.dismiss, result)
+
+    def _ask_title(self, summarised: Summarised) -> None:
+        """The suggested title opens in an input, so the user can change it before the write (D57). Esc goes back
+        to review.
+        """
+
+        def done(title: str | None) -> None:
+            self.dismiss(None if title is None else replace(summarised, title=title))
+
+        self.app.push_screen(TextPrompt("Title", "Title", value=summarised.title or ""), done)
 
     def action_cancel(self) -> None:
         self.cancelled = True
