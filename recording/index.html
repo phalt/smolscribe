@@ -1475,6 +1475,10 @@
 <td>One bar for each day. The last bar is today.</td>
 </tr>
 <tr>
+<td><strong>People, last 30 days</strong></td>
+<td>The people in your sessions of the last 30 days, most sessions first. The bar and the time at the right show how long each person spoke. The number is the sessions. smolscribe uses the speaker labels from review and the speaker marks. Lines with no name, your own name (<code>general.user_name</code>) and the names "All", "Them" and "Everyone" do not count.</td>
+</tr>
+<tr>
 <td><strong>Recent</strong></td>
 <td>Your newest sessions, with the start time and the length. <code>◆</code> is a meeting and <code>◇</code> is a voice note.</td>
 </tr>
@@ -1484,7 +1488,7 @@
 </tr>
 </tbody>
 </table>
-<p>The terminal size changes what the start screen shows. A terminal with fewer than 30 rows does not show <strong>Notes per day</strong>. A terminal with 40 rows or more shows more recent sessions, taller bars and the number of notes today. The grid shows as many weeks as the width allows, up to one year.</p>
+<p>The terminal size changes what the start screen shows. A terminal with fewer than 30 rows does not show <strong>Notes per day</strong>. In a narrow terminal, <strong>People</strong> shows only the names and the number of sessions. A terminal with fewer than 80 columns does not show <strong>People</strong>. A terminal with 40 rows or more shows more recent sessions, more people, taller bars and the number of notes today. The grid shows as many weeks as the width allows, up to one year.</p>
 <p><img alt="The recording screen" src="../screens/05-meeting.svg" /></p>
 <p>The recording screen shows the session time at the top right. The live text fills the screen. When the live text is long, it scrolls, and two empty lines stay under the last line. At the bottom, the meters show the sound level of the microphone (<code>mic</code>) and of the call audio (<code>call</code>).</p>
 <p><img alt="A long recording, with two empty lines under the last line" src="../screens/61-meeting-long.svg" /></p>
