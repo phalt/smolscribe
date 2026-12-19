@@ -14,6 +14,7 @@ Read this before you drive the app. Each file is a recipe for one feature.
 - [templates.md](templates.md): Settings › Templates, the templates list and preview.
 - [sessions.md](sessions.md): the sessions list.
 - [review.md](review.md): the review screen and the dictionary list after an edit.
+- [ask.md](ask.md): Ask your notes (`a`), with Ollama.
 - [recording.md](recording.md): meeting and voice note recording. Mac only.
 
 ## Proof

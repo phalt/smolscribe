@@ -1,14 +1,16 @@
 """Screens filled with sample data, for screenshots and for `python -m tests.tui.demo`."""
 
+import threading
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+from smolscribe.ask.service import AskError
 from smolscribe.model import Bookmark, Channel, Check, LiveLine, Note, SpeakerMark, Utterance, VoiceSpan
 from smolscribe.process.voices import assign_voices
 from smolscribe.sessions import SessionRow, State
 from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus
-from tests.tui.fakes import OK_CHECKS, FakeBackend, FakeRecording
+from tests.tui.fakes import OK_CHECKS, FakeAsker, FakeBackend, FakeRecording
 
 ROOT = Path("~/.local/share/smolscribe/sessions").expanduser()
 NO_MODEL = LiveStatus("off", "No model installed")
@@ -103,6 +105,17 @@ LINUX_CHECKS = [
     Check("ASR model", "ok", "parakeet-tdt-0.6b-v3-onnx"),
     *OK_CHECKS[6:],
 ]
+
+
+def asker(
+    *, reading: tuple[int, int] | None = None, gate: bool = False, problem: tuple[str, str] | None = None
+) -> FakeAsker:
+    """`reading` holds the screen at that progress, and `gate` holds it while Smol thinks."""
+    return FakeAsker(
+        reading=reading,
+        gate=threading.Event() if gate or reading else None,
+        problem=AskError(*problem) if problem else None,
+    )
 
 
 def backend(**kwargs) -> FakeBackend:

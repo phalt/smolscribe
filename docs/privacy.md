@@ -7,7 +7,7 @@ smolscribe runs on your computer. It sends no audio, transcript or notes to a cl
 | Connection | When | What it sends |
 | --- | --- | --- |
 | Hugging Face | Only when you download a speech model. | A request for the model files. |
-| Ollama at `llm.base_url` | Only when the summary is on, when `smolscribe doctor` checks Ollama, and when you open the Ollama model list in Settings. | The transcript and your notes, for a summary. |
+| Ollama at `llm.base_url` | Only when the summary is on, when `smolscribe doctor` checks Ollama, when you open the Ollama model list in Settings, and on the Ask screen. | The transcript and your notes, for a summary. The notes in your profile folders and your question, for [Ask your notes](ask.md). |
 | PyPI, through uv | Only when you run `smolscribe upgrade`. | A request for the newest smolscribe package. |
 
 smolscribe makes no other connections.

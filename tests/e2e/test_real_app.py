@@ -69,6 +69,7 @@ SCREENS: dict[str, list[Step] | str] = {
     "DoctorScreen": [Step(("d",), "Doctor", "smolscribe · Doctor")],
     "ModelsScreen": [Step(("s",), "Models", "smolscribe · Models")],
     "SessionsScreen": [Step(("l",), "Sessions", "smolscribe · Sessions")],
+    "AskScreen": [Step(("a",), "Ask", "Ask a question")],
     "SettingsScreen": SETTINGS_STEPS,
     "TextPrompt": [Step((*to_row("general", "general.user_name"), "enter"), "Settings › Name", "Esc: cancel")],
     "Picker": [Step((*to_row("general", "ui.theme"), "enter"), "Settings › Theme", "Tokyo Night")],

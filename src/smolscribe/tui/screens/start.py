@@ -61,6 +61,7 @@ class StartScreen(Screen[Mode]):
         Binding("d", "app.doctor", "Doctor"),
         Binding("s", "app.models", "Models"),
         Binding("l", "app.sessions", "Sessions"),
+        Binding("a", "app.ask", "Ask"),
         Binding("c", "app.settings", "Settings"),
     ]
 

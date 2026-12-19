@@ -35,6 +35,7 @@ In the app, press `d` on the start screen. Press `r` to check again, `m` to open
 | Disk | Less than 1 GB is free for the sessions folder. One hour of a meeting uses about 700 MB. | Free some disk space. |
 | ASR model | The model in `asr.model` is not in the Hugging Face cache. | Download the model on the Models screen, or run the command that `smolscribe doctor` shows. |
 | Ollama | The summary is on (`llm.enabled`), and Ollama does not run or does not have the model. The summary is optional, so this is a warning. | Run `ollama serve`, or `ollama pull` the model. |
+| Ask | `llm.model` has a model, but Ollama does not run or does not have the embedding model for [Ask your notes](ask.md). Ask is optional, so this is a warning. | Run `ollama serve`, or `ollama pull embeddinggemma`. |
 
 The microphone check records one second of audio. smolscribe does not keep this audio.
 

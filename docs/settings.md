@@ -86,6 +86,8 @@ The Transcription section has the speech model, the voice split and the live tex
 
 In the Summary section, `Enter` on **Model** gets the list of models from Ollama. Select a model, or type the name of a model. When you select a model, smolscribe also sets **Summary** to on. If Ollama does not answer, smolscribe shows a warning, and you can type the name.
 
+**Ask model** is the embedding model for [Ask your notes](ask.md). `Enter` gets the same list from Ollama.
+
 ### Profiles
 
 ![The Profiles section](screens/53-settings-profiles.svg)

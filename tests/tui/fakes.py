@@ -3,10 +3,15 @@
 import threading
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field, replace
+from datetime import date
 from pathlib import Path
 
 from smolscribe import config
 from smolscribe import templates as note_templates
+from smolscribe.ask.answer import cited, quote
+from smolscribe.ask.chunks import Chunk
+from smolscribe.ask.index import Hit
+from smolscribe.ask.service import Answer, AskError, Source
 from smolscribe.asr.catalog import CATALOG, VOICES
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.asr.download import Progress
@@ -342,6 +347,92 @@ OK_CHECKS = [
 ]
 
 
+ASK_HITS = [
+    Hit(
+        1,
+        Chunk(
+            "Meetings/2026/12/2026-12-12 Pricing sync.md",
+            "Pricing sync",
+            "2026-12-12",
+            "Transcript",
+            "Transcript",
+            "00:14:32",
+            "**Jeremy** `00:14:32`: Pro goes to eight pounds a month, and annual stays at eighty.",
+        ),
+        0.71,
+    ),
+    Hit(
+        2,
+        Chunk(
+            "Meetings/2026/12/2026-12-16 Weekly with Jeremy.md",
+            "Weekly with Jeremy",
+            "2026-12-16",
+            "Summary",
+            "Summary",
+            "",
+            "The student free tier waits until January.",
+        ),
+        0.64,
+    ),
+    Hit(
+        3,
+        Chunk(
+            "Voice notes/2026-12-17 0912.md",
+            "Voice note",
+            "2026-12-17",
+            "Transcript",
+            "Transcript",
+            "00:01:10",
+            "**Paul** `00:01:10`: Remember to email Jeremy about pricing.",
+        ),
+        0.52,
+    ),
+]
+ASK_ANSWER = (
+    "You moved the Pro plan to £8 a month [1]. Annual stays at £80 [1]. "
+    "Jeremy wanted a free tier for students, and you parked it until January [2]."
+)
+
+
+@dataclass
+class FakeAsker:
+    notes: int = 312
+    problem: AskError | None = None
+    hits: list[Hit] = field(default_factory=lambda: list(ASK_HITS))
+    text: str = ASK_ANSWER
+    gate: threading.Event | None = None
+    """Set: the answer waits for it, so a test can see the thinking state."""
+    reading: tuple[int, int] | None = None
+    """Set: the refresh reports this progress and then waits for `gate`."""
+    asked: list[str] = field(default_factory=list)
+    opened: list[Hit] = field(default_factory=list)
+
+    def check(self) -> None:
+        if self.problem is not None:
+            raise self.problem
+
+    def refresh(self, progress: Callable[[int, int], None]) -> int:
+        if self.reading is not None and self.gate is not None:
+            progress(*self.reading)
+            self.gate.wait(30)
+        return self.notes
+
+    def search(self, question: str) -> list[Hit]:
+        self.asked.append(question)
+        return list(self.hits)
+
+    def answer(self, question: str, hits: list[Hit], on_text: Callable[[str], object], today: date) -> Answer:
+        if self.gate is not None:
+            self.gate.wait(30)
+        for word in self.text.split(" "):
+            on_text(word + " ")
+        sources = cited(self.text, hits)
+        return Answer(self.text, [Source(hit, quote(hit, question, self.text)) for hit in sources])
+
+    def open_in_obsidian(self, hit: Hit) -> None:
+        self.opened.append(hit)
+
+
 @dataclass
 class FakeBackend:
     root: Path
@@ -362,6 +453,7 @@ class FakeBackend:
     deleted: list[Path] = field(default_factory=list)
     scrubbed: list[Path] = field(default_factory=list)
     expired_transcripts: Expired = Expired(0, 0)
+    asker: FakeAsker = field(default_factory=FakeAsker)
 
     def __post_init__(self) -> None:
         self.rows = list(self.rows)
@@ -393,6 +485,9 @@ class FakeBackend:
 
     def expire_transcripts(self) -> Expired:
         return self.expired_transcripts
+
+    def ask(self) -> FakeAsker:
+        return self.asker
 
     def live_status(self) -> LiveStatus:
         return self.live

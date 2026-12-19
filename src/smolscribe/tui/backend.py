@@ -2,9 +2,12 @@
 
 from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Literal, Protocol
 
+from smolscribe.ask.index import Hit
+from smolscribe.ask.service import Answer
 from smolscribe.config import Config, MascotConfig
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
 from smolscribe.review import Deleted, Labelled, Timeline
@@ -296,6 +299,27 @@ class Editor(Protocol):
         ...
 
 
+class Asker(Protocol):
+    """Ask your notes (D57). Each slow call runs on a worker thread and raises AskError."""
+
+    @property
+    def notes(self) -> int: ...
+
+    def check(self) -> None: ...
+
+    def refresh(self, progress: Callable[[int, int], None]) -> int:
+        """Embeds new and changed notes. `progress` can raise to stop. Returns the number of notes."""
+        ...
+
+    def search(self, question: str) -> list[Hit]: ...
+
+    def answer(self, question: str, hits: list[Hit], on_text: Callable[[str], object], today: date) -> Answer:
+        """`on_text` gets each part of the answer as it comes, and can raise to stop."""
+        ...
+
+    def open_in_obsidian(self, hit: Hit) -> None: ...
+
+
 class Backend(Protocol):
     @property
     def user_name(self) -> str: ...
@@ -342,3 +366,5 @@ class Backend(Protocol):
     def expire_audio(self) -> Expired: ...
 
     def expire_transcripts(self) -> Expired: ...
+
+    def ask(self) -> Asker: ...

@@ -14,6 +14,7 @@ from smolscribe.config.schema import (
     MASCOT_COLOURS,
     MASCOT_SIZES,
     THEMES,
+    AskConfig,
     AsrConfig,
     CaptureConfig,
     Config,
@@ -30,6 +31,7 @@ from smolscribe.config.schema import (
 from smolscribe.store.fields import FormatError
 
 __all__ = [
+    "AskConfig",
     "AsrConfig",
     "CaptureConfig",
     "Config",
