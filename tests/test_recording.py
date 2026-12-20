@@ -100,7 +100,12 @@ def test_a_mic_that_does_not_start_raises(tmp_path: Path):
         recordings(tmp_path, fail_mic=True).start("voice_note", None)
 
 
-def test_the_status_before_a_recording_says_when_the_model_is_missing(tmp_path: Path):
+def test_the_status_before_a_recording_says_when_the_model_is_missing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    # huggingface-hub reads the cache path once, at import. Another test can import it before HOME moves (D31).
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    from huggingface_hub import constants
+
+    monkeypatch.setattr(constants, "HF_HUB_CACHE", str(tmp_path / "hf-cache"))
     backend = api.Recordings(config.load())
     status = backend.live_status()
     assert status.state == "off"
