@@ -164,3 +164,5 @@ Before you open a pull request:
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+smolscribe does not ship the speech models. They are NVIDIA Parakeet models with the CC BY 4.0 licence. See [Credits](https://docs.smolscribe.dev/credits/).
