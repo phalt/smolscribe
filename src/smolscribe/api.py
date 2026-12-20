@@ -7,11 +7,13 @@ from typing import Self
 
 from smolscribe import config
 from smolscribe.asr.base import Splitter, Transcriber
-from smolscribe.model import Utterance
+from smolscribe.model import Labels, Utterance
 from smolscribe.recording import LiveRecording, Recordings
-from smolscribe.render.render import RunningNote, note_stem, render_session
+from smolscribe.render.render import RunningNote, note_stem, render_session, with_suggested_title
 from smolscribe.store import session as store
+from smolscribe.store.fields import FormatError
 from smolscribe.summary.base import Summariser, Summary, SummaryError, check_fits
+from smolscribe.summary.labels import SCHEMA, build_labels_prompt, known_tags, parse_labels
 from smolscribe.summary.ollama import OllamaSummariser
 from smolscribe.summary.prompt import build_prompt, instructions
 from smolscribe.writers.file import FileWriter
@@ -29,6 +31,7 @@ __all__ = [
     "Utterance",
     "config",
     "render",
+    "suggest_labels",
     "summarise",
     "write",
 ]
@@ -78,11 +81,10 @@ def write(
     chosen = settings.profile(profile or default_profile(session, settings))
     writer = FileWriter(settings.general.vault_path)
     pattern = chosen.folder.strip("/") or settings.general.default_folder.strip("/")
-    folder = note_folder(pattern, session.read_meta().session)
+    meta = with_suggested_title(session.read_meta(), session.read_labels())
+    folder = note_folder(pattern, meta.session)
     if chosen.write == "new":
-        return writer.write(
-            folder, name or note_stem(session.read_meta()), _render(session, chosen, settings, config_dir)
-        )
+        return writer.write(folder, name or note_stem(meta), _render(session, chosen, settings, config_dir))
     if not name:
         raise ValueError(f"the {chosen.name!r} profile adds each session to one note, so it needs a note name")
     return writer.append(
@@ -109,10 +111,7 @@ def summarise(
     settings = settings or config.load(config_dir)
     chosen = settings.profile(profile or default_profile(session, settings))
     llm = settings.llm
-    if summariser is None:
-        if not llm.model:
-            raise SummaryError("Set llm.model to the name of an Ollama model, for example one from: ollama list")
-        summariser = OllamaSummariser(llm.base_url, llm.model, llm.num_ctx)
+    summariser = summariser or _ollama(llm)
     dictionary = settings.dictionary
     prompt = build_prompt(
         session,
@@ -125,6 +124,54 @@ def summarise(
     summary = summariser.summarise(prompt, on_text)
     session.write_summary(summary.text.strip() + "\n")
     return summary
+
+
+def suggest_labels(
+    session: store.Session,
+    profile: str | None = None,
+    *,
+    settings: config.Config | None = None,
+    config_dir: Path | None = None,
+    summariser: Summariser | None = None,
+) -> Labels:
+    """Asks Ollama for a title and tags from `summary.md`, and writes them to `labels.toml` (D59).
+
+    The tags of earlier sessions go in the prompt, so a subject keeps its tag. Raises SummaryError, and keeps the
+    old `labels.toml`, when there is no summary or Ollama fails.
+    """
+    settings = settings or config.load(config_dir)
+    chosen = settings.profile(profile or default_profile(session, settings))
+    summary = session.read_summary()
+    if not summary or not summary.strip():
+        raise SummaryError("There is no summary to make a title and tags from.")
+    summariser = summariser or _ollama(settings.llm)
+    prompt = build_labels_prompt(
+        summary,
+        profile_label=chosen.label,
+        title=session.read_meta().session.title,
+        known_tags=known_tags(_earlier_labels(session, settings.general.sessions_path)),
+    )
+    labels = parse_labels(summariser.complete_json(prompt, SCHEMA))
+    session.write_labels(labels)
+    return labels
+
+
+def _earlier_labels(session: store.Session, root: Path) -> builtins.list[Labels]:
+    found = []
+    for other in store.list_sessions(root):
+        if other.path == session.path:
+            continue
+        try:
+            found.append(other.read_labels())
+        except (OSError, FormatError):
+            continue
+    return found
+
+
+def _ollama(llm: config.LlmConfig) -> Summariser:
+    if not llm.model:
+        raise SummaryError("Set llm.model to the name of an Ollama model, for example one from: ollama list")
+    return OllamaSummariser(llm.base_url, llm.model, llm.num_ctx)
 
 
 def _render(

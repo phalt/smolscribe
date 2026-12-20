@@ -71,8 +71,8 @@ def test_ollama_down_is_a_runtime_error(config_dir: Path):
 
 def test_the_dictionary_test_marks_replacements(config_dir: Path):
     editor = Settings(config_dir=config_dir)
-    assert editor.test_sentence({"crack end": "Kraken"}, "ship crack end") == [("ship ", False), ("Kraken", True)]
-    assert editor.one_word_sources({"crack end": "Kraken", "pria": "Priya"}) == ["pria"]
+    assert editor.test_sentence({"nim bus": "Nimbus"}, "ship nim bus") == [("ship ", False), ("Nimbus", True)]
+    assert editor.one_word_sources({"nim bus": "Nimbus", "pria": "Priya"}) == ["pria"]
 
 
 def test_templates_list_the_user_and_shipped_templates(config_dir: Path):
@@ -108,8 +108,8 @@ def test_the_preview_uses_the_newest_session_with_a_transcript(config_dir: Path,
     found = editor.preview(settings, "Summarise.")
     assert found is not None
     title, user = found
-    assert title == "Sprint planning: Kraken"
-    assert "[00:14] Them: So for Kraken we need to ship." in user
+    assert title == "Sprint planning: Nimbus"
+    assert "[00:14] Them: So for Nimbus we need to ship." in user
 
 
 def test_vault_folders_skip_hidden_folders(tmp_path: Path):

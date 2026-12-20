@@ -63,7 +63,7 @@ def row(session: Session) -> SessionRow:
         words=words,
         talk=talk,
         created=meta.session.created,
-        title=meta.session.title,
+        title=meta.session.title or _suggested_title(session),
         voice_note=meta.consent is None,
         duration=meta.session.duration_s,
         audio_size=size,
@@ -72,6 +72,13 @@ def row(session: Session) -> SessionRow:
         audio_deleted=kept is not None and kept.audio_deleted_at is not None,
         transcript_size=retention.transcript_size(session) if state == "transcribed" else 0,
     )
+
+
+def _suggested_title(session: Session) -> str | None:
+    try:
+        return session.read_labels().title
+    except (OSError, FormatError):
+        return None
 
 
 class Transcript(NamedTuple):

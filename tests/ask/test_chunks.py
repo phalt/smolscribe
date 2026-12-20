@@ -6,12 +6,12 @@ GOLDEN = Path(__file__).parent.parent / "render" / "golden"
 
 
 def test_a_note_splits_at_headings_and_keeps_title_date_block_and_clock():
-    chunks = split_note("Meetings/Kraken.md", (GOLDEN / "default.md").read_text())
+    chunks = split_note("Meetings/Nimbus.md", (GOLDEN / "default.md").read_text())
     assert [c.heading for c in chunks] == ["Summary", "Key points", "Before the transcript starts", "Transcript"]
-    assert {(c.title, c.date) for c in chunks} == {("Sprint planning: Kraken", "2026-12-13")}
+    assert {(c.title, c.date) for c in chunks} == {("Sprint planning: Nimbus", "2026-12-13")}
     transcript = chunks[-1]
     assert (transcript.anchor, transcript.clock) == ("^t-00-15", "00:14")
-    assert transcript.text.startswith("**Them** `00:14`: So for Kraken we need to ship.")
+    assert transcript.text.startswith("**Them** `00:14`: So for Nimbus we need to ship.")
     assert chunks[0].anchor == "Summary"
     assert "title:" not in "".join(c.text for c in chunks)
 
@@ -19,7 +19,7 @@ def test_a_note_splits_at_headings_and_keeps_title_date_block_and_clock():
 def test_a_running_note_takes_the_date_and_the_session_from_its_headings():
     chunks = split_note("Meetings/Sam.md", (GOLDEN / "running.md").read_text())
     transcript = next(c for c in chunks if c.heading.endswith("Transcript"))
-    assert transcript.heading == "2026-12-13 14:00 Sprint planning: Kraken › Transcript"
+    assert transcript.heading == "2026-12-13 14:00 Sprint planning: Nimbus › Transcript"
     assert (transcript.title, transcript.date) == ("Sam", "2026-12-13")
 
 

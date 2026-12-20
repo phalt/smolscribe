@@ -2,7 +2,7 @@ import threading
 from pathlib import Path
 
 import pytest
-from textual.widgets import Static
+from textual.widgets import Input, Static
 
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.screens.picker import Picker
@@ -229,3 +229,68 @@ def test_a_writer_error_shows_the_note_in_the_session_folder(backend: FakeBacken
         assert "Not written" in text and "Permission denied" in text and "note.md" in text
 
     run(backend, steps)
+
+
+def test_an_empty_title_shows_auto_while_the_summary_is_on(backend: FakeBackend):
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        name = app.screen.query_one("#name", Input)
+        assert name.placeholder == "Auto"
+        await pilot.press("down", "down", "down", "enter")
+        assert name.placeholder == "Meeting"
+
+    run(backend, steps)
+
+
+def test_the_saved_screen_shows_the_tags_and_a_title_and_tags_error(backend: FakeBackend):
+    path = backend.root / "2026-12-14 Nimbus pricing.md"
+    wrap_of(backend).result = Written(path, tags=("nimbus", "pricing"), labels_error="Ollama is not running")
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("ctrl+s")
+        await pilot.pause(0.3)
+        await pilot.press("w")
+        await pilot.pause(0.3)
+        text = card_text(app)
+        assert "#nimbus #pricing" in text
+        assert "No title or tags: Ollama is not running" in text
+
+    run(backend, steps)
+
+
+def test_a_suggested_title_opens_for_editing_before_the_write(backend: FakeBackend):
+    wrap_of(backend).suggested_title = "Nimbus pricing"
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("ctrl+s")
+        await pilot.pause(0.3)
+        await pilot.press("w")
+        await pilot.pause(0.3)
+        field = app.screen.query_one(Input)
+        assert field.value == "Nimbus pricing"
+        await pilot.press("end", *" v2", "enter")
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, SavedScreen)
+
+    run(backend, steps)
+    (written,) = wrap_of(backend).written
+    assert written.title == "Nimbus pricing v2"
+
+
+def test_esc_on_the_suggested_title_goes_back_to_review(backend: FakeBackend):
+    wrap_of(backend).suggested_title = "Nimbus pricing"
+
+    async def steps(pilot, app):
+        await to_wizard(pilot)
+        await pilot.press("ctrl+s")
+        await pilot.pause(0.3)
+        await pilot.press("w")
+        await pilot.pause(0.3)
+        await pilot.press("escape")
+        await pilot.pause(0.3)
+        assert isinstance(app.screen, ReviewScreen)
+
+    run(backend, steps)
+    assert wrap_of(backend).written == []

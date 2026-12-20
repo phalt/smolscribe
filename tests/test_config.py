@@ -34,7 +34,7 @@ def test_a_missing_file_gives_the_shipped_defaults(tmp_path: Path):
 def test_save_then_load_gives_the_same_config(tmp_path: Path):
     changed = replace(
         config.load(tmp_path),
-        dictionary=config.DictionaryConfig(terms=("Kraken",), replace={"crack end": "Kraken"}),
+        dictionary=config.DictionaryConfig(terms=("Nimbus",), replace={"nim bus": "Nimbus"}),
     )
     config.save(changed, tmp_path)
     assert config.load(tmp_path) == changed

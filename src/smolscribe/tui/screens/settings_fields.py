@@ -46,6 +46,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("llm.num_ctx", "Context", "count"),
         ("llm.prompt_file", "Prompt file", "file"),
         ("llm.send_dictionary", "Send dictionary", "flag"),
+        ("llm.title_and_tags", "Title and tags", "flag"),
         ("ask.embed_model", "Ask model", "ollama"),
     ],
     "templates": [
@@ -100,6 +101,7 @@ HELP = {
     "llm.num_ctx": "The maximum prompt size in tokens. A long transcript needs more memory.",
     "llm.prompt_file": "The summary prompt. A relative path starts in ~/.config/smolscribe.",
     "llm.send_dictionary": "On: the summary prompt includes the dictionary terms, so names are spelled correctly.",
+    "llm.title_and_tags": "On: Ollama suggests tags from the summary, and a title when you give none.",
     "ask.embed_model": "The Ollama embedding model that finds the notes for Ask. Ask answers with the summary model.",
     "general.templates_dir": "The folder for your note templates. A relative path starts in ~/.config/smolscribe.",
     "templates.seed": "Enter copies the included templates into Folder, then uses Folder. A file there stays as it is.",

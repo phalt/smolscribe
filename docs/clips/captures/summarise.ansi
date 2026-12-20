@@ -1,7 +1,7 @@
 [1m                                                                                                    [0m
 [1m [0m[1;33mUsage: [0m[1msmolscribe summarise [OPTIONS] {session}[0m[1m                                                   [0m[1m [0m
 [1m                                                                                                    [0m
- Summarise a processed session with Ollama, then write summary.md and note.md in the session        
+ Summarise a session with Ollama, then write summary.md, labels.toml and note.md in the session     
  folder.                                                                                            
                                                                                                     
 [2m╭─[0m[2m Arguments [0m[2m─────────────────────────────────────────────────────────────────────────────────────[0m[2m─╮[0m

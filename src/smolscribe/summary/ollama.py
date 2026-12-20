@@ -21,9 +21,16 @@ class OllamaSummariser:
         self.timeout_s = timeout_s
 
     def summarise(self, prompt: Prompt, on_text: Callable[[str], object] | None = None) -> Summary:
+        return self._chat(self.request_body(prompt), on_text)
+
+    def complete_json(self, prompt: Prompt, schema: dict[str, Any]) -> str:
+        """Ollama's `format` takes a JSON schema and makes the reply match it (structured outputs)."""
+        return self._chat({**self.request_body(prompt), "format": schema}).text
+
+    def _chat(self, body: dict[str, Any], on_text: Callable[[str], object] | None = None) -> Summary:
         request = urllib.request.Request(
             f"{self.base_url}/api/chat",
-            data=json.dumps(self.request_body(prompt)).encode(),
+            data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )

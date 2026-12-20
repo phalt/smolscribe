@@ -19,18 +19,18 @@ def test_the_prompt_has_the_session_type_the_terms_and_the_merged_transcript():
         instructions=" Summarise. \n",
         user_name="Paul",
         profile_label="Meeting",
-        terms=["Kraken", "Sam", "Kraken", " "],
+        terms=["Nimbus", "Sam", "Nimbus", " "],
     )
     assert prompt.system == "Summarise."
     header, _, transcript = prompt.user.partition("Transcript:\n")
     assert header.startswith(
-        "Session type: Meeting\nTitle: Sprint planning: Kraken\nSpell these names and terms like this: Kraken, Sam\n"
+        "Session type: Meeting\nTitle: Sprint planning: Nimbus\nSpell these names and terms like this: Nimbus, Sam\n"
     )
     assert transcript.splitlines() == [
         "[00:02] Note: Sam joins late",
-        "[00:14] Them: So for Kraken we need to ship.",
+        "[00:14] Them: So for Nimbus we need to ship.",
         "[00:15] Note: Check quarterly targets",
-        "[00:15] Bookmark: Kraken deadline",
+        "[00:15] Bookmark: Nimbus deadline",
         "[00:21] Paul: Agreed.",
         "[00:23] Sam: Before Friday.",
         "[05:10] Paused, off the record, until 05:30",

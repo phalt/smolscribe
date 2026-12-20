@@ -683,3 +683,18 @@ Paul asked for talk-time stats: the people he is in sessions with most, and how 
 - **Who.** The names from the last 30 days. Not `general.user_name`, and not "All", "Them" or "Everyone" (case is ignored). Most sessions first, then most talk time.
 - **Panel.** Name, a bar of talk time (scaled to the top person on screen), the session count and the talk time. Below about 20 columns it shows only the name and the count, and the title is "People". The `-tiny` layout (under 80 columns) hides it. Colours are the person colours of the theme (D54).
 - A session whose transcript was deleted (D56) does not count.
+
+## D59. A title and tags from the summary (Decided, 2026-12-18, Paul asked, details can be overruled)
+
+Amends D15, D33. Paul liked "auto title and tags" so the vault stays tidy, and asked that action items come out of the summary prompt.
+
+- **One more Ollama call, after the summary.** The input is the summary, not the transcript, so the call is short (a few hundred tokens). The request uses Ollama structured outputs: `format` is a JSON schema with `title` and `tags` (verified against `docs/api.md` and `api/types.go` on Ollama `main`, 2026-12-18). The summary stays free Markdown, so a custom prompt file keeps working. No call when there is no summary.
+- **Known tags.** The prompt lists the tags of the other sessions in `sessions_dir` (from their `labels.toml`, most used first, up to 200), and asks for a known tag when one fits. This keeps one tag for one subject. The vault is not read.
+- **Clean up.** Tags become Obsidian tags: lowercase, `#` removed, other characters to `-`, digits-only tags dropped, at most 5. The title loses quotes and a final full stop, at most 80 characters.
+- **Storage.** `labels.toml` in the session folder (`title`, `tags`). `meta.toml` does not change, so the wizard field stays empty and a re-run of `summarise` replaces the suggestion. The transcript scrub (D56) keeps `labels.toml`: it is the title of the row.
+- **Title.** A title from the wizard always wins. The wizard Title placeholder is `Auto` when the summary is on and the feature is on. Without a title, the suggested title names the note, the `{{ title }}`/`{{ slug }}` folder placeholders and the sessions list.
+- **Prefilled title (Paul, 2026-12-19).** Paul asked to see the suggested title prefilled, not `Auto`. The wizard runs before the summary, so the app now runs the summary as its own stage after review (`WrapUp.summarise`), then opens a Title input with the suggestion over the processing screen. `Enter` writes the note with that title and saves it to `meta.toml`. `Esc` goes back to review. The CLI asks nothing.
+- **Tags in the note.** The template gets `tags` (a list). The default template writes `tags: [...]` in the frontmatter of a new note, and a `#tag #tag` line under each running-note entry, since a running note's frontmatter never changes.
+- **Config.** `llm.title_and_tags`, default `true`. A config without the key gets `true`. Settings > Summary > Title and tags.
+- **Failure.** A failed or bad reply is a warning (CLI) or a "No title or tags" line (Saved screen). The note is still written with the summary.
+- **Action items.** The shipped prompt already asked for action items with owners. They are now Obsidian tasks (`- [ ] Sam: ...`), so Paul can tick them in the vault. A prompt file in the config folder does not change.

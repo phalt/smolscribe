@@ -4,12 +4,12 @@ After the process stage, smolscribe makes a Markdown note from the session files
 
 ## Dictionary
 
-The speech model can hear a name incorrectly. For example, it can write "crack end" when someone says "Kraken". The dictionary corrects these errors.
+The speech model can hear a name incorrectly. For example, it can write "nim bus" when someone says "Nimbus". The dictionary corrects these errors.
 
 ```toml
 [dictionary]
-terms = ["Kraken"]
-replace = { "crack end" = "Kraken" }
+terms = ["Nimbus"]
+replace = { "nim bus" = "Nimbus" }
 ```
 
 `terms` is a list of words for the speech model. The model can use the list to spell those words correctly. The list does not make sure that the model spells them correctly.
@@ -18,7 +18,7 @@ replace = { "crack end" = "Kraken" }
 
 These are the replacement rules:
 
-- smolscribe replaces whole words only. "crack end" does not change "crack ending".
+- smolscribe replaces whole words only. "nim bus" does not change "nim busing".
 - Upper case and lower case are the same.
 - A space in a phrase matches one or more spaces or line breaks in the transcript.
 - If two phrases start at the same word, the longer phrase wins.
@@ -27,7 +27,7 @@ These are the replacement rules:
 smolscribe keeps the text from the speech model in the `raw` field of `transcript.jsonl`. Each run makes the text again from `raw`, so a change to `replace` applies to old sessions when you process them again. If you edited an utterance by hand, smolscribe keeps your edit.
 
 !!! warning "One-word phrases"
-    A one-word phrase changes that word in every place. If you map "crack" to "Kraken", then "crack the code" becomes "Kraken the code". smolscribe shows a warning for each one-word phrase. Use two or more words if you can.
+    A one-word phrase changes that word in every place. If you map "bus" to "Nimbus", then "take the bus" becomes "take the Nimbus". smolscribe shows a warning for each one-word phrase. Use two or more words if you can.
 
 ## Where your notes go
 
@@ -65,18 +65,18 @@ source: smolscribe
 
 ## Summary
 
-We agreed to ship Kraken before Friday.
+We agreed to ship Nimbus before Friday.
 
 ## Key points
 
-- [[#^t-00-15|00:15]] Bookmark: Kraken deadline
+- [[#^t-00-15|00:15]] Bookmark: Nimbus deadline
 
 ## Transcript
 
-**Sam** `00:14`: So for Kraken we need to ship.
+**Sam** `00:14`: So for Nimbus we need to ship.
 
 > [!important] Bookmark at 00:15
-> Kraken deadline
+> Nimbus deadline
 > ^t-00-15
 
 **Paul** `00:21`: Agreed.
@@ -134,12 +134,14 @@ When you stop a recording in the app, the wrap-up screen opens. It has one row f
 | Row | What it sets |
 | --- | --- |
 | Profile | The profile for the note. A meeting starts with the `meeting` profile. A voice note starts with the `voice_note` profile. |
-| Title | The note title. The file name is the date and the title. If you type no title, smolscribe uses the session id. |
+| Title | The note title. The file name is the date and the title. If you type no title and the summary is on, the row shows `Auto`, and you get the title from Ollama to edit after the summary. See [Title and tags](summary.md#title-and-tags). Without a summary, smolscribe uses the session id. |
 | Note | Only for a profile with `write = "append"`. The note that gets this session. Pick a note in the folder, or type a new name. |
 | Folder | The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. The folder can have [placeholders](#folders-from-the-date-and-the-title). |
 | Audio | "Delete in N days" or "Keep". N is `general.audio_retention_days`. The row shows only when `general.ask_keep_audio` is `true`. |
 | Summary | On or off. The row shows only when `llm.enabled` is `true` and `llm.model` has a model name. The profile sets the first value. |
 | Voices | On or off: split the call into voices for this session. See [Voices](review.md#voices). The row shows only for a meeting when `asr.voices` is `true` and the speaker voices model is on your computer. It starts at off when your speaker marks name only one person, because then the call has only one voice. smolscribe does not keep this choice in `meta.toml`. |
+
+![The wrap-up screen with an empty title](screens/106-wizard-auto-title.svg)
 
 These are the keys:
 

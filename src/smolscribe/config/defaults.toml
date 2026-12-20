@@ -22,8 +22,8 @@ model = "mlx-community/parakeet-tdt-0.6b-v3"
 voices = true                      # split the call into voices; needs the Speaker voices model
 
 [dictionary]
-terms = []                         # names the transcriber should expect, for example ["Kraken"]
-replace = {}                       # misheard phrase = correct text, for example { "crack end" = "Kraken" }
+terms = []                         # names the transcriber should expect, for example ["Nimbus"]
+replace = {}                       # misheard phrase = correct text, for example { "nim bus" = "Nimbus" }
 
 [llm]
 enabled = false
@@ -32,6 +32,7 @@ model = ""                         # an Ollama model name
 num_ctx = 32768
 prompt_file = "prompts/summary.md" # relative to the config folder
 send_dictionary = true
+title_and_tags = true              # after the summary, Ollama suggests a title and tags for the note
 
 [ask]                              # ask your notes; the answers use llm.model
 embed_model = "embeddinggemma"     # an Ollama embedding model

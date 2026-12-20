@@ -25,7 +25,7 @@ def session(tmp_path: Path, started: datetime, consent: Consent) -> Session:
 
 @pytest.fixture
 def fake(monkeypatch: pytest.MonkeyPatch) -> FakeTranscriber:
-    transcriber = FakeTranscriber({2: "the crack end release"})
+    transcriber = FakeTranscriber({2: "the nim bus release"})
     monkeypatch.setattr(cli, "require_supported", lambda: None)
     monkeypatch.setattr(cli, "open_transcriber", lambda backend, model: transcriber)
     return transcriber
@@ -33,14 +33,14 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> FakeTranscriber:
 
 def test_process_writes_the_transcript_and_the_note(session: Session, fake: FakeTranscriber):
     result = CliRunner().invoke(
-        cli.app, ["process", str(session.path), "--user-name", "Paul", "--replace", "crack end = Kraken"]
+        cli.app, ["process", str(session.path), "--user-name", "Paul", "--replace", "nim bus = Nimbus"]
     )
     assert result.exit_code == 0, result.output
     assert "Wrote 2 utterances" in result.output
-    assert [u.text for u in session.read_transcript()] == ["words at 1", "the Kraken release"]
+    assert [u.text for u in session.read_transcript()] == ["words at 1", "the Nimbus release"]
     note = session.note_path.read_text(encoding="utf-8")
     assert "**Paul** `00:01`: words at 1" in note
-    assert "**Them** `00:02`: the Kraken release" in note
+    assert "**Them** `00:02`: the Nimbus release" in note
     assert "Check targets" in note
 
 
@@ -51,7 +51,7 @@ def test_process_finds_a_session_by_id(session: Session, fake: FakeTranscriber):
 
 
 def test_a_bad_replacement_stops_before_any_work(session: Session, fake: FakeTranscriber):
-    result = CliRunner().invoke(cli.app, ["process", str(session.path), "--replace", "Kraken"])
+    result = CliRunner().invoke(cli.app, ["process", str(session.path), "--replace", "Nimbus"])
     assert result.exit_code == 1
     assert "--replace needs SOURCE=TARGET" in result.output
     assert fake.calls == 0
@@ -80,13 +80,13 @@ def test_process_reads_the_name_the_dictionary_and_the_model_from_config(
 ):
     config_dir = home / ".config" / "smolscribe"
     config_dir.mkdir(parents=True)
-    text = defaults_text().replace('"Me"', '"Paul"', 1).replace("replace = {}", 'replace = { "crack end" = "Kraken" }')
+    text = defaults_text().replace('"Me"', '"Paul"', 1).replace("replace = {}", 'replace = { "nim bus" = "Nimbus" }')
     (config_dir / "config.toml").write_text(text.replace("parakeet-tdt-0.6b-v3", "my-model"), encoding="utf-8")
     opened: list[tuple[str, str]] = []
 
     def open_fake(backend: str, model: str) -> FakeTranscriber:
         opened.append((backend, model))
-        return FakeTranscriber({2: "the crack end release"})
+        return FakeTranscriber({2: "the nim bus release"})
 
     monkeypatch.setattr(cli, "require_supported", lambda: None)
     monkeypatch.setattr(cli, "open_transcriber", open_fake)
@@ -95,7 +95,7 @@ def test_process_reads_the_name_the_dictionary_and_the_model_from_config(
     assert opened == [("parakeet-mlx", "mlx-community/my-model")]
     note = session.note_path.read_text(encoding="utf-8")
     assert "**Paul** `00:01`: words at 1" in note
-    assert "the Kraken release" in note
+    assert "the Nimbus release" in note
 
 
 def test_process_finds_a_session_id_in_the_config_sessions_folder(

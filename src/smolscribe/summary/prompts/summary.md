@@ -6,7 +6,7 @@ Write Markdown with these four parts, in this order. Start each part with its na
 One bullet for each decision.
 
 **Action items**
-One bullet for each task. Put the owner first, for example "- Sam: send the pricing draft by Friday." If the transcript does not say who owns a task, write "Owner not known" as the owner.
+One unticked checkbox for each task, so the user can tick it in Obsidian. Put the owner first, for example "- [ ] Sam: send the pricing draft by Friday." If the transcript does not say who owns a task, write "Owner not known" as the owner.
 
 **Open questions**
 One bullet for each question that the session did not answer.

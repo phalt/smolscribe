@@ -140,6 +140,26 @@ async def wizard(pilot, app) -> None:
     await pilot.press(*"Release sync")
 
 
+async def wizard_auto_title(pilot, app) -> None:
+    await _wizard(pilot, app)
+
+
+async def written_tags(pilot, app) -> None:
+    path = Path("~/Vault/Meetings/Inbox/2026-12-14 Nimbus pricing and launch date.md").expanduser()
+    await _review(pilot, app, result=Written(path, tags=("nimbus", "pricing", "release-plan")))
+    await pilot.press("w")
+    await pilot.pause(0.5)
+
+
+async def title_suggested(pilot, app) -> None:
+    wrap = await _wizard(pilot, app, suggested_title="Nimbus pricing and launch date")
+    scenes.transcript(wrap, Path(tempfile.mkdtemp()))
+    await pilot.press("ctrl+s")
+    await pilot.pause(0.5)
+    await pilot.press("w")
+    await pilot.pause(0.5)
+
+
 async def wizard_folder(pilot, app) -> None:
     await wizard(pilot, app)
     await pilot.press("down", "enter", *"meet")
@@ -431,6 +451,12 @@ async def settings_ollama(pilot, app) -> None:
     await pilot.pause(0.3)
 
 
+async def settings_summary(pilot, app) -> None:
+    await _settings(pilot, app)
+    await pilot.press("down", "down", "down", "enter", *["down"] * 6)
+    await pilot.pause(0.3)
+
+
 async def settings_theme(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press("enter", *["down"] * 8, "enter")
@@ -491,7 +517,7 @@ async def dictionary(pilot, app) -> None:
     await _settings(pilot, app)
     await pilot.press(*["down"] * 6, "enter", "enter")
     await pilot.pause(0.2)
-    await pilot.press("tab", "tab", *"we need to ship crack end before pria gets back", "shift+tab", "down")
+    await pilot.press("tab", "tab", *"we need to ship nim bus before pria gets back", "shift+tab", "down")
     await pilot.pause(0.2)
 
 
@@ -649,6 +675,10 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("93-review-words-added", review_words_added, {}),
     ("94-sessions-delete-transcript", sessions_delete_transcript, {"rows": scenes.SESSIONS}),
     ("95-sessions-transcript-deleted", sessions_transcript_deleted, {"rows": scenes.SESSIONS}),
+    ("106-wizard-auto-title", wizard_auto_title, {}),
+    ("107-written-tags", written_tags, {}),
+    ("108-settings-summary", settings_summary, {}),
+    ("109-title-suggested", title_suggested, {}),
     ("101-ask", ask, {}),
     ("102-ask-reading", ask_reading, {"asker": scenes.asker(reading=(41, 312))}),
     ("103-ask-thinking", ask_question, {"asker": scenes.asker(gate=True)}),

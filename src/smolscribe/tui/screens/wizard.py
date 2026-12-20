@@ -72,7 +72,7 @@ class WizardScreen(Screen[Choices | None]):
             yield Row("profile", "Profile")
             with _TitleRow(id="title-row"):
                 yield Static(Text("Title".ljust(LABEL_WIDTH), colors.muted), id="title-label")
-                yield Input(self.choices.title, placeholder=self._profile.label, id="name")
+                yield Input(self.choices.title, placeholder=self._placeholder, id="name")
             yield Row("note", "Note")
             yield Row("folder", "Folder")
             yield Row("audio", "Audio")
@@ -92,6 +92,10 @@ class WizardScreen(Screen[Choices | None]):
     def _profile(self):
         return next(p for p in self.wrap.profiles if p.name == self.choices.profile)
 
+    @property
+    def _placeholder(self) -> str:
+        return "Auto" if self.choices.summary and self.wrap.auto_title else self._profile.label
+
     def refresh_rows(self) -> None:
         c, profile = self.choices, self._profile
         self.query_one("#profile", Row).show(profile.label)
@@ -102,6 +106,7 @@ class WizardScreen(Screen[Choices | None]):
         days = self.wrap.retention_days
         self.query_one("#audio", Row).show("Keep" if c.keep_audio else f"Delete in {days} days")
         self.query_one("#summary", Row).show("On" if c.summary else "Off")
+        self.query_one("#name", Input).placeholder = self._placeholder
         self.query_one("#voices", Row).show("On" if c.voices else "Off")
         go = self.query_one("#go", Row)
         style = f"bold {colors.accent}" if go.has_focus else colors.accent
@@ -156,7 +161,6 @@ class WizardScreen(Screen[Choices | None]):
             return
         profile = next(p for p in self.wrap.profiles if p.name == name)
         self._set(profile=name, folder=profile.folder, note=None, summary=profile.summary and self.wrap.summary_ready)
-        self.query_one("#name", Input).placeholder = profile.label
 
     def _picked_note(self, note: str | None) -> None:
         if note:

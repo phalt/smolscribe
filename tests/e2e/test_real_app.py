@@ -167,13 +167,13 @@ def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size:
         assert "Sam joins late" in term.text()
         term.press("d", "d")
         term.settle()
-        assert "So for Kraken we need to ship." not in term.text()
+        assert "So for Nimbus we need to ship." not in term.text()
         term.press(*["down"] * 6, "d")
         term.settle()
         assert "Paused" in term.text()
     transcript = (session / "transcript.jsonl").read_text()
     annotations = (session / "annotations.jsonl").read_text()
-    assert "So for Kraken" not in transcript and "Agreed." in transcript
+    assert "So for Nimbus" not in transcript and "Agreed." in transcript
     assert "Sam joins late" not in annotations and "Check quarterly targets" in annotations
     assert (session / "events.jsonl").read_bytes() == events
 
@@ -194,7 +194,7 @@ def test_review_edit_adds_a_dictionary_word(user_home: Path, size: tuple[int, in
         assert "1 more line" in term.text(), term.text()
         assert "The zoetty docs need it too." in term.text(), term.text()
     assert '"zo etty" = "zoetty"' in config.read_text()
-    assert '"Crack end" = "Kraken"' in config.read_text()
+    assert '"Nim bus" = "Nimbus"' in config.read_text()
     transcript = (session / "transcript.jsonl").read_text()
     assert "The zoetty docs need it too." in transcript and "The zo etty docs need it too." in transcript
 
@@ -227,7 +227,7 @@ def test_start_screen_shows_the_session_totals(user_home: Path, size: tuple[int,
         term.wait_for(START)
         term.settle()
         text = term.text()
-        assert "Sprint planning: Kraken" in text, text
+        assert "Sprint planning: Nimbus" in text, text
         assert "Sessions" in text and "Words" in text, text
         assert ("Notes per day" in text) == (size[1] >= 30), text
 
@@ -282,7 +282,7 @@ def test_models_screen_deletes_a_model_not_in_use(user_home: Path, size: tuple[i
     document = tomlkit.parse(config_file.read_text(encoding="utf-8"))
     asr = document["asr"]
     assert isinstance(asr, Table)
-    asr["model"] = "paul-hallett/parakeet-tdt-0.6b-v3-finetuned-kraken"
+    asr["model"] = "paul-hallett/parakeet-tdt-0.6b-v3-finetuned-nimbus"
     config_file.write_text(tomlkit.dumps(document), encoding="utf-8")
     other = CATALOG[str(asr["backend"])][0]
     folder = cache_model(user_home, other)
@@ -338,6 +338,21 @@ def test_wrap_up_folder_keeps_the_profile_folder(user_home: Path) -> None:
         term.wait_for("▶ Process")
         term.settle()
         assert folder_row(term.lines()) == folder, term.text()
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_wrap_up_empty_title_says_auto(user_home: Path) -> None:
+    with Terminal(user_home, (100, 30)) as term:
+        term.wait_for(START)
+        term.press("l", "enter", "w")
+        term.wait_for("smolscribe · Wrap up")
+        term.wait_for("Sprint planning: Nimbus")
+        term.settle()
+        term.press("ctrl+a", "ctrl+k")
+        term.wait_for("Auto")
+        term.settle()
+        title = next(line for line in term.lines() if "Title  " in line)
+        assert "Auto" in title and "Nimbus" not in title, term.text()
 
 
 def folder_row(lines: list[str]) -> str:
@@ -423,14 +438,14 @@ def test_sessions_t_deletes_the_transcript_but_keeps_meta(user_home: Path, size:
         assert "t Delete transcript" in term.text(), term.text()
         term.press("t")
         term.wait_for("Delete transcript?")
-        assert "Sprint planning: Kraken" in term.text(), term.text()
+        assert "Sprint planning: Nimbus" in term.text(), term.text()
         term.press("y")
         term.wait_for("Scrubbed")
         assert "Transcript deleted:" in term.text(), term.text()
         assert "t Delete transcript" not in term.text(), term.text()
     assert sorted(p.name for p in session.iterdir()) == ["meta.toml"]
     meta = (session / "meta.toml").read_text()
-    assert 'title = "Sprint planning: Kraken"' in meta and "transcript_deleted_at" in meta
+    assert 'title = "Sprint planning: Nimbus"' in meta and "transcript_deleted_at" in meta
 
 
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)

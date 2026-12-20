@@ -137,7 +137,7 @@ To open the dictionary, select **Dictionary** in the settings and press `Enter`.
 - **Terms** are names that the speech model must expect.
 - **Replacements** are phrases that smolscribe changes in the transcript. smolscribe shows the phrase that it hears, then the correct text.
 
-A replacement with a source of one word gets the mark **⚠ one word**. smolscribe replaces that word in all of the transcript. For example, `crack` to `Kraken` also changes "crack the code". Use a phrase if you can. For the rules of a replacement, see [Dictionary](notes.md#dictionary).
+A replacement with a source of one word gets the mark **⚠ one word**. smolscribe replaces that word in all of the transcript. For example, `bus` to `Nimbus` also changes "take the bus". Use a phrase if you can. For the rules of a replacement, see [Dictionary](notes.md#dictionary).
 
 You can also add a replacement when you edit a line on the review screen. See [Add words to the dictionary](review.md#add-words-to-the-dictionary).
 
@@ -147,7 +147,7 @@ Type a sentence in **Test**. The line below it shows the sentence after the repl
 | --- | --- |
 | `Tab` | Moves between Terms, Replacements and Test. |
 | `Enter` | Changes the selected term or replacement. |
-| `a` | Adds a term or a replacement. Type a replacement as `heard = correct`, for example `crack end = Kraken`. |
+| `a` | Adds a term or a replacement. Type a replacement as `heard = correct`, for example `nim bus = Nimbus`. |
 | `x` | Deletes the selected term or replacement. |
 | `^s` | Saves the config and goes back to the settings. |
 | `Esc` | Goes back to the settings. Your changes stay there until you save or discard them. |

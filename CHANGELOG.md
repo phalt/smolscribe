@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- After the summary, Ollama suggests tags and a title for the note. The tags go into the frontmatter. If you typed no title, the app shows the suggested title for you to edit before it writes the note. Set `llm.title_and_tags` to `false` to turn this off.
+- The included summary prompt writes each action item as an Obsidian task that you can tick.
 - Press `a` on the start screen to ask a question about your past notes. Smol answers from the notes in your profile folders with a local Ollama model and shows the sources. `Enter` opens a source in Obsidian. Run `ollama pull embeddinggemma` first.
 - The start screen shows **People**: the people in your sessions of the last 30 days, with how many sessions and how long each one spoke.
 - Press `t` in the sessions list to delete the transcript files of a session. The note in your vault stays. Set `general.transcript_retention_days` to delete them automatically some days after the note is written.
