@@ -4,7 +4,7 @@
 
 ## Before you process
 
-On a Mac, smolscribe uses the parakeet-mlx speech model `mlx-community/parakeet-tdt-0.6b-v3`. For Linux, see [Linux](#linux). The model is about 2.5 GB. smolscribe does not download it during processing. Download it one time:
+On a Mac, smolscribe runs the NVIDIA Parakeet speech model `mlx-community/parakeet-tdt-0.6b-v3` with parakeet-mlx. For Linux, see [Linux](#linux). The model is about 2.5 GB. It has the CC BY 4.0 licence. See [Credits](credits.md). smolscribe does not download it during processing. Download it one time:
 
 ```sh
 uvx --from huggingface-hub hf download mlx-community/parakeet-tdt-0.6b-v3 config.json model.safetensors

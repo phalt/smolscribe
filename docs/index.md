@@ -25,7 +25,7 @@ Linux support is alpha. See [Linux](linux.md).
 
 - Records a meeting or a voice note. A meeting records your microphone and the call audio. A voice note records only your microphone.
 - Shows live text while it records. You add notes, bookmarks and speaker names with one key.
-- Transcribes each channel with the Parakeet speech model: parakeet-mlx on the Mac, ONNX Runtime on Linux.
+- Transcribes each channel with the NVIDIA Parakeet speech model: parakeet-mlx on the Mac, ONNX Runtime on Linux. See [Credits](credits.md).
 - Lets you label speakers, correct text and move notes before it writes the note.
 - Corrects names with your dictionary.
 - Writes a summary with a local Ollama model, if you want one.
