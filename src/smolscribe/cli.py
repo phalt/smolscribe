@@ -128,7 +128,7 @@ def process(
     replace: Annotated[
         list[str] | None,
         typer.Option(
-            help='A dictionary replacement, for example "crack end=Kraken", added to the config. Use it again for more.'
+            help='A dictionary replacement, for example "nim bus=Nimbus", added to the config. Use it again for more.'
         ),
     ] = None,
     summary: Annotated[
@@ -222,7 +222,7 @@ def summarise(
         typer.Option(min=1, help="The context size in tokens. The default is llm.num_ctx.", show_default=False),
     ] = None,
 ) -> None:
-    """Summarise a processed session with Ollama, then write summary.md and note.md in the session folder."""
+    """Summarise a session with Ollama, then write summary.md, labels.toml and note.md in the session folder."""
     try:
         settings = config.load()
         folder = _session_folder(session, sessions or settings.general.sessions_path)
@@ -249,6 +249,21 @@ def _summarise(folder: api.Session, settings: config.Config) -> None:
     typer.echo()
     tokens = "" if result.prompt_tokens is None else f" The prompt was {result.prompt_tokens} tokens."
     typer.echo(f"Wrote {folder.summary_path} in {time.monotonic() - started:.0f} s.{tokens}")
+    if settings.llm.title_and_tags:
+        _suggest_labels(folder, settings)
+
+
+def _suggest_labels(folder: api.Session, settings: config.Config) -> None:
+    try:
+        labels = api.suggest_labels(folder, settings=settings)
+    except SummaryError as error:
+        typer.echo(f"Warning: no title or tags. {error}", err=True)
+        return
+    if labels.title:
+        used = "" if folder.read_meta().session.title is None else " (not used: the session has a title)"
+        typer.echo(f"Title: {labels.title}{used}")
+    typer.echo(f"Tags: {', '.join(labels.tags) or 'none'}")
+    typer.echo(f"Wrote {folder.labels_path}")
 
 
 def _session_folder(session: str, sessions: Path) -> api.Session:

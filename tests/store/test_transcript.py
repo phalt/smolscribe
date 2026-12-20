@@ -12,8 +12,8 @@ UTTERANCES = [
         start=14.2,
         end=17.8,
         channel="system",
-        text="So for Kraken we need to…",
-        raw="So for crack end we need to…",
+        text="So for Nimbus we need to…",
+        raw="So for nim bus we need to…",
     ),
     Utterance(id="u0002", start=18.0, end=18.0, channel="mic", text="Yes.", raw="Yes.", speaker="Paul", edited=True),
 ]
@@ -27,7 +27,7 @@ def test_encoding_matches_the_handoff_example():
     line = encode_transcript(UTTERANCES[:1]).decode()
     assert line == (
         '{"id": "u0001", "start": 14.2, "end": 17.8, "channel": "system", "speaker": null, '
-        '"text": "So for Kraken we need to…", "raw": "So for crack end we need to…", "edited": false}\n'
+        '"text": "So for Nimbus we need to…", "raw": "So for nim bus we need to…", "edited": false}\n'
     )
 
 

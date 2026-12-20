@@ -20,8 +20,8 @@ backend = "onnx-parakeet"
 model = "istupakov/parakeet-tdt-0.6b-v3-onnx"
 
 [dictionary]
-terms = ["Kraken Phone"] # names the transcriber should expect, for example ["Kraken"]
-replace = {"Crack end" = "Kraken"} # misheard phrase = correct text, for example { "crack end" = "Kraken" }
+terms = ["Nimbus Phone"] # names the transcriber should expect, for example ["Nimbus"]
+replace = {"Nim bus" = "Nimbus"} # misheard phrase = correct text, for example { "nim bus" = "Nimbus" }
 
 [llm]
 enabled = true

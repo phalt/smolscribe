@@ -44,7 +44,7 @@ text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liber
 </g>
 <g class="a" style="animation-name:zt-summarise-l3">
 </g>
-<g class="a" style="animation-name:zt-summarise-l4"><text x="32.4" y="151.8" textLength="764.4" lengthAdjust="spacingAndGlyphs">Summarise a processed session with Ollama, then write summary.md and note.md in the session</text>
+<g class="a" style="animation-name:zt-summarise-l4"><text x="32.4" y="151.8" textLength="789.6" lengthAdjust="spacingAndGlyphs">Summarise a session with Ollama, then write summary.md, labels.toml and note.md in the session</text>
 </g>
 <g class="a" style="animation-name:zt-summarise-l5"><text x="32.4" y="172.8" textLength="58.8" lengthAdjust="spacingAndGlyphs">folder.</text>
 </g>

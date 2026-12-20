@@ -70,8 +70,8 @@ def test_a_label_on_a_run_then_ends_the_run(review: Review):
 
 def test_add_and_move_notes_go_to_annotations_and_events_stay(review: Review, session: Session):
     events = session.events_path.read_bytes()
-    note = review.add_note("u0010", "Kraken date")
-    assert note == Note(44.8, "Kraken date")
+    note = review.add_note("u0010", "Nimbus date")
+    assert note == Note(44.8, "Nimbus date")
     moved = review.move_note(Note(16.2, "Ask Sam for the review"), "u0006")
     assert moved == Note(27.9, "Ask Sam for the review")
     first = review.move_note(Bookmark(34.5, "Ship on Thursday"), None)

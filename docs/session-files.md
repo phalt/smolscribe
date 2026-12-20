@@ -16,6 +16,7 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 ├── voices.jsonl        # the voices on the call, written by the process stage
 ├── annotations.jsonl   # notes and bookmarks, written by review
 ├── summary.md          # optional summary, kept for re-renders
+├── labels.toml         # optional title and tags from Ollama
 └── note.md             # the rendered note, written by the process stage
 ```
 
@@ -107,7 +108,7 @@ The file is a preview only. No step reads it, and the note never uses it. smolsc
 One utterance per line. The process stage writes this file, and each run replaces the full file.
 
 ```json
-{"id": "u0001", "start": 14.2, "end": 17.8, "channel": "system", "speaker": null, "text": "So for Kraken we need to…", "raw": "So for crack end we need to…", "edited": false}
+{"id": "u0001", "start": 14.2, "end": 17.8, "channel": "system", "speaker": null, "text": "So for Nimbus we need to…", "raw": "So for nim bus we need to…", "edited": false}
 ```
 
 `start` and `end` are seconds from the start of the session, the same clock as `events.jsonl`. `raw` is the text before dictionary replacement, so you can see and undo each replacement. `speaker` is `null` until you label it in review. `edited` is `true` after you change the text by hand. When you delete a line in review, smolscribe removes it from the file.

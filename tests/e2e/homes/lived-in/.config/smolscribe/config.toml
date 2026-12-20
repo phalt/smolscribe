@@ -22,8 +22,8 @@ model = "mlx-community/parakeet-tdt-0.6b-v3"
 voices = true
 
 [dictionary]
-terms = ["Kraken Phone"] # names the transcriber should expect, for example ["Kraken"]
-replace = {"Crack end" = "Kraken"} # misheard phrase = correct text, for example { "crack end" = "Kraken" }
+terms = ["Nimbus Phone"] # names the transcriber should expect, for example ["Nimbus"]
+replace = {"Nim bus" = "Nimbus"} # misheard phrase = correct text, for example { "nim bus" = "Nimbus" }
 
 [llm]
 enabled = true
@@ -32,6 +32,7 @@ model = "gemma4:e4b" # an Ollama model name
 num_ctx = 32768
 prompt_file = "prompts/summary.md" # relative to the config folder
 send_dictionary = true
+title_and_tags = true
 
 [ask]
 embed_model = "embeddinggemma:latest"

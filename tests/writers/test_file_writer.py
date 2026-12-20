@@ -40,7 +40,7 @@ def test_a_symlink_out_of_the_vault_is_an_error(tmp_path: Path):
 @pytest.mark.parametrize(
     ("stem", "safe"),
     [
-        ("Sprint planning: Kraken", "Sprint planning Kraken"),
+        ("Sprint planning: Nimbus", "Sprint planning Nimbus"),
         ("a/b\\c#d^e[f]g|h?", "a b c d e f g h"),
         ("..hidden", "hidden"),
         ("x" * 200, "x" * 120),

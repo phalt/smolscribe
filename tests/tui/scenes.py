@@ -128,7 +128,7 @@ VAULT_FOLDERS = [
     "Meetings/Planning",
     "Meetings/Retros",
     "People",
-    "Projects/Kraken",
+    "Projects/Nimbus",
     "Projects/Safari export",
     "Voice notes",
 ]
@@ -211,7 +211,7 @@ SESSIONS = [
     ),
     _row(_at(14, 8, 58), "empty", duration=0.0),
     _row(_at(13, 16, 5), "unprocessed", voice_note=True, duration=192.0, audio_size=18_400_000),
-    _row(_at(13, 11, 0), "unfinished", title="Kraken planning", audio_size=311_000_000),
+    _row(_at(13, 11, 0), "unfinished", title="Nimbus planning", audio_size=311_000_000),
     _row(
         _at(12, 14, 0),
         "transcribed",
@@ -243,7 +243,7 @@ SESSIONS = [
 
 
 TODAY = date(2026, 12, 15)
-MEETING_TITLES = ["Release sync", "Sam 1:1", "Kraken planning", "Design review", "Priya 1:1", "Retro", "Standup"]
+MEETING_TITLES = ["Release sync", "Sam 1:1", "Nimbus planning", "Design review", "Priya 1:1", "Retro", "Standup"]
 
 
 def _history() -> list[SessionRow]:
@@ -288,7 +288,7 @@ HISTORY = [
     _row(
         datetime(2026, 12, 15, 9, 30, tzinfo=UTC),
         "transcribed",
-        title="Kraken release sync",
+        title="Nimbus release sync",
         duration=2890.0,
         words=6650,
     ),
@@ -303,7 +303,7 @@ HISTORY = [
 PREVIEW = (
     "Session type: Meeting\n"
     "Title: Release sync\n"
-    "Spell these names and terms like this: Kraken, Priya, Samson\n\n"
+    "Spell these names and terms like this: Nimbus, Priya, Samson\n\n"
     "Each transcript line starts with the session time. A line with a name is speech. "
     "A Note or Bookmark line is text that the user typed at that time.\n\n"
     "Transcript:\n"
@@ -331,8 +331,8 @@ def settings(editor) -> None:
         general=replace(s.general, user_name="Paul", templates_dir="~/Vault/Templates"),
         dictionary=replace(
             s.dictionary,
-            terms=("Kraken", "Priya", "Samson"),
-            replace={"crack end": "Kraken", "pria": "Priya", "sam son": "Samson"},
+            terms=("Nimbus", "Priya", "Samson"),
+            replace={"nim bus": "Nimbus", "pria": "Priya", "sam son": "Samson"},
         ),
         llm=replace(s.llm, enabled=True, model="qwen2.5:14b"),
         profiles=profiles,

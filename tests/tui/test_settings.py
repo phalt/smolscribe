@@ -197,7 +197,7 @@ def test_the_dictionary_tests_a_sentence_and_saves(backend: FakeBackend):
 
     run(backend, steps)
     [saved] = backend.editor.saved
-    assert saved.dictionary.replace == {"crack end": "Kraken", "pria": "Priya", "cube cuddle": "Kubernetes"}
+    assert saved.dictionary.replace == {"nim bus": "Nimbus", "pria": "Priya", "cube cuddle": "Kubernetes"}
 
 
 def test_the_dictionary_marks_a_one_word_source(backend: FakeBackend):

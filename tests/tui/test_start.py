@@ -23,7 +23,7 @@ def test_the_start_screen_shows_the_totals_and_the_charts(tmp_path: Path, size: 
         assert tiles[1] == "Sessions\n189" and tiles[2] == "Words\n806.5k"
         assert "Recorded time, last 7 days" in text(screen.query_one(WeekBars))
         recent = text(screen.query_one(Recent))
-        assert "Kraken release sync" in recent and "09:30" in recent
+        assert "Nimbus release sync" in recent and "09:30" in recent
         heat = screen.query_one(NoteMap)
         assert heat.display == (size[1] >= 30)
         if heat.display:

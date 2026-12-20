@@ -1,13 +1,15 @@
 import shutil
 import subprocess
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from smolscribe import api
+from smolscribe import api, config
 from smolscribe.config import WriteMode
 from smolscribe.config.file import defaults_text
+from smolscribe.model import Labels
 from smolscribe.summary.base import Prompt
 
 FIXTURE = Path(__file__).parent / "fixtures" / "2026-12-13_140005"
@@ -30,7 +32,7 @@ def test_render_finds_a_user_template_first(tmp_path: Path):
     templates.mkdir()
     (templates / "default.md.j2").write_text("{{ title }}: {{ participants | join(', ') }}\n", encoding="utf-8")
     note = api.render(api.Session.open(FIXTURE), "voice_note", config_dir=tmp_path)
-    assert note == "Sprint planning: Kraken: Them, Paul, Sam, Alex\n"
+    assert note == "Sprint planning: Nimbus: Them, Paul, Sam, Alex\n"
 
 
 def test_render_with_an_unknown_profile_fails(tmp_path: Path):
@@ -99,8 +101,8 @@ def test_write_a_new_note_uses_the_date_and_the_title(tmp_path: Path):
     settings = settings_for(tmp_path, "new", folder="")
     first = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
     second = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
-    assert first == tmp_path / "vault" / "Meetings" / "Inbox" / "2026-12-13 Sprint planning Kraken.md"
-    assert second.name == "2026-12-13 Sprint planning Kraken 2.md"
+    assert first == tmp_path / "vault" / "Meetings" / "Inbox" / "2026-12-13 Sprint planning Nimbus.md"
+    assert second.name == "2026-12-13 Sprint planning Nimbus 2.md"
     assert first.read_text(encoding="utf-8") == GOLDEN.read_text(encoding="utf-8")
 
 
@@ -114,7 +116,7 @@ def test_write_to_a_running_note_creates_it_then_appends(tmp_path: Path):
     after = path.read_text(encoding="utf-8")
     assert after.startswith(created)
     added = after[len(created) :]
-    assert added.startswith("\n## 2026-12-13 14:00 Sprint planning: Kraken\n")
+    assert added.startswith("\n## 2026-12-13 14:00 Sprint planning: Nimbus\n")
     assert "title:" not in added
 
 
@@ -139,11 +141,53 @@ class FakeSummariser:
         self.prompts.append(prompt)
         return api.Summary("  Ship it.  \n\n")
 
+    def complete_json(self, prompt: Prompt, schema: object) -> str:
+        self.prompts.append(prompt)
+        return '{"title": "  Nimbus ships.  ", "tags": ["#Nimbus", "Release Plan", "2026", "nimbus"]}'
+
+
+def test_suggest_labels_sends_the_known_tags_and_writes_labels_toml(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    config_dir = paul_config(tmp_path / "config")
+    settings = config.load(config_dir)
+    sessions = settings.general.sessions_path
+    earlier = api.Session.open(shutil.copytree(FIXTURE, sessions / "2026-12-12_090000"))
+    meta = earlier.read_meta()
+    earlier.write_meta(replace(meta, session=replace(meta.session, id="2026-12-12_090000")))
+    earlier.write_labels(Labels("Old", ("pricing", "nimbus")))
+    session = api.Session.open(shutil.copytree(FIXTURE, sessions / FIXTURE.name))
+    fake = FakeSummariser()
+    labels = api.suggest_labels(session, "meeting", settings=settings, summariser=fake)
+    assert labels == Labels("Nimbus ships", ("nimbus", "release-plan"))
+    assert session.read_labels() == labels
+    [prompt] = fake.prompts
+    assert "Known tags: nimbus, pricing\n" in prompt.user
+    assert "The user named the session: Sprint planning: Nimbus\n" in prompt.user
+    assert "We agreed to ship Nimbus before Friday." in prompt.user
+
+
+def test_suggest_labels_needs_a_summary(tmp_path: Path):
+    session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    session.summary_path.unlink()
+    with pytest.raises(api.SummaryError, match="no summary"):
+        api.suggest_labels(session, "meeting", config_dir=paul_config(tmp_path / "config"), summariser=FakeSummariser())
+
+
+def test_the_suggested_title_names_an_untitled_note_and_its_folder(tmp_path: Path):
+    session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
+    meta = session.read_meta()
+    session.write_meta(replace(meta, session=replace(meta.session, title=None, slug=None)))
+    session.write_labels(Labels("Nimbus ships", ("nimbus",)))
+    settings = settings_for(tmp_path, "new", folder="meetings/{{ slug }}")
+    path = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
+    assert path == tmp_path / "vault" / "meetings" / "nimbus-ships" / "2026-12-13 Nimbus ships.md"
+    assert 'tags: ["nimbus"]\n' in path.read_text(encoding="utf-8")
+
 
 def test_summarise_sends_the_dictionary_and_writes_summary_md(tmp_path: Path):
     config_dir = paul_config(tmp_path / "config")
     text = (config_dir / "config.toml").read_text(encoding="utf-8")
-    text = text.replace("terms = []", 'terms = ["Kraken"]').replace("replace = {}", 'replace = { "sam" = "Sam" }')
+    text = text.replace("terms = []", 'terms = ["Nimbus"]').replace("replace = {}", 'replace = { "sam" = "Sam" }')
     (config_dir / "config.toml").write_text(text, encoding="utf-8")
     session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
     fake = FakeSummariser()
@@ -152,13 +196,13 @@ def test_summarise_sends_the_dictionary_and_writes_summary_md(tmp_path: Path):
     assert session.read_summary() == "Ship it.\n"
     [prompt] = fake.prompts
     assert "Session type: Meeting\n" in prompt.user
-    assert "Spell these names and terms like this: Kraken, Sam\n" in prompt.user
+    assert "Spell these names and terms like this: Nimbus, Sam\n" in prompt.user
 
 
 def test_summarise_leaves_out_the_dictionary_when_send_dictionary_is_false(tmp_path: Path):
     config_dir = paul_config(tmp_path / "config")
     text = (config_dir / "config.toml").read_text(encoding="utf-8")
-    text = text.replace("terms = []", 'terms = ["Kraken"]').replace("send_dictionary = true", "send_dictionary = false")
+    text = text.replace("terms = []", 'terms = ["Nimbus"]').replace("send_dictionary = true", "send_dictionary = false")
     (config_dir / "config.toml").write_text(text, encoding="utf-8")
     session = api.Session.open(shutil.copytree(FIXTURE, tmp_path / FIXTURE.name))
     fake = FakeSummariser()
@@ -170,5 +214,5 @@ def test_write_fills_the_folder_placeholders_and_makes_the_folders(tmp_path: Pat
     session = api.Session.open(FIXTURE)
     settings = settings_for(tmp_path, "new", folder="meetings/{{ date }}/{{ slug }}")
     path = api.write(session, "one_on_one", settings=settings, config_dir=tmp_path)
-    folder = tmp_path / "vault" / "meetings" / "2026-12-13" / "sprint-planning-kraken"
-    assert path == folder / "2026-12-13 Sprint planning Kraken.md"
+    folder = tmp_path / "vault" / "meetings" / "2026-12-13" / "sprint-planning-nimbus"
+    assert path == folder / "2026-12-13 Sprint planning Nimbus.md"

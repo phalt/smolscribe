@@ -56,11 +56,11 @@ def test_utterances_are_in_session_time_and_in_order_across_channels(meeting: Se
 
 
 def test_the_dictionary_changes_text_and_keeps_raw(meeting: Session):
-    transcriber = FakeTranscriber({2: "so for crack end we ship"})
-    utterances = transcribe_session(meeting, transcriber, Dictionary(replace={"crack end": "Kraken"}), NOW)
+    transcriber = FakeTranscriber({2: "so for nim bus we ship"})
+    utterances = transcribe_session(meeting, transcriber, Dictionary(replace={"nim bus": "Nimbus"}), NOW)
     system = next(u for u in utterances if u.channel == "system")
-    assert system.text == "so for Kraken we ship"
-    assert system.raw == "so for crack end we ship"
+    assert system.text == "so for Nimbus we ship"
+    assert system.raw == "so for nim bus we ship"
     assert system.speaker is None
     assert not system.edited
 

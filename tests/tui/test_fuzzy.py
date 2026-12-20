@@ -7,7 +7,7 @@ def test_letters_in_order_match_and_others_do_not():
 
 
 def test_a_plain_substring_wins_over_scattered_letters():
-    items = ["Projects/Kraken", "Personal/Learn", "Meetings/Planning"]
+    items = ["Projects/Nimbus", "Personal/Learn", "Meetings/Planning"]
     assert matches("plan", items) == ["Meetings/Planning", "Personal/Learn"]
 
 

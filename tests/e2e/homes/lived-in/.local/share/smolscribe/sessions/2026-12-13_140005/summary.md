@@ -1,1 +1,1 @@
-We agreed to ship Kraken before Friday.
+We agreed to ship Nimbus before Friday.

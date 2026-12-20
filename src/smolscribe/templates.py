@@ -13,6 +13,7 @@ from smolscribe.writers.file import FileWriter
 SAMPLE_TITLE = "Sprint planning"
 SAMPLE_CREATED = datetime(2026, 12, 14, 10, 0, tzinfo=timezone(timedelta(0)))
 SAMPLE_RUNNING_NOTE = "Weekly sync"
+SAMPLE_TAGS = ("export-fix", "release-plan")
 SAMPLE_SUMMARY = """\
 The team agreed to ship the export fix on Thursday. Alex owns the release notes.
 
@@ -103,7 +104,13 @@ def render_preview(
 
     def render(running_note: RunningNote | None, meta: Meta = meta) -> str:
         return render_note(
-            meta, timeline, SAMPLE_SUMMARY, template=template, template_dirs=[folder], running_note=running_note
+            meta,
+            timeline,
+            SAMPLE_SUMMARY,
+            template=template,
+            template_dirs=[folder],
+            running_note=running_note,
+            tags=SAMPLE_TAGS,
         )
 
     try:

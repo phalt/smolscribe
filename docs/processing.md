@@ -39,7 +39,7 @@ In the P2 tests on an Apple Silicon Mac, the model needed 0.01 to 0.07 seconds f
 smolscribe reads your name, the dictionary, the model and the sessions folder from the [config](config.md). These options change them for one run:
 
 - `--user-name` sets your name for the microphone channel. The default is `general.user_name`. The call audio is `Them` until you add a speaker mark with `/s`.
-- `--replace` adds a dictionary replacement to the replacements in the config, for example `--replace "crack end=Kraken"`. Use it again for each replacement. A replacement matches whole words and ignores case. See [Notes](notes.md).
+- `--replace` adds a dictionary replacement to the replacements in the config, for example `--replace "nim bus=Nimbus"`. Use it again for each replacement. A replacement matches whole words and ignores case. See [Notes](notes.md).
 - `--sessions` sets the folder that holds the session folders, if you use a session id. The default is `general.sessions_dir`.
 - `--summary` and `--no-summary` turn the Ollama summary on or off. The default comes from `llm.enabled` and the profile. See [Summarise a session](summary.md).
 

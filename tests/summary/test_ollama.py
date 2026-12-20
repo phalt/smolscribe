@@ -4,16 +4,16 @@ from smolscribe.summary.base import Prompt, SummaryError
 from smolscribe.summary.ollama import OllamaSummariser, list_models
 from tests.summary.fakes import FakeOllama, closed_port_url, fake_ollama, reply
 
-PROMPT = Prompt(system="Summarise.", user="[00:01] Paul: we ship Kraken on Friday")
+PROMPT = Prompt(system="Summarise.", user="[00:01] Paul: we ship Nimbus on Friday")
 
 
 def test_a_streamed_reply_gives_the_whole_text_and_the_token_counts():
     seen: list[str] = []
-    with fake_ollama(FakeOllama(reply("**Decisions**\n", "- Ship Kraken"))) as fake:
+    with fake_ollama(FakeOllama(reply("**Decisions**\n", "- Ship Nimbus"))) as fake:
         summary = OllamaSummariser(fake.url + "/", "qwen2.5:14b", 16384).summarise(PROMPT, seen.append)
-    assert summary.text == "**Decisions**\n- Ship Kraken"
+    assert summary.text == "**Decisions**\n- Ship Nimbus"
     assert (summary.prompt_tokens, summary.output_tokens) == (120, 30)
-    assert seen == ["**Decisions**\n", "- Ship Kraken"]
+    assert seen == ["**Decisions**\n", "- Ship Nimbus"]
 
 
 def test_the_request_sets_num_ctx_and_turns_off_silent_truncation():
@@ -25,7 +25,7 @@ def test_the_request_sets_num_ctx_and_turns_off_silent_truncation():
         "model": "qwen2.5:14b",
         "messages": [
             {"role": "system", "content": "Summarise."},
-            {"role": "user", "content": "[00:01] Paul: we ship Kraken on Friday"},
+            {"role": "user", "content": "[00:01] Paul: we ship Nimbus on Friday"},
         ],
         "stream": True,
         "truncate": False,

@@ -61,6 +61,30 @@ smolscribe sends two messages:
 1. The prompt file. smolscribe uses `~/.config/smolscribe/prompts/summary.md` if it exists. If not, it uses its own prompt. The prompt asks for decisions, action items with owners, open questions and key quotes. To change the prompt, copy it to `~/.config/smolscribe/prompts/summary.md` and edit it. `llm.prompt_file` sets a different file.
 2. The session. This has the profile label, the title, the transcript with a time and a speaker on each line, and your notes, bookmarks and pauses at their times. If `llm.send_dictionary` is `true`, it also has the dictionary terms and the replacement targets, so the summary spells the names correctly.
 
+## Title and tags
+
+After the summary, smolscribe asks Ollama for a title and tags for the note. Ollama reads only the summary, so this request is short. The tags go into the frontmatter of a new note as `tags`. In a running note, each entry gets its tags on a line below its heading, for example `#nimbus #pricing`. Obsidian finds the tags in both places.
+
+![The tags after the note is written](screens/107-written-tags.svg)
+
+The prompt also has the tags of your earlier sessions, the most used first. Ollama uses a known tag when one fits, so one subject keeps one tag. A tag is lowercase, with `-` between words. smolscribe removes `#`, changes spaces to `-` and keeps up to 5 tags.
+
+The title from the wrap-up screen always wins. If you typed no title, the Title row shows `Auto`. After the summary, the app shows the title from Ollama in a Title field. Press `Enter` to write the note with it, or change it first. Press `Esc` to go back to the review screen. Without a summary, there is no suggested title, and smolscribe uses the session id.
+
+![The suggested title before the write](screens/109-title-suggested.svg)
+
+`smolscribe summarise` and `smolscribe process` ask nothing. They use the title from Ollama when the session has no title.
+
+![The Title and tags row in the settings](screens/108-settings-summary.svg)
+
+smolscribe writes the title and the tags to `labels.toml` in the session folder. `smolscribe summarise` makes them again. To turn this step off, set `llm.title_and_tags` to `false`, or turn off **Title and tags** in the Summary section of the settings.
+
+If this step fails, smolscribe still writes the note with the summary, and the app shows the reason.
+
+## Action items
+
+The included prompt writes each action item as an Obsidian task, for example `- [ ] Sam: send the pricing draft by Friday.` You can tick it in Obsidian. If you have your own prompt file, smolscribe does not change it. To get the tasks, change the Action items part of your prompt file. See [Prompt](settings.md#prompt).
+
 ## When the summary fails
 
 smolscribe writes no summary and keeps the old `summary.md` when:

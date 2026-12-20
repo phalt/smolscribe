@@ -103,8 +103,8 @@ For example:
 
 ```toml
 [dictionary]
-terms = ["Kraken", "Ollama"]
-replace = { "crack end" = "Kraken", "oh llama" = "Ollama" }
+terms = ["Nimbus", "Ollama"]
+replace = { "nim bus" = "Nimbus", "oh llama" = "Ollama" }
 ```
 
 For the rules of a replacement, see [Dictionary](notes.md#dictionary).
@@ -121,6 +121,7 @@ The summary with Ollama. See [Summarise a session](summary.md).
 | `num_ctx` | whole number, more than 0 | `32768` | Summary > Context | The maximum prompt size in tokens. smolscribe sends this value with each request. |
 | `prompt_file` | path, not empty | `"prompts/summary.md"` | Summary > Prompt file | The summary prompt. A relative path starts in `~/.config/smolscribe/`. Edit the prompt on the [Prompt screen](settings.md#prompt). |
 | `send_dictionary` | `true` or `false` | `true` | Summary > Send dictionary | If `true`, the prompt includes the dictionary terms and the replacement values. |
+| `title_and_tags` | `true` or `false` | `true` | Summary > Title and tags | If `true`, Ollama suggests tags and a title after each summary. A title that you typed wins. See [Title and tags](summary.md#title-and-tags). |
 
 ## `[profiles.NAME]`
 
