@@ -24,9 +24,11 @@ from smolscribe.tui.screens.prompts import PromptScreen
 from smolscribe.tui.screens.settings_fields import (
     CHOICES,
     FIELDS,
+    HIDDEN,
     PROFILE_FIELDS,
     SECTIONS,
     help_for,
+    item_choices,
     shown,
     value_at,
     with_value,
@@ -52,11 +54,14 @@ class SettingsScreen(Screen[None]):
     SettingsScreen OptionList:focus > .option-list--option-highlighted { background: $panel; text-style: bold; }
     SettingsScreen #right { width: 1fr; height: 1fr; }
     SettingsScreen #fields { height: auto; max-height: 15; }
+    SettingsScreen.-medium #card { height: 24; }
+    SettingsScreen.-medium #fields { max-height: 17; }
     SettingsScreen #help { padding: 1 1 0 1; color: $text-muted; }
     SettingsScreen .heading { padding: 1 1 0 1; color: $text-muted; }
     SettingsScreen .heading.first { padding: 0 1; }
     SettingsScreen #fields Smol { margin: 1 0 0 1; }
     """
+    VERTICAL_BREAKPOINTS = [(0, "-short"), (30, "-medium")]
     BINDINGS: ClassVar[list[BindingType]] = [
         Binding("down", "move(1)", "Move", key_display="↑↓", priority=True),
         Binding("up", "move(-1)", "Move", show=False, priority=True),
@@ -201,6 +206,11 @@ class SettingsScreen(Screen[None]):
             case "mascot_body" | "mascot_colour":
                 picker = Picker(label, list(CHOICES[focused.kind]), str(value), labels=CHOICES[focused.kind])
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))
+            case "mascot_item":
+                labels = item_choices(self.editor.found_items(self.draft))
+                found = sum(not item.startswith(HIDDEN) for item in labels) - 1
+                picker = Picker(f"{label}  {found}/{len(labels) - 1}", list(labels), str(value), labels=labels)
+                self.app.push_screen(picker, lambda picked: self._item_picked(key, picked))
             case "summary":
                 if value or self.draft.llm.model:
                     self._set(key, not value)
@@ -246,6 +256,10 @@ class SettingsScreen(Screen[None]):
     def _picked(self, key: str, picked: str | None) -> None:
         if picked is not None:
             self._set(key, picked.strip("/"))
+
+    def _item_picked(self, key: str, picked: str | None) -> None:
+        if picked is not None and not picked.startswith(HIDDEN):
+            self._set(key, picked)
 
     def _pick_theme(self, label: str, current: str) -> None:
         self.themes, errors = self.editor.themes()

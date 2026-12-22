@@ -12,6 +12,7 @@ from smolscribe.config.file import (
 from smolscribe.config.schema import (
     MASCOT_BODIES,
     MASCOT_COLOURS,
+    MASCOT_ITEMS,
     MASCOT_SIZES,
     AskConfig,
     AsrConfig,
@@ -44,6 +45,7 @@ __all__ = [
     "MascotConfig",
     "MASCOT_BODIES",
     "MASCOT_COLOURS",
+    "MASCOT_ITEMS",
     "MASCOT_SIZES",
     "SHIPPED_TEMPLATES",
     "THEMES",

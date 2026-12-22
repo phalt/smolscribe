@@ -43,6 +43,7 @@ class StartScreen(Screen[Mode]):
     StartScreen #live { padding: 1 1 0 1; }
     StartScreen #todo { padding: 1 1 0 1; }
     StartScreen #mascot { height: 1fr; align: center middle; }
+    StartScreen.-short Smol { offset-y: -1; }
     StartScreen #right { width: 1fr; padding-left: 2; }
     StartScreen #tiles { height: 5; }
     StartScreen .tile { width: 1fr; height: 5; border: round $panel; padding: 0 1; text-wrap: nowrap; }
@@ -98,7 +99,7 @@ class StartScreen(Screen[Mode]):
                     id="todo",
                 )
                 with Vertical(id="mascot"):
-                    yield Smol("idle")
+                    yield Smol("idle", day=self.today)
             with Vertical(id="right"):
                 with Horizontal(id="tiles"):
                     yield Static(_tile("Week", duration(totals.week), _change(totals)), classes="tile")

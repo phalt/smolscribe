@@ -48,6 +48,7 @@ theme = "catppuccin-mocha"         # a built-in theme, or a file in the themes f
 body = "blob"                      # "blob", "cat" or "octopus"
 colour = "mauve"                   # a Catppuccin Mocha colour name
 size = "normal"                    # "normal" or "mini"
+item = "none"                      # what Smol wears; Settings > Mascot > Item lists the items that Smol found
 animate = true
 recording = false                  # true: Smol in the corner of the recording screen; false: only the face in the bar
 

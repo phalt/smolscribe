@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from smolscribe import api, config
+from smolscribe import api, config, finds
 from smolscribe.asr.base import VoicePart
 from smolscribe.config.file import defaults_text
 from smolscribe.model import Retention
@@ -118,6 +118,20 @@ def test_cancel_stops_before_the_transcript_and_the_vault(wrap: WrapUp, settings
         process(wrap, choices(), progress)
     assert not wrap.session.transcript_path.exists()
     assert not settings.general.vault_path.exists()
+
+
+def test_a_written_note_can_give_an_item_but_a_failed_write_gives_none(
+    wrap: WrapUp, settings: config.Config, monkeypatch: pytest.MonkeyPatch
+):
+    monkeypatch.setattr(finds, "ONE_SESSION_IN", 1)
+    wrap.transcribe(choices(), lambda *_: None)
+    vault = settings.general.vault_path
+    vault.write_text("not a folder", encoding="utf-8")
+    assert wrap.write(choices(), lambda *_: None).item is None
+    vault.unlink()
+    written = wrap.write(choices(), lambda *_: None)
+    assert written.item is not None
+    assert finds.found_items(wrap.path.parent) == [written.item]
 
 
 def test_a_writer_error_keeps_the_note_in_the_session_folder(wrap: WrapUp, settings: config.Config):

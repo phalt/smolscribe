@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from smolscribe.config import MASCOT_BODIES, MASCOT_COLOURS, Config
+from smolscribe.config import MASCOT_BODIES, MASCOT_COLOURS, MASCOT_ITEMS, Config
 
 SECTIONS = {
     "general": "General",
@@ -57,6 +57,7 @@ FIELDS: dict[str, list[tuple[str | None, str, str]]] = {
         ("mascot.body", "Mascot", "mascot_body"),
         ("mascot.colour", "Colour", "mascot_colour"),
         ("mascot.size", "Size", "mascot_size"),
+        ("mascot.item", "Item", "mascot_item"),
         ("mascot.animate", "Animation", "flag"),
         ("mascot.recording", "Recording screen", "mascot_recording"),
     ],
@@ -70,6 +71,8 @@ PROFILE_FIELDS = [
     ("summary", "Summary", "flag"),
     ("write", "Write", "write"),
 ]
+
+HIDDEN = "???"
 
 CHOICES: dict[str, dict[str, str]] = {
     "mascot_body": {name: name.capitalize() for name in MASCOT_BODIES},
@@ -108,6 +111,7 @@ HELP = {
     "mascot.body": "The shape of Smol.",
     "mascot.colour": "The colour of Smol, in every theme.",
     "mascot.size": "The size of Smol in the corner of a screen.",
+    "mascot.item": "What Smol wears. Smol finds items in your sessions.",
     "mascot.animate": "Off: Smol stays still.",
     "mascot.recording": "Full: Smol sits in the corner of the recording screen. Face: only the face in the bottom bar.",
     "dictionary": "Names that the speech model must expect, and phrases that smolscribe replaces.",
@@ -170,8 +174,23 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return ("Default" if value == "default" else str(value)), False
         case "mascot_body" | "mascot_colour":
             return CHOICES[kind][str(value)], False
+        case "mascot_item":
+            return item_label(str(value)), False
         case "mascot_size":
             return str(value).capitalize(), False
         case "mascot_recording":
             return ("Full" if value else "Face"), False
     return str(value), not value
+
+
+def item_label(item: str) -> str:
+    return item.replace("_", " ").capitalize()
+
+
+def item_choices(found: list[str]) -> dict[str, str]:
+    """The items that Smol found, then `???` for each other one. The picker needs a different label for each choice,
+    so the `???` labels end with spaces.
+    """
+    known = {item: item_label(item) for item in ("none", *found)}
+    hidden = [item for item in MASCOT_ITEMS if item not in known]
+    return known | {f"{HIDDEN}{n}": HIDDEN + " " * n for n in range(len(hidden))}

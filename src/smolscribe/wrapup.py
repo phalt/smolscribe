@@ -14,6 +14,7 @@ from smolscribe.asr.base import open_splitter, open_transcriber
 from smolscribe.asr.cache import model_on_disk
 from smolscribe.asr.catalog import VOICES
 from smolscribe.asr.dictionary import Dictionary
+from smolscribe.finds import claim_item
 from smolscribe.model import Channel, Retention
 from smolscribe.process.pipeline import channel_wavs, keep_reviewed_transcript, transcribe_session
 from smolscribe.process.voices import one_person, update_voices
@@ -63,7 +64,8 @@ class Summarised:
 @dataclass(frozen=True)
 class Written:
     """`path` is the note in the vault. When the write fails, `path` is None, `error` says why, and the note is
-    in `fallback` in the session folder (handoff §13). `summary_error` says why there is no summary.
+    in `fallback` in the session folder (handoff §13). `summary_error` says why there is no summary. `item` is what
+    Smol found in this session (D62).
     """
 
     path: Path | None
@@ -72,6 +74,7 @@ class Written:
     summary_error: str | None = None
     tags: tuple[str, ...] = ()
     labels_error: str | None = None
+    item: str | None = None
 
 
 class WrapUp:
@@ -245,7 +248,8 @@ class WrapUp:
         self._record_note_written(datetime.now().astimezone())
         progress("write", 1.0)
         tags = self.session.read_labels().tags
-        return Written(path, summary_error=summary_error, tags=tags, labels_error=labels_error)
+        item = claim_item(self.session, self._today())
+        return Written(path, summary_error=summary_error, tags=tags, labels_error=labels_error, item=item)
 
     def _save_title(self, title: str | None) -> None:
         meta = self.session.read_meta()

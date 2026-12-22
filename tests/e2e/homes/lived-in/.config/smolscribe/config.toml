@@ -62,5 +62,6 @@ theme = "gruvbox-dark-hard-contrast"
 body = "octopus"
 colour = "lavender"
 size = "mini"
+item = "mushroom_cap"
 animate = false
 recording = true

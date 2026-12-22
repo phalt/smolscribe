@@ -22,6 +22,8 @@ Sessions live in `~/.local/share/smolscribe/sessions/`. smolscribe names each fo
 
 The sessions folder also holds `notes-index.jsonl`, the index for [Ask your notes](ask.md). It is not part of a session. You can delete it at any time.
 
+`smol-finds.jsonl` in the same folder lists the [items](settings.md#items) that Smol found. Each line has the item, the session name and the date. If you delete this file, the list of items is empty again.
+
 smolscribe checks each file when it reads it. If a field is missing, unknown, or has the wrong type, smolscribe stops and shows the file name, the line, and the reason.
 
 ## Disk space

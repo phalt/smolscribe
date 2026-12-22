@@ -361,7 +361,7 @@ def test_the_mascot_section_previews_and_saves(backend: FakeBackend):
         await open_section(pilot, MASCOT)
         assert app.screen.query(Smol)
         await pilot.press("enter", *"cat", "enter", "down", "enter", *"peach", "enter")
-        await pilot.press("down", "enter", "down", "enter", "down", "enter")
+        await pilot.press("down", "enter", "down", "down", "enter", "down", "enter")
         expected = config.MascotConfig(body="cat", colour="peach", size="mini", animate=False, recording=True)
         assert smol.look == expected
         assert app.screen.query_one(Smol).size.height == 5
@@ -372,6 +372,29 @@ def test_the_mascot_section_previews_and_saves(backend: FakeBackend):
     run(backend, steps)
     [saved] = backend.editor.saved
     assert saved.mascot == config.MascotConfig(body="cat", colour="peach", size="mini", animate=False, recording=True)
+
+
+def test_smol_wears_a_found_item_and_never_a_hidden_one(backend: FakeBackend):
+    backend.editor.items = ["bow", "wizard_hat"]
+
+    async def steps(pilot, app):
+        await open_section(pilot, MASCOT)
+        await pilot.press("down", "down", "down", "enter")
+        picker = app.screen
+        assert isinstance(picker, Picker)
+        assert picker.title_text == "Item  2/10"
+        labels = [str(option.prompt).strip() for option in picker.query_one(OptionList).options]
+        assert labels == ["None", "Bow", "Wizard hat", *["???"] * 8]
+        await pilot.press("down", "down", "down", "enter")
+        assert smol.look.item == "none"
+        await pilot.press("enter", *"wiz", "enter")
+        assert smol.look.item == "wizard_hat"
+        await pilot.press("ctrl+s")
+        await pilot.pause()
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.mascot.item == "wizard_hat"
 
 
 def test_discarding_mascot_changes_restores_the_mascot(backend: FakeBackend):

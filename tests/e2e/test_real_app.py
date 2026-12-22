@@ -11,6 +11,7 @@ import os
 import pkgutil
 import shutil
 import subprocess
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -21,12 +22,14 @@ from textual.screen import Screen
 from tomlkit.items import Table
 from typer.core import TyperGroup
 
-from smolscribe import platform, wrapup
+from smolscribe import finds, platform, wrapup
 from smolscribe.asr.catalog import CATALOG
 from smolscribe.cli import app as cli_app
+from smolscribe.config import MASCOT_ITEMS
 from smolscribe.model import AsrModel
+from smolscribe.store.session import Session
 from smolscribe.tui import screens
-from smolscribe.tui.screens.settings_fields import FIELDS, SECTIONS
+from smolscribe.tui.screens.settings_fields import FIELDS, SECTIONS, item_label
 from smolscribe.tui.screens.start import StartScreen
 from tests.capture.pulse_server import ROOM_SINK, needs_pulseaudio
 from tests.e2e.conftest import MINE
@@ -82,7 +85,7 @@ SCREENS: dict[str, list[Step] | str] = {
     "Help": [Step(("l", "enter"), "Review", REVIEW), Step(("question_mark",), "Review keys", "Review keys")],
     "ProcessingScreen": "needs a speech model",
     "WizardScreen": [Step(("l", "enter", "w"), "Wrap up", "smolscribe · Wrap up")],
-    "SavedScreen": "opens after a recording",
+    "SavedScreen": "writes a note, see test_smol_finds_an_item_and_wears_it",
     "ReviewScreen": [Step(("l", "enter"), "Review", REVIEW)],
     "MoveNote": [Step(("l", "enter"), "Review", REVIEW), Step(("m",), "Move note", "Moving note")],
     "ConfirmDelete": "needs a second model on disk, see test_models_screen_deletes_a_model_not_in_use",
@@ -150,7 +153,7 @@ def test_screen_shows_every_value(user_home: Path, screen: str) -> None:
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
 def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size: tuple[int, int]) -> None:
-    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    (session,) = (user_home / ".local/share/smolscribe/sessions").glob("*/")
     events = (session / "events.jsonl").read_bytes()
     with Terminal(user_home, size) as term:
         term.wait_for(START)
@@ -182,7 +185,7 @@ def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size:
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
 def test_review_edit_adds_a_dictionary_word(user_home: Path, size: tuple[int, int]) -> None:
-    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    (session,) = (user_home / ".local/share/smolscribe/sessions").glob("*/")
     config = user_home / ".config/smolscribe/config.toml"
     with Terminal(user_home, size) as term:
         term.wait_for(START)
@@ -235,7 +238,7 @@ def test_start_screen_shows_the_session_totals(user_home: Path, size: tuple[int,
 
 
 def move_session_to_today_with_a_label(home: Path, label: str) -> Path:
-    (old,) = (home / ".local/share/smolscribe/sessions").iterdir()
+    (old,) = (home / ".local/share/smolscribe/sessions").glob("*/")
     now = datetime.now(UTC).replace(microsecond=0)
     new = old.with_name(now.strftime("%Y-%m-%d_%H%M%S"))
     old.rename(new)
@@ -381,6 +384,40 @@ def test_wrap_up_empty_title_says_auto(user_home: Path) -> None:
 
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_smol_finds_an_item_and_wears_it(user_home: Path, size: tuple[int, int]) -> None:
+    """The session gives an item only for some words, so the test changes the raw text until it does."""
+    sessions = user_home / ".local/share/smolscribe/sessions"
+    session = Session.open(sessions / "2026-12-13_140005")
+    lines = session.read_transcript()
+    had = finds.found_items(sessions)
+    for n in range(1000):
+        lines[0] = replace(lines[0], raw=f"{lines[0].text} {n}")
+        item = finds.roll(session.id, "\n".join(line.raw for line in lines), had)
+        if item is not None:
+            break
+    else:
+        pytest.fail("no words give an item")
+    session.write_transcript(lines)
+    label = item_label(item)
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.press("l", "enter", "w")
+        term.wait_for("▶ Process")
+        term.settle()
+        term.press("ctrl+s")
+        term.wait_for("✧ Smol found")
+        assert label.lower() in term.text(), term.text()
+        term.press("enter")
+        term.wait_for(START)
+        term.press(*to_row("mascot", "mascot.item"), "enter")
+        term.wait_for("Item  3/10")
+        term.settle()
+        assert label in term.text() and term.text().count("???") == 7, term.text()
+    assert finds.found_items(sessions) == sorted([*had, item], key=MASCOT_ITEMS.index)
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
 def test_a_theme_file_colours_the_app_and_shows_in_settings(user_home: Path, size: tuple[int, int]) -> None:
     with Terminal(user_home, size) as term:
         term.wait_for(START)
@@ -461,7 +498,7 @@ def test_linux_mic_picker_lists_the_pulseaudio_sources(user_home: Path, pulse_se
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
 def test_review_labels_a_voice_from_its_suggestion(user_home: Path, size: tuple[int, int]) -> None:
-    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    (session,) = (user_home / ".local/share/smolscribe/sessions").glob("*/")
     with Terminal(user_home, size) as term:
         term.wait_for(START)
         term.press("l", "enter")
@@ -482,7 +519,7 @@ def test_review_labels_a_voice_from_its_suggestion(user_home: Path, size: tuple[
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
 def test_sessions_t_deletes_the_transcript_but_keeps_meta(user_home: Path, size: tuple[int, int]) -> None:
-    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    (session,) = (user_home / ".local/share/smolscribe/sessions").glob("*/")
     with Terminal(user_home, size) as term:
         term.wait_for(START)
         term.press("l")
@@ -502,7 +539,7 @@ def test_sessions_t_deletes_the_transcript_but_keeps_meta(user_home: Path, size:
 
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
 def test_start_deletes_transcripts_30_days_after_the_note(user_home: Path) -> None:
-    (session,) = (user_home / ".local/share/smolscribe/sessions").iterdir()
+    (session,) = (user_home / ".local/share/smolscribe/sessions").glob("*/")
     meta = session / "meta.toml"
     meta.write_text(meta.read_text() + "\n[retention]\nkeep_audio = false\nnote_written_at = 2000-01-01T09:00:00Z\n")
     with Terminal(user_home, (100, 30)) as term:

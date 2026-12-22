@@ -724,3 +724,14 @@ Amends D17, which had no user theme files.
 - **Reload.** The app reads the files at start and each time the theme list opens. No file watcher.
 - **Code.** The built-in palettes and the loader are in `config/themes.py`. `tui/theme.py` keeps the active palette.
 - Smol keeps its own colours (D40 rule: the same in every theme).
+
+## D62. Hidden Smol surprises and items (Decided by Paul, 2026-12-22)
+
+Amends D40. Paul asked for something pseudorandom, based on a hash of the time or the speech. He saw the mockups and picked both parts: surprise animations and items.
+
+- **Surprises.** On the start screen only. SHA-256 of the 10-minute clock slot: 1 slot in 6 has one of 6 animations (butterfly, shooting star, hide, bubble, rain, tiny Smol). It starts after 3 s and plays once in its slot. Nothing is stored. SHA-256 of the date makes 1 day in 50 a gold day, also only on the start screen. `mascot.animate = false` turns both off.
+- **Items.** 10 items with weights, from Sprout (20) to Wizard hat (1). SHA-256 of the session ID and the `raw` transcript text: 1 session in 4 gives an item. `raw` does not change in review, so an edit does not roll again. The roll picks only from items that Smol does not have, so all 10 take about 40 sessions. The TUI wrap-up rolls after the note is in the vault. The CLI does not.
+- **Storage.** `smol-finds.jsonl` in the sessions folder: item, session ID, date. Not the words and not the hash, because a hash can confirm a guess of a short text. An error in this file never stops the note.
+- **Screens.** The written screen shows `✧ Smol found a wizard hat`, and Smol wears it there. `mascot.item` (default `none`) is what Smol wears on all screens. The list shows `???` for an item that Smol did not find. The config accepts any item name, so an edit by hand works.
+- **Sizes.** Smol gets 2 more rows on the start screen and when it wears an item. A mini Smol wears nothing (8 pixels are too few). The recording screen shows only the face, as before. With `mascot.recording = true`, the full Smol there wears the item.
+- **Code.** `finds.py` (roll and file), `tui/widgets/items.py`, `tui/widgets/surprises.py`. The bodies and frames moved from `smol.py` to `sprites.py`.

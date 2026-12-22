@@ -8,6 +8,7 @@ from textual.containers import Center, Horizontal, Middle, Vertical
 from textual.screen import Screen
 from textual.widgets import Footer, Static
 
+from smolscribe.tui.screens.settings_fields import item_label
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.smol import Smol
@@ -46,17 +47,25 @@ class SavedScreen(Screen[None]):
                 yield Static(Text(f"\n{written.error}", colors.foreground))
                 if written.fallback is not None:
                     yield Static(Text(f"\n{short(written.fallback)}", colors.muted))
+            if written.item is not None:
+                found = Text.assemble(("✧ ", colors.bookmark), (f"Smol found {_a(written.item)}", colors.foreground))
+                yield Static(Text("\n") + found, id="found")
             if written.summary_error:
                 yield Static(Text(f"\nNo summary: {written.summary_error}", colors.warning))
             if written.labels_error:
                 yield Static(Text(f"\nNo title or tags: {written.labels_error}", colors.warning))
         if not failed:
             with Horizontal(id="corner"):
-                yield Smol("done")
+                yield Smol("done", item=written.item)
         yield Footer()
 
     def action_done(self) -> None:
         self.dismiss(None)
+
+
+def _a(item: str) -> str:
+    label = item_label(item).lower()
+    return label if label.endswith("s") else f"a {label}"
 
 
 def short(path: Path) -> str:
