@@ -209,10 +209,13 @@ def test_a_config_without_a_ui_table_gets_the_default_theme():
     assert config.parse_config(text, "old.toml").ui.theme == "catppuccin-mocha"
 
 
-def test_an_unknown_theme_fails():
+def test_an_unknown_theme_stays_in_the_config_so_no_command_stops():
     text = defaults_text().replace('theme = "catppuccin-mocha"', 'theme = "neon"')
-    with pytest.raises(config.FormatError, match="theme"):
-        config.parse_config(text, "bad.toml")
+    assert config.parse_config(text, "mine.toml").ui.theme == "neon"
+
+
+def test_the_default_theme_is_a_built_in_theme():
+    assert config.DEFAULT_THEME in config.THEMES
 
 
 def test_a_config_without_a_mascot_table_gets_the_defaults():

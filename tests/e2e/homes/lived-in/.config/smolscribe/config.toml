@@ -56,7 +56,7 @@ summary = false
 write = "new"
 
 [ui]
-theme = "catppuccin-macchiato"
+theme = "gruvbox-dark-hard-contrast"
 
 [mascot]
 body = "octopus"

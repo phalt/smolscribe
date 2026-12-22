@@ -51,7 +51,7 @@ smolscribe reads the list of microphones when it starts. If you connect a microp
 
 ### Themes
 
-In the General section, `Enter` on **Theme** opens a list of themes. When you select a theme, the colours change at once. Press `^s` to keep the theme. For the list of themes, see [Themes](themes.md).
+In the General section, `Enter` on **Theme** opens a list of themes. When you select a theme, the colours change at once. Press `^s` to keep the theme. The list also has your own themes. See [Add your own theme](themes.md#add-your-own-theme).
 
 ### Mascot
 

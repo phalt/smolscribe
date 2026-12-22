@@ -1,0 +1,18 @@
+label = "Gruvbox"
+base = "catppuccin-mocha"
+
+background = "#282828"
+surface = "#1d2021"
+panel = "#3c3836"
+foreground = "#ebdbb2"
+muted = "#bdae93"
+dim = "#7c6f64"
+
+accent = "#d3869b"
+rec = "#fb4934"
+bookmark = "#fabd2f"
+speaker = "#83a598"
+warning = "#fabd2f"
+success = "#b8bb26"
+
+people = ["#83a598", "#b8bb26", "#fe8019", "#8ec07c", "#fb4934", "#fabd2f"]

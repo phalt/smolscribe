@@ -8,7 +8,7 @@ from typing import Literal, Protocol
 
 from smolscribe.ask.index import Hit
 from smolscribe.ask.service import Answer
-from smolscribe.config import Config, MascotConfig
+from smolscribe.config import Config, FormatError, MascotConfig, Palette
 from smolscribe.model import AsrModel, Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
 from smolscribe.review import Deleted, Labelled, Timeline
 from smolscribe.sessions import Expired, SessionRow
@@ -263,6 +263,10 @@ class Editor(Protocol):
 
     def config_folder(self) -> Path:
         """A relative path in the config starts here."""
+        ...
+
+    def themes(self) -> tuple[dict[str, Palette], dict[str, FormatError]]:
+        """Reads the theme files again. Gives each theme that works, and the error of each file that does not."""
         ...
 
     def template_list(self, settings: Config) -> list[tuple[str, bool]]:

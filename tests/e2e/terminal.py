@@ -1,7 +1,7 @@
 """Runs the installed `smolscribe` command in a pseudo-terminal and keeps a copy of the screen.
 
 The screen is what a person sees. It is not widget state. Textual draws with cursor moves (`ESC [ row ; col H`)
-and text, so a small grid that follows those moves is enough. Colours and modes are ignored.
+and text, so a small grid that follows those moves is enough.
 """
 
 import fcntl
@@ -21,6 +21,7 @@ from pathlib import Path
 KEYS = {"enter": "\r", "escape": "\x1b", "up": "\x1b[A", "down": "\x1b[B", "right": "\x1b[C", "left": "\x1b[D"}
 KEYS |= {"ctrl+q": "\x11", "ctrl+s": "\x13", "tab": "\t", "question_mark": "?"}
 KEYS |= {"ctrl+a": "\x01", "ctrl+k": "\x0b", "space": " "}
+BACKGROUND = re.compile(rb"48;2;(\d+);(\d+);(\d+)")
 ESCAPE = re.compile(rb"\x1b(?:\[([0-9;?<>=$]*)[ -/]*([@-~])|\][^\x07\x1b]*(?:\x07|\x1b\\)|[()][0-9A-Za-z]|[=>78DEM])")
 
 
@@ -40,6 +41,7 @@ class Terminal:
         self.grid = [[" "] * self.cols for _ in range(self.rows)]
         self.row = self.col = 0
         self.pending = b""
+        self.backgrounds: set[tuple[int, ...]] = set()
         master, slave = os.openpty()
         fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", self.rows, self.cols, 0, 0))
         environ = {
@@ -119,6 +121,9 @@ class Terminal:
             if match.group(2) == b"H":
                 parts = [int(p) if p.isdigit() else 1 for p in (match.group(1) or b"").split(b";")]
                 self.row, self.col = (parts + [1, 1])[0] - 1, (parts + [1, 1])[1] - 1
+            elif match.group(2) == b"m":
+                for rgb in BACKGROUND.findall(match.group(1) or b""):
+                    self.backgrounds.add(tuple(int(part) for part in rgb))
             at = match.end()
         tail = data[at:]
         cut = tail.find(b"\x1b")

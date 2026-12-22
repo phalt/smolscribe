@@ -274,6 +274,8 @@ class FakeEditor:
     reject: str | None = None
     template_dir: Path | None = None
     config_dir: Path = Path("/no-config")
+    own_themes: dict[str, config.Palette] = field(default_factory=dict)
+    theme_errors: dict[str, config.FormatError] = field(default_factory=dict)
     written: list[tuple[str, str, bool]] = field(default_factory=list)
     seeded: list[str] = field(default_factory=list)
 
@@ -291,6 +293,9 @@ class FakeEditor:
 
     def config_folder(self) -> Path:
         return self.config_dir
+
+    def themes(self) -> tuple[dict[str, config.Palette], dict[str, config.FormatError]]:
+        return {**config.THEMES, **self.own_themes}, self.theme_errors
 
     def template_list(self, settings: config.Config) -> list[tuple[str, bool]]:
         own = sorted(p.name for p in self.template_dir.iterdir()) if self.template_dir else []

@@ -74,9 +74,9 @@ If the table or the key is missing, smolscribe uses the default value.
 
 | Key | Type | Default | Settings | What it does |
 | --- | --- | --- | --- | --- |
-| `theme` | one of the values below | `"catppuccin-mocha"` | General > Theme | The colours of the app. See [Themes](themes.md). |
+| `theme` | text, the name of a theme | `"catppuccin-mocha"` | General > Theme | The colours of the app. See [Themes](themes.md). |
 
-The values are `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte`, `rose-pine`, `tokyo-night` and `classic`.
+The values are `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte`, `rose-pine`, `tokyo-night`, `classic`, and the name of each file in `~/.config/smolscribe/themes/` without `.toml`. If smolscribe cannot find or read the theme, it uses `catppuccin-mocha` and shows an error. See [Add your own theme](themes.md#add-your-own-theme).
 
 ## `[mascot]`
 

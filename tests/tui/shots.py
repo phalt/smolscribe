@@ -15,7 +15,7 @@ from textual.pilot import Pilot
 from textual.widgets import Input, TextArea
 
 from smolscribe import platform
-from smolscribe.config import MascotConfig
+from smolscribe.config import MascotConfig, Palette, load_themes
 from smolscribe.sessions import Expired
 from smolscribe.tui.app import SmolscribeApp
 from smolscribe.tui.screens import processing as processing_screen
@@ -26,7 +26,7 @@ from smolscribe.tui.theme import THEMES
 from smolscribe.tui.widgets import smol
 from smolscribe.wrapup import ProfileChoice, Written
 from tests.tui import scenes
-from tests.tui.fakes import MODELS, PROFILES, FakeBackend, FakeDownload, FakeWrapUp
+from tests.tui.fakes import MODELS, PROFILES, FakeBackend, FakeDownload, FakeEditor, FakeWrapUp
 from tests.tui.svg import glyphs_to_shapes
 
 SIZE = (100, 30)
@@ -462,6 +462,18 @@ async def settings_theme(pilot, app) -> None:
     await pilot.press("enter", *["down"] * 8, "enter")
 
 
+def custom_theme() -> dict[str, Palette]:
+    themes, errors = load_themes(Path(__file__).parents[2] / "docs/examples")
+    assert not errors
+    return {"gruvbox": themes["gruvbox"]}
+
+
+async def settings_custom_theme(pilot, app) -> None:
+    app.backend.editor.own_themes = custom_theme()
+    await settings_theme(pilot, app)
+    await pilot.press(*"gruv", "enter", "enter")
+
+
 async def settings_mascot(pilot, app, *keys: str) -> None:
     await _settings(pilot, app)
     await pilot.press(*["down"] * 8, "enter", *keys)
@@ -679,6 +691,8 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("107-written-tags", written_tags, {}),
     ("108-settings-summary", settings_summary, {}),
     ("109-title-suggested", title_suggested, {}),
+    ("110-settings-custom-theme", settings_custom_theme, {}),
+    ("111-meeting-custom-theme", meeting, {"theme": "gruvbox", "editor": FakeEditor(own_themes=custom_theme())}),
     ("101-ask", ask, {}),
     ("102-ask-reading", ask_reading, {"asker": scenes.asker(reading=(41, 312))}),
     ("103-ask-thinking", ask_question, {"asker": scenes.asker(gate=True)}),

@@ -156,6 +156,7 @@ def test_review_deletes_a_note_and_a_line_but_not_a_pause(user_home: Path, size:
         term.wait_for(START)
         term.press("l", "enter")
         term.wait_for(REVIEW)
+        term.wait_for("d Delete")
         assert "Sam joins late" in term.text()
         assert "d Delete" in term.text() and "u Undo" not in term.text()
         term.press("d")
@@ -205,6 +206,7 @@ def test_review_marks_shift_keys(user_home: Path) -> None:
         term.wait_for(START)
         term.press("l", "enter")
         term.wait_for(REVIEW)
+        term.wait_for("esc Later")
         assert "⇧? Help" in term.text() and "⇧L Label all" in term.text()
         term.press("question_mark")
         term.wait_for("Review keys")
@@ -353,6 +355,34 @@ def test_wrap_up_empty_title_says_auto(user_home: Path) -> None:
         term.settle()
         title = next(line for line in term.lines() if "Title  " in line)
         assert "Auto" in title and "Nimbus" not in title, term.text()
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_a_theme_file_colours_the_app_and_shows_in_settings(user_home: Path, size: tuple[int, int]) -> None:
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        assert "Theme" not in term.text(), term.text()
+        assert (0x1D, 0x20, 0x21) in term.backgrounds
+        term.press(*to_row("general", "ui.theme"))
+        term.settle()
+        assert "hard contrast for the eve" in term.text(), term.text()
+        term.press("enter")
+        term.wait_for("Tokyo Night")
+        assert "Gruvbox Dark, hard contrast for the evening" in term.text(), term.text()
+
+
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_a_broken_theme_file_starts_with_the_default_theme_and_says_why(user_home: Path, size: tuple[int, int]) -> None:
+    theme = user_home / ".config/smolscribe/themes/gruvbox-dark-hard-contrast.toml"
+    theme.write_text(theme.read_text().replace('accent = "#d3869b"', 'accent = "purple"'))
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.wait_for("'purple'")
+        assert "'accent'" in term.text() and "must be a colour" in term.text(), term.text()
+        assert (0x1E, 0x1E, 0x2E) in term.backgrounds
+        assert (0x1D, 0x20, 0x21) not in term.backgrounds
 
 
 def folder_row(lines: list[str]) -> str:

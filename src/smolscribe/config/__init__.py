@@ -13,7 +13,6 @@ from smolscribe.config.schema import (
     MASCOT_BODIES,
     MASCOT_COLOURS,
     MASCOT_SIZES,
-    THEMES,
     AskConfig,
     AsrConfig,
     CaptureConfig,
@@ -28,6 +27,7 @@ from smolscribe.config.schema import (
     WriteMode,
     parse_config,
 )
+from smolscribe.config.themes import DEFAULT_THEME, THEMES, Palette, load_themes
 from smolscribe.store.fields import FormatError
 
 __all__ = [
@@ -35,6 +35,7 @@ __all__ = [
     "AsrConfig",
     "CaptureConfig",
     "Config",
+    "DEFAULT_THEME",
     "DictionaryConfig",
     "FormatError",
     "General",
@@ -46,12 +47,14 @@ __all__ = [
     "MASCOT_SIZES",
     "SHIPPED_TEMPLATES",
     "THEMES",
+    "Palette",
     "Profile",
     "UiConfig",
     "WriteMode",
     "backups",
     "default_dir",
     "load",
+    "load_themes",
     "parse_config",
     "save",
     "template_exists",

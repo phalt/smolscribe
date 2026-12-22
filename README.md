@@ -119,7 +119,7 @@ Profiles write a new note for each session, or add each session to the end of on
 - **Files first.** Each session is a folder of WAV, JSON Lines and TOML files. While the audio is kept, you can process a session again at any time. See [Session files](https://docs.smolscribe.dev/session-files/).
 - **Your words.** A dictionary corrects names and terms that the model gets wrong.
 - **Summaries, if you want them.** A local [Ollama](https://ollama.com) model can add a summary to the note.
-- **Your colours.** Pick a [theme](https://docs.smolscribe.dev/themes/), or change any value in [Settings](https://docs.smolscribe.dev/settings/) (`c` on the start screen).
+- **Your colours.** Pick a [theme](https://docs.smolscribe.dev/themes/) or write your own, or change any value in [Settings](https://docs.smolscribe.dev/settings/) (`c` on the start screen).
 
 ## Meet Smol
 
