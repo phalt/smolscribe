@@ -24,7 +24,7 @@ from smolscribe.tui.screens.sessions import Action, SessionsScreen, size
 from smolscribe.tui.screens.settings import SettingsScreen
 from smolscribe.tui.screens.start import StartScreen
 from smolscribe.tui.screens.wizard import WizardScreen
-from smolscribe.tui.theme import THEMES, textual_theme, use_theme
+from smolscribe.tui.theme import use_theme
 from smolscribe.tui.widgets.smol import use_mascot
 from smolscribe.wrapup import Choices, Summarised, Written
 
@@ -49,15 +49,19 @@ class SmolscribeApp(App[None]):
     def __init__(self, backend: Backend) -> None:
         super().__init__()
         self.backend = backend
-        for name in THEMES:
-            self.register_theme(textual_theme(name))
-        use_theme(self, backend.theme)
+        themes, self.theme_errors = backend.editor.themes()
+        self.theme_found = backend.theme in themes
+        use_theme(self, backend.theme, themes)
         use_mascot(backend.mascot)
 
     def on_mount(self) -> None:
         expired = self.backend.expire_audio()
         scrubbed = self.backend.expire_transcripts()
         self.show_start()
+        if not self.theme_found:
+            name = self.backend.theme
+            message = str(self.theme_errors.get(name, f"Theme {name} not found"))
+            self.call_after_refresh(self.notify, message, severity="error", timeout=30, markup=False)
         if expired.sessions:
             message = f"Audio deleted: {expired.sessions} sessions, {size(expired.freed)}"
             self.call_after_refresh(self.notify, message, timeout=8)
@@ -162,7 +166,9 @@ class SmolscribeApp(App[None]):
 
     def action_sessions(self) -> None:
         self.push_screen(
-            SessionsScreen(self.backend.sessions, self.backend.delete_audio, self.backend.delete_transcript),
+            SessionsScreen(
+                self.backend.sessions, self.backend.delete_audio, self.backend.delete_transcript, today=self.today()
+            ),
             self._opened,
         )
 

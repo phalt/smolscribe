@@ -42,7 +42,7 @@ chunk_s = 2.0                      # seconds between passes; less is faster and 
 window_s = 12.0                    # seconds that each pass hears again; at least 3 times chunk_s
 
 [ui]
-theme = "catppuccin-mocha"         # see the Configuration docs page for the list
+theme = "catppuccin-mocha"         # a built-in theme, or a file in the themes folder without .toml
 
 [mascot]                           # Smol, the mascot
 body = "blob"                      # "blob", "cat" or "octopus"

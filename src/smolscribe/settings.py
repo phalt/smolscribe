@@ -42,6 +42,9 @@ class Settings:
     def config_folder(self) -> Path:
         return self.config_dir or config.default_dir()
 
+    def themes(self) -> tuple[dict[str, config.Palette], dict[str, config.FormatError]]:
+        return config.load_themes(self.config_folder() / "themes")
+
     def template_list(self, settings: config.Config) -> list[tuple[str, bool]]:
         return note_templates.template_list(settings, self.config_dir)
 

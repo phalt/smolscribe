@@ -32,7 +32,7 @@ from smolscribe.tui.screens.settings_fields import (
     with_value,
 )
 from smolscribe.tui.screens.templates import TemplatesScreen, seed, with_templates
-from smolscribe.tui.theme import THEMES, colors, use_theme
+from smolscribe.tui.theme import colors, use_theme
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.field import Field
 from smolscribe.tui.widgets.smol import Smol, use_mascot
@@ -75,6 +75,7 @@ class SettingsScreen(Screen[None]):
         self.models = models
         self.saved = settings
         self.draft = settings
+        self.themes, _ = editor.themes()
         self.section = "general"
         self.fields: list[Field] = []
 
@@ -153,6 +154,9 @@ class SettingsScreen(Screen[None]):
                 return str(len(self.editor.template_list(self.draft))), False
             case "seed":
                 return "Copy into Folder", False
+            case "theme":
+                name = str(self._get(field.key))
+                return (self.themes[name].label if name in self.themes else name), False
         return shown(field.kind, self._get(field.key))
 
     def action_move(self, step: int) -> None:
@@ -223,9 +227,7 @@ class SettingsScreen(Screen[None]):
                 picker = Picker(label, ["default", *self.editor.mics()], str(value), labels={"default": "Default"})
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))
             case "theme":
-                labels = {name: palette.label for name, palette in THEMES.items()}
-                picker = Picker(label, list(THEMES), str(value), labels=labels)
-                self.app.push_screen(picker, self._theme_picked)
+                self._pick_theme(label, str(value))
             case "template":
                 picker = Picker(label, self.editor.templates(self.draft), str(value))
                 self.app.push_screen(picker, lambda picked: self._picked(key, picked))
@@ -245,9 +247,16 @@ class SettingsScreen(Screen[None]):
         if picked is not None:
             self._set(key, picked.strip("/"))
 
+    def _pick_theme(self, label: str, current: str) -> None:
+        self.themes, errors = self.editor.themes()
+        labels = {name: palette.label for name, palette in self.themes.items()}
+        self.app.push_screen(Picker(label, list(self.themes), current, labels=labels), self._theme_picked)
+        for error in errors.values():
+            self.notify(str(error), severity="warning", timeout=20, markup=False)
+
     def _theme_picked(self, name: str | None) -> None:
         if name is not None:
-            use_theme(self.app, name)
+            use_theme(self.app, name, self.themes)
             self._set("ui.theme", name)
 
     def _ask(self, key: str, label: str, value: str, convert: type, suggester: PathSuggester | None = None) -> None:
@@ -350,7 +359,7 @@ class SettingsScreen(Screen[None]):
 
     def _discard(self, yes: bool | None) -> None:
         if yes:
-            use_theme(self.app, self.saved.ui.theme)
+            use_theme(self.app, self.saved.ui.theme, self.themes)
             use_mascot(self.saved.mascot)
             self.dismiss(None)
 

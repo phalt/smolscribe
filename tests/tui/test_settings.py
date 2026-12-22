@@ -287,8 +287,50 @@ def test_discarded_changes_put_the_saved_theme_back(backend: FakeBackend):
     run(backend, steps)
 
 
-def test_each_config_theme_has_a_palette():
-    assert list(THEMES) == list(config.THEMES)
+def test_a_changed_theme_file_shows_when_you_pick_the_theme_again(backend: FakeBackend):
+    def mine(accent: str) -> dict[str, config.Palette]:
+        return {"mine": replace(THEMES["classic"], label="Mine", accent=accent)}
+
+    async def steps(pilot, app):
+        backend.editor.own_themes = mine("#111111")
+        await open_section(pilot, GENERAL)
+        for accent in ("#111111", "#222222"):
+            backend.editor.own_themes = mine(accent)
+            app.screen.fields[8].focus()
+            await pilot.press("enter", *"mine", "enter")
+            await pilot.pause()
+            assert app.theme == "smolscribe-mine"
+            assert app.theme_variables["primary"] == accent
+            assert colors.accent == accent
+        await pilot.press("ctrl+s")
+
+    run(backend, steps)
+    [saved] = backend.editor.saved
+    assert saved.ui.theme == "mine"
+
+
+def test_a_bad_theme_file_shows_its_error_in_the_theme_list(backend: FakeBackend):
+    backend.editor.theme_errors = {"neon": config.FormatError("neon.toml", "unknown keys: [glow]")}
+
+    async def steps(pilot, app):
+        await open_section(pilot, GENERAL)
+        await pilot.press(*["down"] * 8, "enter")
+        await pilot.pause()
+        assert isinstance(app.screen, Picker)
+        assert [n.message for n in app._notifications] == ["neon.toml: unknown keys: [glow]"]
+
+    run(backend, steps)
+
+
+def test_a_missing_theme_starts_the_app_with_the_default_theme(backend: FakeBackend):
+    backend.theme = "neon"
+
+    async def steps(pilot, app):
+        await pilot.pause()
+        assert app.theme == "smolscribe-catppuccin-mocha"
+        assert [n.message for n in app._notifications] == ["Theme neon not found"]
+
+    run(backend, steps)
 
 
 def test_the_mic_row_lists_the_connected_mics(backend: FakeBackend):

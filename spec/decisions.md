@@ -141,7 +141,7 @@ Amends §5, §6.4, §7.3. The handoff names the folder `<YYYY-MM-DD_HHMM>_<slug>
 Amends §11, §20. `spikes/mascot.py` (`uv run spikes/mascot.py`) is the reference for the first TUI screens (P7 onward) and for the mascot (P15).
 
 - **Recording screen layout:** a one-line header with the session title and a status on the right (`● REC 00:04:12`, `‖ PAUSED`, `transcribing 62%`, `summarising`, `✓ saved`). A live transcript below it, with session-clock stamps and the speaker per channel. A status bar with the mic and system level meters. A footer with the active keys.
-- **Colours:** themes (Paul, 2026-12-14). `ui.theme` picks one of 7 built-in palettes in `tui/theme.py`: Catppuccin Mocha (default), Macchiato, Frappé, Latte, Rosé Pine, Tokyo Night, and "classic" (the first look: Tailwind 400 tones on `#08090b`, violet `#a78bfa`). Each theme uses a soft purple from its own palette as the accent. Screens read colours from the active palette when they draw, and the Settings screen applies a theme at once. Textual's own Catppuccin themes are not used, because their main colours are Pink and Peach. No user theme files.
+- **Colours:** themes (Paul, 2026-12-14). `ui.theme` picks one of 7 built-in palettes in `tui/theme.py`: Catppuccin Mocha (default), Macchiato, Frappé, Latte, Rosé Pine, Tokyo Night, and "classic" (the first look: Tailwind 400 tones on `#08090b`, violet `#a78bfa`). Each theme uses a soft purple from its own palette as the accent. Screens read colours from the active palette when they draw, and the Settings screen applies a theme at once. Textual's own Catppuccin themes are not used, because their main colours are Pink and Peach. D61 adds user theme files.
 - **Mascot:** "Smol", a round kawaii pixel blob with feet, in violet. It is drawn in the terminal with Unicode half-blocks (`▀ ▄`) and Rich colours, not an image. It sits in the bottom-right corner and acts out the phase, like a Tamagotchi: listening while someone speaks, asleep when paused, writing while transcribing, thinking while summarising, cheering when the note is saved. A one-line text face (`(˘ᵕ˘)✎`) goes in the status bar.
 - **No new dependency.** Sprites are grids of palette letters. Animation is a list of frames and Textual's `set_interval`.
 - The mascot code stays in `spikes/` until P15 (now in `tui/widgets/smol.py`, see D40). The handoff's §20 teal and cream brief is replaced by violet Smol. Proposed, not yet decided: the docs logo, favicon and README art come from the same sprite.
@@ -698,3 +698,14 @@ Amends D15, D33. Paul liked "auto title and tags" so the vault stays tidy, and a
 - **Config.** `llm.title_and_tags`, default `true`. A config without the key gets `true`. Settings > Summary > Title and tags.
 - **Failure.** A failed or bad reply is a warning (CLI) or a "No title or tags" line (Saved screen). The note is still written with the summary.
 - **Action items.** The shipped prompt already asked for action items with owners. They are now Obsidian tasks (`- [ ] Sam: ...`), so Paul can tick them in the vault. A prompt file in the config folder does not change.
+
+## D61. Theme files (Decided, 2026-12-22, Paul asked, details can be overruled)
+
+Amends D17, which had no user theme files.
+
+- **File.** One TOML file per theme in `themes/` next to `config.toml`. The file name is the value of `ui.theme`: letters, digits, `-` and `_`. A file cannot replace a built-in theme.
+- **Keys.** The palette keys except `accent_light`, which no screen shows (it takes the value of `accent`), plus `label`, `dark` and `base`. All are optional. `base` names a built-in theme, not another file, and gives the missing values. Colours are `#rrggbb` only, because Rich and Textual do not share a list of colour names. Unknown keys fail, as in the config.
+- **Errors.** `ui.theme` can be any text in the config parser, so a bad theme never stops the app or a CLI command. The app starts with the default theme and shows the error. The theme list shows the error of each bad file.
+- **Reload.** The app reads the files at start and each time the theme list opens. No file watcher.
+- **Code.** The built-in palettes and the loader are in `config/themes.py`. `tui/theme.py` keeps the active palette.
+- Smol keeps its own colours (D40 rule: the same in every theme).

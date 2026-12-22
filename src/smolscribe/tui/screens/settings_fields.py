@@ -3,7 +3,6 @@
 from dataclasses import replace
 
 from smolscribe.config import MASCOT_BODIES, MASCOT_COLOURS, Config
-from smolscribe.tui.theme import THEMES
 
 SECTIONS = {
     "general": "General",
@@ -88,7 +87,7 @@ HELP = {
         "smolscribe deletes the transcript files this number of days after it writes the note. 0: Off."
     ),
     "general.require_consent": "On: smolscribe asks the consent questions before a meeting records.",
-    "ui.theme": "The colours of the app. The change shows at once.",
+    "ui.theme": "The colours of the app. Add your own theme files in ~/.config/smolscribe/themes.",
     "capture.mic_device": "The microphone. Default is the input device that the system uses.",
     "capture.warn_speakers": "On: a warning shows when a meeting records through speakers, not headphones.",
     "asr.model": "The speech model that makes the transcript. Enter opens the Models screen.",
@@ -169,8 +168,6 @@ def shown(kind: str, value: object) -> tuple[str, bool]:
             return str(value) or "/", False
         case "mic":
             return ("Default" if value == "default" else str(value)), False
-        case "theme":
-            return THEMES[str(value)].label, False
         case "mascot_body" | "mascot_colour":
             return CHOICES[kind][str(value)], False
         case "mascot_size":

@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Literal
 
 from smolscribe import platform
+from smolscribe.config.themes import DEFAULT_THEME
 from smolscribe.store.fields import Fields, FormatError
 
 CONFIG_VERSION = 1
@@ -52,20 +53,9 @@ class LiveConfig:
     window_s: float = 12.0
 
 
-THEMES = (
-    "catppuccin-mocha",
-    "catppuccin-macchiato",
-    "catppuccin-frappe",
-    "catppuccin-latte",
-    "rose-pine",
-    "tokyo-night",
-    "classic",
-)
-
-
 @dataclass(frozen=True)
 class UiConfig:
-    theme: str = THEMES[0]
+    theme: str = DEFAULT_THEME
 
 
 MASCOT_BODIES = ("blob", "cat", "octopus")
@@ -257,7 +247,7 @@ def _dictionary(f: Fields) -> DictionaryConfig:
 def _ui(f: Fields | None) -> UiConfig:
     if f is None:
         return UiConfig()
-    value = UiConfig(theme=f.opt_choice("theme", THEMES, THEMES[0]))
+    value = UiConfig(theme=_opt_filled(f, "theme", UiConfig.theme))
     f.done()
     return value
 
