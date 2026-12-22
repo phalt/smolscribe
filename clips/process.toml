@@ -1,0 +1,8 @@
+title = "smolscribe process"
+label = "smolscribe process --help shows the session argument and the --sessions, --user-name, --replace and --summary options"
+cols = 100
+rows = 24
+
+[[run]]
+cmd = "smolscribe process --help"
+output = "captures/process.ansi"
