@@ -13,7 +13,7 @@ import numpy as np
 
 from smolscribe.asr.audio import to_16k
 from smolscribe.asr.base import Audio, ModelMissingError
-from smolscribe.asr.live import LiveChannel, LiveTranscriber
+from smolscribe.asr.live import LiveBackend, LiveChannel
 from smolscribe.model import Channel, LiveLine
 from smolscribe.store.session import LiveLog
 
@@ -105,7 +105,7 @@ class LiveEngine:
     def __init__(
         self,
         feeds: dict[Channel, ChannelFeed],
-        open_backend: Callable[[], LiveTranscriber],
+        open_backend: Callable[[], LiveBackend],
         open_log: Callable[[], LiveLog],
         *,
         chunk_s: float,
@@ -169,7 +169,7 @@ class LiveEngine:
         for feed in self.feeds.values():
             feed.drop()
 
-    def _loop(self, backend: LiveTranscriber, log: LiveLog) -> None:
+    def _loop(self, backend: LiveBackend, log: LiveLog) -> None:
         while True:
             stopping = self._stop.is_set()
             fed = False

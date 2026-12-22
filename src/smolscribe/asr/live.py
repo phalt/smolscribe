@@ -32,6 +32,24 @@ class LiveTranscriber(Protocol):
         ...
 
 
+class TokenStream(Protocol):
+    def feed(self, audio: Audio) -> list[Segment]:
+        """Final tokens, in seconds from the first sample fed. A token that starts a word has a leading space."""
+        ...
+
+    def end(self) -> list[Segment]:
+        """The tokens of the audio that the stream still holds."""
+        ...
+
+
+@runtime_checkable
+class StreamingTranscriber(Protocol):
+    def stream(self) -> TokenStream: ...
+
+
+LiveBackend = LiveTranscriber | StreamingTranscriber
+
+
 class Agreement:
     """Tokens before the last final token are left out, and so is a repeat of the last few final tokens, because a
     pass can give them again with a slightly different time.
@@ -110,9 +128,12 @@ class LiveChannel:
         self._agreement = Agreement()
         self._lines = LineBuilder(channel)
         self._empty = 0
+        self._stream: TokenStream | None = None
         self.passes = 0
 
-    def add(self, chunk: Audio, backend: LiveTranscriber) -> list[LiveLine]:
+    def add(self, chunk: Audio, backend: LiveBackend) -> list[LiveLine]:
+        if isinstance(backend, StreamingTranscriber):
+            return self._feed(chunk, backend)
         self._audio = np.concatenate([self._audio, chunk])[-self._size :]
         self._total += len(chunk)
         if is_silent(chunk) and not self._agreement.pending:
@@ -127,7 +148,19 @@ class LiveChannel:
         edge = start + EDGE_S if len(self._audio) == self._size else 0.0
         return self._lines.add(self._agreement.update(hypothesis, edge))
 
+    def _feed(self, chunk: Audio, backend: StreamingTranscriber) -> list[LiveLine]:
+        """Silence goes to the stream too, so that its times stay session times."""
+        if self._stream is None:
+            self._stream = backend.stream()
+        self.passes += 1
+        return self._lines.add(self._session_times(self._stream.feed(chunk)))
+
+    def _session_times(self, tokens: list[Segment]) -> list[Segment]:
+        return [Segment(self.origin + t.start, self.origin + t.end, t.text) for t in tokens]
+
     def finish(self) -> list[LiveLine]:
+        if self._stream is not None:
+            return self._lines.add(self._session_times(self._stream.end())) + self._lines.flush()
         return self._lines.add(self._agreement.flush()) + self._lines.flush()
 
     @property

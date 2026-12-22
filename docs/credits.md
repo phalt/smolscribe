@@ -16,6 +16,14 @@ The speech models are NVIDIA Parakeet models. NVIDIA releases them under the [Cr
 
 The conversions change only the file format. They keep the NVIDIA weights and the CC BY 4.0 licence. smolscribe does not change the models.
 
+The streaming model is NVIDIA Nemotron 3.5 ASR Streaming. NVIDIA releases it under the [OpenMDW 1.1 licence](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b).
+
+| Model in smolscribe | Original NVIDIA model | Conversion |
+|---|---|---|
+| `onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4` | [`nvidia/nemotron-3.5-asr-streaming-0.6b`](https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b) | ONNX with 4-bit weights, by [ONNX Community](https://huggingface.co/onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4) |
+
+This conversion changes the weights to 4 bits. The model card of the conversion names the MIT licence.
+
 This paper describes the default model: [Canary-1B-v2 & Parakeet-TDT-0.6B-v3: Efficient and High-Performance Models for Multilingual ASR and AST](https://arxiv.org/abs/2509.14128) (NVIDIA, 2025).
 
 For how smolscribe uses the model, see [Process a session](processing.md).
@@ -33,6 +41,7 @@ These libraries run the models:
 
 - [parakeet-mlx](https://github.com/senstella/parakeet-mlx), by Senstella. Apache 2.0 licence. It runs Parakeet on a Mac. smolscribe copies its method for long audio: parts of 120 seconds that overlap by 15 seconds.
 - [onnx-asr](https://github.com/istupakov/onnx-asr), by Ilya Stupakov. MIT licence. It runs Parakeet on Linux.
+- [ONNX Runtime](https://github.com/microsoft/onnxruntime), by Microsoft. MIT licence. It runs the Nemotron model. smolscribe follows the Nemotron code in [ONNX Runtime GenAI](https://github.com/microsoft/onnxruntime-genai) for the audio parts, the caches and the decoder.
 - [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), by the k2-fsa project. Apache 2.0 licence. It runs the voice split.
 
 `pyproject.toml` lists all the libraries that smolscribe uses.

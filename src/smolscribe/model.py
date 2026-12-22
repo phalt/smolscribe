@@ -185,7 +185,10 @@ class AsrModel:
     files: tuple[str, ...] = MLX_FILES
     kind: ModelKind = "asr"
     also: tuple[str, ...] = ()
+    title: str = ""
 
     @property
     def name(self) -> str:
-        return "Speaker voices" if self.kind == "voices" else self.repo.rsplit("/", 1)[-1]
+        if self.kind == "voices":
+            return "Speaker voices"
+        return self.title or self.repo.rsplit("/", 1)[-1]

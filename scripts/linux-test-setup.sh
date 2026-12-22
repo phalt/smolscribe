@@ -1,9 +1,9 @@
 #!/bin/sh
-# Installs PulseAudio and the ASR model for make test-linux.
-# `sh scripts/linux-test-setup.sh packages` installs only the packages. `... model` downloads only the model.
+# Installs PulseAudio and the ASR models for make test-linux.
+# `sh scripts/linux-test-setup.sh packages` installs only the packages. `... model` downloads only the models.
 set -e
 
-MODEL=istupakov/parakeet-tdt-0.6b-v3-onnx
+MODELS="istupakov/parakeet-tdt-0.6b-v3-onnx onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4"
 what=${1:-all}
 
 if [ "$(uname -s)" != Linux ]; then
@@ -25,6 +25,8 @@ if [ "$what" != model ] && ! { command -v pulseaudio && command -v paplay; } >/d
 fi
 
 if [ "$what" != packages ]; then
-    uv run python -c "import sys; from smolscribe.asr.cache import model_on_disk; sys.exit(not model_on_disk('$MODEL'))" ||
-        uv run python -m smolscribe.asr.download "$MODEL" > /dev/null
+    for model in $MODELS; do
+        uv run python -c "import sys; from smolscribe.asr.cache import model_on_disk; sys.exit(not model_on_disk('$model'))" ||
+            uv run python -m smolscribe.asr.download "$model" > /dev/null
+    done
 fi

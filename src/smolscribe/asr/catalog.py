@@ -1,6 +1,6 @@
-"""The models that the model setup screen offers, per ASR backend (D18, D35, D52). Sizes are the files in
-`AsrModel.files`, from a dry run against the Hub (MLX on 2026-12-14, ONNX on 2026-12-15). The screen does not ask the
-Hub, so opening it sends nothing.
+"""The models that the model setup screen offers, per ASR backend (D18, D35, D52, D60). Sizes are the files in
+`AsrModel.files`, from a dry run against the Hub (MLX on 2026-12-14, ONNX on 2026-12-15, Nemotron on 2026-12-22). The
+screen does not ask the Hub, so opening it sends nothing.
 """
 
 from smolscribe.model import MLX_FILES, AsrModel
@@ -13,6 +13,16 @@ ONNX_FILES = (
     "vocab.txt",
 )
 """Full precision. The int8 encoder drops whole sentences (L4 spike, D52)."""
+NEMOTRON_FILES = (
+    "encoder.onnx",
+    "encoder.onnx.data",
+    "decoder.onnx",
+    "decoder.onnx.data",
+    "joint.onnx",
+    "joint.onnx.data",
+    "vocab.txt",
+)
+"""The ONNX Runtime GenAI export without its VAD and tokenizer files, which smolscribe does not use (D60)."""
 
 CATALOG: dict[str, tuple[AsrModel, ...]] = {
     "parakeet-mlx": (
@@ -23,6 +33,15 @@ CATALOG: dict[str, tuple[AsrModel, ...]] = {
     ),
     "onnx-parakeet": (
         AsrModel("istupakov/parakeet-tdt-0.6b-v3-onnx", 2_549_805_989, "25 languages", files=ONNX_FILES),
+    ),
+    "onnx-nemotron": (
+        AsrModel(
+            "onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4",
+            790_454_260,
+            "32 languages",
+            files=NEMOTRON_FILES,
+            title="nemotron-3.5-streaming",
+        ),
     ),
 }
 
@@ -49,6 +68,11 @@ def model_files(repo: str) -> tuple[str, ...]:
         return PART_FILES[repo]
     known = (m.files for models in [*CATALOG.values(), (VOICES,)] for m in models if m.repo == repo)
     return next(known, MLX_FILES)
+
+
+def model_name(repo: str) -> str:
+    known = (m.name for models in CATALOG.values() for m in models if m.repo == repo)
+    return next(known, repo.rsplit("/", 1)[-1])
 
 
 def model_parts(repo: str) -> tuple[str, ...]:

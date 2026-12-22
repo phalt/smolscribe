@@ -75,7 +75,7 @@ smolscribe never downloads the model during a session. To download it, press `s`
 uvx --from huggingface-hub hf download istupakov/parakeet-tdt-0.6b-v3-onnx config.json encoder-model.onnx encoder-model.onnx.data decoder_joint-model.onnx vocab.txt
 ```
 
-Linux has one model. The Mac models use MLX, and MLX on a CPU is too slow. See [Process a session](processing.md#linux).
+Linux has two models: this Parakeet model and the Nemotron streaming model. The Nemotron model is a 0.8 GB download and uses about 1 GB of memory. See [Nemotron](processing.md#nemotron). The Mac Parakeet models use MLX, and MLX on a CPU is too slow. See [Process a session](processing.md#linux).
 
 ## CPU and memory
 

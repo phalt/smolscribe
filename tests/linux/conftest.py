@@ -19,6 +19,11 @@ os.environ.setdefault("HF_HUB_CACHE", str(Path("~/.cache/huggingface/hub").expan
 
 REQUIRED = os.environ.get("CLAUDE_CODE_REMOTE") == "true" or os.environ.get("SMOLSCRIBE_LINUX_AUDIO") == "1"
 SETUP = "Run: sh scripts/linux-test-setup.sh"
+ASR_MODELS = [
+    (platform.LINUX.backend, platform.LINUX.default_model),
+    ("onnx-nemotron", "onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4"),
+]
+"""Each model records the call (D60)."""
 
 
 def missing() -> str | None:
@@ -26,8 +31,9 @@ def missing() -> str | None:
         return "needs Linux"
     if not HAS_PULSEAUDIO:
         return f"needs pulseaudio and pulseaudio-utils. {SETUP}"
-    if not model_on_disk(platform.LINUX.default_model):
-        return f"needs the model {platform.LINUX.default_model}. {SETUP}"
+    for _, model in ASR_MODELS:
+        if not model_on_disk(model):
+            return f"needs the model {model}. {SETUP}"
     return None
 
 

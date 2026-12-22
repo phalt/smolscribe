@@ -11,11 +11,13 @@ import wave
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from smolscribe import api, cli, config
 from smolscribe.model import Channel, Consent
 from tests.capture.pulse_server import CALL_SINK, MIC_SOURCE, ROOM_SINK
+from tests.linux.conftest import ASR_MODELS
 
 AUDIO = Path(__file__).parent / "audio"
 TURNS: list[tuple[Channel, str]] = [
@@ -46,8 +48,13 @@ def rate(wav: Path) -> int:
         return file.getframerate()
 
 
-def settings_for(tmp_path: Path) -> config.Config:
+MODELS = [pytest.param(asr, id=asr[0]) for asr in ASR_MODELS]
+
+
+def settings_for(tmp_path: Path, asr: tuple[str, str] | None = None) -> config.Config:
     settings = config.load()
+    if asr is not None:
+        settings = replace(settings, asr=replace(settings.asr, backend=asr[0], model=asr[1]))
     general = replace(
         settings.general,
         user_name="Paul",
@@ -77,8 +84,9 @@ def test_doctor_passes_on_the_real_server(pulse_server: str):
     assert result.exit_code == 0, result.output
 
 
-def test_a_call_becomes_a_note(pulse_server: str, tmp_path: Path, consent: Consent):
-    settings = settings_for(tmp_path)
+@pytest.mark.parametrize("asr", MODELS)
+def test_a_call_becomes_a_note(pulse_server: str, tmp_path: Path, consent: Consent, asr: tuple[str, str]):
+    settings = settings_for(tmp_path, asr)
     recording, warnings = api.Recordings(settings).start("meeting", consent)
     try:
         assert warnings == []
@@ -99,8 +107,11 @@ def test_a_call_becomes_a_note(pulse_server: str, tmp_path: Path, consent: Conse
     for channel, text in TURNS:
         assert recall(text, live[channel]) >= MIN_RECALL, (channel, live[channel])
 
+    config.save(settings)
     result = CliRunner().invoke(cli.app, ["process", str(session.path)])
     assert result.exit_code == 0, result.output
+    processed = session.read_meta().asr
+    assert processed is not None and processed.backend == asr[0]
     heard = {ch: " ".join(u.text for u in session.read_transcript() if u.channel == ch) for ch in ("mic", "system")}
     for channel, text in TURNS:
         assert recall(text, heard[channel]) >= MIN_RECALL, (channel, heard[channel])

@@ -51,14 +51,19 @@ In the app, press `s` on the start screen, or `m` on the Doctor screen. The Mode
 | `parakeet-tdt-0.6b-v2` | English | 2.5 GB |
 | `parakeet-tdt-1.1b` | English | 4.3 GB |
 | `parakeet-tdt_ctc-110m` | English | 0.5 GB |
+| `nemotron-3.5-streaming` | 32 languages | 0.8 GB |
 
 ![The Models screen](screens/15-models.svg)
 
-The default model is `parakeet-tdt-0.6b-v3`. smolscribe was tested with this model. On Linux, the Models screen shows one model, `parakeet-tdt-0.6b-v3-onnx`. See [Speech model](linux.md#speech-model).
+The default model is `parakeet-tdt-0.6b-v3`. smolscribe was tested with this model. On Linux, the Models screen shows two models: `parakeet-tdt-0.6b-v3-onnx` and `nemotron-3.5-streaming`. See [Speech model](linux.md#speech-model).
+
+### Nemotron streaming
+
+`nemotron-3.5-streaming` is the NVIDIA Nemotron 3.5 ASR Streaming model. It reads each part of the audio one time, so each word of the live text is final when it shows. It runs on the CPU, on the Mac and on Linux. On Linux, it uses less CPU and memory than Parakeet. The download is small because the weights are 4-bit. 4-bit weights can make more errors than the full model. See [Nemotron](processing.md#nemotron).
 
 1. Select a model with the arrow keys.
 2. Press `Enter`. If the model is not on your computer, the download starts and a progress bar shows the bytes.
-3. When the download is complete, smolscribe writes the model to `asr.model` in the [config](config.md). The old config goes to a backup file.
+3. When the download is complete, smolscribe writes the model to `asr.model` and its library to `asr.backend` in the [config](config.md). The old config goes to a backup file.
 
 To stop a download, press `Esc`. smolscribe deletes the part of the file that it downloaded. The next download starts from zero.
 

@@ -4,6 +4,8 @@
 
 - Add your own theme: put a TOML file in `~/.config/smolscribe/themes/`, then select it in Settings. A file can set each colour, or change some colours of a built-in theme.
 - A wrong `ui.theme` no longer stops smolscribe. It starts with the default theme and shows the error.
+- The Models screen offers `nemotron-3.5-streaming`, the NVIDIA Nemotron 3.5 ASR Streaming model, on the Mac and on Linux. It is a 0.8 GB download and finds the language itself. The live text reads each part of the audio one time, so words show sooner and are final at once.
+- The Models screen lists the models of every speech library on your computer. When you pick a model, smolscribe also saves its library to `asr.backend`.
 - After the summary, Ollama suggests tags and a title for the note. The tags go into the frontmatter. If you typed no title, the app shows the suggested title for you to edit before it writes the note. Set `llm.title_and_tags` to `false` to turn this off.
 - The included summary prompt writes each action item as an Obsidian task that you can tick.
 - The docs have a Credits page. It names the NVIDIA Parakeet speech models, the voice models and the libraries that run them, with their licences.

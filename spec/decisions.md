@@ -699,6 +699,21 @@ Amends D15, D33. Paul liked "auto title and tags" so the vault stays tidy, and a
 - **Failure.** A failed or bad reply is a warning (CLI) or a "No title or tags" line (Saved screen). The note is still written with the summary.
 - **Action items.** The shipped prompt already asked for action items with owners. They are now Obsidian tasks (`- [ ] Sam: ...`), so Paul can tick them in the vault. A prompt file in the config folder does not change.
 
+## D60. Nemotron streaming as a second speech model (Decided, 2026-12-22, Paul asked, details can be overruled)
+
+Amends D2, D24, D52. Paul asked for open, offline speech models besides Parakeet, with a focus on live text. Research (2026-12-20): smolscribe needs a time for each token and no text on silence. RNN-T and CTC models give both. Encoder-decoder models (Whisper, Canary, Moonshine, Qwen3-ASR, Voxtral) give no token times or loop on noise. In a test, Moonshine v2 through sherpa-onnx wrote "The first is the first is..." for 10 s of hiss.
+
+- **Model.** NVIDIA Nemotron 3.5 ASR Streaming 0.6B (OpenMDW 1.1 licence, 32 languages that work without fine-tuning), as the INT4 ONNX export `onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4`. The download is 0.79 GB: the encoder, decoder and joint graphs and `vocab.txt`. The VAD and tokenizer files of the export are not used. Short name on screen: `nemotron-3.5-streaming`.
+- **Backend `onnx-nemotron`** (`asr/nemotron.py`), on the Mac and on Linux. It uses only `onnxruntime` and numpy. Paul approved `onnxruntime` as a Mac dependency (2026-12-22). The feed sizes, the cache shapes, the language ids and the decoder loop come from `nemotron_speech.cpp` and `examples/python/model-asr.py` in microsoft/onnxruntime-genai, which the export targets. onnxruntime-genai itself is not a dependency.
+- **Features.** NeMo log mel frames (128 Slaney mels, centred 512-point STFT, Hann 400, pre-emphasis 0.97, no normalisation), made in pieces as audio arrives. The filters and frames match the onnx-asr NeMo features (a test checks this on Linux).
+- **Encoder.** Each call gets 56 new mel frames (560 ms, the size of the export) and the last 9 frames of the call before. The first chunk gets 9 silent frames and the last chunk is padded with silent frames. `lang_id` is 101, so the model finds the language.
+- **Decoder.** Greedy RNN-T, at most 10 tokens per 80 ms frame. A token gets the time of its frame. Language tags such as `<en-US>` and the lone word mark before them are dropped. The decoder often gives a full stop only when the next speech starts, so a punctuation token takes the time of the word before it. Batch transcripts also end a sentence at a pause of 1.5 s, because the model can leave out a full stop.
+- **Live text (amends D24).** A backend with `stream()` is a streaming backend. `LiveChannel` feeds each chunk to the stream once and the tokens are final at once: no window, no agreement, no re-reading. Silent chunks go to the stream too, so its times stay session times. `live.window_s` does nothing for this backend.
+- **Processing.** `transcribe` streams the whole file through the same model, 10 s per feed. There is no 120 s cut.
+- **Models screen.** It lists the models of every backend that runs on the computer, the backend in use first. `Enter` on a model saves its backend too. A name longer than the column ends in `…`.
+- **Evidence (container, 4 vCPU, LibriSpeech call clips).** 0.23 to 0.28 s of CPU per second of audio per channel, 120 to 160 ms per chunk, about 1.0 GB RSS (Parakeet fp32 ONNX live used 3.0 GB, L4). All four turns right, with "wraps" for "raps" once. Hiss and exact zeros gave no text. `make test-linux` records the simulated call with both backends.
+- **Not measured.** Speed on Paul's Mac. INT4 accuracy against the full model: the export's own card shows German FLEURS WER 12.3 against about 8.3 for NVIDIA's full model, and gives no English figure.
+
 ## D61. Theme files (Decided, 2026-12-22, Paul asked, details can be overruled)
 
 Amends D17, which had no user theme files.

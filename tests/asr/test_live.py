@@ -3,7 +3,7 @@ import numpy as np
 from smolscribe.asr.base import SAMPLE_RATE, Segment
 from smolscribe.asr.live import Agreement, LineBuilder, LiveChannel, is_silent
 from smolscribe.model import LiveLine
-from tests.asr.fakes import FakeLive
+from tests.asr.fakes import FakeLive, FakeStreaming
 
 
 def tokens(*words: tuple[float, str]) -> list[Segment]:
@@ -121,3 +121,22 @@ def test_the_pending_words_wait_only_a_few_empty_passes():
     for _ in range(4):
         live.add(chunk(True), backend)
     assert live.draft == ""
+
+
+def test_a_streaming_backend_gives_its_tokens_at_once_in_session_time():
+    backend = FakeStreaming()
+    live = LiveChannel("system", window_s=12.0, origin=10.0)
+    lines = live.add(chunk(True), backend)
+    assert lines == [LiveLine("system", 10.0 + i / 2, 10.4 + i / 2, f"s{i}.") for i in range(3)]
+    assert len(backend.streams) == 1
+
+
+def test_a_streaming_backend_gets_silence_too_so_its_times_stay_right():
+    backend = FakeStreaming()
+    live = LiveChannel("mic", window_s=12.0, origin=0.0)
+    live.add(chunk(False), backend)
+    live.add(chunk(False), backend)
+    lines = live.add(chunk(True), backend) + live.finish()
+    assert [(line.start, line.text) for line in lines] == [(4.0 + i / 2, f"s{8 + i}.") for i in range(4)]
+    assert live.passes == 3
+    assert backend.streams[0].ended

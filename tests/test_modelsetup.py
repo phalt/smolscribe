@@ -3,17 +3,19 @@ from pathlib import Path
 
 import pytest
 
-from smolscribe import api, config
+from smolscribe import api, config, platform
 from smolscribe.asr.catalog import CATALOG, VOICES
 from smolscribe.modelsetup import ModelSetup
 
 MODELS = CATALOG["parakeet-mlx"]
 V3, V2 = MODELS[0].repo, MODELS[1].repo
+NEMOTRON = CATALOG["onnx-nemotron"][0].repo
 
 
 def test_options_mark_the_models_on_disk():
     setup = ModelSetup(config.load(), on_disk=lambda repo: repo == V2)
-    assert [(m.repo, m.installed) for m in setup.options()] == [(m.repo, m.repo == V2) for m in (*MODELS, VOICES)]
+    expected = (*MODELS, *CATALOG["onnx-nemotron"], VOICES)
+    assert [(m.repo, m.installed) for m in setup.options()] == [(m.repo, m.repo == V2) for m in expected]
     assert setup.current == V3
     assert not setup.ready()
 
@@ -28,11 +30,14 @@ def test_a_model_from_the_config_that_the_catalog_lacks_is_listed_last():
     assert options[-1] == replace(VOICES, installed=True)
 
 
-def test_options_come_from_the_catalog_of_the_configured_backend():
+def test_options_list_the_backend_in_use_first_then_the_other_backends_of_this_computer(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(platform, "machine", lambda: platform.LINUX.machine)
     settings = config.load()
+    settings = replace(settings, asr=replace(settings.asr, backend="onnx-nemotron", model=NEMOTRON))
     onnx = CATALOG["onnx-parakeet"][0].repo
-    settings = replace(settings, asr=replace(settings.asr, backend="onnx-parakeet", model=onnx))
-    assert [m.repo for m in ModelSetup(settings, on_disk=lambda repo: False).options()] == [onnx, VOICES.repo]
+    assert [m.repo for m in ModelSetup(settings, on_disk=lambda repo: False).options()] == [NEMOTRON, onnx, VOICES.repo]
 
 
 def test_use_saves_the_model_to_the_config(tmp_path: Path):
@@ -43,6 +48,14 @@ def test_use_saves_the_model_to_the_config(tmp_path: Path):
     assert [c.asr.model for c in changed] == [V2]
     setup.use(V2)
     assert len(changed) == 1
+
+
+def test_use_saves_the_backend_of_a_model_from_another_backend(tmp_path: Path):
+    setup = ModelSetup(config.load(tmp_path), config_dir=tmp_path)
+    setup.use(NEMOTRON)
+    assert (config.load(tmp_path).asr.backend, config.load(tmp_path).asr.model) == ("onnx-nemotron", NEMOTRON)
+    setup.use(V2)
+    assert (config.load(tmp_path).asr.backend, config.load(tmp_path).asr.model) == ("parakeet-mlx", V2)
 
 
 def test_the_recordings_backend_uses_the_new_model(home: Path):

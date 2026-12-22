@@ -65,9 +65,17 @@ def _onnx_parakeet(model: str | None) -> Transcriber:
     return OnnxParakeetTranscriber() if model is None else OnnxParakeetTranscriber(model)
 
 
+def _onnx_nemotron(model: str | None) -> Transcriber:
+    os.environ.setdefault("HF_HUB_OFFLINE", "1")
+    from smolscribe.asr.nemotron import NemotronTranscriber
+
+    return NemotronTranscriber() if model is None else NemotronTranscriber(model)
+
+
 TRANSCRIBERS: dict[str, Callable[[str | None], Transcriber]] = {
     "parakeet-mlx": _parakeet,
     "onnx-parakeet": _onnx_parakeet,
+    "onnx-nemotron": _onnx_nemotron,
 }
 
 

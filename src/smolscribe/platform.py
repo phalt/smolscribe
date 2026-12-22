@@ -28,7 +28,7 @@ MAC = Profile(
     machine="darwin-arm64",
     system="darwin",
     sources={"mic": "sounddevice", "system": "coreaudio-tap"},
-    backends=("parakeet-mlx",),
+    backends=("parakeet-mlx", "onnx-nemotron"),
     default_model="mlx-community/parakeet-tdt-0.6b-v3",
     url_opener=("open",),
 )
@@ -36,7 +36,7 @@ LINUX = Profile(
     machine="linux-x86_64",
     system="linux",
     sources={"mic": "pulse", "system": "pulse-monitor"},
-    backends=("onnx-parakeet",),
+    backends=("onnx-parakeet", "onnx-nemotron"),
     default_model="istupakov/parakeet-tdt-0.6b-v3-onnx",
     url_opener=("xdg-open",),
 )

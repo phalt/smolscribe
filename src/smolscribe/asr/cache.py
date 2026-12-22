@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 from smolscribe.asr.base import ModelMissingError
-from smolscribe.asr.catalog import model_files, model_parts
+from smolscribe.asr.catalog import model_files, model_name, model_parts
 from smolscribe.model import Check
 
 
@@ -64,7 +64,7 @@ def download_command(model: str) -> str:
 
 
 def checks(model: str) -> list[Check]:
-    name = model.rsplit("/", 1)[-1]
+    name = model_name(model)
     if model_on_disk(model):
         return [Check("ASR model", "ok", name)]
     return [Check("ASR model", "fail", f"No model installed ({name})", download_command(model))]

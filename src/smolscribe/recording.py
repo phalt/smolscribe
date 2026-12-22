@@ -8,7 +8,8 @@ from pathlib import Path
 from smolscribe import config, doctor
 from smolscribe.asr.base import open_transcriber
 from smolscribe.asr.cache import model_on_disk
-from smolscribe.asr.live import LiveTranscriber
+from smolscribe.asr.catalog import model_name
+from smolscribe.asr.live import LiveBackend, LiveTranscriber, StreamingTranscriber
 from smolscribe.capture.base import SPEAKERS_WARNING, open_source, speakers_on
 from smolscribe.capture.recorder import NamedSource, Recorder, RecordError
 from smolscribe.model import Bookmark, Channel, Check, Consent, LiveLine, Mute, Note, Pause, SpeakerMark
@@ -20,7 +21,7 @@ from smolscribe.store.session import Session, list_sessions
 
 Sources = Callable[[bool], Mapping[Channel, NamedSource]]
 """Takes `voice_note` and gives the sources to record."""
-OpenLive = Callable[[], LiveTranscriber]
+OpenLive = Callable[[], LiveBackend]
 
 
 class LiveRecording:
@@ -149,7 +150,7 @@ class Recordings:
 
     @property
     def _model_label(self) -> str:
-        return self.settings.asr.model.rsplit("/", 1)[-1]
+        return model_name(self.settings.asr.model)
 
     def start(self, mode: str, consent: Consent | None) -> tuple[LiveRecording, list[str]]:
         """`mode` is "meeting" or "voice_note". Raises RecordError when the mic does not start. Then the session
@@ -176,9 +177,9 @@ class Recordings:
         engine.start()
         return LiveRecording(session, recorder, feeds, engine), warnings
 
-    def _open_model(self) -> LiveTranscriber:
+    def _open_model(self) -> LiveBackend:
         backend = open_transcriber(self.settings.asr.backend, self.settings.asr.model)
-        if not isinstance(backend, LiveTranscriber):
+        if not isinstance(backend, LiveTranscriber | StreamingTranscriber):
             raise ValueError(f"the {backend.backend} backend has no live mode")
         return backend
 

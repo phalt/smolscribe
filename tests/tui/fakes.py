@@ -35,7 +35,7 @@ from smolscribe.store.session import Session
 from smolscribe.tui.backend import LiveStatus, Mode
 from smolscribe.wrapup import Choices, ProfileChoice, Step, Summarised, Written
 
-MODELS = (*CATALOG["parakeet-mlx"], VOICES)
+MODELS = (*CATALOG["parakeet-mlx"], *CATALOG["onnx-nemotron"], VOICES)
 
 PROFILES = [
     ProfileChoice("meeting", "Meeting", "Meetings/Inbox", append=False, summary=True),
