@@ -897,6 +897,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Mascot">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1380,6 +1397,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Mascot">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#items" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Items
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -1559,8 +1593,12 @@
 <td>Normal or Mini. Mini is half the height.</td>
 </tr>
 <tr>
+<td>Item</td>
+<td>What Smol wears. <code>Enter</code> opens the list of <a href="#items">items</a>. A Mini Smol wears nothing.</td>
+</tr>
+<tr>
 <td>Animation</td>
-<td>On or Off. Off: Smol does not move.</td>
+<td>On or Off. Off: Smol does not move, and has no surprises on the start screen.</td>
 </tr>
 <tr>
 <td>Recording screen</td>
@@ -1569,6 +1607,12 @@
 </tbody>
 </table>
 <p>For the config keys, see <a href="../config-reference/#mascot">Config reference</a>.</p>
+<h4 id="items">Items</h4>
+<p>Smol can find an item in a session. When the app writes the note, about 1 session in 4 gives an item, and the written screen shows it.</p>
+<p><img alt="The written screen after Smol finds a wizard hat" src="../screens/114-written-find.svg" /></p>
+<p>There are 10 items. Some are rare. A session gives one item at most, and Smol does not find the same item twice. The list in Settings shows the items that Smol found, and <code>???</code> for the others. Select an item, then press <code>^s</code>.</p>
+<p><img alt="The list of items" src="../screens/113-settings-mascot-items.svg" /></p>
+<p>smolscribe calculates the item from the session name, the words of the session and the items that Smol already has. smolscribe keeps the name of the item, the session and the date in <a href="../session-files/"><code>smol-finds.jsonl</code></a>. It does not keep the words there.</p>
 <h3 id="live-text">Live text</h3>
 <p><img alt="The Transcription section" src="../screens/51-settings-live.svg" /></p>
 <p>The Transcription section has the speech model, the voice split and the live text settings:</p>
