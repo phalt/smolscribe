@@ -144,6 +144,13 @@ async def wizard_auto_title(pilot, app) -> None:
     await _wizard(pilot, app)
 
 
+async def written_find(pilot, app) -> None:
+    path = Path("~/Vault/Meetings/Inbox/2026-12-14 Release sync.md").expanduser()
+    await _review(pilot, app, result=Written(path, item="wizard_hat"))
+    await pilot.press("w")
+    await pilot.pause(0.5)
+
+
 async def written_tags(pilot, app) -> None:
     path = Path("~/Vault/Meetings/Inbox/2026-12-14 Nimbus pricing and launch date.md").expanduser()
     await _review(pilot, app, result=Written(path, tags=("nimbus", "pricing", "release-plan")))
@@ -489,8 +496,17 @@ async def settings_mascot_cat(pilot, app) -> None:
 
 
 async def settings_mascot_octopus(pilot, app) -> None:
-    keys = ("enter", *"octo", "enter", "down", "enter", *"teal", "enter", "down", "enter", "down", "down")
+    keys = ("enter", *"octo", "enter", "down", "enter", *"teal", "enter", "down", "enter", "down", "down", "down")
     await settings_mascot(pilot, app, *keys)
+
+
+async def settings_mascot_item(pilot, app, *keys: str) -> None:
+    cast(FakeBackend, app.backend).editor.items = ["sprout", "bow", "headphones", "mushroom_cap", "wizard_hat"]
+    await settings_mascot(pilot, app, "down", "down", "down", "enter", *"wiz", "enter", *keys)
+
+
+async def settings_mascot_items(pilot, app) -> None:
+    await settings_mascot_item(pilot, app, "enter")
 
 
 async def settings_mic(pilot, app) -> None:
@@ -689,6 +705,10 @@ SHOTS: list[tuple[str, Steps, dict]] = [
     ("95-sessions-transcript-deleted", sessions_transcript_deleted, {"rows": scenes.SESSIONS}),
     ("106-wizard-auto-title", wizard_auto_title, {}),
     ("107-written-tags", written_tags, {}),
+    ("114-written-find", written_find, {}),
+    ("115-start-item", start, {"rows": scenes.HISTORY, "mascot": MascotConfig(item="headphones")}),
+    ("112-settings-mascot-item", settings_mascot_item, {}),
+    ("113-settings-mascot-items", settings_mascot_items, {}),
     ("108-settings-summary", settings_summary, {}),
     ("109-title-suggested", title_suggested, {}),
     ("110-settings-custom-theme", settings_custom_theme, {}),

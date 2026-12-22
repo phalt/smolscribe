@@ -1,5 +1,7 @@
 """Smol, the mascot (D17, D40). A pixel creature drawn with half-blocks that acts out what smolscribe does."""
 
+from collections.abc import Callable
+from datetime import date, datetime
 from typing import Literal
 
 from rich.cells import cell_len
@@ -10,66 +12,16 @@ from textual.widgets import Static
 
 from smolscribe.config import MascotConfig
 from smolscribe.tui.theme import THEMES
+from smolscribe.tui.widgets import surprises
+from smolscribe.tui.widgets.items import dress
+from smolscribe.tui.widgets.sprites import BODIES, HEADROOM, MINI_BODIES, PAD_Y, SPRITES, Grid, eye_rows, tall
 
-Grid = list[str]
 Script = list[tuple[str, int]]
 Action = Literal["idle", "listening", "sleeping", "writing", "thinking", "done"]
 
 FRAME_S = 0.1
+SURPRISE_AFTER_TICKS = 30
 
-# Each letter is a palette key. "." is empty.
-# O outline, B body, H highlight, S shade, E eyes and mouth, R blush,
-# C paper, Y pencil and sparkle, T pencil tip, L marks (sound, ink, zzz, dots).
-BODIES: dict[str, Grid] = {
-    "blob": [
-        "....OOOOOO....",
-        "..OOHHBBBBOO..",
-        ".OHHBBBBBBBBO.",
-        ".OHBBBBBBBBBO.",
-        "OBBBEBBBBEBBBO",
-        "OBBBEBBBBEBBBO",
-        "OBRRBBEEBBRRBO",
-        "OBBBBBBBBBBBBO",
-        "OSBBBBBBBBBBSO",
-        ".OSSBBBBBBSSO.",
-        "..OOOOOOOOOO..",
-        "...OO....OO...",
-    ],
-    "cat": [
-        ".OO........OO.",
-        "OHBO......OBBO",
-        "OHBBOOOOOOBBBO",
-        "OBBBHHBBBBBBBO",
-        "OBBBBBBBBBBBBO",
-        "OBBBEBBBBEBBBO",
-        "OBBBEBBBBEBBBO",
-        "OBRRBBEEBBRRBO",
-        "OSBBBBBBBBBBSO",
-        ".OSSSBBBBSSSO.",
-        "..OOOOOOOOOO..",
-        "..............",
-    ],
-    "octopus": [
-        ".....OOOO.....",
-        "...OOHHBBOO...",
-        "..OHHBBBBBBO..",
-        ".OHBBBBBBBBBO.",
-        ".OBBEBBBBEBBO.",
-        "OBBBEBBBBEBBBO",
-        "OBRRBBEEBBRRBO",
-        "OBBBBBBBBBBBBO",
-        "OSBBBBBBBBBBSO",
-        "OSBSBSBBSBSBSO",
-        "OSOSOSOOSOSOSO",
-        ".O.O.O..O.O.O.",
-    ],
-}
-MINI_BODIES: dict[str, Grid] = {
-    "blob": ["..OOOO..", ".OHBBBO.", "OBEBBEBO", "ORBEEBRO", ".OSSSSO.", "..O..O.."],
-    "cat": [".O....O.", "OHO..OBO", "OBBOOBBO", "OBEBBEBO", "ORBEEBRO", ".OSSSSO."],
-    "octopus": ["..OOOO..", ".OHBBBO.", "OBEBBEBO", "ORBEEBRO", "OSBSSBSO", "O.O..O.O"],
-}
-OCTOPUS_SQUASH = ["OSSOSBSOSBSOSO", ".OO.O.OO.O.OO."]
 MOCHA_COLOURS = {
     "mauve": "#cba6f7",
     "pink": "#f5c2e7",
@@ -81,14 +33,21 @@ MOCHA_COLOURS = {
     "blue": "#89b4fa",
     "lavender": "#b4befe",
 }
-PENCIL = ["....T", "...Y.", "..Y..", ".Y...", "E...."]
-ZED = ["LLLL", "..L.", ".L..", "LLLL"]
-SPARKLE = [".Y.", "YLY", ".Y."]
-PAD_X, PAD_Y = 5, 3
-WIDTH = len(BODIES["blob"][0]) + 2 * PAD_X
-HEIGHT = len(BODIES["blob"]) + PAD_Y + 1
+FIXED = {
+    "1": MOCHA_COLOURS["red"],
+    "2": MOCHA_COLOURS["yellow"],
+    "3": MOCHA_COLOURS["green"],
+    "4": MOCHA_COLOURS["blue"],
+    "5": "#ffffff",
+    "7": MOCHA_COLOURS["pink"],
+    "8": "#9399b2",
+    "9": MOCHA_COLOURS["teal"],
+}
+"""The colours of items and surprises. They do not follow the colour of Smol."""
 
 look = MascotConfig()
+clock: Callable[[], datetime] = datetime.now
+_last_slot = ""
 
 
 def use_mascot(mascot: MascotConfig) -> None:
@@ -96,99 +55,15 @@ def use_mascot(mascot: MascotConfig) -> None:
     look = mascot
 
 
-def _paste(base: Grid, top: Grid, y: int, x: int) -> Grid:
-    rows = [list(row) for row in base]
-    for dy, line in enumerate(top):
-        for dx, ch in enumerate(line):
-            if ch != "." and 0 <= y + dy < len(rows) and 0 <= x + dx < len(rows[0]):
-                rows[y + dy][x + dx] = ch
-    return ["".join(row) for row in rows]
+def claim_surprise() -> str | None:
+    """Gives the surprise of a time slot only one time."""
+    global _last_slot
+    slot = surprises.slot(clock())
+    if slot == _last_slot:
+        return None
+    _last_slot = slot
+    return surprises.surprise_in(slot)
 
-
-def _dots(base: Grid, ch: str, points: list[tuple[int, int]]) -> Grid:
-    for y, x in points:
-        base = _paste(base, [ch], y, x)
-    return base
-
-
-def _eye_rows(body: Grid) -> list[int]:
-    return [i for i, row in enumerate(body) if "E" in row and "EE" not in row]
-
-
-def _closed_eyes(body: Grid) -> Grid:
-    """A flat line on the lowest eye row. A mini body has one eye row, so its eyes turn to shade."""
-    rows = _eye_rows(body)
-    out = list(body)
-    if len(rows) == 1:
-        out[rows[0]] = body[rows[0]].replace("E", "S")
-    for row in rows[:-1]:
-        out[row] = body[row].replace("E", "B")
-    return out
-
-
-def _happy_eyes(body: Grid) -> Grid:
-    rows = _eye_rows(body)
-    cols = [i for i, ch in enumerate(body[rows[0]]) if ch == "E"]
-    out = list(body)
-    for row in rows:
-        out[row] = body[row].replace("E", "B")
-    out = _dots(out, "E", [(rows[0], c) for c in cols])
-    return _dots(out, "E", [(rows[0] + 1, c + d) for c in cols for d in (-1, 1)])
-
-
-def _squash(body: Grid) -> Grid:
-    mid = len(body) // 2 + 1
-    return ["." * len(body[0]), *body[:mid], *body[mid + 1 :]]
-
-
-def _size(body: Grid) -> tuple[int, int]:
-    return len(body[0]) + 2 * PAD_X, len(body) + PAD_Y + 1
-
-
-def _stage(body: Grid, dy: int = 0) -> Grid:
-    width, height = _size(body)
-    return _paste(["." * width] * height, body, PAD_Y + dy, PAD_X)
-
-
-def _arcs(grid: Grid, top: int, right: int, outer: bool) -> Grid:
-    left = PAD_X
-    inner = [(top, right + 1), (top + 1, right + 2), (top + 2, right + 2), (top + 3, right + 1)]
-    points = inner + [(y, left + right - 1 - x) for y, x in inner]
-    if outer:
-        far = [(top - 1, right + 3), *[(top + i, right + 4) for i in range(4)], (top + 4, right + 3)]
-        points += far + [(y, left + right - 1 - x) for y, x in far]
-    return _dots(grid, "L", points)
-
-
-def _frames(body: Grid, octopus: bool = False) -> dict[str, Grid]:
-    width, height = _size(body)
-    base = _stage(body)
-    asleep = _stage(_closed_eyes(body))
-    eyes = PAD_Y + _eye_rows(body)[0]
-    right, bottom = PAD_X + len(body[0]), height - 1
-    paper = _paste(["." * width] * height, ["C" * (PAD_X + 2)], bottom, right - 2)
-    frames = {
-        "idle": base,
-        "blink": asleep,
-        "squash": _stage(_squash(body)),
-        "listen1": _arcs(base, eyes, right, outer=False),
-        "listen2": _arcs(base, eyes, right, outer=True),
-        "sleep1": _paste(asleep, ZED, 0, right - 1),
-        "sleep2": _paste(asleep, ZED, 1, right + 1),
-        "cheer": _paste(_paste(_stage(_happy_eyes(body), dy=-2), SPARKLE, 1, PAD_X - 4), SPARKLE, 3, right + 1),
-    }
-    if octopus and len(body) > len(OCTOPUS_SQUASH) + 4:
-        frames["squash"] = _paste(base, OCTOPUS_SQUASH, PAD_Y + len(body) - 2, PAD_X)
-    for n in range(1, 4):
-        frames[f"think{n}"] = _dots(base, "L", [(1, right - 3 + 2 * i) for i in range(n)])
-        inked = _dots(paper, "L", [(bottom, right - 1 + i) for i in range(2 * n)])
-        frames[f"write{n}"] = _paste(_paste(inked, base, 0, 0), PENCIL, bottom - 5, right - 4 + n % 2)
-    return frames
-
-
-SPRITES = {(name, "normal"): _frames(body, name == "octopus") for name, body in BODIES.items()}
-SPRITES |= {(name, "mini"): _frames(body) for name, body in MINI_BODIES.items()}
-FRAMES = SPRITES["blob", "normal"]
 
 # Each action is a list of (frame, ticks), one tick per FRAME_S.
 ACTIONS: dict[Action, Script] = {
@@ -224,11 +99,11 @@ def _at(script: Script, tick: int) -> str:
     return script[0][0]
 
 
-def palette() -> dict[str, str]:
+def palette(colour: str | None = None) -> dict[str, str]:
     mocha = THEMES["catppuccin-mocha"]
-    body = Color.parse(MOCHA_COLOURS[look.colour])
+    body = Color.parse(MOCHA_COLOURS[colour or look.colour])
     ink = Color.parse("#11111b")
-    return {
+    return FIXED | {
         "O": body.blend(ink, 0.65).hex,
         "B": body.hex,
         "H": body.blend(Color(255, 255, 255), 0.55).hex,
@@ -242,10 +117,9 @@ def palette() -> dict[str, str]:
     }
 
 
-def render(frame: str) -> Text:
+def render(grid: Grid, colour: str | None = None) -> Text:
     """Two pixels per cell: the top pixel is the foreground of `▀`, the bottom one its background."""
-    pal = palette()
-    grid = SPRITES[look.body, look.size][frame]
+    pal = palette(colour)
     text = Text()
     for y in range(0, len(grid), 2):
         for top, bottom in zip(grid[y], grid[y + 1], strict=True):
@@ -268,10 +142,15 @@ def bar_face(action: Action, tick: int = 0) -> Text:
 
 
 class Smol(Static):
-    def __init__(self, action: Action = "idle", id: str | None = None) -> None:
-        super().__init__(id=id)
+    """`item` is what Smol wears, else the item in the config. With `day`, Smol does surprises and has gold days."""
+
+    def __init__(self, action: Action = "idle", *, item: str | None = None, day: date | None = None) -> None:
+        super().__init__()
         self._action: Action = action
+        self._item = item
+        self._day = day
         self._tick = 0
+        self._surprise: list[Grid] = []
 
     def on_mount(self) -> None:
         self.set_interval(FRAME_S, self._advance)
@@ -287,12 +166,47 @@ class Smol(Static):
             self._action, self._tick = action, 0
             self.redraw()
 
+    @property
+    def item(self) -> str | None:
+        item = self._item or look.item
+        return None if item == "none" or look.size == "mini" else item
+
+    @property
+    def gold(self) -> bool:
+        return look.animate and self._day is not None and surprises.is_gold(self._day)
+
     def _advance(self) -> None:
         if look.animate:
             self._tick += 1
+            self._surprise = self._surprise[1:] or self._next_surprise()
         self.redraw()
 
+    def _next_surprise(self) -> list[Grid]:
+        if self._day is None or self._tick < SURPRISE_AFTER_TICKS or not self.screen.is_current:
+            return []
+        name = claim_surprise()
+        return surprises.SURPRISES[name](self._pose()) if name else []
+
+    def _pose(self) -> surprises.Pose:
+        body = _body()
+        top = HEADROOM + PAD_Y
+        mouth = next(y for y, row in enumerate(body) if "EE" in row)
+        frames = [self._frame(name) for name in ("idle", "blink", "happy")]
+        return surprises.Pose(*frames, eyes=top + eye_rows(body)[-1], mouth=top + mouth)
+
+    def _frame(self, name: str) -> Grid:
+        grid = SPRITES[look.body, look.size][name]
+        if self.item is None and self._day is None:
+            return grid
+        return dress(tall(grid), name, look.body, self.item) if self.item else tall(grid)
+
     def redraw(self) -> None:
-        width, height = _size((MINI_BODIES if look.size == "mini" else BODIES)[look.body])
-        self.styles.width, self.styles.height = width, height // 2
-        self.update(render(frame_at(self._action, self._tick)))
+        grid = self._surprise[0] if self._surprise else self._frame(frame_at(self._action, self._tick))
+        if self.gold and not self._surprise:
+            grid = surprises.sparkle(grid, self._tick)
+        self.styles.width, self.styles.height = len(grid[0]), len(grid) // 2
+        self.update(render(grid, "yellow" if self.gold else None))
+
+
+def _body() -> Grid:
+    return (MINI_BODIES if look.size == "mini" else BODIES)[look.body]

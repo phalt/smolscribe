@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Smol can find items in your sessions and wear them. Pick one in Settings > Mascot > Item (`mascot.item`).
+- Smol has a few surprises on the start screen. Settings > Mascot > Animation turns them off.
 - Add your own theme: put a TOML file in `~/.config/smolscribe/themes/`, then select it in Settings. A file can set each colour, or change some colours of a built-in theme.
 - A wrong `ui.theme` no longer stops smolscribe. It starts with the default theme and shows the error.
 - The Models screen offers `nemotron-3.5-streaming`, the NVIDIA Nemotron 3.5 ASR Streaming model, on the Mac and on Linux. It is a 0.8 GB download and finds the language itself. The live text reads each part of the audio one time, so words show sooner and are final at once.

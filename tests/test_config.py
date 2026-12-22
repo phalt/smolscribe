@@ -225,6 +225,12 @@ def test_a_config_without_a_mascot_table_gets_the_defaults():
     assert config.parse_config(text, "old.toml").mascot == config.MascotConfig()
 
 
+def test_an_unknown_item_fails():
+    text = defaults_text().replace('item = "none"', 'item = "monocle"')
+    with pytest.raises(config.FormatError, match="item"):
+        config.parse_config(text, "bad.toml")
+
+
 def test_an_unknown_mascot_fails():
     text = defaults_text().replace('body = "blob"', 'body = "dragon"')
     with pytest.raises(config.FormatError, match="body"):

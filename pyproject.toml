@@ -82,7 +82,7 @@ layers = [
     "smolscribe.wrapup | smolscribe.templates_cli",
     "smolscribe.api | smolscribe.ask | smolscribe.review | smolscribe.sessions | smolscribe.settings",
     "smolscribe.summary | smolscribe.templates",
-    "smolscribe.recording | smolscribe.render",
+    "smolscribe.recording | smolscribe.render | smolscribe.finds",
     "smolscribe.doctor | smolscribe.modelsetup",
     "smolscribe.process | smolscribe.capture | smolscribe.config",
     "smolscribe.asr | smolscribe.store | smolscribe.writers",

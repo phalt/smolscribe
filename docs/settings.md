@@ -64,10 +64,23 @@ The Mascot section changes Smol. Below the values, Smol shows each change at onc
 | Mascot | Blob, Cat or Octopus. `Enter` opens a list. |
 | Colour | A Catppuccin Mocha colour. `Enter` opens a list. |
 | Size | Normal or Mini. Mini is half the height. |
-| Animation | On or Off. Off: Smol does not move. |
+| Item | What Smol wears. `Enter` opens the list of [items](#items). A Mini Smol wears nothing. |
+| Animation | On or Off. Off: Smol does not move, and has no surprises on the start screen. |
 | Recording screen | Face: the recording screen shows only the small face in the bottom bar. Full: Smol also sits in the bottom-right corner. |
 
 For the config keys, see [Config reference](config-reference.md#mascot).
+
+#### Items
+
+Smol can find an item in a session. When the app writes the note, about 1 session in 4 gives an item, and the written screen shows it.
+
+![The written screen after Smol finds a wizard hat](screens/114-written-find.svg)
+
+There are 10 items. Some are rare. A session gives one item at most, and Smol does not find the same item twice. The list in Settings shows the items that Smol found, and `???` for the others. Select an item, then press `^s`.
+
+![The list of items](screens/113-settings-mascot-items.svg)
+
+smolscribe calculates the item from the session name, the words of the session and the items that Smol already has. smolscribe keeps the name of the item, the session and the date in [`smol-finds.jsonl`](session-files.md). It does not keep the words there.
 
 ### Live text
 

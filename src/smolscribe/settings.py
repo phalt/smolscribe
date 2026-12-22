@@ -10,6 +10,7 @@ from smolscribe import config
 from smolscribe import templates as note_templates
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import input_devices
+from smolscribe.finds import found_items
 from smolscribe.store.session import list_sessions
 from smolscribe.summary.base import SummaryError
 from smolscribe.summary.ollama import list_models
@@ -63,6 +64,9 @@ class Settings:
 
     def folders(self, settings: config.Config) -> list[str]:
         return vault_folders(settings.general.vault_path)
+
+    def found_items(self, settings: config.Config) -> list[str]:
+        return found_items(settings.general.sessions_path)
 
     def mics(self) -> list[str]:
         try:

@@ -269,6 +269,7 @@ class FakeEditor:
     vault_folders: list[str] = field(default_factory=list)
     mic_devices: list[str] = field(default_factory=lambda: ["MacBook Pro Microphone", "Paul's AirPods Pro"])
     prompt_text: str = "Summarise the session."
+    items: list[str] = field(default_factory=list)
     saved_prompts: list[str] = field(default_factory=list)
     session: tuple[str, str] | None = None
     reject: str | None = None
@@ -293,6 +294,9 @@ class FakeEditor:
 
     def config_folder(self) -> Path:
         return self.config_dir
+
+    def found_items(self, settings: config.Config) -> list[str]:
+        return self.items
 
     def themes(self) -> tuple[dict[str, config.Palette], dict[str, config.FormatError]]:
         return {**config.THEMES, **self.own_themes}, self.theme_errors

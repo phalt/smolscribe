@@ -60,6 +60,19 @@ class UiConfig:
 
 MASCOT_BODIES = ("blob", "cat", "octopus")
 MASCOT_SIZES = ("normal", "mini")
+MASCOT_ITEMS = (
+    "none",
+    "sprout",
+    "bow",
+    "scarf",
+    "headphones",
+    "sunglasses",
+    "party_hat",
+    "mushroom_cap",
+    "santa_hat",
+    "crown",
+    "wizard_hat",
+)
 MASCOT_COLOURS = ("mauve", "pink", "red", "peach", "yellow", "green", "teal", "blue", "lavender")
 
 
@@ -68,6 +81,7 @@ class MascotConfig:
     body: str = MASCOT_BODIES[0]
     colour: str = MASCOT_COLOURS[0]
     size: str = MASCOT_SIZES[0]
+    item: str = MASCOT_ITEMS[0]
     animate: bool = True
     recording: bool = False
 
@@ -184,7 +198,14 @@ def config_to_data(config: Config) -> dict[str, object]:
         "live": {"chunk_s": live.chunk_s, "window_s": live.window_s},
         "ui": {"theme": config.ui.theme},
         "ask": {"embed_model": config.ask.embed_model},
-        "mascot": {"body": m.body, "colour": m.colour, "size": m.size, "animate": m.animate, "recording": m.recording},
+        "mascot": {
+            "body": m.body,
+            "colour": m.colour,
+            "size": m.size,
+            "item": m.item,
+            "animate": m.animate,
+            "recording": m.recording,
+        },
         "profiles": {
             p.name: {
                 "label": p.label,
@@ -259,6 +280,7 @@ def _mascot(f: Fields | None) -> MascotConfig:
         body=f.opt_choice("body", MASCOT_BODIES, MASCOT_BODIES[0]),
         colour=f.opt_choice("colour", MASCOT_COLOURS, MASCOT_COLOURS[0]),
         size=f.opt_choice("size", MASCOT_SIZES, MASCOT_SIZES[0]),
+        item=f.opt_choice("item", MASCOT_ITEMS, MASCOT_ITEMS[0]),
         animate=f.flag("animate", True),
         recording=f.flag("recording", False),
     )

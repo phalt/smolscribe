@@ -53,6 +53,7 @@ theme = "catppuccin-mocha"
 body = "blob"
 colour = "mauve"
 size = "normal"
+item = "none"
 animate = true
 recording = false
 

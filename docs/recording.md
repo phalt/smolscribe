@@ -57,7 +57,7 @@ The recording screen shows the session time at the top right. The live text fill
 
 Smol, the smolscribe mascot, is the small face at the start of the bottom bar. Smol blinks, listens while someone speaks, and sleeps while you pause. The recording screen shows only this small face, so Smol does not take your attention during a meeting. To show the full Smol in the corner, or to change its shape or colour, see [Mascot settings](settings.md#mascot).
 
-On the processing and written screens, a larger Smol sits in the bottom-right corner. On the start screen, Smol sits below the record choices, and waits and blinks. After you stop, Smol writes while smolscribe transcribes, thinks while it makes the summary, and cheers when the note is in your vault. Smol has the same colour in every theme. The default colour is Mauve.
+On the processing and written screens, a larger Smol sits in the bottom-right corner. On the start screen, Smol sits below the record choices, and waits and blinks. At some times of the day, Smol does something else on the start screen. After you stop, Smol writes while smolscribe transcribes, thinks while it makes the summary, and cheers when the note is in your vault. Smol has the same colour in every theme. The default colour is Mauve. Smol can also find [items](settings.md#items) to wear.
 
 ![The recording screen during a pause](screens/07-paused.svg)
 

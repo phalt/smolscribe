@@ -56,5 +56,6 @@ theme = "catppuccin-macchiato"
 body = "octopus"
 colour = "lavender"
 size = "mini"
+item = "mushroom_cap"
 animate = false
 recording = true
