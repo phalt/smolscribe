@@ -16,7 +16,7 @@ from smolscribe.tui.widgets.bar import TopBar
 from tests.tui.fakes import FakeBackend, FakeDownload
 from tests.tui.test_app import run
 
-MODELS = CATALOG["parakeet-mlx"]
+MODELS = (*CATALOG["parakeet-mlx"], *CATALOG["onnx-nemotron"])
 V3, V2 = MODELS[0].repo, MODELS[1].repo
 
 

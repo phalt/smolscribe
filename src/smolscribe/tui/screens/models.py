@@ -210,7 +210,10 @@ def _head() -> Text:
 def _row(model: AsrModel, current: bool) -> Text:
     return Text.assemble(
         ("◆ " if current else "  ", colors.accent),
-        (model.name.ljust(NAME_WIDTH), f"bold {colors.foreground}" if current else colors.foreground),
+        (
+            _fit(model.name, NAME_WIDTH - 1).ljust(NAME_WIDTH),
+            f"bold {colors.foreground}" if current else colors.foreground,
+        ),
         (model.languages.ljust(LANGUAGES_WIDTH), colors.muted),
         (_size(model.size).rjust(6), colors.muted),
         ("   ✓" if model.installed else "", colors.accent),
@@ -227,3 +230,7 @@ def _bytes(done: int, total: int) -> Text:
     if total and total < 1e8:
         return Text(f"{done / 1e6:.0f} / {total / 1e6:.0f} MB", colors.muted)
     return Text(f"{done / 1e9:.1f} / {total / 1e9:.1f} GB" if total else f"{done / 1e9:.1f} GB", colors.muted)
+
+
+def _fit(text: str, width: int) -> str:
+    return text if len(text) <= width else text[: width - 1] + "…"

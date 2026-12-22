@@ -15,6 +15,7 @@ from tests.asr.fakes import FakeTranscriber
 
 LIVE = os.environ.get("SMOLSCRIBE_LIVE") == "1"
 ONNX_READY = importlib.util.find_spec("onnx_asr") is not None and model_on_disk(CATALOG["onnx-parakeet"][0].repo)
+NEMOTRON_READY = model_on_disk(CATALOG["onnx-nemotron"][0].repo)
 
 
 @pytest.fixture(
@@ -23,6 +24,7 @@ ONNX_READY = importlib.util.find_spec("onnx_asr") is not None and model_on_disk(
         "fake",
         pytest.param("parakeet-mlx", marks=pytest.mark.skipif(not LIVE, reason="needs SMOLSCRIBE_LIVE=1 on the Mac")),
         pytest.param("onnx-parakeet", marks=pytest.mark.skipif(not ONNX_READY, reason="needs onnx-asr and the model")),
+        pytest.param("onnx-nemotron", marks=pytest.mark.skipif(not NEMOTRON_READY, reason="needs the model")),
     ],
 )
 def transcriber(request: pytest.FixtureRequest) -> Transcriber:
@@ -54,5 +56,7 @@ def test_segments_are_in_order_inside_the_audio_and_the_same_on_each_run(transcr
 
 
 def test_an_unknown_backend_names_the_known_ones():
-    with pytest.raises(ValueError, match="unknown ASR backend 'nope', expected one of parakeet-mlx, onnx-parakeet"):
+    with pytest.raises(
+        ValueError, match="unknown ASR backend 'nope', expected one of parakeet-mlx, onnx-parakeet, onnx-nemotron"
+    ):
         open_transcriber("nope")

@@ -308,6 +308,28 @@ def test_models_screen_deletes_a_model_not_in_use(user_home: Path, size: tuple[i
     assert not folder.exists()
 
 
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_models_screen_switches_to_the_nemotron_backend(user_home: Path, size: tuple[int, int]) -> None:
+    nemotron = CATALOG["onnx-nemotron"][0]
+    cache_model(user_home, nemotron)
+    config_file = user_home / ".config/smolscribe/config.toml"
+    with Terminal(user_home, size) as term:
+        term.wait_for(START)
+        term.press("s")
+        term.wait_for("smolscribe · Models")
+        term.settle()
+        row = next(line for line in term.lines() if nemotron.name in line)
+        assert "32 languages" in row and "0.8 GB" in row and "✓" in row, term.text()
+        term.press("down")
+        term.settle()
+        term.press("enter")
+        term.wait_for(f"◆ {nemotron.name}")
+    asr = tomlkit.parse(config_file.read_text(encoding="utf-8"))["asr"]
+    assert isinstance(asr, Table)
+    assert (asr["backend"], asr["model"]) == ("onnx-nemotron", nemotron.repo)
+
+
 @pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
 def test_templates_screen_lists_every_template(user_home: Path) -> None:
     editor = wrapup.Backend().editor

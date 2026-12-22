@@ -61,3 +61,43 @@ class FakeLive:
                 start = i * self.BLOCK_S
                 tokens.append(Segment(start, start + 0.4, self.word.format(i)))
         return tokens
+
+
+class FakeStream:
+    """Gives one token for each loud half second it has been fed, counted from the first sample, and holds back
+    the last token until `end`, as a streaming decoder waits for more audio.
+    """
+
+    def __init__(self) -> None:
+        self.audio = np.zeros(0, dtype=np.float32)
+        self.given = 0
+        self.ended = False
+
+    def feed(self, audio: Audio) -> list[Segment]:
+        self.audio = np.concatenate([self.audio, audio])
+        ready = self._tokens()[self.given : -1]
+        self.given += len(ready)
+        return ready
+
+    def end(self) -> list[Segment]:
+        self.ended = True
+        tokens = self._tokens()[self.given :]
+        self.given += len(tokens)
+        return tokens
+
+    def _tokens(self) -> list[Segment]:
+        size = int(FakeLive.BLOCK_S * SAMPLE_RATE)
+        found = []
+        for i in range(len(self.audio) // size):
+            if np.abs(self.audio[i * size : (i + 1) * size]).max(initial=0.0) > LOUD:
+                found.append(Segment(i * 0.5, i * 0.5 + 0.4, f" s{i}."))
+        return found
+
+
+class FakeStreaming:
+    def __init__(self) -> None:
+        self.streams: list[FakeStream] = []
+
+    def stream(self) -> FakeStream:
+        self.streams.append(FakeStream())
+        return self.streams[-1]

@@ -59,6 +59,18 @@ If the recording stopped without Ctrl-C, `meta.toml` has no `ended_at`. smolscri
 
 smolscribe cuts the audio into parts of 120 seconds that overlap by 15 seconds. Where two parts overlap, smolscribe keeps one copy of each word. The parakeet-mlx command line uses the same method.
 
+## Nemotron
+
+The `onnx-nemotron` backend runs `onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4` with ONNX Runtime on the CPU, on the Mac and on Linux. To use it, press `Enter` on `nemotron-3.5-streaming` on the Models screen. The download is about 0.8 GB:
+
+```sh
+uvx --from huggingface-hub hf download onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4 encoder.onnx encoder.onnx.data decoder.onnx decoder.onnx.data joint.onnx joint.onnx.data vocab.txt
+```
+
+The model reads the audio in parts of 560 ms, one time each. It does not cut long recordings into parts of 120 seconds. The model finds the language. A sentence ends at a full stop or at a pause of 1.5 seconds or more.
+
+On the 4-core cloud computer, the model used about 0.25 seconds of CPU time for each second of audio and channel, and about 1 GB of memory. The speed on a Mac is not measured yet.
+
 ## Linux
 
 On Linux, smolscribe uses the same Parakeet model through onnx-asr and ONNX Runtime on the CPU. The backend is `onnx-parakeet` and the model is `istupakov/parakeet-tdt-0.6b-v3-onnx`, with full-precision weights. The download is about 2.5 GB:
