@@ -839,6 +839,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-vault-for-one-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A vault for one run
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#profiles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1283,6 +1294,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#a-vault-for-one-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        A vault for one run
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#profiles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1415,6 +1437,13 @@
 <h2 id="settings">Settings</h2>
 <p>The <a href="../config-reference/">Config reference</a> gives the type, the default value and the Settings screen row of each key.</p>
 <p>smolscribe writes <code>~</code> back to the file as <code>~</code>. It does not write your home folder in its place.</p>
+<h2 id="a-vault-for-one-run">A vault for one run</h2>
+<p>To use a different vault for one run, give its folder with <code>--vault</code>:</p>
+<div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>--vault<span class="w"> </span>~/Obsidian/Work
+</code></pre></div>
+<p>You can also set the environment variable <code>SMOLSCRIBE_VAULT</code>. The Obsidian plugin uses it to open smolscribe on the vault that Obsidian has open.</p>
+<p>The vault for the run shows in <strong>Settings &gt; General &gt; Vault</strong>, and notes go to that vault. The config file keeps its own <code>vault</code>. If you change <strong>Vault</strong> in Settings during the run, smolscribe saves your new value to the file. If the new value is the folder that you gave with <code>--vault</code>, smolscribe does not save it.</p>
+<p>If the folder does not exist, smolscribe stops with an error.</p>
 <h2 id="profiles">Profiles</h2>
 <p>A profile is a type of session, for example a meeting or a voice note. Each profile has a table in <code>[profiles]</code>. The table name is the profile name.</p>
 <table>
