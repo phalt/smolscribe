@@ -444,6 +444,34 @@ def test_a_broken_theme_file_starts_with_the_default_theme_and_says_why(user_hom
         assert (0x1D, 0x20, 0x21) not in term.backgrounds
 
 
+@pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])
+@pytest.mark.parametrize("how", ["option", "env"])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_a_vault_for_this_run_shows_in_settings_and_leaves_the_config(
+    user_home: Path, how: str, size: tuple[int, int]
+) -> None:
+    vault = user_home / "Documents/Obsidian/Nimbus team notes"
+    vault.mkdir(parents=True)
+    config_file = user_home / ".config/smolscribe/config.toml"
+    before = config_file.read_text()
+    args, env = (("--vault", str(vault)), None) if how == "option" else ((), {"SMOLSCRIBE_VAULT": str(vault)})
+    with Terminal(user_home, size, args=args, env=env) as term:
+        term.wait_for(START)
+        term.press(*to_row("general", "general.vault"))
+        term.wait_for("Nimbus team")
+        assert "Obsidian/Nimbus team" in term.text(), term.text()
+    assert config_file.read_text() == before
+
+
+def test_a_missing_vault_folder_stops_with_an_error(tmp_path: Path) -> None:
+    missing = tmp_path / "No such vault"
+    out = subprocess.run(
+        [command(), "--vault", str(missing)], capture_output=True, text=True, env={"HOME": str(tmp_path)}
+    )
+    assert out.returncode == 1
+    assert f"Error: the vault folder {missing} does not exist." in out.stderr
+
+
 def folder_row(lines: list[str]) -> str:
     row = next(line for line in lines if "Folder  " in line)
     return row.split("Folder", 1)[1].strip(" │")

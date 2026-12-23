@@ -27,7 +27,7 @@ Each table gives the type, the default value and the row on the [Settings screen
 | Key | Type | Default | Settings | What it does |
 | --- | --- | --- | --- | --- |
 | `user_name` | text, not empty | `"Me"` | General > Name | Your name in the transcript. smolscribe uses it for the microphone channel. |
-| `vault` | path, not empty | `"~/Vault"` | General > Vault | The folder of your Obsidian vault. |
+| `vault` | path, not empty | `"~/Vault"` | General > Vault | The folder of your Obsidian vault. `--vault` or `SMOLSCRIBE_VAULT` changes it for one run. |
 | `default_folder` | text | `"Meetings/Inbox"` | General > Default folder | The vault folder for a note when the profile has an empty `folder`. It can have [placeholders](notes.md#folders-from-the-date-and-the-title). |
 | `sessions_dir` | path, not empty | `"~/.local/share/smolscribe/sessions"` | General > Sessions | The folder for the session folders. |
 | `audio_retention_days` | whole number, 0 or more | `7` | General > Delete audio after | The number of days that smolscribe keeps the audio of a processed session. See [Audio retention](sessions.md#audio-retention). |

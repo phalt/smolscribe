@@ -11,6 +11,7 @@ With no command, smolscribe opens the app.
 | Option | What it does |
 | --- | --- |
 | `--version` | Shows the version and exits. |
+| `--vault FOLDER` | Uses this vault for this run, not `general.vault`. The config file does not change. The environment variable `SMOLSCRIBE_VAULT` does the same. See [A vault for one run](config.md#a-vault-for-one-run). |
 | `--install-completion` | Installs tab completion for your shell. |
 | `--show-completion` | Shows the tab completion script for your shell. |
 

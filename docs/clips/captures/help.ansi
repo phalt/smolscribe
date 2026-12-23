@@ -5,6 +5,9 @@
                                                                                                     
 [2m╭─[0m[2m Options [0m[2m───────────────────────────────────────────────────────────────────────────────────────[0m[2m─╮[0m
 [2m│[0m [1;36m-[0m[1;36m-version[0m                   [1;2;33m<[0m[1;33mbool[0m[1;2;33m>[0m  Show the version and exit.                                   [2m│[0m
+[2m│[0m [1;36m-[0m[1;36m-vault[0m                     [1;2;33m<[0m[1;33mpath[0m[1;2;33m>[0m  Use this vault for this run, not general.vault. The config   [2m│[0m
+[2m│[0m                                     file does not change.                                        [2m│[0m
+[2m│[0m                                     [2;33m[env var: SMOLSCRIBE_VAULT]                                 [0m [2m│[0m
 [2m│[0m [1;36m-[0m[1;36m-install[0m[1;36m-completion[0m        [1;2;33m<[0m[1;33mbool[0m[1;2;33m>[0m  Install completion for the current shell.                    [2m│[0m
 [2m│[0m [1;36m-[0m[1;36m-show[0m[1;36m-completion[0m           [1;2;33m<[0m[1;33mbool[0m[1;2;33m>[0m  Show completion for the current shell, to copy it or         [2m│[0m
 [2m│[0m                                     customize the installation.                                  [2m│[0m

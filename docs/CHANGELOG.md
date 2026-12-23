@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `smolscribe --vault FOLDER` uses a different vault for one run. The config file does not change. The environment variable `SMOLSCRIBE_VAULT` does the same. The Obsidian plugin uses it to open smolscribe on the vault that Obsidian has open.
 - Smol can find items in your sessions and wear them. Pick one in Settings > Mascot > Item (`mascot.item`).
 - Smol has a few surprises on the start screen. Settings > Mascot > Animation turns them off.
 - Add your own theme: put a TOML file in `~/.config/smolscribe/themes/`, then select it in Settings. A file can set each colour, or change some colours of a built-in theme.

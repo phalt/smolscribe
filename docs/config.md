@@ -84,6 +84,20 @@ The [Config reference](config-reference.md) gives the type, the default value an
 
 smolscribe writes `~` back to the file as `~`. It does not write your home folder in its place.
 
+## A vault for one run
+
+To use a different vault for one run, give its folder with `--vault`:
+
+```sh
+smolscribe --vault ~/Obsidian/Work
+```
+
+You can also set the environment variable `SMOLSCRIBE_VAULT`. The Obsidian plugin uses it to open smolscribe on the vault that Obsidian has open.
+
+The vault for the run shows in **Settings > General > Vault**, and notes go to that vault. The config file keeps its own `vault`. If you change **Vault** in Settings during the run, smolscribe saves your new value to the file. If the new value is the folder that you gave with `--vault`, smolscribe does not save it.
+
+If the folder does not exist, smolscribe stops with an error.
+
 ## Profiles
 
 A profile is a type of session, for example a meeting or a voice note. Each profile has a table in `[profiles]`. The table name is the profile name.

@@ -1,3 +1,4 @@
+import os
 import queue
 import sys
 import threading
@@ -51,8 +52,22 @@ def main(
         bool,
         typer.Option("--version", callback=_print_version, is_eager=True, help="Show the version and exit."),
     ] = False,
+    vault: Annotated[
+        Path | None,
+        typer.Option(
+            envvar=config.VAULT_ENV,
+            help="Use this vault for this run, not general.vault. The config file does not change.",
+            show_default=False,
+        ),
+    ] = None,
 ) -> None:
     """Tiny TUI transcriber that writes templated notes from speech. With no command, it opens the app."""
+    if vault is not None:
+        folder = vault.expanduser().absolute()
+        if not folder.is_dir():
+            typer.echo(f"Error: the vault folder {vault} does not exist.", err=True)
+            raise typer.Exit(1)
+        os.environ[config.VAULT_ENV] = str(folder)
     if ctx.invoked_subcommand is not None:
         return
     try:
