@@ -1,4 +1,5 @@
 import os
+from dataclasses import replace
 from datetime import datetime
 from importlib import resources
 from pathlib import Path
@@ -18,6 +19,7 @@ BACKUPS_KEPT = 5
 SHIPPED_TEMPLATES = resources.files("smolscribe.render").joinpath("templates")
 TEMPLATE_SUFFIXES = (".j2", ".md")
 INLINE = {("dictionary", "replace")}
+VAULT_ENV = "SMOLSCRIBE_VAULT"
 
 
 def default_dir() -> Path:
@@ -41,6 +43,10 @@ def defaults_text() -> str:
     return tomlkit.dumps(document)
 
 
+def vault_override() -> str | None:
+    return os.environ.get(VAULT_ENV) or None
+
+
 def load(config_dir: Path | None = None) -> Config:
     """A missing file gives the shipped defaults. Raises FormatError with the file, the key and the reason."""
     config_dir = config_dir or default_dir()
@@ -51,6 +57,8 @@ def load(config_dir: Path | None = None) -> Config:
     else:
         config = parse_config(defaults_text(), "smolscribe defaults")
         check_templates(config, config_dir, "smolscribe defaults")
+    if vault := vault_override():
+        config = replace(config, general=replace(config.general, vault=vault))
     return config
 
 
@@ -61,7 +69,10 @@ def save(config: Config, config_dir: Path | None = None, *, now: datetime | None
     config_dir = config_dir or default_dir()
     path = config_dir / CONFIG_NAME
     document = tomlkit.parse(path.read_text(encoding="utf-8") if path.is_file() else defaults_text())
-    _sync(document, config_to_data(config), ())
+    data = config_to_data(config)
+    if config.general.vault == vault_override():
+        _keep_file_vault(data, document)
+    _sync(document, data, ())
     text = tomlkit.dumps(document)
     check_templates(parse_config(text, str(path)), config_dir, str(path))
 
@@ -106,6 +117,12 @@ def check_templates(config: Config, config_dir: Path | None, source: str) -> Non
             raise FormatError(f"{source} [profiles.{profile.name}]", f"'folder' {error}")
     if error := folder_error(config.general.default_folder):
         raise FormatError(f"{source} [general]", f"'default_folder' {error}")
+
+
+def _keep_file_vault(data: dict[str, object], document: TOMLDocument) -> None:
+    general, saved = data["general"], document["general"]
+    assert isinstance(general, dict) and isinstance(saved, Table)
+    general["vault"] = _plain(saved["vault"])
 
 
 def _sync(container: TOMLDocument | Table, data: dict[str, object], at: tuple[str, ...]) -> None:

@@ -256,3 +256,35 @@ def test_a_folder_placeholder_in_the_default_folder_is_checked(tmp_path: Path):
 def test_an_old_config_without_transcript_retention_days_keeps_transcripts(tmp_path: Path):
     text = defaults_text().replace("transcript_retention_days = 0", "")
     assert config.parse_config(text, "old").general.transcript_retention_days == 0
+
+
+def test_a_vault_for_this_run_replaces_the_config_vault(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    write(tmp_path, defaults_text())
+    monkeypatch.setenv(config.VAULT_ENV, "/Users/paul/Obsidian/Nimbus")
+    assert config.load(tmp_path).general.vault_path == Path("/Users/paul/Obsidian/Nimbus")
+
+
+def test_a_save_keeps_the_config_vault_when_a_vault_is_set_for_this_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    path = write(tmp_path, defaults_text())
+    before = path.read_text(encoding="utf-8")
+    monkeypatch.setenv(config.VAULT_ENV, "/Users/paul/Obsidian/Nimbus")
+    loaded = config.load(tmp_path)
+    config.save(loaded, tmp_path)
+    assert path.read_text(encoding="utf-8") == before
+    config.save(replace(loaded, general=replace(loaded.general, user_name="Paul")), tmp_path)
+    monkeypatch.delenv(config.VAULT_ENV)
+    assert config.load(tmp_path).general.vault == "~/Vault"
+    assert config.load(tmp_path).general.user_name == "Paul"
+
+
+def test_a_vault_changed_in_settings_is_saved_even_with_a_vault_for_this_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    write(tmp_path, defaults_text())
+    monkeypatch.setenv(config.VAULT_ENV, "/Users/paul/Obsidian/Nimbus")
+    loaded = config.load(tmp_path)
+    config.save(replace(loaded, general=replace(loaded.general, vault="~/Notes")), tmp_path)
+    monkeypatch.delenv(config.VAULT_ENV)
+    assert config.load(tmp_path).general.vault == "~/Notes"

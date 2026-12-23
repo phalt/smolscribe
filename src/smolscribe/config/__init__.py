@@ -1,5 +1,6 @@
 from smolscribe.config.file import (
     SHIPPED_TEMPLATES,
+    VAULT_ENV,
     backups,
     default_dir,
     load,
@@ -8,6 +9,7 @@ from smolscribe.config.file import (
     template_names,
     templates_dir,
     user_templates,
+    vault_override,
 )
 from smolscribe.config.schema import (
     MASCOT_BODIES,
@@ -49,6 +51,7 @@ __all__ = [
     "MASCOT_SIZES",
     "SHIPPED_TEMPLATES",
     "THEMES",
+    "VAULT_ENV",
     "Palette",
     "Profile",
     "UiConfig",
@@ -63,4 +66,5 @@ __all__ = [
     "template_names",
     "templates_dir",
     "user_templates",
+    "vault_override",
 ]

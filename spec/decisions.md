@@ -735,3 +735,12 @@ Amends D40. Paul asked for something pseudorandom, based on a hash of the time o
 - **Screens.** The written screen shows `✧ Smol found a wizard hat`, and Smol wears it there. `mascot.item` (default `none`) is what Smol wears on all screens. The list shows `???` for an item that Smol did not find. The config accepts any item name, so an edit by hand works.
 - **Sizes.** Smol gets 2 more rows on the start screen and when it wears an item. A mini Smol wears nothing (8 pixels are too few). The recording screen shows only the face, as before. With `mascot.recording = true`, the full Smol there wears the item.
 - **Code.** `finds.py` (roll and file), `tui/widgets/items.py`, `tui/widgets/surprises.py`. The bodies and frames moved from `smol.py` to `sprites.py`.
+
+## D63. A vault for one run (Decided, 2026-12-22, Paul asked, details can be overruled)
+
+Paul asked for the Obsidian plugin to open smolscribe on the vault that Obsidian has open. Before this, the vault came only from `general.vault`.
+
+- **Interface.** The option `--vault FOLDER` is on the top command, so it works for the app and every subcommand. Typer reads the same value from `SMOLSCRIBE_VAULT`. The plugin sets the environment variable, not the option, because an older smolscribe ignores an unknown variable but stops on an unknown option.
+- **One source.** The CLI checks that the folder exists, then writes the absolute path to `SMOLSCRIBE_VAULT`. `config.load()` reads the variable and replaces `general.vault`. So every caller of `config.load()` sees the same vault. This includes the Settings screen and the note writer.
+- **Saving.** `config.save()` writes the file's own `vault` when the value in memory is still the override. A vault that the user changes in Settings during the run is saved, unless the new value is the override path itself. The override still applies until the run ends.
+- **Not done.** There are no per-vault config files and no vault list in the app.
