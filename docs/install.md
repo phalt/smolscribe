@@ -1,45 +1,23 @@
 # Install
 
-## Requirements
-
-- A Mac with Apple silicon, M1 or later.
-- macOS 14.2 or later. System audio capture needs 14.2.
-- [uv](https://docs.astral.sh/uv/). The installer installs uv if it is not on your computer. uv gets the correct Python version for you.
-- About 2.5 GB of disk space for the speech model, and about 700 MB for each hour of a meeting.
-- About 2 GB of free memory while smolscribe records or transcribes. Ollama needs more memory for its model.
-- [Ollama](https://ollama.com), only if you want summaries.
-
-### Linux requirements
-
-Linux support is alpha. See [Linux](linux.md).
-
-- Linux on x86_64. smolscribe does not run on Linux on ARM.
-- PipeWire with `pipewire-pulse`, or PulseAudio. Ubuntu has PipeWire.
-- `parec` and `pactl`. They are in the `pulseaudio-utils` package on Debian, Ubuntu and Fedora, and in `libpulse` on Arch.
-- Headphones for calls. If you use speakers, the microphone records the call audio again.
-
-## Install smolscribe
-
-Run the installer in your terminal:
-
 ```sh
 curl -fsSL https://smolscribe.dev/install.sh | sh
 ```
 
-The installer does these steps:
+## What you need
 
-1. It stops if the computer is not a Mac with Apple silicon or Linux on x86_64. On a Mac, it stops if macOS is before 14.2.
-2. On Linux, it stops if `parec` or `pactl` is missing. It shows the command that installs them for your distribution, for example `sudo apt install pulseaudio-utils` on Ubuntu.
-3. It installs [uv](https://docs.astral.sh/uv/) with the official uv installer, if uv is not on your computer. It shows the command before it runs it.
-4. It runs `uv tool install --upgrade --python 3.12 smolscribe`. The `smolscribe` command goes in `~/.local/bin`.
-5. It shows the line to add to your shell profile if `~/.local/bin` is not on your `PATH`. For bash, this file is `~/.bash_profile` on a Mac and `~/.bashrc` on Linux.
-6. It shows the next steps.
+- A Mac with Apple silicon and macOS 14.2 or later, or [Linux on x86_64](linux.md) (alpha).
+- 2.5 GB of disk space for the default speech model, and about 700 MB for each hour of a meeting.
+- About 2 GB of free memory, or 3 GB on Linux.
+- [Ollama](https://ollama.com), only if you want summaries or [Ask your notes](ask.md). Ollama needs more memory for its models.
 
-The installer does not use `sudo`. It does not change your shell profile. It does not delete your config or your sessions. On Linux, you run the package command yourself.
+## What the installer does
 
-### Read the script first
+The installer checks your computer. It installs [uv](https://docs.astral.sh/uv/) if you do not have it. Then it installs smolscribe with uv. The `smolscribe` command goes in `~/.local/bin`. If that folder is not on your `PATH`, the installer shows the line to add to your shell profile.
 
-You do not have to send the script directly to `sh`. Download it, read it, then run it:
+The installer does not use `sudo`. It does not change your shell profile, your config or your sessions.
+
+To read the script before you run it:
 
 ```sh
 curl -fsSL https://smolscribe.dev/install.sh -o install.sh
@@ -47,72 +25,42 @@ less install.sh
 sh install.sh
 ```
 
-### Install a specific version
+## Mac permissions
 
-Give the version after `sh -s --`:
+smolscribe runs in your terminal app, so your terminal app needs two permissions. Open System Settings > Privacy & Security, then turn on your terminal app in these two places:
 
-```sh
-curl -fsSL https://smolscribe.dev/install.sh | sh -s -- 0.1.0
-```
+- **Microphone**. macOS asks for this the first time you record.
+- **Screen & System Audio Recording > System Audio Recording Only**. macOS does not always ask for this. If your terminal app is not in the list, add it. Then quit the terminal app and open it again.
 
-### Install from a different source
+Without the second permission, the recording of the call is silent, and macOS shows no error.
 
-Set `SMOLSCRIBE_SOURCE` to a source that `uv tool install` accepts, for example a Git URL or a local folder:
+## Download a speech model
 
-```sh
-SMOLSCRIBE_SOURCE=~/code/smolscribe sh install.sh
-```
-
-You cannot give a version and `SMOLSCRIBE_SOURCE` together.
-
-### Install with uv
-
-If you already use uv, you can install smolscribe without the installer:
-
-```sh
-uv tool install --python 3.12 smolscribe
-```
-
-### Update
-
-Run this command:
-
-```sh
-smolscribe upgrade
-```
-
-It runs `uv tool upgrade smolscribe`. You can also run the installer again. Both keep your config and your sessions.
-
-If you installed a specific version, `smolscribe upgrade` keeps that version. To get the newest version, run the installer again with no version.
-
-smolscribe does not look for new versions by itself. It sends nothing to the internet unless you tell it to.
-
-## Give your terminal the permissions
-
-Linux has no permission steps. On a Mac, smolscribe runs in your terminal app, so the terminal app needs two permissions. Set them in System Settings > Privacy & Security:
-
-- **Microphone**. macOS asks for this permission the first time you record.
-- **Screen & System Audio Recording**, under **System Audio Recording Only**. macOS does not always ask for this permission. Add your terminal app by hand, then quit the terminal and open it again.
-
-If the second permission is missing, the call audio is silent and macOS shows no error.
-
-## Download the speech model
-
-The speech model is about 2.5 GB. smolscribe never downloads it during a session. Download it one time:
+smolscribe never downloads a model during a session. Download one before your first meeting:
 
 1. Run `smolscribe`.
 2. Press `s` to open the Models screen.
-3. Press `Enter` on `parakeet-tdt-0.6b-v3`. On Linux, the model is `parakeet-tdt-0.6b-v3-onnx`.
+3. Press `Enter` on `parakeet-tdt-0.6b-v3`. On Linux, the name is `parakeet-tdt-0.6b-v3-onnx`.
 
-You can also download it with a command. See [Process a session](processing.md#before-you-process).
+If you have less disk space, use a [smaller model](doctor.md#download-a-model). The smallest is 0.5 GB on a Mac and 0.8 GB on Linux.
 
-## Check your computer
+Then check your computer:
 
 ```sh
 smolscribe doctor
 ```
 
-Each check shows `✓` when it passes. A failed check shows its fix. See [Doctor and models](doctor.md).
+If a check fails, [doctor](doctor.md) shows how to correct the problem. If all the checks pass, go to the [quick start](quickstart.md).
+
+## Update
+
+```sh
+smolscribe upgrade
+```
+
+You can also run the installer again. Your config and your sessions do not change.
+
+smolscribe does not look for new versions by itself.
 
 ## Remove smolscribe
 
@@ -120,9 +68,30 @@ Each check shows `✓` when it passes. A failed check shows its fix. See [Doctor
 uv tool uninstall smolscribe
 ```
 
-This does not delete your sessions, your config or the speech model. Delete these folders by hand if you do not need them:
+This command does not delete your files. To delete them, remove these folders:
 
-- `~/.local/share/smolscribe/sessions/`
-- `~/.config/smolscribe/`
-- `~/.cache/huggingface/hub/models--mlx-community--parakeet-tdt-0.6b-v3/` on a Mac.
-- `~/.cache/huggingface/hub/models--istupakov--parakeet-tdt-0.6b-v3-onnx/` on Linux.
+- `~/.local/share/smolscribe/sessions/`, your recordings and transcripts
+- `~/.config/smolscribe/`, your config
+- The speech models, in `~/.cache/huggingface/hub/`. Each folder name starts with `models--` and ends with the name of the model. Other apps can use this folder, so delete only the models that you know.
+
+## Other ways to install
+
+To install with uv, and not with the installer:
+
+```sh
+uv tool install --python 3.12 smolscribe
+```
+
+To install a specific version:
+
+```sh
+curl -fsSL https://smolscribe.dev/install.sh | sh -s -- 0.1.0
+```
+
+`smolscribe upgrade` then keeps that version. To get the newest version, run the installer again with no version.
+
+To install from a Git URL or a local folder:
+
+```sh
+SMOLSCRIBE_SOURCE=~/code/smolscribe sh install.sh
+```

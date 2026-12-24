@@ -4,7 +4,7 @@
 
 # smolscribe
 
-Tiny TUI transcriber that writes templated notes from speech.
+Meetings in. Markdown out.
 { .ss-lede }
 
 [Install](install.md){ .md-button .md-button--primary }
@@ -13,28 +13,24 @@ Tiny TUI transcriber that writes templated notes from speech.
 
 </div>
 
-smolscribe records both sides of a meeting: your microphone and the call audio. It runs on a Mac with Apple silicon and on Linux x86_64. You add notes while it records. After the meeting, it transcribes the audio on your computer, puts your notes at the correct points in the transcript, and writes a Markdown note into your Obsidian vault from a template.
+smolscribe is a tiny terminal app that records your meetings and writes Markdown notes. It records your microphone and the call, and you add notes while it records. When you stop, it transcribes the audio on your computer. Then it puts your notes in the correct places in the transcript, and writes the result to your Obsidian vault.
 
 ![The recording screen with live text, notes and sound meters](screens/05-meeting.svg)
 
-All the work happens on your computer. smolscribe sends no audio and no text to a cloud service. See [Privacy](privacy.md).
+Your audio never leaves your computer. There is no account and no telemetry. [Privacy](privacy.md) lists the few connections that smolscribe makes.
 
-Linux support is alpha. See [Linux](linux.md).
+smolscribe runs on Macs with Apple silicon. It also runs on [Linux](linux.md), but Linux support is alpha.
 
 ## What it does
 
-- Records a meeting or a voice note. A meeting records your microphone and the call audio. A voice note records only your microphone.
-- Shows live text while it records. You add notes, bookmarks and speaker names with one key.
-- Transcribes each channel with the NVIDIA Parakeet speech model: parakeet-mlx on the Mac, ONNX Runtime on Linux. The NVIDIA Nemotron streaming model is a smaller choice on both. See [Credits](credits.md).
-- Lets you label speakers, correct text and move notes before it writes the note.
-- Corrects names with your dictionary.
-- Writes a summary with a local Ollama model, if you want one.
-- Writes a new note for each session, or adds each session to one note, for example one note for each 1:1.
-- Keeps each session as plain text and WAV files, so you can process it again at any time.
+- Records meetings. It can also record voice notes with only your microphone.
+- Shows live text while people talk.
+- Adds notes, bookmarks and speaker names with one key.
+- Lets you correct the transcript before it writes the note.
+- Corrects names with your own [dictionary](notes.md#dictionary).
+- Writes the note from [a template you can change](templates.md).
+- Adds a [summary](summary.md), or [answers questions about old notes](ask.md), if you use a local Ollama model.
 
-## Start here
+smolscribe keeps each session on your disk as plain text and WAV files. You can open them without smolscribe.
 
-1. [Install](install.md) smolscribe.
-2. Follow the [Quick start](quickstart.md) to record your first meeting.
-3. Read [Configuration](config.md) to set your vault, your name and your profiles.
-4. Pick the colours of the app on the [Themes](themes.md) page.
+To start, [install smolscribe](install.md). Then follow the [quick start](quickstart.md).
