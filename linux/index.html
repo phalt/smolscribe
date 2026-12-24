@@ -1456,6 +1456,7 @@
 </tbody>
 </table>
 <p>smolscribe reads the default output device when the recording starts. If you change the output device during a recording, smolscribe continues to record the monitor of the first device.</p>
+<p>If the call audio is silent for the first 10 seconds, smolscribe warns you. If a call plays at that time, pick its output as the default in the sound settings, then start a new recording.</p>
 <p>The call audio channel records all the sound on the output device, not only the call app. Mute other apps, such as music or notification sounds, before a meeting.</p>
 <h3 id="pick-a-microphone">Pick a microphone</h3>
 <p>In the app, press <code>c</code>, then go to Capture, Mic. The list shows the PulseAudio sources from <code>pactl list sources short</code>. smolscribe does not show the <code>.monitor</code> sources in this list. If the microphone in <code>capture.mic_device</code> is not connected, smolscribe records the default source and shows a warning. See <a href="../settings/#microphone">Settings in the app</a>.</p>
