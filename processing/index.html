@@ -655,21 +655,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#before-you-process" class="md-nav__link">
+  <a href="#the-steps" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Before you process
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#run-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Run it
+        The steps
       </span>
     </span>
   </a>
@@ -692,61 +681,6 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Run it again
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#unfinished-sessions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Unfinished sessions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#long-recordings" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Long recordings
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nemotron" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Nemotron
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#linux" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Linux
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#silence" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Silence
       </span>
     </span>
   </a>
@@ -885,6 +819,33 @@
     
   
   Sessions and audio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
 
     
   </span>
@@ -1299,21 +1260,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#before-you-process" class="md-nav__link">
+  <a href="#the-steps" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Before you process
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#run-it" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Run it
+        The steps
       </span>
     </span>
   </a>
@@ -1342,61 +1292,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#unfinished-sessions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Unfinished sessions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#long-recordings" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Long recordings
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#nemotron" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Nemotron
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#linux" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Linux
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#silence" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Silence
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1418,58 +1313,29 @@
 
 
 <h1 id="process-a-session">Process a session</h1>
-<p><code>smolscribe process</code> changes the audio of a session into a transcript and a note. It runs on your computer and sends nothing to the internet.</p>
-<h2 id="before-you-process">Before you process</h2>
-<p>On a Mac, smolscribe runs the NVIDIA Parakeet speech model <code>mlx-community/parakeet-tdt-0.6b-v3</code> with parakeet-mlx. For Linux, see <a href="#linux">Linux</a>. The model is about 2.5 GB. It has the CC BY 4.0 licence. See <a href="../credits/">Credits</a>. smolscribe does not download it during processing. Download it one time:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>huggingface-hub<span class="w"> </span>hf<span class="w"> </span>download<span class="w"> </span>mlx-community/parakeet-tdt-0.6b-v3<span class="w"> </span>config.json<span class="w"> </span>model.safetensors
-</code></pre></div>
-<p>You can also download it on the Models screen in the app (see <a href="../doctor/">Doctor and models</a>). The model goes to the Hugging Face cache, <code>~/.cache/huggingface/hub/</code>. If the model is not there, <code>smolscribe process</code> stops and shows this command. To use a different model, set <code>asr.model</code> in the <a href="../config/">config</a>.</p>
-<p>smolscribe sets <code>HF_HUB_OFFLINE=1</code> before it loads the model, so it does not connect to Hugging Face while it records or processes. If you set <code>HF_HUB_OFFLINE</code> in your shell, smolscribe uses your value. The download command above connects to Hugging Face, so it can show a warning about unauthenticated requests. You can ignore this warning. A Hugging Face token only gives higher download limits.</p>
-<h2 id="run-it">Run it</h2>
-<p>Give the session folder, or the session id:</p>
+<p>The app makes the transcript and the note after the <a href="../notes/#wrap-up-in-the-app">wrap-up screen</a>. You can also do this with a command.</p>
+<p>First, download a <a href="../doctor/#download-a-model">speech model</a>. Then run:</p>
 <div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>process<span class="w"> </span><span class="m">2026</span>-12-13_140005
 </code></pre></div>
-<p>smolscribe then does these steps:</p>
+<p>Give the session id, or the path of a session folder. smolscribe writes <code>transcript.jsonl</code> and <code>note.md</code> in the session folder. It does not write to your vault. To write the note to your vault, open the session in the <a href="../sessions/">sessions list</a>.</p>
+<p>On a Mac with Apple silicon, one hour of audio takes about 1 to 4 minutes for each channel. A meeting has two channels.</p>
+<h2 id="the-steps">The steps</h2>
 <ol>
-<li>It reads <code>mic.wav</code> and <code>system.wav</code> and changes each one to 16 kHz.</li>
-<li>It transcribes each WAV file on its own. A voice note has no <code>system.wav</code>, so smolscribe transcribes only the microphone. Where a WAV file has 1 second or more of digital silence, smolscribe transcribes the parts on each side of it on their own. The call audio has digital silence when nobody talks, and a pause writes it too. Without this cut, the model can stop early and lose a whole turn.</li>
-<li>It adds the start offset of each WAV file from <code>meta.toml</code>, so each utterance has a session time.</li>
-<li>It applies the dictionary to each utterance and keeps the original text in <code>raw</code>.</li>
-<li>It writes <code>transcript.jsonl</code>, and it adds the <code>[asr]</code> table to <code>meta.toml</code>.</li>
-<li>If the <a href="../doctor/#speaker-voices">speaker voices model</a> is on your computer, it splits <code>system.wav</code> into voices. It writes <code>voices.jsonl</code> and gives each call line in <code>transcript.jsonl</code> a voice. It prints the number of voices. See <a href="../review/#voices">Voices</a>.</li>
-<li>It puts your notes, bookmarks and pauses into the transcript, and writes <code>note.md</code> in the session folder.</li>
+<li>smolscribe transcribes the microphone and the call separately, so it does not mix your words with the words of other people.</li>
+<li>It corrects names with your <a href="../notes/#dictionary">dictionary</a>, and keeps the original text.</li>
+<li>If the <a href="../doctor/#speaker-voices">speaker voices model</a> is on your computer, it splits the call into voices.</li>
+<li>It puts your notes, bookmarks and pauses into the transcript at their times.</li>
+<li>If <a href="../summary/">summaries</a> are on, Ollama writes a summary.</li>
+<li>smolscribe writes the note from your <a href="../templates/">template</a>.</li>
 </ol>
-<p>In the P2 tests on an Apple Silicon Mac, the model needed 0.01 to 0.07 seconds for each second of audio. So one hour of audio on one channel takes about 1 to 4 minutes.</p>
+<p>A meeting uses the <code>meeting</code> profile, and a voice note uses the <code>voice_note</code> profile. If you selected a different profile on the wrap-up screen, smolscribe uses that profile.</p>
 <h2 id="options">Options</h2>
-<p>smolscribe reads your name, the dictionary, the model and the sessions folder from the <a href="../config/">config</a>. These options change them for one run:</p>
-<ul>
-<li><code>--user-name</code> sets your name for the microphone channel. The default is <code>general.user_name</code>. The call audio is <code>Them</code> until you add a speaker mark with <code>/s</code>.</li>
-<li><code>--replace</code> adds a dictionary replacement to the replacements in the config, for example <code>--replace "nim bus=Nimbus"</code>. Use it again for each replacement. A replacement matches whole words and ignores case. See <a href="../notes/">Notes</a>.</li>
-<li><code>--sessions</code> sets the folder that holds the session folders, if you use a session id. The default is <code>general.sessions_dir</code>.</li>
-<li><code>--summary</code> and <code>--no-summary</code> turn the Ollama summary on or off. The default comes from <code>llm.enabled</code> and the profile. See <a href="../summary/">Summarise a session</a>.</li>
-</ul>
-<p>The note uses the template of a profile. A session with consent uses the <code>meeting</code> profile. A voice note uses the <code>voice_note</code> profile. See <a href="../config/#profiles">Profiles</a>.</p>
+<p>For one run, you can change your name, add dictionary replacements, or turn the summary on or off. See the <a href="../cli/#smolscribe-process-session">command reference</a>.</p>
 <h2 id="run-it-again">Run it again</h2>
-<p>You can process a session again at any time. smolscribe transcribes the audio again and replaces <code>transcript.jsonl</code> and <code>note.md</code>. If the session has <code>voices.jsonl</code>, smolscribe gives the new lines their voices from it, and does not split the audio again. To split the audio again, delete <code>voices.jsonl</code> first. The same audio and the same model give the same <code>transcript.jsonl</code>. A new run cannot keep speaker labels or text edits, because the utterances are new. If <code>transcript.jsonl</code> has labels or edits, smolscribe copies it to <code>transcript.prev.jsonl</code> before it writes the new file, and tells you.</p>
-<p>The note in the session folder is not the note in your vault. smolscribe never replaces a note in your vault.</p>
-<h2 id="unfinished-sessions">Unfinished sessions</h2>
-<p>If the recording stopped without Ctrl-C, <code>meta.toml</code> has no <code>ended_at</code>. smolscribe processes the audio up to the last second that was saved. It reads the session duration from the WAV files.</p>
-<h2 id="long-recordings">Long recordings</h2>
-<p>smolscribe cuts the audio into parts of 120 seconds that overlap by 15 seconds. Where two parts overlap, smolscribe keeps one copy of each word. The parakeet-mlx command line uses the same method.</p>
-<h2 id="nemotron">Nemotron</h2>
-<p>The <code>onnx-nemotron</code> backend runs <code>onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4</code> with ONNX Runtime on the CPU, on the Mac and on Linux. To use it, press <code>Enter</code> on <code>nemotron-3.5-streaming</code> on the Models screen. The download is about 0.8 GB:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>huggingface-hub<span class="w"> </span>hf<span class="w"> </span>download<span class="w"> </span>onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4<span class="w"> </span>encoder.onnx<span class="w"> </span>encoder.onnx.data<span class="w"> </span>decoder.onnx<span class="w"> </span>decoder.onnx.data<span class="w"> </span>joint.onnx<span class="w"> </span>joint.onnx.data<span class="w"> </span>vocab.txt
-</code></pre></div>
-<p>The model reads the audio in parts of 560 ms, one time each. It does not cut long recordings into parts of 120 seconds. The model finds the language. A sentence ends at a full stop or at a pause of 1.5 seconds or more.</p>
-<p>On the 4-core cloud computer, the model used about 0.25 seconds of CPU time for each second of audio and channel, and about 1 GB of memory. The speed on a Mac is not measured yet.</p>
-<h2 id="linux">Linux</h2>
-<p>On Linux, smolscribe uses the same Parakeet model through onnx-asr and ONNX Runtime on the CPU. The backend is <code>onnx-parakeet</code> and the model is <code>istupakov/parakeet-tdt-0.6b-v3-onnx</code>, with full-precision weights. The download is about 2.5 GB:</p>
-<div class="highlight"><pre><span></span><code>uvx<span class="w"> </span>--from<span class="w"> </span>huggingface-hub<span class="w"> </span>hf<span class="w"> </span>download<span class="w"> </span>istupakov/parakeet-tdt-0.6b-v3-onnx<span class="w"> </span>config.json<span class="w"> </span>encoder-model.onnx<span class="w"> </span>encoder-model.onnx.data<span class="w"> </span>decoder_joint-model.onnx<span class="w"> </span>vocab.txt
-</code></pre></div>
-<p>smolscribe does not use the int8 weights. With them, the model left out whole sentences.</p>
-<p>ONNX Runtime uses all the CPU cores but one. The free core records the audio and runs the app. See <a href="../linux/#cpu-and-memory">CPU and memory</a>.</p>
-<h2 id="silence">Silence</h2>
-<p>A pause writes silence to the WAV files. The speech model writes no text for silence, so a pause adds no utterances. If you record a meeting with no call audio, <code>system.wav</code> holds only silence and gives no utterances.</p>
+<p>While you have the audio, you can process a session again at any time. For example, do this after you change the dictionary or the model.</p>
+<p>A new run makes a new transcript, so it does not keep your labels and edits from review. If there are labels or edits, smolscribe copies the old transcript to <code>transcript.prev.jsonl</code> and tells you.</p>
+<p>A new run uses the same voice split again. To split the call again, first delete <code>voices.jsonl</code> from the session folder.</p>
+<p>You can also process an unfinished session, for example after a crash.</p>
 
 
 

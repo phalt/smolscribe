@@ -753,6 +753,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -1125,13 +1152,41 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Speech models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parakeet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parakeet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nemotron" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nemotron
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
-  <a href="#speaker-voice-models" class="md-nav__link">
+  <a href="#voice-models" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Speaker voice models
+        Voice models
       </span>
     </span>
   </a>
@@ -1241,13 +1296,41 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Speech models">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#parakeet" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Parakeet
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#nemotron" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Nemotron
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
-  <a href="#speaker-voice-models" class="md-nav__link">
+  <a href="#voice-models" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Speaker voice models
+        Voice models
       </span>
     </span>
   </a>
@@ -1286,81 +1369,63 @@
 
 
 <h1 id="credits">Credits</h1>
-<p>The smolscribe code has the MIT licence. smolscribe does not ship the models. You download each model from Hugging Face. Each model has its own licence.</p>
+<p>The smolscribe code has the MIT licence. Other people made the models, and each model has its own licence. smolscribe does not include the models. You download them from Hugging Face.</p>
 <h2 id="speech-models">Speech models</h2>
-<p>The speech models are NVIDIA Parakeet models. NVIDIA releases them under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International licence</a> (CC BY 4.0).</p>
+<h3 id="parakeet">Parakeet</h3>
+<p>NVIDIA made the Parakeet models and releases them under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. smolscribe uses converted copies that run on Macs and on CPUs. The conversions change only the file format.</p>
 <table>
 <thead>
 <tr>
 <th>Model in smolscribe</th>
 <th>Original NVIDIA model</th>
-<th>Conversion</th>
+<th>Converted by</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>mlx-community/parakeet-tdt-0.6b-v3</code></td>
 <td><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"><code>nvidia/parakeet-tdt-0.6b-v3</code></a></td>
-<td>MLX, by <a href="https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3">MLX Community</a></td>
+<td><a href="https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v3">MLX Community</a></td>
 </tr>
 <tr>
 <td><code>mlx-community/parakeet-tdt-0.6b-v2</code></td>
 <td><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2"><code>nvidia/parakeet-tdt-0.6b-v2</code></a></td>
-<td>MLX, by <a href="https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v2">MLX Community</a></td>
+<td><a href="https://huggingface.co/mlx-community/parakeet-tdt-0.6b-v2">MLX Community</a></td>
 </tr>
 <tr>
 <td><code>mlx-community/parakeet-tdt-1.1b</code></td>
 <td><a href="https://huggingface.co/nvidia/parakeet-tdt-1.1b"><code>nvidia/parakeet-tdt-1.1b</code></a></td>
-<td>MLX, by <a href="https://huggingface.co/mlx-community/parakeet-tdt-1.1b">MLX Community</a></td>
+<td><a href="https://huggingface.co/mlx-community/parakeet-tdt-1.1b">MLX Community</a></td>
 </tr>
 <tr>
 <td><code>mlx-community/parakeet-tdt_ctc-110m</code></td>
 <td><a href="https://huggingface.co/nvidia/parakeet-tdt_ctc-110m"><code>nvidia/parakeet-tdt_ctc-110m</code></a></td>
-<td>MLX, by <a href="https://huggingface.co/mlx-community/parakeet-tdt_ctc-110m">MLX Community</a></td>
+<td><a href="https://huggingface.co/mlx-community/parakeet-tdt_ctc-110m">MLX Community</a></td>
 </tr>
 <tr>
 <td><code>istupakov/parakeet-tdt-0.6b-v3-onnx</code></td>
 <td><a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3"><code>nvidia/parakeet-tdt-0.6b-v3</code></a></td>
-<td>ONNX, by <a href="https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx">Ilya Stupakov</a></td>
+<td><a href="https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx">Ilya Stupakov</a></td>
 </tr>
 </tbody>
 </table>
-<p>The conversions change only the file format. They keep the NVIDIA weights and the CC BY 4.0 licence. smolscribe does not change the models.</p>
-<p>The streaming model is NVIDIA Nemotron 3.5 ASR Streaming. NVIDIA releases it under the <a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b">OpenMDW 1.1 licence</a>.</p>
-<table>
-<thead>
-<tr>
-<th>Model in smolscribe</th>
-<th>Original NVIDIA model</th>
-<th>Conversion</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4</code></td>
-<td><a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"><code>nvidia/nemotron-3.5-asr-streaming-0.6b</code></a></td>
-<td>ONNX with 4-bit weights, by <a href="https://huggingface.co/onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4">ONNX Community</a></td>
-</tr>
-</tbody>
-</table>
-<p>This conversion changes the weights to 4 bits. The model card of the conversion names the MIT licence.</p>
-<p>This paper describes the default model: <a href="https://arxiv.org/abs/2509.14128">Canary-1B-v2 &amp; Parakeet-TDT-0.6B-v3: Efficient and High-Performance Models for Multilingual ASR and AST</a> (NVIDIA, 2025).</p>
-<p>For how smolscribe uses the model, see <a href="../processing/">Process a session</a>.</p>
-<h2 id="speaker-voice-models">Speaker voice models</h2>
+<p>NVIDIA describes the default model in <a href="https://arxiv.org/abs/2509.14128">Canary-1B-v2 &amp; Parakeet-TDT-0.6B-v3</a> (2025).</p>
+<h3 id="nemotron">Nemotron</h3>
+<p>NVIDIA made <a href="https://huggingface.co/nvidia/nemotron-3.5-asr-streaming-0.6b"><code>nvidia/nemotron-3.5-asr-streaming-0.6b</code></a> and releases it under the OpenMDW 1.1 licence. smolscribe uses the conversion by ONNX Community, <a href="https://huggingface.co/onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4"><code>onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4</code></a>. It has 4-bit weights, and its model card names the MIT licence.</p>
+<h2 id="voice-models">Voice models</h2>
 <p>The <a href="../doctor/#speaker-voices">voice split</a> uses two models:</p>
 <ul>
-<li><a href="https://huggingface.co/pyannote/segmentation-3.0">pyannote segmentation 3.0</a>, by Séverin Baroudi, Alexis Plaquet and Hervé Bredin. MIT licence. smolscribe downloads the ONNX copy from <a href="https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0"><code>csukuangfj/sherpa-onnx-pyannote-segmentation-3-0</code></a>.</li>
-<li>The WeSpeaker ResNet34-LM model, trained on VoxCeleb, from the <a href="https://github.com/wenet-e2e/wespeaker">WeSpeaker</a> project. CC BY 4.0, the licence of the VoxCeleb data. smolscribe downloads the ONNX copy from <a href="https://huggingface.co/csukuangfj/speaker-embedding-models"><code>csukuangfj/speaker-embedding-models</code></a>.</li>
+<li><a href="https://huggingface.co/pyannote/segmentation-3.0">pyannote segmentation 3.0</a>, by Séverin Baroudi, Alexis Plaquet and Hervé Bredin. MIT. The ONNX copy is from <a href="https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0"><code>csukuangfj/sherpa-onnx-pyannote-segmentation-3-0</code></a>.</li>
+<li>ResNet34-LM from <a href="https://github.com/wenet-e2e/wespeaker">WeSpeaker</a>, trained on VoxCeleb. CC BY 4.0, the licence of the VoxCeleb data. The ONNX copy is from <a href="https://huggingface.co/csukuangfj/speaker-embedding-models"><code>csukuangfj/speaker-embedding-models</code></a>.</li>
 </ul>
 <h2 id="libraries">Libraries</h2>
-<p>These libraries run the models:</p>
 <ul>
-<li><a href="https://github.com/senstella/parakeet-mlx">parakeet-mlx</a>, by Senstella. Apache 2.0 licence. It runs Parakeet on a Mac. smolscribe copies its method for long audio: parts of 120 seconds that overlap by 15 seconds.</li>
-<li><a href="https://github.com/istupakov/onnx-asr">onnx-asr</a>, by Ilya Stupakov. MIT licence. It runs Parakeet on Linux.</li>
-<li><a href="https://github.com/microsoft/onnxruntime">ONNX Runtime</a>, by Microsoft. MIT licence. It runs the Nemotron model. smolscribe follows the Nemotron code in <a href="https://github.com/microsoft/onnxruntime-genai">ONNX Runtime GenAI</a> for the audio parts, the caches and the decoder.</li>
-<li><a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>, by the k2-fsa project. Apache 2.0 licence. It runs the voice split.</li>
+<li><a href="https://github.com/senstella/parakeet-mlx">parakeet-mlx</a>, by Senstella. Apache 2.0. Runs Parakeet on a Mac. smolscribe also uses its method for long audio.</li>
+<li><a href="https://github.com/istupakov/onnx-asr">onnx-asr</a>, by Ilya Stupakov. MIT. Runs Parakeet on Linux.</li>
+<li><a href="https://github.com/microsoft/onnxruntime">ONNX Runtime</a>, by Microsoft. MIT. Runs Nemotron. The smolscribe code for Nemotron follows <a href="https://github.com/microsoft/onnxruntime-genai">ONNX Runtime GenAI</a>.</li>
+<li><a href="https://github.com/k2-fsa/sherpa-onnx">sherpa-onnx</a>, by the k2-fsa project. Apache 2.0. Runs the voice split.</li>
 </ul>
-<p><code>pyproject.toml</code> lists all the libraries that smolscribe uses.</p>
+<p>The full list of dependencies is in <a href="https://github.com/phalt/smolscribe/blob/main/pyproject.toml"><code>pyproject.toml</code></a>.</p>
 
 
 

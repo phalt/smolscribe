@@ -709,10 +709,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#dictionary" class="md-nav__link">
+  <a href="#wrap-up-in-the-app" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Dictionary
+        Wrap up in the app
       </span>
     </span>
   </a>
@@ -720,10 +720,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-your-notes-go" class="md-nav__link">
+  <a href="#dictionary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Where your notes go
+        Dictionary
       </span>
     </span>
   </a>
@@ -788,17 +788,6 @@
         
       </ul>
     </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#wrap-up-in-the-app" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Wrap up in the app
-      </span>
-    </span>
-  </a>
   
 </li>
       
@@ -880,6 +869,33 @@
     
   
   Sessions and audio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
 
     
   </span>
@@ -1294,10 +1310,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#dictionary" class="md-nav__link">
+  <a href="#wrap-up-in-the-app" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Dictionary
+        Wrap up in the app
       </span>
     </span>
   </a>
@@ -1305,10 +1321,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-your-notes-go" class="md-nav__link">
+  <a href="#dictionary" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Where your notes go
+        Dictionary
       </span>
     </span>
   </a>
@@ -1376,17 +1392,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#wrap-up-in-the-app" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Wrap up in the app
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1408,42 +1413,75 @@
 
 
 <h1 id="notes">Notes</h1>
-<p>After the process stage, smolscribe makes a Markdown note from the session files. This page tells you how smolscribe fixes names in the transcript, puts your notes in the transcript, and writes the note to your vault.</p>
+<h2 id="wrap-up-in-the-app">Wrap up in the app</h2>
+<p>When you stop a recording, the wrap-up screen opens.</p>
+<p><img alt="The wrap-up screen with an empty title" src="../screens/106-wizard-auto-title.svg" /></p>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profile</td>
+<td>The <a href="../config/#profiles">type of session</a>, for example a meeting or a voice note.</td>
+</tr>
+<tr>
+<td>Title</td>
+<td>The title of the note. If you leave it empty and the summary is on, Ollama <a href="../summary/#title-and-tags">suggests a title</a>.</td>
+</tr>
+<tr>
+<td>Note</td>
+<td>The note that gets this session. This row shows only for a profile that <a href="../config/#one-note-for-many-sessions">keeps many sessions in one note</a>.</td>
+</tr>
+<tr>
+<td>Folder</td>
+<td>The folder in your vault. To make a new folder, type its name.</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>Delete the audio after a number of days, or keep it.</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>On or off. This row shows only when you have set a <a href="../summary/">summary model</a>.</td>
+</tr>
+<tr>
+<td>Voices</td>
+<td>On or off: <a href="../review/#voices">split the call into voices</a>. This row shows only if you have the voices model. The default is Off if your speaker marks name only one person.</td>
+</tr>
+</tbody>
+</table>
+<p>Press <code>↑</code> and <code>↓</code> to move, and <code>Enter</code> to change a row. Press <code>ctrl+s</code> to start the transcription.</p>
+<p>In a list, type some letters to filter it. The letters do not have to be next to each other. For example, <code>mip</code> finds <code>Meetings/Inbox/Planning</code>.</p>
+<p>To do this later, press <code>Esc</code>. smolscribe keeps your choices, except <strong>Voices</strong>, and the session stays in the <a href="../sessions/">sessions list</a>.</p>
+<p><img alt="The processing screen" src="../screens/23-processing.svg" /></p>
+<p>After the transcription, the <a href="../review/">review screen</a> opens. Press <code>w</code> there to write the note to your vault. If smolscribe cannot write to the vault, it shows the error and saves the note as <code>note.md</code> in the session folder.</p>
 <h2 id="dictionary">Dictionary</h2>
-<p>The speech model can hear a name incorrectly. For example, it can write "nim bus" when someone says "Nimbus". The dictionary corrects these errors.</p>
+<p>A speech model can hear a name incorrectly. For example, it can write "nim bus" when a person says "Nimbus". The dictionary corrects these errors. Edit it in Settings &gt; <strong>Dictionary</strong>, or in the config:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[dictionary]</span>
 <span class="n">terms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Nimbus"</span><span class="p">]</span>
 <span class="n">replace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"nim bus"</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Nimbus"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p><code>terms</code> is a list of words for the speech model. The model can use the list to spell those words correctly. The list does not make sure that the model spells them correctly.</p>
-<p><code>replace</code> maps an incorrect phrase to the correct phrase. smolscribe applies <code>replace</code> to the text of each utterance after the speech model. The result does not depend on the speech model.</p>
-<p>These are the replacement rules:</p>
-<ul>
-<li>smolscribe replaces whole words only. "nim bus" does not change "nim busing".</li>
-<li>Upper case and lower case are the same.</li>
-<li>A space in a phrase matches one or more spaces or line breaks in the transcript.</li>
-<li>If two phrases start at the same word, the longer phrase wins.</li>
-<li>smolscribe does not replace a word that a replacement put in the transcript.</li>
-</ul>
-<p>smolscribe keeps the text from the speech model in the <code>raw</code> field of <code>transcript.jsonl</code>. Each run makes the text again from <code>raw</code>, so a change to <code>replace</code> applies to old sessions when you process them again. If you edited an utterance by hand, smolscribe keeps your edit.</p>
+<p><strong>Replacements</strong> (<code>replace</code>) change an incorrect phrase to the correct phrase in each transcript. smolscribe replaces whole words only. Upper case and lower case are the same. If two phrases match in the same place, smolscribe uses the longer phrase.</p>
+<p><strong>Terms</strong> (<code>terms</code>) are names that the summary must spell correctly. smolscribe sends them to Ollama. They do not change the transcript.</p>
 <div class="admonition warning">
-<p class="admonition-title">One-word phrases</p>
-<p>A one-word phrase changes that word in every place. If you map "bus" to "Nimbus", then "take the bus" becomes "take the Nimbus". smolscribe shows a warning for each one-word phrase. Use two or more words if you can.</p>
+<p class="admonition-title">One-word replacements</p>
+<p>A one-word replacement changes that word in every place. If you replace "bus" with "Nimbus", then "take the bus" becomes "take the Nimbus". Use two or more words if you can. smolscribe shows a warning for each one-word replacement.</p>
 </div>
-<h2 id="where-your-notes-go">Where your notes go</h2>
-<p>You add notes, bookmarks and pauses while you record. Each one has a time. smolscribe puts each one after the last utterance that started at or before that time. If the time is in the middle of an utterance, the note goes after that utterance.</p>
-<p>If a note is earlier than the first utterance, smolscribe puts it in the "Before the transcript starts" section.</p>
-<p>A pause shows in the transcript as one line, for example "Paused from 05:10 to 05:30". If the recording stopped during a pause, the line says "Paused from 05:10 to the end".</p>
-<p>smolscribe does not write the notes into <code>transcript.jsonl</code>. It puts them in the transcript each time it makes the note. If you add or move a note in review, smolscribe reads the notes and bookmarks from <code>annotations.jsonl</code> instead of <code>events.jsonl</code>. See <a href="../review/">Review a transcript</a>.</p>
+<p>You can also <a href="../review/#add-words-to-the-dictionary">add replacements during the review</a>.</p>
+<p>smolscribe always keeps the original text. To apply new replacements to an old session, process it again.</p>
 <h2 id="speakers">Speakers</h2>
-<p>smolscribe finds the speaker of each utterance in this order:</p>
+<p>smolscribe uses the first name that it finds in this list:</p>
 <ol>
-<li>The name that you gave the utterance in review.</li>
-<li>The last speaker mark on the same channel, at or before the start of the utterance.</li>
-<li>Your name for the <code>mic</code> channel, and "Them" for the <code>system</code> channel.</li>
+<li>The label that you gave the line in review.</li>
+<li>For a line from the call, the last speaker mark (<code>s</code>) before the line.</li>
+<li>Your name for the microphone, and "Them" for the call.</li>
 </ol>
 <h2 id="the-note">The note</h2>
-<p>The default template makes a note like this one:</p>
+<p>This is the default layout:</p>
 <div class="highlight"><pre><span></span><code>---
 title: "Sprint planning"
 date: 2026-12-13
@@ -1473,146 +1511,59 @@ We agreed to ship Nimbus before Friday.
 
 <span class="gs">**Paul**</span> <span class="sb">`00:21`</span>: Agreed.
 </code></pre></div>
-<p>Each note and bookmark gets an Obsidian block ID, for example <code>^t-00-15</code>. The ID is the last line of the callout, so Obsidian does not show it in reading view. The ID comes from the time. If two notes have the same second, the second note gets <code>-2</code> at the end of its ID. Each line in "Key points" is a link to its block. Click the time to go to the note in the transcript.</p>
-<p>The note has no "Summary" section if there is no summary. It has no "Key points" section if you did not add notes or bookmarks.</p>
+<p>The note shows your notes and bookmarks at their times in the transcript. <strong>Key points</strong> has a link to each one. A pause shows as one line, for example "Paused from 05:10 to 05:30".</p>
+<p>If a session has no summary, or has no notes and bookmarks, the note does not have those sections.</p>
 <h2 id="templates">Templates</h2>
-<p>Templates are <a href="https://jinja.palletsprojects.com/">Jinja</a> files. smolscribe includes <code>default.md.j2</code>. Each profile in the config names its template. To change the note, put a template with the same name in your templates folder. To keep your templates in your Obsidian vault, see <a href="../templates/#where-templates-live">Where templates live</a>. smolscribe uses your template, not the included template. To add a template, see <a href="../config/#profiles">Profiles</a>. For each value that a template gets, see the <a href="../templates/">Templates</a> reference.</p>
-<p>A template can add each session to one note. In that case, the template gets <code>running_note</code>. <code>running_note.name</code> is the note name. <code>running_note.appending</code> is <code>false</code> when the session creates the note, and <code>true</code> when the note exists. For a new note per session, <code>running_note</code> is empty. See <a href="../config/#one-note-for-many-sessions">One note for many sessions</a>.</p>
+<p>A template sets the layout of the note. To write your own template, or to keep your templates in your vault, see <a href="../templates/">Templates</a>.</p>
 <h2 id="writing-to-the-vault">Writing to the vault</h2>
-<p>smolscribe writes the note to a folder in your vault, for example <code>Meetings/Inbox</code>. The file name is the date and the title, for example <code>2026-12-13 Sprint planning.md</code>. smolscribe removes characters that Obsidian does not allow in a file name: <code>\ / : * ? " &lt; &gt; | # ^ [ ]</code>.</p>
-<p>smolscribe never replaces a file in your vault. If <code>2026-12-13 Sprint planning.md</code> exists, smolscribe writes <code>2026-12-13 Sprint planning 2.md</code>. You can edit a note in Obsidian, and a new write does not change your edits.</p>
-<p>smolscribe does not write outside the vault. A folder that goes outside the vault, for example <code>../Other</code>, is an error.</p>
+<p>The file name is the date and the title, for example <code>2026-12-13 Sprint planning.md</code>. smolscribe removes the characters that Obsidian does not allow in a file name.</p>
+<p>smolscribe never replaces a file. If the file exists, smolscribe writes <code>2026-12-13 Sprint planning 2.md</code>. It never writes outside your vault.</p>
 <h3 id="folders-from-the-date-and-the-title">Folders from the date and the title</h3>
-<p>A folder can have placeholders. smolscribe fills them when it writes the note, and makes each folder that does not exist. Use the same <code>{{ }}</code> form as a template:</p>
+<p>A folder can have placeholders. smolscribe fills them when it writes the note:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[profiles.meeting]</span>
 <span class="n">folder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Meetings/{{ date }}/{{ slug }}"</span>
 </code></pre></div>
-<p>For a meeting on 15 December 2026 with the title "Decomposition meeting", the note goes in <code>Meetings/2026-12-15/decomposition-meeting/</code>.</p>
+<p>For a meeting on 15 December 2026 with the title "Decomposition meeting", the note goes in <code>Meetings/2026-12-15/decomposition-meeting/</code>. smolscribe makes each folder that does not exist.</p>
 <table>
 <thead>
 <tr>
 <th>Placeholder</th>
-<th>Value</th>
 <th>Example</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>{{ date }}</code></td>
-<td>The date that the session started</td>
 <td><code>2026-12-15</code></td>
 </tr>
 <tr>
 <td><code>{{ year }}</code></td>
-<td>The year</td>
 <td><code>2026</code></td>
 </tr>
 <tr>
 <td><code>{{ month }}</code></td>
-<td>The month, with two digits</td>
 <td><code>12</code></td>
 </tr>
 <tr>
 <td><code>{{ day }}</code></td>
-<td>The day, with two digits</td>
 <td><code>15</code></td>
 </tr>
 <tr>
 <td><code>{{ title }}</code></td>
-<td>The title, or the session id if there is no title</td>
 <td><code>Decomposition meeting</code></td>
 </tr>
 <tr>
 <td><code>{{ slug }}</code></td>
-<td>The title in lower case, with <code>-</code> between words</td>
 <td><code>decomposition-meeting</code></td>
 </tr>
 <tr>
 <td><code>{{ profile }}</code></td>
-<td>The profile name</td>
 <td><code>meeting</code></td>
 </tr>
 </tbody>
 </table>
-<p>smolscribe removes the characters that Obsidian does not allow from each value. A <code>/</code> in a title does not make a folder. An unknown placeholder, for example <code>{{ week }}</code>, is an error when smolscribe loads or saves the config.</p>
-<p>The wrap-up screen shows the folder with its placeholders. The folder list shows it first, so <code>Enter</code> keeps it:</p>
+<p>The date is the day when the session started. If there is no title, <code>{{ title }}</code> is the session id. A <code>/</code> in a title does not make a folder.</p>
 <p><img alt="The folder list with a folder that has placeholders" src="../screens/78-wizard-folder-placeholders.svg" /></p>
-<h2 id="wrap-up-in-the-app">Wrap up in the app</h2>
-<p>When you stop a recording in the app, the wrap-up screen opens. It has one row for each choice:</p>
-<table>
-<thead>
-<tr>
-<th>Row</th>
-<th>What it sets</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Profile</td>
-<td>The profile for the note. A meeting starts with the <code>meeting</code> profile. A voice note starts with the <code>voice_note</code> profile.</td>
-</tr>
-<tr>
-<td>Title</td>
-<td>The note title. The file name is the date and the title. If you type no title and the summary is on, the row shows <code>Auto</code>, and you get the title from Ollama to edit after the summary. See <a href="../summary/#title-and-tags">Title and tags</a>. Without a summary, smolscribe uses the session id.</td>
-</tr>
-<tr>
-<td>Note</td>
-<td>Only for a profile with <code>write = "append"</code>. The note that gets this session. Pick a note in the folder, or type a new name.</td>
-</tr>
-<tr>
-<td>Folder</td>
-<td>The vault folder. Pick a folder, or type a new folder. smolscribe makes a new folder when it writes the note. The folder can have <a href="#folders-from-the-date-and-the-title">placeholders</a>.</td>
-</tr>
-<tr>
-<td>Audio</td>
-<td>"Delete in N days" or "Keep". N is <code>general.audio_retention_days</code>. The row shows only when <code>general.ask_keep_audio</code> is <code>true</code>.</td>
-</tr>
-<tr>
-<td>Summary</td>
-<td>On or off. The row shows only when <code>llm.enabled</code> is <code>true</code> and <code>llm.model</code> has a model name. The profile sets the first value.</td>
-</tr>
-<tr>
-<td>Voices</td>
-<td>On or off: split the call into voices for this session. See <a href="../review/#voices">Voices</a>. The row shows only for a meeting when <code>asr.voices</code> is <code>true</code> and the speaker voices model is on your computer. It starts at off when your speaker marks name only one person, because then the call has only one voice. smolscribe does not keep this choice in <code>meta.toml</code>.</td>
-</tr>
-</tbody>
-</table>
-<p><img alt="The wrap-up screen with an empty title" src="../screens/106-wizard-auto-title.svg" /></p>
-<p>These are the keys:</p>
-<table>
-<thead>
-<tr>
-<th>Key</th>
-<th>Action</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>↑</code> <code>↓</code></td>
-<td>Moves to the next row or the previous row.</td>
-</tr>
-<tr>
-<td><code>Enter</code></td>
-<td>Opens the list for Profile, Note or Folder, or changes Audio, Summary or Voices.</td>
-</tr>
-<tr>
-<td><code>ctrl+s</code></td>
-<td>Transcribes the session and opens the review screen.</td>
-</tr>
-<tr>
-<td><code>Esc</code></td>
-<td>Closes the wrap-up screen. The session stays in the sessions folder. You can process it later with <code>smolscribe process</code>.</td>
-</tr>
-</tbody>
-</table>
-<p>In a list, type some letters to filter it. The letters must be in the same order as in the name, but they do not have to be next to each other. For example, <code>mip</code> finds <code>Meetings/Inbox/Planning</code>. Press <code>Enter</code> to pick the line that is highlighted.</p>
-<p>smolscribe writes each choice to <code>meta.toml</code> immediately. If you quit the app, you keep your choices.</p>
-<p>Then the processing screen shows a bar for each channel. A spinner turns beside the step that runs, so you can see that the summary is not stuck. A line under the bars tells you what the step does, for example "Telling the voices apart". The line changes every 4 seconds. <code>Esc</code> stops processing at the next 2-minute part of the audio and goes back to the wrap-up screen. <code>transcript.jsonl</code> does not change when you stop processing.</p>
-<p><img alt="The processing screen" src="../screens/23-processing.svg" /></p>
-<p>Then the review screen opens. There you label the speakers, correct the text and move your notes. Press <code>w</code> to write the note. See <a href="../review/">Review a transcript</a>.</p>
-<p>If the summary is on, smolscribe sends the transcript to Ollama after the transcription. If the summary fails, smolscribe writes the note without it, and the app shows the reason.</p>
-<p>When the note is in the vault, the app shows its path. If smolscribe cannot write to the vault, the app shows the error and keeps the note as <code>note.md</code> in the session folder.</p>
-<p>If the speech model is not on your computer, the Models screen opens before processing. Download a model there, then press <code>Esc</code> to continue. See <a href="../doctor/">Doctor and models</a>.</p>
 
 
 

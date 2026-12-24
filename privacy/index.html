@@ -753,6 +753,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -1090,15 +1117,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-smolscribe-connects-to" class="md-nav__link">
+  <a href="#what-it-connects-to" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What smolscribe connects to
+        What it connects to
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="What smolscribe connects to">
+    <nav class="md-nav" aria-label="What it connects to">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1261,15 +1288,15 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-smolscribe-connects-to" class="md-nav__link">
+  <a href="#what-it-connects-to" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What smolscribe connects to
+        What it connects to
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="What smolscribe connects to">
+    <nav class="md-nav" aria-label="What it connects to">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1342,8 +1369,9 @@
 
 
 <h1 id="privacy">Privacy</h1>
-<p>smolscribe runs on your computer. It sends no audio, transcript or notes to a cloud service. It needs no account and sends no telemetry.</p>
-<h2 id="what-smolscribe-connects-to">What smolscribe connects to</h2>
+<p>smolscribe runs on your computer. It has no account, no telemetry and no cloud service. Your audio never leaves your computer.</p>
+<h2 id="what-it-connects-to">What it connects to</h2>
+<p>These are the only connections that smolscribe makes:</p>
 <table>
 <thead>
 <tr>
@@ -1355,38 +1383,36 @@
 <tbody>
 <tr>
 <td>Hugging Face</td>
-<td>Only when you download a speech model.</td>
+<td>When you download a model.</td>
 <td>A request for the model files.</td>
 </tr>
 <tr>
-<td>Ollama at <code>llm.base_url</code></td>
-<td>Only when the summary is on, when <code>smolscribe doctor</code> checks Ollama, when you open the Ollama model list in Settings, and on the Ask screen.</td>
-<td>The transcript and your notes, for a summary. The notes in your profile folders and your question, for <a href="../ask/">Ask your notes</a>.</td>
+<td>Ollama</td>
+<td>When you use summaries or <a href="../ask/">Ask your notes</a>, when doctor checks Ollama, and when you open the list of Ollama models in Settings.</td>
+<td>For a summary, the transcript and your notes. For Ask, your question and the notes in your profile folders. Doctor and the model list send no text.</td>
 </tr>
 <tr>
 <td>PyPI, through uv</td>
-<td>Only when you run <code>smolscribe upgrade</code>.</td>
-<td>A request for the newest smolscribe package.</td>
+<td>When you run <code>smolscribe upgrade</code>.</td>
+<td>A request for the newest version.</td>
 </tr>
 </tbody>
 </table>
-<p>smolscribe makes no other connections.</p>
 <h3 id="hugging-face">Hugging Face</h3>
-<p>During a session, smolscribe sets <code>HF_HUB_OFFLINE=1</code>, so recording and processing do not connect to Hugging Face. A model download runs in a separate process that turns offline mode off for that process only. If you set <code>HF_HUB_OFFLINE</code> in your shell, smolscribe uses your value. See <a href="../processing/#before-you-process">Process a session</a>.</p>
+<p>The model library can connect to Hugging Face to look for updates. smolscribe sets <code>HF_HUB_OFFLINE=1</code> to stop this, except when you download a model. If you set <code>HF_HUB_OFFLINE</code> in your shell, smolscribe uses your value.</p>
 <h3 id="ollama">Ollama</h3>
-<p>The default <code>llm.base_url</code> is <code>http://localhost:11434</code>, so the transcript stays on your computer. If you set an address on a different computer, smolscribe sends the transcript to that computer. smolscribe never sends the request through a proxy, also when your shell sets <code>HTTP_PROXY</code>. The summary is off by default. See <a href="../summary/">Summarise a session</a>.</p>
+<p>Summaries are off by default. When you turn them on, smolscribe connects to Ollama on your own computer, at <code>http://localhost:11434</code>. If you set <code>llm.base_url</code> to a different computer, smolscribe sends your transcripts and notes to that computer. smolscribe never uses a proxy for these requests, even if you set <code>HTTP_PROXY</code>.</p>
 <h2 id="what-smolscribe-keeps">What smolscribe keeps</h2>
-<p>smolscribe keeps each session in <code>~/.local/share/smolscribe/sessions/</code>: the audio, your notes, the transcript and the summary. All the files are plain text or WAV. See <a href="../session-files/">Session files</a>.</p>
-<p>smolscribe deletes the audio of a transcribed session after <code>general.audio_retention_days</code>, unless you keep it. It never deletes a text file. See <a href="../sessions/#audio-retention">Audio retention</a>.</p>
-<p>The note goes into your Obsidian vault. smolscribe never replaces a file in your vault.</p>
+<p>Each session has a folder in <code>~/.local/share/smolscribe/sessions/</code> with the audio, transcript, notes and summary. See <a href="../session-files/">Session files</a>.</p>
+<p>smolscribe deletes the audio of a transcribed session after 7 days, unless you keep it. It keeps the transcript until you delete it, or until the <a href="../sessions/#transcript-retention">number of days that you set</a>. smolscribe never replaces or deletes the note in your vault.</p>
 <h2 id="consent">Consent</h2>
-<p>Before a meeting records, smolscribe asks two questions:</p>
+<p>Before a meeting starts, smolscribe asks two questions:</p>
 <ol>
 <li>Do all participants in this meeting consent to being recorded?</li>
 <li>Do you have the right to record this session, under your workplace policy and the law?</li>
 </ol>
-<p>If you answer no to a question, smolscribe records nothing. In the app, the recording starts only when you press <code>Enter</code> on the ready screen. smolscribe writes the time of your answers to <code>meta.toml</code>, and the note shows it. A voice note records only you, so it asks no questions.</p>
-<p>In the app, <code>general.require_consent = false</code> turns the questions off. <code>smolscribe record</code> always asks them. You are responsible for the consent of each person that you record.</p>
+<p>If you answer no to a question, smolscribe records nothing. If you answer yes to both, smolscribe writes the time of your answers to <code>meta.toml</code> and to the note.</p>
+<p>To turn off the questions in the app, set <code>general.require_consent = false</code>. The <code>smolscribe record</code> command always asks. You are responsible for the consent of each person that you record.</p>
 
 
 

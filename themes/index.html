@@ -758,6 +758,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -871,21 +898,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#change-the-theme" class="md-nav__link">
+  <a href="#built-in-themes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change the theme
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-built-in-themes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The built-in themes
+        Built-in themes
       </span>
     </span>
   </a>
@@ -905,10 +921,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#start-from-a-built-in-theme" class="md-nav__link">
+  <a href="#change-only-a-few-colours" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Start from a built-in theme
+        Change only a few colours
       </span>
     </span>
   </a>
@@ -927,21 +943,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#change-a-theme-file" class="md-nav__link">
+  <a href="#if-a-theme-is-not-in-the-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change a theme file
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#errors" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Errors
+        If a theme is not in the list
       </span>
     </span>
   </a>
@@ -1283,21 +1288,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#change-the-theme" class="md-nav__link">
+  <a href="#built-in-themes" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change the theme
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-built-in-themes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The built-in themes
+        Built-in themes
       </span>
     </span>
   </a>
@@ -1317,10 +1311,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#start-from-a-built-in-theme" class="md-nav__link">
+  <a href="#change-only-a-few-colours" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Start from a built-in theme
+        Change only a few colours
       </span>
     </span>
   </a>
@@ -1339,21 +1333,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#change-a-theme-file" class="md-nav__link">
+  <a href="#if-a-theme-is-not-in-the-list" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Change a theme file
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#errors" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Errors
+        If a theme is not in the list
       </span>
     </span>
   </a>
@@ -1386,28 +1369,15 @@
 
 
 <h1 id="themes">Themes</h1>
-<p>A theme sets the colours of the app. smolscribe has 7 built-in themes. The default theme is Catppuccin Mocha. You can also <a href="#add-your-own-theme">add your own theme</a>.</p>
-<h2 id="change-the-theme">Change the theme</h2>
-<ol>
-<li>Press <code>c</code> on the start screen to open the settings.</li>
-<li>In the General section, select <strong>Theme</strong> and press <code>Enter</code>.</li>
-<li>Select a theme with <code>↑</code> and <code>↓</code>, then press <code>Enter</code>. The colours change at once.</li>
-<li>Press <code>^s</code> to save.</li>
-</ol>
+<p>smolscribe has 7 themes. You can also <a href="#add-your-own-theme">add your own</a>.</p>
+<p>Press <code>c</code> on the start screen, then select <strong>Theme</strong> in the General section. The colours change when you select a theme. Press <code>ctrl+s</code> to save the theme. To go back to the old theme, press <code>Esc</code> and discard your changes.</p>
 <p><img alt="The theme list" src="../screens/57-settings-theme.svg" /></p>
-<p>If you press <code>Esc</code> and discard your changes, the old theme comes back.</p>
-<p>You can also set <code>ui.theme</code> in <code>~/.config/smolscribe/config.toml</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">[ui]</span>
-<span class="n">theme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"tokyo-night"</span>
-</code></pre></div>
-<p>If the config has no <code>[ui]</code> table, smolscribe uses <code>catppuccin-mocha</code>. For the rules of the config file, see the <a href="../config-reference/#ui">Config reference</a>.</p>
-<h2 id="the-built-in-themes">The built-in themes</h2>
-<p>Each theme uses a soft purple from its own palette for the selected item and the key hints. The screens below show the recording screen in each theme.</p>
+<h2 id="built-in-themes">Built-in themes</h2>
 <table>
 <thead>
 <tr>
 <th>Theme</th>
-<th><code>ui.theme</code></th>
+<th>Name in the config</th>
 <th>Look</th>
 </tr>
 </thead>
@@ -1415,7 +1385,7 @@
 <tr>
 <td>Catppuccin Mocha</td>
 <td><code>catppuccin-mocha</code></td>
-<td>Dark. This is the default.</td>
+<td>Dark. The default.</td>
 </tr>
 <tr>
 <td>Catppuccin Macchiato</td>
@@ -1425,7 +1395,7 @@
 <tr>
 <td>Catppuccin Frappé</td>
 <td><code>catppuccin-frappe</code></td>
-<td>Dark, lighter than Macchiato.</td>
+<td>Dark, a little lighter than Macchiato.</td>
 </tr>
 <tr>
 <td>Catppuccin Latte</td>
@@ -1445,7 +1415,7 @@
 <tr>
 <td>smolscribe classic</td>
 <td><code>classic</code></td>
-<td>Dark, on near-black. This was the first smolscribe look.</td>
+<td>Almost black. This was the first smolscribe theme.</td>
 </tr>
 </tbody>
 </table>
@@ -1480,7 +1450,7 @@
 </figure>
 </div>
 <h2 id="add-your-own-theme">Add your own theme</h2>
-<p>A theme of your own is a TOML file in <code>~/.config/smolscribe/themes/</code>. Each file is one theme.</p>
+<p>A theme is a TOML file in <code>~/.config/smolscribe/themes/</code>.</p>
 <ol>
 <li>
 <p>Make the folder:</p>
@@ -1488,10 +1458,7 @@
 </code></pre></div>
 </li>
 <li>
-<p>Make a file in the folder, for example <code>gruvbox.toml</code>. The file name can have letters, digits, <code>-</code> and <code>_</code>. It cannot be the name of a built-in theme.</p>
-</li>
-<li>
-<p>Set the colours that you want to change. This file is a full example:</p>
+<p>Add a file, for example <code>gruvbox.toml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Gruvbox"</span>
 <span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"catppuccin-mocha"</span>
 
@@ -1513,124 +1480,100 @@
 </code></pre></div>
 </li>
 <li>
-<p>Press <code>c</code> on the start screen, select <strong>Theme</strong> and press <code>Enter</code>. Your theme is at the end of the list.</p>
+<p>Select your theme at the end of the theme list, then press <code>ctrl+s</code>.</p>
 </li>
-<li>Select your theme and press <code>Enter</code>. Then press <code>^s</code> to save.</li>
 </ol>
 <p><img alt="A custom theme in the theme list" src="../screens/110-settings-custom-theme.svg" /></p>
-<p>The recording screen in this theme:</p>
 <p><img alt="The recording screen in the Gruvbox theme" src="../screens/111-meeting-custom-theme.svg" /></p>
-<p>In <code>config.toml</code>, the name of the theme is the file name without <code>.toml</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">[ui]</span>
-<span class="n">theme</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"gruvbox"</span>
-</code></pre></div>
-<h3 id="start-from-a-built-in-theme">Start from a built-in theme</h3>
-<p>Each key is optional. smolscribe takes a missing colour from the theme in <code>base</code>. This theme is Catppuccin Latte with a blue accent:</p>
+<p>The file name can have letters, digits, <code>-</code> and <code>_</code>. It cannot be the name of a built-in theme. In the config, the name of the theme is the file name without <code>.toml</code>.</p>
+<h3 id="change-only-a-few-colours">Change only a few colours</h3>
+<p>Each key is optional. smolscribe takes a missing colour from the <code>base</code> theme. This example is Catppuccin Latte with a blue accent:</p>
 <div class="highlight"><pre><span></span><code><span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Latte blue"</span>
 <span class="n">base</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"catppuccin-latte"</span>
 <span class="n">accent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"#1e66f5"</span>
 </code></pre></div>
 <h3 id="theme-keys">Theme keys</h3>
+<p>Write each colour as <code>#</code> and 6 hex digits, for example <code>"#d3869b"</code>. You cannot use the name of a colour.</p>
 <table>
 <thead>
 <tr>
 <th>Key</th>
-<th>Type</th>
-<th>What it does</th>
+<th>What it sets</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>label</code></td>
-<td>text</td>
-<td>The name in the theme list. If it is missing, smolscribe shows the file name.</td>
+<td>The name in the theme list. The default is the file name.</td>
 </tr>
 <tr>
 <td><code>base</code></td>
-<td>the name of a built-in theme</td>
-<td>The theme that gives the missing values. The default is <code>catppuccin-mocha</code>.</td>
+<td>The built-in theme to start from. The default is <code>catppuccin-mocha</code>.</td>
 </tr>
 <tr>
 <td><code>dark</code></td>
-<td><code>true</code> or <code>false</code></td>
-<td>Set it to <code>false</code> for a light theme. If it is missing, smolscribe uses the value of <code>base</code>.</td>
+<td><code>true</code> or <code>false</code>. Use <code>false</code> for a light theme. The default comes from <code>base</code>.</td>
 </tr>
 <tr>
 <td><code>background</code></td>
-<td>colour</td>
 <td>The background of each screen.</td>
 </tr>
 <tr>
 <td><code>surface</code></td>
-<td>colour</td>
 <td>The bottom bar of the recording screen, and the selected item in a list window.</td>
 </tr>
 <tr>
 <td><code>panel</code></td>
-<td>colour</td>
-<td>The top bar, the key hints bar, windows and the selected row.</td>
+<td>The top bar, the key hints, windows and the selected row.</td>
 </tr>
 <tr>
 <td><code>foreground</code></td>
-<td>colour</td>
 <td>Text.</td>
 </tr>
 <tr>
 <td><code>muted</code></td>
-<td>colour</td>
-<td>Labels, and the other people in a call before they have a name.</td>
+<td>Labels, and the people on a call who have no name.</td>
 </tr>
 <tr>
 <td><code>dim</code></td>
-<td>colour</td>
-<td>Times, hints and live text that can still change.</td>
+<td>Times, hints, and live text that can still change.</td>
 </tr>
 <tr>
 <td><code>accent</code></td>
-<td>colour</td>
 <td>Your name, your notes, borders and keys.</td>
 </tr>
 <tr>
 <td><code>rec</code></td>
-<td>colour</td>
 <td>The recording dot and errors.</td>
 </tr>
 <tr>
 <td><code>bookmark</code></td>
-<td>colour</td>
 <td>Bookmarks.</td>
 </tr>
 <tr>
+<td><code>people</code></td>
+<td>A list of colours for the speakers, in the order that they first speak. After the last colour, smolscribe starts again at the first.</td>
+</tr>
+<tr>
 <td><code>speaker</code></td>
-<td>colour</td>
-<td>A speaker who has no colour from <code>people</code>.</td>
+<td>A speaker with no colour from <code>people</code>.</td>
 </tr>
 <tr>
 <td><code>warning</code></td>
-<td>colour</td>
 <td>Warnings, and the <strong>Unsaved</strong> mark.</td>
 </tr>
 <tr>
 <td><code>success</code></td>
-<td>colour</td>
 <td>A good result, for example more recorded time than last week.</td>
-</tr>
-<tr>
-<td><code>people</code></td>
-<td>list of colours</td>
-<td>One colour for each speaker, in the order that they first speak. After the last colour, smolscribe starts again at the first.</td>
 </tr>
 </tbody>
 </table>
-<p>Write each colour as <code>#</code> and 6 hex digits, for example <code>"#d3869b"</code>. smolscribe does not know colour names.</p>
-<p>Smol does not use the theme. To change the colour of Smol, see <a href="../settings/#mascot">Mascot</a>.</p>
-<h3 id="change-a-theme-file">Change a theme file</h3>
-<p>smolscribe reads the theme files when it starts, and each time that you open the theme list. To see a change in your file, open the list and select the theme again.</p>
-<h3 id="errors">Errors</h3>
-<p>If a theme file has an error, the theme is not in the list, and smolscribe shows the file, the key and the reason. For example:</p>
+<p>Smol has the same colour in every theme. To change it, see <a href="../settings/#mascot">Mascot</a>.</p>
+<h3 id="if-a-theme-is-not-in-the-list">If a theme is not in the list</h3>
+<p>If a theme file has an error, the theme is not in the list. smolscribe shows the file and the reason:</p>
 <div class="highlight"><pre><span></span><code>~/.config/smolscribe/themes/gruvbox.toml: 'accent' must be a colour such as '#cba6f7', got 'purple'
 </code></pre></div>
-<p>If your config uses a theme that has an error or that does not exist, smolscribe starts with Catppuccin Mocha and shows the error. Your config does not change.</p>
+<p>Correct the file, then open the list again. If smolscribe cannot find or read the theme in your config, it uses Catppuccin Mocha. It does not change your config.</p>
 
 
 

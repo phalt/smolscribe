@@ -418,17 +418,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#start-here" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Start here
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -801,6 +790,33 @@
     
   
   Sessions and audio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="./obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
 
     
   </span>
@@ -1225,17 +1241,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#start-here" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Start here
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1259,33 +1264,27 @@
 <div class="ss-hero">
 <p><img alt="" class="ss-smol" src="assets/smol-write.svg" /></p>
 <h1 id="smolscribe">smolscribe</h1>
-<p class="ss-lede">Tiny TUI transcriber that writes templated notes from speech.</p>
+<p class="ss-lede">Meetings in. Markdown out.</p>
 <p><a class="md-button md-button--primary" href="install/">Install</a>
 <a class="md-button" href="quickstart/">Quick start</a>
 <a class="md-button" href="config-reference/">Config reference</a></p>
 </div>
-<p>smolscribe records both sides of a meeting: your microphone and the call audio. It runs on a Mac with Apple silicon and on Linux x86_64. You add notes while it records. After the meeting, it transcribes the audio on your computer, puts your notes at the correct points in the transcript, and writes a Markdown note into your Obsidian vault from a template.</p>
+<p>smolscribe is a tiny terminal app that records your meetings and writes Markdown notes. It records your microphone and the call, and you add notes while it records. When you stop, it transcribes the audio on your computer. Then it puts your notes in the correct places in the transcript, and writes the result to your Obsidian vault.</p>
 <p><img alt="The recording screen with live text, notes and sound meters" src="screens/05-meeting.svg" /></p>
-<p>All the work happens on your computer. smolscribe sends no audio and no text to a cloud service. See <a href="privacy/">Privacy</a>.</p>
-<p>Linux support is alpha. See <a href="linux/">Linux</a>.</p>
+<p>Your audio never leaves your computer. There is no account and no telemetry. <a href="privacy/">Privacy</a> lists the few connections that smolscribe makes.</p>
+<p>smolscribe runs on Macs with Apple silicon. It also runs on <a href="linux/">Linux</a>, but Linux support is alpha.</p>
 <h2 id="what-it-does">What it does</h2>
 <ul>
-<li>Records a meeting or a voice note. A meeting records your microphone and the call audio. A voice note records only your microphone.</li>
-<li>Shows live text while it records. You add notes, bookmarks and speaker names with one key.</li>
-<li>Transcribes each channel with the NVIDIA Parakeet speech model: parakeet-mlx on the Mac, ONNX Runtime on Linux. The NVIDIA Nemotron streaming model is a smaller choice on both. See <a href="credits/">Credits</a>.</li>
-<li>Lets you label speakers, correct text and move notes before it writes the note.</li>
-<li>Corrects names with your dictionary.</li>
-<li>Writes a summary with a local Ollama model, if you want one.</li>
-<li>Writes a new note for each session, or adds each session to one note, for example one note for each 1:1.</li>
-<li>Keeps each session as plain text and WAV files, so you can process it again at any time.</li>
+<li>Records meetings. It can also record voice notes with only your microphone.</li>
+<li>Shows live text while people talk.</li>
+<li>Adds notes, bookmarks and speaker names with one key.</li>
+<li>Lets you correct the transcript before it writes the note.</li>
+<li>Corrects names with your own <a href="notes/#dictionary">dictionary</a>.</li>
+<li>Writes the note from <a href="templates/">a template you can change</a>.</li>
+<li>Adds a <a href="summary/">summary</a>, or <a href="ask/">answers questions about old notes</a>, if you use a local Ollama model.</li>
 </ul>
-<h2 id="start-here">Start here</h2>
-<ol>
-<li><a href="install/">Install</a> smolscribe.</li>
-<li>Follow the <a href="quickstart/">Quick start</a> to record your first meeting.</li>
-<li>Read <a href="config/">Configuration</a> to set your vault, your name and your profiles.</li>
-<li>Pick the colours of the app on the <a href="themes/">Themes</a> page.</li>
-</ol>
+<p>smolscribe keeps each session on your disk as plain text and WAV files. You can open them without smolscribe.</p>
+<p>To start, <a href="install/">install smolscribe</a>. Then follow the <a href="quickstart/">quick start</a>.</p>
 
 
 

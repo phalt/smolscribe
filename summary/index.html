@@ -693,50 +693,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#summarise-a-processed-session" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Summarise a processed session
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#summarise-during-process" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Summarise during process
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#context-size" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Context size
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-prompt" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The prompt
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#title-and-tags" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -759,10 +715,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-the-summary-fails" class="md-nav__link">
+  <a href="#change-the-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When the summary fails
+        Change the prompt
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summarise-with-a-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summarise with a command
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-meetings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long meetings
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-the-summary-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        If the summary fails
       </span>
     </span>
   </a>
@@ -874,6 +863,33 @@
     
   
   Sessions and audio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
 
     
   </span>
@@ -1299,50 +1315,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#summarise-a-processed-session" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Summarise a processed session
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#summarise-during-process" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Summarise during process
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#context-size" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Context size
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-prompt" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The prompt
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#title-and-tags" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1365,10 +1337,43 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-the-summary-fails" class="md-nav__link">
+  <a href="#change-the-prompt" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When the summary fails
+        Change the prompt
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#summarise-with-a-command" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Summarise with a command
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#long-meetings" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Long meetings
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#if-the-summary-fails" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        If the summary fails
       </span>
     </span>
   </a>
@@ -1396,70 +1401,51 @@
 
 
 <h1 id="summarise-a-session">Summarise a session</h1>
-<p>smolscribe can write a summary of a session with <a href="https://ollama.com">Ollama</a>. Ollama runs the language model on your computer. smolscribe sends the transcript only to the Ollama address in the config, and never through a proxy.</p>
-<p>The summary goes into <code>summary.md</code> in the session folder. The note shows it in the Summary section.</p>
+<p>smolscribe can add a summary to your notes with <a href="https://ollama.com">Ollama</a>. Ollama runs language models on your own computer. The summary has the decisions, action items, open questions and key quotes. To get different content, <a href="#change-the-prompt">change the prompt</a>.</p>
 <h2 id="before-you-summarise">Before you summarise</h2>
 <ol>
 <li>Install Ollama and start it.</li>
 <li>
-<p>Download a model. Pick a model that fits in the memory of your computer. For example:</p>
+<p>Download a model that fits in the memory of your computer. For example:</p>
 <div class="highlight"><pre><span></span><code>ollama<span class="w"> </span>pull<span class="w"> </span>qwen2.5:14b
 </code></pre></div>
 </li>
 <li>
-<p>Set the model in the <code>[llm]</code> table of the <a href="../config/">config</a>:</p>
+<p>In the app, go to Settings &gt; Summary &gt; <strong>Model</strong> and select the model. This also turns on summaries. Press <code>ctrl+s</code> to save.</p>
+</li>
+</ol>
+<p>You can also do step 3 in <code>~/.config/smolscribe/config.toml</code>:</p>
 <div class="highlight"><pre><span></span><code><span class="k">[llm]</span>
 <span class="n">enabled</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="n">model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"qwen2.5:14b"</span>
-<span class="n">num_ctx</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">32768</span>
 </code></pre></div>
-</li>
-</ol>
-<h2 id="summarise-a-processed-session">Summarise a processed session</h2>
-<p>A session must have <code>transcript.jsonl</code> first. See <a href="../processing/">Process a session</a>. Then give the session folder, or the session id:</p>
+<p>A session then gets a summary if its <a href="../config/#profiles">profile</a> has <code>summary = true</code>. The <code>meeting</code> profile has this setting, and the <code>voice_note</code> profile does not. To change it for one session, use the wrap-up screen.</p>
+<h2 id="title-and-tags">Title and tags</h2>
+<p>Ollama also suggests a title and up to 5 tags for each note. When one of your earlier tags fits, Ollama uses it again.</p>
+<p>If you typed a title on the wrap-up screen, smolscribe uses your title. If you did not, the app shows the suggested title. Edit it if necessary, then press <code>Enter</code> to write the note.</p>
+<p><img alt="The suggested title before the write" src="../screens/109-title-suggested.svg" /></p>
+<p>The tags go in the frontmatter of the note, and Obsidian finds them there. In a <a href="../config/#one-note-for-many-sessions">running note</a>, the tags go on a line below the heading of the session.</p>
+<p><img alt="The tags after the note is written" src="../screens/107-written-tags.svg" /></p>
+<p>To turn this off, set <strong>Title and tags</strong> to Off in Settings &gt; Summary.</p>
+<h2 id="action-items">Action items</h2>
+<p>Each action item is an Obsidian task that you can tick, for example <code>- [ ] Sam: send the pricing draft by Friday.</code></p>
+<p>If you have your own prompt, add an instruction to write tasks.</p>
+<h2 id="change-the-prompt">Change the prompt</h2>
+<p>Go to Settings &gt; <strong>Prompt</strong>. The <a href="../settings/#prompt">Prompt screen</a> shows your prompt and the text of a session. With the prompt, smolscribe sends the title, the transcript, your notes and the names in your dictionary.</p>
+<h2 id="summarise-with-a-command">Summarise with a command</h2>
 <div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>summarise<span class="w"> </span><span class="m">2026</span>-12-13_140005
 </code></pre></div>
-<p>smolscribe shows the summary while the model writes it. Then it writes <code>summary.md</code> and <code>note.md</code> in the session folder, and tells you how many tokens the prompt used.</p>
-<p>These options change the config for one run:</p>
+<p>This command writes a new <code>summary.md</code> and <code>note.md</code> in the session folder. The session must have a transcript. To use a different model or context size for one run, use <code>--model</code> and <code>--num-ctx</code>.</p>
+<p><code>smolscribe process</code> also makes a summary, with the same rules as the app.</p>
+<h2 id="long-meetings">Long meetings</h2>
+<p>A model can read a limited quantity of text at one time. This limit is the context size, in tokens. A token is about four characters. One hour of a meeting is often 10,000 to 20,000 tokens.</p>
+<p>The default context size of Ollama can be only 4,096 tokens. If the text is too long, Ollama removes some of it and does not tell you. To prevent this, smolscribe asks for 32,768 tokens and tells Ollama not to remove text. If your session is still too long, smolscribe makes no summary and shows the necessary size. Set this size in Settings &gt; Summary &gt; <strong>Context</strong>. A larger context uses more memory.</p>
+<h2 id="if-the-summary-fails">If the summary fails</h2>
+<p>smolscribe still writes the note, without a new summary, and shows the reason. These are the usual reasons:</p>
 <ul>
-<li><code>--model</code> sets the Ollama model. The default is <code>llm.model</code>.</li>
-<li><code>--num-ctx</code> sets the context size in tokens. The default is <code>llm.num_ctx</code>.</li>
-<li><code>--sessions</code> sets the folder that holds the session folders, if you use a session id.</li>
-</ul>
-<p>You can summarise a session again at any time. Each run replaces <code>summary.md</code>.</p>
-<h2 id="summarise-during-process">Summarise during process</h2>
-<p><code>smolscribe process</code> makes a summary after the transcript when two settings are <code>true</code>: <code>llm.enabled</code>, and <code>summary</code> in the profile of the session. Use <code>--summary</code> or <code>--no-summary</code> to change this for one run.</p>
-<p>If the summary fails during <code>process</code>, smolscribe shows a warning and still writes the note. The note then has the old summary, or no summary.</p>
-<h2 id="context-size">Context size</h2>
-<p>The context size is the number of tokens that the model can read and write in one request. A token is about four characters of English text. A one-hour meeting is often 10,000 to 20,000 tokens.</p>
-<p>Ollama sets its own context size from the GPU memory of your computer. With less than 24 GiB of GPU memory, it is 4096 tokens. That is too small for most meetings. If the prompt is too long, Ollama removes text from it and does not tell you. So smolscribe sends <code>llm.num_ctx</code> with each request, and tells Ollama to fail and not to remove text.</p>
-<p>Before it calls Ollama, smolscribe estimates the size of the prompt. If the prompt needs more than 80% of <code>llm.num_ctx</code>, smolscribe stops. It shows the size to set, and it writes no summary. The other 20% is for the summary. A larger context uses more memory.</p>
-<h2 id="the-prompt">The prompt</h2>
-<p>smolscribe sends two messages:</p>
-<ol>
-<li>The prompt file. smolscribe uses <code>~/.config/smolscribe/prompts/summary.md</code> if it exists. If not, it uses its own prompt. The prompt asks for decisions, action items with owners, open questions and key quotes. To change the prompt, copy it to <code>~/.config/smolscribe/prompts/summary.md</code> and edit it. <code>llm.prompt_file</code> sets a different file.</li>
-<li>The session. This has the profile label, the title, the transcript with a time and a speaker on each line, and your notes, bookmarks and pauses at their times. If <code>llm.send_dictionary</code> is <code>true</code>, it also has the dictionary terms and the replacement targets, so the summary spells the names correctly.</li>
-</ol>
-<h2 id="title-and-tags">Title and tags</h2>
-<p>After the summary, smolscribe asks Ollama for a title and tags for the note. Ollama reads only the summary, so this request is short. The tags go into the frontmatter of a new note as <code>tags</code>. In a running note, each entry gets its tags on a line below its heading, for example <code>#nimbus #pricing</code>. Obsidian finds the tags in both places.</p>
-<p><img alt="The tags after the note is written" src="../screens/107-written-tags.svg" /></p>
-<p>The prompt also has the tags of your earlier sessions, the most used first. Ollama uses a known tag when one fits, so one subject keeps one tag. A tag is lowercase, with <code>-</code> between words. smolscribe removes <code>#</code>, changes spaces to <code>-</code> and keeps up to 5 tags.</p>
-<p>The title from the wrap-up screen always wins. If you typed no title, the Title row shows <code>Auto</code>. After the summary, the app shows the title from Ollama in a Title field. Press <code>Enter</code> to write the note with it, or change it first. Press <code>Esc</code> to go back to the review screen. Without a summary, there is no suggested title, and smolscribe uses the session id.</p>
-<p><img alt="The suggested title before the write" src="../screens/109-title-suggested.svg" /></p>
-<p><code>smolscribe summarise</code> and <code>smolscribe process</code> ask nothing. They use the title from Ollama when the session has no title.</p>
-<p><img alt="The Title and tags row in the settings" src="../screens/108-settings-summary.svg" /></p>
-<p>smolscribe writes the title and the tags to <code>labels.toml</code> in the session folder. <code>smolscribe summarise</code> makes them again. To turn this step off, set <code>llm.title_and_tags</code> to <code>false</code>, or turn off <strong>Title and tags</strong> in the Summary section of the settings.</p>
-<p>If this step fails, smolscribe still writes the note with the summary, and the app shows the reason.</p>
-<h2 id="action-items">Action items</h2>
-<p>The included prompt writes each action item as an Obsidian task, for example <code>- [ ] Sam: send the pricing draft by Friday.</code> You can tick it in Obsidian. If you have your own prompt file, smolscribe does not change it. To get the tasks, change the Action items part of your prompt file. See <a href="../settings/#prompt">Prompt</a>.</p>
-<h2 id="when-the-summary-fails">When the summary fails</h2>
-<p>smolscribe writes no summary and keeps the old <code>summary.md</code> when:</p>
-<ul>
-<li>Ollama does not run, or <code>llm.base_url</code> is wrong.</li>
-<li>Ollama does not have the model. The message shows the <code>ollama pull</code> command.</li>
-<li>The prompt is too long for <code>llm.num_ctx</code>.</li>
-<li>The summary fills the context before it is complete.</li>
-<li>Ollama stops with an error.</li>
+<li>Ollama does not run, or <strong>Ollama URL</strong> is wrong.</li>
+<li>The model is not on your computer. The message shows the <code>ollama pull</code> command.</li>
+<li>The session is too long for the context size.</li>
 </ul>
 
 

@@ -17,7 +17,7 @@
       
       
       
-        <link rel="prev" href="../sessions/">
+        <link rel="prev" href="../obsidian/">
       
       
         <link rel="next" href="../settings/">
@@ -755,6 +755,33 @@
                   
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
     
   
   
@@ -817,39 +844,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-config-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The config file
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Settings
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#a-vault-for-one-run" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        A vault for one run
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#profiles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -878,10 +872,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#saving" class="md-nav__link">
+  <a href="#a-vault-for-one-run" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Saving
+        A vault for one run
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-config-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The config file
       </span>
     </span>
   </a>
@@ -1272,39 +1277,6 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-config-file" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The config file
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#settings" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Settings
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#a-vault-for-one-run" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        A vault for one run
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#profiles" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1333,10 +1305,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#saving" class="md-nav__link">
+  <a href="#a-vault-for-one-run" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Saving
+        A vault for one run
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-config-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The config file
       </span>
     </span>
   </a>
@@ -1364,9 +1347,35 @@
 
 
 <h1 id="configuration">Configuration</h1>
-<p>smolscribe reads its settings from <code>~/.config/smolscribe/config.toml</code>. If the file does not exist, smolscribe uses its default settings. This page shows the default file and tells you how to add a profile and how smolscribe saves the file. For each key, see the <a href="../config-reference/">Config reference</a>. To change the settings in the app, see <a href="../settings/">Settings in the app</a>.</p>
+<p>You can change most settings <a href="../settings/">in the app</a>. smolscribe keeps them in <code>~/.config/smolscribe/config.toml</code>, and you can also edit that file by hand. The <a href="../config-reference/">config reference</a> describes each key.</p>
+<h2 id="profiles">Profiles</h2>
+<p>A profile is a type of session. smolscribe has two profiles, <code>meeting</code> and <code>voice_note</code>. Add your own profile to give a type of meeting its own folder, template or summary setting. Do this in Settings &gt; <strong>Profiles</strong>, or in the config:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[profiles.standup]</span>
+<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Standup"</span>
+<span class="n">template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"standup.md.j2"</span>
+<span class="n">folder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Meetings/Standups"</span>
+<span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+</code></pre></div>
+<p>Put <code>standup.md.j2</code> in your <a href="../templates/#where-templates-live">templates folder</a>. To use the default layout, set <code>default.md.j2</code>.</p>
+<h3 id="one-note-for-many-sessions">One note for many sessions</h3>
+<p>You can keep all the sessions of a repeated meeting in one note, for example a 1:1 each week. Set <code>write = "append"</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="k">[profiles.one_on_one]</span>
+<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1:1"</span>
+<span class="n">template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"default.md.j2"</span>
+<span class="n">folder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1-1s"</span>
+<span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<span class="n">write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"append"</span>
+</code></pre></div>
+<p>On the wrap-up screen, select the note, for example <code>Sam</code>. The first session makes <code>1-1s/Sam.md</code>. smolscribe adds each later session to the end of that note, below a heading with the date and the title. It never changes the text that is already in the note.</p>
+<p>If you write the same session two times, the note has that session two times.</p>
+<h2 id="a-vault-for-one-run">A vault for one run</h2>
+<p>To use a different vault and keep your config, give the folder:</p>
+<div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>--vault<span class="w"> </span>~/Obsidian/Work
+</code></pre></div>
+<p>The environment variable <code>SMOLSCRIBE_VAULT</code> does the same. The <a href="../obsidian/">Obsidian plugin</a> uses it to open smolscribe on the vault that Obsidian has open.</p>
+<p>The folder must exist. If you change <strong>Vault</strong> in Settings during that run, smolscribe saves your new value to the config.</p>
 <h2 id="the-config-file">The config file</h2>
-<p>This is the default file on a Mac. On Linux, <code>[asr]</code> has <code>backend = "onnx-parakeet"</code> and <code>model = "istupakov/parakeet-tdt-0.6b-v3-onnx"</code>. To change a setting, copy this file to <code>~/.config/smolscribe/config.toml</code> and edit it.</p>
+<p>You can start without a config file. smolscribe then uses these defaults:</p>
 <div class="highlight"><pre><span></span><code><span class="n">config_version</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
 
 <span class="k">[general]</span>
@@ -1402,6 +1411,9 @@
 <span class="n">send_dictionary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 <span class="n">title_and_tags</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 
+<span class="k">[ask]</span>
+<span class="n">embed_model</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"embeddinggemma"</span>
+
 <span class="k">[live]</span>
 <span class="n">chunk_s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">2.0</span>
 <span class="n">window_s</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mf">12.0</span>
@@ -1431,79 +1443,11 @@
 <span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 <span class="n">write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"new"</span>
 </code></pre></div>
-<p>The file must have each key in this example. The exceptions are <code>general.templates_dir</code>, the <code>[live]</code>, <code>[ui]</code> and <code>[mascot]</code> tables, and the <code>write</code> key of a profile. A file without one of them gets the values above. smolscribe stops with an error if a key is missing, if a key has the wrong type, or if the file has a key that smolscribe does not know. The error gives the file, the table, the key and the reason. For example:</p>
+<p>On Linux, <code>[asr]</code> uses <code>backend = "onnx-parakeet"</code> and <code>model = "istupakov/parakeet-tdt-0.6b-v3-onnx"</code>.</p>
+<p>If you write the file by hand, start with this one, because <a href="../config-reference/#rules">most keys are necessary</a>. smolscribe checks the file when it starts. If there is an error, smolscribe stops and shows it:</p>
 <div class="highlight"><pre><span></span><code>~/.config/smolscribe/config.toml [general]: 'user_name' must be a string, got int
 </code></pre></div>
-<h2 id="settings">Settings</h2>
-<p>The <a href="../config-reference/">Config reference</a> gives the type, the default value and the Settings screen row of each key.</p>
-<p>smolscribe writes <code>~</code> back to the file as <code>~</code>. It does not write your home folder in its place.</p>
-<h2 id="a-vault-for-one-run">A vault for one run</h2>
-<p>To use a different vault for one run, give its folder with <code>--vault</code>:</p>
-<div class="highlight"><pre><span></span><code>smolscribe<span class="w"> </span>--vault<span class="w"> </span>~/Obsidian/Work
-</code></pre></div>
-<p>You can also set the environment variable <code>SMOLSCRIBE_VAULT</code>. The Obsidian plugin uses it to open smolscribe on the vault that Obsidian has open.</p>
-<p>The vault for the run shows in <strong>Settings &gt; General &gt; Vault</strong>, and notes go to that vault. The config file keeps its own <code>vault</code>. If you change <strong>Vault</strong> in Settings during the run, smolscribe saves your new value to the file. If the new value is the folder that you gave with <code>--vault</code>, smolscribe does not save it.</p>
-<p>If the folder does not exist, smolscribe stops with an error.</p>
-<h2 id="profiles">Profiles</h2>
-<p>A profile is a type of session, for example a meeting or a voice note. Each profile has a table in <code>[profiles]</code>. The table name is the profile name.</p>
-<table>
-<thead>
-<tr>
-<th>Key</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>label</code></td>
-<td>The name that smolscribe shows.</td>
-</tr>
-<tr>
-<td><code>template</code></td>
-<td>The template file for the note.</td>
-</tr>
-<tr>
-<td><code>folder</code></td>
-<td>The vault folder for the note.</td>
-</tr>
-<tr>
-<td><code>summary</code></td>
-<td>If <code>true</code>, smolscribe makes a summary for this profile.</td>
-</tr>
-<tr>
-<td><code>write</code></td>
-<td><code>new</code> writes a new note for each session. <code>append</code> adds each session to the end of one note. If you leave out <code>write</code>, smolscribe uses <code>new</code>.</td>
-</tr>
-</tbody>
-</table>
-<p>To add a profile, add a table. This example adds a standup profile with its own template:</p>
-<div class="highlight"><pre><span></span><code><span class="k">[profiles.standup]</span>
-<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Standup"</span>
-<span class="n">template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"standup.md.j2"</span>
-<span class="n">folder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"Meetings/Standups"</span>
-<span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
-</code></pre></div>
-<p>Then put <code>standup.md.j2</code> in your templates folder, <code>general.templates_dir</code>. smolscribe looks for a template in that folder first. If the template is not there, smolscribe uses the template that it includes. A template with the same name as an included template replaces the included template. For the values that a template can use, see <a href="../notes/#templates">Templates</a>.</p>
-<h3 id="one-note-for-many-sessions">One note for many sessions</h3>
-<p>Some sessions repeat, for example a 1:1 with the same person each week. To keep all of these sessions in one note, set <code>write = "append"</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="k">[profiles.one_on_one]</span>
-<span class="n">label</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1:1"</span>
-<span class="n">template</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"default.md.j2"</span>
-<span class="n">folder</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"1-1s"</span>
-<span class="n">summary</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-<span class="n">write</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"append"</span>
-</code></pre></div>
-<p>When you write a session, you give the note name, for example <code>Sam</code>. If <code>1-1s/Sam.md</code> does not exist, smolscribe creates it. If it exists, smolscribe adds the session at the end of the note. smolscribe never changes the text that is already in the note, so your edits stay.</p>
-<p>The default template writes the frontmatter only when it creates the note. Each session gets a heading with its date, time and title, for example <code>## 2026-12-13 14:00 Sprint planning</code>. The sections of the session use <code>###</code> headings. Each block ID starts with the session id, for example <code>^2026-12-13-140005-t-00-15</code>, so a link goes to the correct session.</p>
-<p>If you write the same session two times, the note has that session two times.</p>
-<p>smolscribe checks each template when it loads the config. If a profile names a template that does not exist, smolscribe stops with an error before you record.</p>
-<h2 id="saving">Saving</h2>
-<p>The <a href="../settings/">Settings screen</a> saves the config file. When smolscribe saves the file:</p>
-<ul>
-<li>It changes only the values that are different. Your comments stay in the file.</li>
-<li>It checks the new file with the same rules as a load. If the check fails, smolscribe does not change the file.</li>
-<li>It copies the old file to <code>config.toml.bak-YYYYMMDD-HHMMSS</code> first. smolscribe keeps the last 5 copies and deletes older copies.</li>
-</ul>
+<p>When the app saves your settings, it keeps your comments. It first copies the old file to <code>config.toml.bak-YYYYMMDD-HHMMSS</code>, and keeps the last 5 copies.</p>
 
 
 
@@ -1535,7 +1479,7 @@
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../sessions/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Sessions and audio">
+          <a href="../obsidian/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Use it in Obsidian">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M19 12H5"/></svg>
@@ -1545,7 +1489,7 @@
                 Previous
               </span>
               <div class="md-ellipsis">
-                Sessions and audio
+                Use it in Obsidian
               </div>
             </div>
           </a>

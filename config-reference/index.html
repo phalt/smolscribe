@@ -755,6 +755,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -1142,17 +1169,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#other-files" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Other files
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1478,17 +1494,6 @@
   
 </li>
       
-        <li class="md-nav__item">
-  <a href="#other-files" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Other files
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
     </ul>
   
 </nav>
@@ -1510,14 +1515,14 @@
 
 
 <h1 id="config-reference">Config reference</h1>
-<p>This page lists each key in <code>~/.config/smolscribe/config.toml</code>. For the full default file, how to add a profile and how smolscribe saves the file, see <a href="../config/">Configuration</a>.</p>
-<p>Each table gives the type, the default value and the row on the <a href="../settings/">Settings screen</a>. A dash in the Settings column means that you edit the key in the file only.</p>
+<p>Every key in <code>~/.config/smolscribe/config.toml</code>. For the full default file, see <a href="../config/#the-config-file">Configuration</a>.</p>
+<p>The <strong>Settings</strong> column shows where to find each one <a href="../settings/">in the app</a>. A dash means that you can change the key only in the file.</p>
 <h2 id="rules">Rules</h2>
 <ul>
-<li>The file must have each table and each key on this page. The exceptions are <code>general.templates_dir</code>, the <code>[live]</code>, <code>[ui]</code> and <code>[mascot]</code> tables, and the <code>write</code> key of a profile. If one of them is missing, smolscribe uses the default value.</li>
-<li>smolscribe stops with an error if a key is missing, if a key has the wrong type, if a value is not correct, or if the file has a key that smolscribe does not know.</li>
-<li>A text value marked "not empty" must have a character that is not a space.</li>
-<li>A path can start with <code>~</code>. smolscribe writes <code>~</code> back to the file as <code>~</code>.</li>
+<li>You can leave out the <code>[ask]</code>, <code>[live]</code>, <code>[ui]</code> and <code>[mascot]</code> tables, and these keys: <code>templates_dir</code> and <code>transcript_retention_days</code> in <code>[general]</code>, <code>voices</code> in <code>[asr]</code>, <code>title_and_tags</code> in <code>[llm]</code>, and <code>write</code> in a profile. smolscribe then uses the default values. If you include <code>[live]</code>, set both of its keys.</li>
+<li>The file must have every other table and key.</li>
+<li>If a key is unknown, or a value is not correct, smolscribe stops and shows an error with the name of the key.</li>
+<li>Paths can start with <code>~</code>.</li>
 </ul>
 <h2 id="top-level">Top level</h2>
 <table>
@@ -1534,7 +1539,7 @@
 <td><code>config_version</code></td>
 <td>whole number</td>
 <td><code>1</code></td>
-<td>The version of the file format. It must be <code>1</code>.</td>
+<td>The version of the file format. Always <code>1</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -1555,63 +1560,63 @@
 <td>text, not empty</td>
 <td><code>"Me"</code></td>
 <td>General &gt; Name</td>
-<td>Your name in the transcript. smolscribe uses it for the microphone channel.</td>
+<td>Your name in the transcript.</td>
 </tr>
 <tr>
 <td><code>vault</code></td>
 <td>path, not empty</td>
 <td><code>"~/Vault"</code></td>
 <td>General &gt; Vault</td>
-<td>The folder of your Obsidian vault. <code>--vault</code> or <code>SMOLSCRIBE_VAULT</code> changes it for one run.</td>
+<td>Your Obsidian vault, or any folder. <code>--vault</code> or <code>SMOLSCRIBE_VAULT</code> changes it <a href="../config/#a-vault-for-one-run">for one run</a>.</td>
 </tr>
 <tr>
 <td><code>default_folder</code></td>
 <td>text</td>
 <td><code>"Meetings/Inbox"</code></td>
 <td>General &gt; Default folder</td>
-<td>The vault folder for a note when the profile has an empty <code>folder</code>. It can have <a href="../notes/#folders-from-the-date-and-the-title">placeholders</a>.</td>
+<td>Where notes go in the vault when the profile has no folder. It can have <a href="../notes/#folders-from-the-date-and-the-title">placeholders</a>.</td>
 </tr>
 <tr>
 <td><code>sessions_dir</code></td>
 <td>path, not empty</td>
 <td><code>"~/.local/share/smolscribe/sessions"</code></td>
 <td>General &gt; Sessions</td>
-<td>The folder for the session folders.</td>
+<td>The folder for your sessions.</td>
 </tr>
 <tr>
 <td><code>audio_retention_days</code></td>
 <td>whole number, 0 or more</td>
 <td><code>7</code></td>
 <td>General &gt; Delete audio after</td>
-<td>The number of days that smolscribe keeps the audio of a processed session. See <a href="../sessions/#audio-retention">Audio retention</a>.</td>
+<td>How many days to keep the audio after the wrap-up of a session. See <a href="../sessions/#audio-retention">Audio retention</a>.</td>
 </tr>
 <tr>
 <td><code>ask_keep_audio</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>General &gt; Ask to keep audio</td>
-<td>If <code>true</code>, the wrap-up screen asks if you want to keep the audio.</td>
+<td>Show the Audio row on the wrap-up screen, so you can choose to keep the audio.</td>
 </tr>
 <tr>
 <td><code>require_consent</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>General &gt; Ask for consent</td>
-<td>If <code>true</code>, smolscribe asks the consent questions before a meeting records.</td>
+<td>Ask the <a href="../privacy/#consent">consent questions</a> before a meeting. <code>smolscribe record</code> always asks.</td>
 </tr>
 <tr>
 <td><code>transcript_retention_days</code></td>
 <td>whole number, 0 or more</td>
 <td><code>0</code></td>
 <td>General &gt; Delete text after</td>
-<td>smolscribe deletes the transcript files of a session this number of days after it writes the note. <code>0</code> keeps them. A file without this key gets the default. See <a href="../sessions/#transcript-retention">Transcript retention</a>.</td>
+<td>Delete the transcript this many days after the note is written. <code>0</code> keeps it. See <a href="../sessions/#transcript-retention">Transcript retention</a>.</td>
 </tr>
 <tr>
 <td><code>templates_dir</code></td>
 <td>path, not empty</td>
 <td><code>"templates"</code></td>
 <td>Templates &gt; Folder</td>
-<td>The folder for your note templates. A relative path starts in <code>~/.config/smolscribe/</code>. A file without this key gets the default. See <a href="../templates/#where-templates-live">Where templates live</a>.</td>
+<td>Your <a href="../templates/#where-templates-live">templates</a>. A relative path starts in <code>~/.config/smolscribe/</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -1632,14 +1637,14 @@
 <td>text, not empty</td>
 <td><code>"default"</code></td>
 <td>Capture &gt; Mic</td>
-<td>The name of the microphone, as macOS shows it. <code>default</code> is the macOS input device. If the named microphone is not connected, smolscribe records the macOS input device and shows a warning. On Linux, the name is a PulseAudio source from <code>pactl list sources short</code>, and <code>default</code> is the default source.</td>
+<td>The name of the microphone. <code>default</code> is the input device in the sound settings of your computer. If the named microphone is not connected, smolscribe uses the default. On Linux, use a name from <code>pactl list sources short</code>.</td>
 </tr>
 <tr>
 <td><code>warn_speakers</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>Capture &gt; Speaker warning</td>
-<td>If <code>true</code>, smolscribe shows a warning when a meeting starts and the macOS output device is speakers. Then the microphone hears the call, and the transcript has the call twice. smolscribe finds speakers by the device name, for example "MacBook Pro Speakers". On Linux, smolscribe reads the active port of the default output device, for example <code>analog-output-speaker</code>.</td>
+<td>Show a warning when a meeting starts and the output device is speakers.</td>
 </tr>
 </tbody>
 </table>
@@ -1660,26 +1665,26 @@
 <td>text</td>
 <td><code>"parakeet-mlx"</code></td>
 <td>-</td>
-<td>The speech model library. On a Mac, use <code>parakeet-mlx</code> or <code>onnx-nemotron</code>. On Linux, use <code>onnx-parakeet</code>, which is the default there, or <code>onnx-nemotron</code>. Other values are an error. The Models screen sets this key when you pick a model.</td>
+<td>The library that runs the speech model. On a Mac: <code>parakeet-mlx</code> (default) or <code>onnx-nemotron</code>. On Linux: <code>onnx-parakeet</code> (default) or <code>onnx-nemotron</code>. The Models screen sets it for you.</td>
 </tr>
 <tr>
 <td><code>model</code></td>
 <td>text, not empty</td>
 <td><code>"mlx-community/parakeet-tdt-0.6b-v3"</code></td>
 <td>Transcription &gt; Model</td>
-<td>The speech model on Hugging Face. The Models screen sets this key when you download a model. The default on Linux is <code>"istupakov/parakeet-tdt-0.6b-v3-onnx"</code>. See <a href="../doctor/">Doctor and models</a>.</td>
+<td>The Hugging Face name of the <a href="../doctor/#download-a-model">speech model</a>. The Models screen sets it for you. The Linux default is <code>"istupakov/parakeet-tdt-0.6b-v3-onnx"</code>.</td>
 </tr>
 <tr>
 <td><code>voices</code></td>
-<td>true or false</td>
+<td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>Transcription &gt; Voices</td>
-<td><code>true</code>: after the transcript, smolscribe splits the call into voices. It needs the <a href="../doctor/#speaker-voices">speaker voices model</a>. <code>false</code>: no split. See <a href="../review/#voices">Voices</a>.</td>
+<td>Split the call into <a href="../review/#voices">voices</a>. This needs the <a href="../doctor/#speaker-voices">speaker voices model</a>.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="ask"><code>[ask]</code></h2>
-<p><a href="../ask/">Ask your notes</a>. The answers use <code>llm.base_url</code> and <code>llm.model</code>. A config without this table gets the default.</p>
+<p>For <a href="../ask/">Ask your notes</a>. Its answers come from the model in <code>[llm]</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1696,12 +1701,12 @@
 <td>text, not empty</td>
 <td><code>"embeddinggemma"</code></td>
 <td>Summary &gt; Ask model</td>
-<td>The Ollama embedding model that finds the notes for a question. When you change it, smolscribe makes the index again.</td>
+<td>The Ollama embedding model that finds notes for a question. If you change it, smolscribe makes the index again.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="live"><code>[live]</code></h2>
-<p>The live text on the recording screen. If the table is missing, smolscribe uses the default values.</p>
+<p>For <a href="../recording/#live-text">live text</a> while you record.</p>
 <table>
 <thead>
 <tr>
@@ -1718,19 +1723,18 @@
 <td>number, more than 0</td>
 <td><code>2.0</code></td>
 <td>Transcription &gt; Chunk</td>
-<td>The seconds between two passes of the live text. A lower value shows text sooner and uses more of the GPU. On Linux, it uses more of the CPU. See <a href="../linux/#cpu-and-memory">CPU and memory</a>.</td>
+<td>Seconds between updates. A lower value shows the text sooner, but uses more of the GPU or CPU.</td>
 </tr>
 <tr>
 <td><code>window_s</code></td>
 <td>number, more than 0</td>
 <td><code>12.0</code></td>
 <td>Transcription &gt; Window</td>
-<td>The seconds of audio that each pass hears. It must be at least 3 times <code>chunk_s</code>, so that two passes hear each word.</td>
+<td>Seconds of audio that each update uses. At least 3 times <code>chunk_s</code>. Nemotron ignores it.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="ui"><code>[ui]</code></h2>
-<p>If the table or the key is missing, smolscribe uses the default value.</p>
 <table>
 <thead>
 <tr>
@@ -1747,13 +1751,12 @@
 <td>text, the name of a theme</td>
 <td><code>"catppuccin-mocha"</code></td>
 <td>General &gt; Theme</td>
-<td>The colours of the app. See <a href="../themes/">Themes</a>.</td>
+<td>The colours of the app: a <a href="../themes/#built-in-themes">built-in theme</a>, or the file name of <a href="../themes/#add-your-own-theme">your own</a> without <code>.toml</code>.</td>
 </tr>
 </tbody>
 </table>
-<p>The values are <code>catppuccin-mocha</code>, <code>catppuccin-macchiato</code>, <code>catppuccin-frappe</code>, <code>catppuccin-latte</code>, <code>rose-pine</code>, <code>tokyo-night</code>, <code>classic</code>, and the name of each file in <code>~/.config/smolscribe/themes/</code> without <code>.toml</code>. If smolscribe cannot find or read the theme, it uses <code>catppuccin-mocha</code> and shows an error. See <a href="../themes/#add-your-own-theme">Add your own theme</a>.</p>
 <h2 id="mascot"><code>[mascot]</code></h2>
-<p>Smol, the mascot. If the table or a key is missing, smolscribe uses the default value.</p>
+<p>For <a href="../settings/#mascot">Smol</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1777,14 +1780,14 @@
 <td>one of the values below</td>
 <td><code>"mauve"</code></td>
 <td>Mascot &gt; Colour</td>
-<td>The colour of Smol. It is the same in every theme.</td>
+<td>The colour of Smol. It stays the same in every theme.</td>
 </tr>
 <tr>
 <td><code>size</code></td>
 <td><code>"normal"</code> or <code>"mini"</code></td>
 <td><code>"normal"</code></td>
 <td>Mascot &gt; Size</td>
-<td>The size of Smol in the corner of a screen.</td>
+<td>The size of Smol.</td>
 </tr>
 <tr>
 <td><code>item</code></td>
@@ -1795,22 +1798,22 @@
 </tr>
 <tr>
 <td><code>animate</code></td>
-<td>true or false</td>
+<td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>Mascot &gt; Animation</td>
-<td><code>false</code>: Smol does not move, and has no surprises on the start screen.</td>
+<td>Smol moves, and has surprises on the start screen.</td>
 </tr>
 <tr>
 <td><code>recording</code></td>
-<td>true or false</td>
+<td><code>true</code> or <code>false</code></td>
 <td><code>false</code></td>
 <td>Mascot &gt; Recording screen</td>
-<td><code>true</code>: Smol sits in the corner of the recording screen. <code>false</code>: the recording screen shows only the face in the bottom bar.</td>
+<td>Show all of Smol while you record, not only the face in the bottom bar.</td>
 </tr>
 </tbody>
 </table>
-<p>The colours are the Catppuccin Mocha colours <code>mauve</code>, <code>pink</code>, <code>red</code>, <code>peach</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code> and <code>lavender</code>.</p>
-<p>The items are <code>sprout</code>, <code>bow</code>, <code>scarf</code>, <code>headphones</code>, <code>sunglasses</code>, <code>party_hat</code>, <code>mushroom_cap</code>, <code>santa_hat</code>, <code>crown</code> and <code>wizard_hat</code>.</p>
+<p>Colours: <code>mauve</code>, <code>pink</code>, <code>red</code>, <code>peach</code>, <code>yellow</code>, <code>green</code>, <code>teal</code>, <code>blue</code>, <code>lavender</code>.</p>
+<p>Items: <code>sprout</code>, <code>bow</code>, <code>scarf</code>, <code>headphones</code>, <code>sunglasses</code>, <code>party_hat</code>, <code>mushroom_cap</code>, <code>santa_hat</code>, <code>crown</code>, <code>wizard_hat</code>.</p>
 <h2 id="dictionary"><code>[dictionary]</code></h2>
 <table>
 <thead>
@@ -1828,14 +1831,14 @@
 <td>list of text</td>
 <td><code>[]</code></td>
 <td>Dictionary &gt; Terms</td>
-<td>Names that the speech model must expect.</td>
+<td>Names to spell correctly in the summary. They do not change the transcript.</td>
 </tr>
 <tr>
 <td><code>replace</code></td>
 <td>table of text to text</td>
 <td><code>{}</code></td>
 <td>Dictionary &gt; Replacements</td>
-<td>Phrases that smolscribe replaces in the transcript. The key is the phrase that smolscribe hears. The value is the correct text. A key must not be empty.</td>
+<td>Incorrect phrases, and the correct text for each.</td>
 </tr>
 </tbody>
 </table>
@@ -1844,9 +1847,9 @@
 <span class="n">terms</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[</span><span class="s2">"Nimbus"</span><span class="p">,</span><span class="w"> </span><span class="s2">"Ollama"</span><span class="p">]</span>
 <span class="n">replace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="s2">"nim bus"</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Nimbus"</span><span class="p">,</span><span class="w"> </span><span class="s2">"oh llama"</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">"Ollama"</span><span class="w"> </span><span class="p">}</span>
 </code></pre></div>
-<p>For the rules of a replacement, see <a href="../notes/#dictionary">Dictionary</a>.</p>
+<p>See <a href="../notes/#dictionary">Dictionary</a> for how replacements work.</p>
 <h2 id="llm"><code>[llm]</code></h2>
-<p>The summary with Ollama. See <a href="../summary/">Summarise a session</a>.</p>
+<p>For <a href="../summary/">summaries</a> with Ollama.</p>
 <table>
 <thead>
 <tr>
@@ -1863,54 +1866,54 @@
 <td><code>true</code> or <code>false</code></td>
 <td><code>false</code></td>
 <td>Summary &gt; Summary</td>
-<td>If <code>true</code>, smolscribe makes a summary for a profile with <code>summary = true</code>. <code>model</code> must then have a model name.</td>
+<td>Write summaries, for profiles with <code>summary = true</code>. This needs a <code>model</code>.</td>
 </tr>
 <tr>
 <td><code>base_url</code></td>
 <td>text, not empty</td>
 <td><code>"http://localhost:11434"</code></td>
 <td>Summary &gt; Ollama URL</td>
-<td>The Ollama address.</td>
+<td>The address of Ollama.</td>
 </tr>
 <tr>
 <td><code>model</code></td>
 <td>text</td>
 <td><code>""</code></td>
 <td>Summary &gt; Model</td>
-<td>The Ollama model for the summary.</td>
+<td>The Ollama model for summaries and <a href="../ask/">Ask your notes</a>.</td>
 </tr>
 <tr>
 <td><code>num_ctx</code></td>
 <td>whole number, more than 0</td>
 <td><code>32768</code></td>
 <td>Summary &gt; Context</td>
-<td>The maximum prompt size in tokens. smolscribe sends this value with each request.</td>
+<td>The <a href="../summary/#long-meetings">context size</a>, in tokens.</td>
 </tr>
 <tr>
 <td><code>prompt_file</code></td>
 <td>path, not empty</td>
 <td><code>"prompts/summary.md"</code></td>
 <td>Summary &gt; Prompt file</td>
-<td>The summary prompt. A relative path starts in <code>~/.config/smolscribe/</code>. Edit the prompt on the <a href="../settings/#prompt">Prompt screen</a>.</td>
+<td>The summary prompt. A relative path starts in <code>~/.config/smolscribe/</code>. You can edit it on the <a href="../settings/#prompt">Prompt screen</a>.</td>
 </tr>
 <tr>
 <td><code>send_dictionary</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>Summary &gt; Send dictionary</td>
-<td>If <code>true</code>, the prompt includes the dictionary terms and the replacement values.</td>
+<td>Send your dictionary with the prompt, so that the summary spells names correctly.</td>
 </tr>
 <tr>
 <td><code>title_and_tags</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td><code>true</code></td>
 <td>Summary &gt; Title and tags</td>
-<td>If <code>true</code>, Ollama suggests tags and a title after each summary. A title that you typed wins. See <a href="../summary/#title-and-tags">Title and tags</a>.</td>
+<td>Suggest a <a href="../summary/#title-and-tags">title and tags</a> after each summary.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="profilesname"><code>[profiles.NAME]</code></h2>
-<p>Each profile is a table in <code>[profiles]</code>. <code>NAME</code> is the profile name, for example <code>meeting</code>. The file must have one profile or more. The default file has <code>meeting</code> and <code>voice_note</code>.</p>
+<p>One table for each <a href="../config/#profiles">profile</a>, where <code>NAME</code> is the name, for example <code>meeting</code>. The file must have one profile or more. In the app, go to Settings &gt; Profiles.</p>
 <table>
 <thead>
 <tr>
@@ -1925,55 +1928,31 @@
 <td><code>label</code></td>
 <td>text, not empty</td>
 <td>-</td>
-<td>The name that smolscribe shows.</td>
+<td>The name that the app shows.</td>
 </tr>
 <tr>
 <td><code>template</code></td>
 <td>text, not empty</td>
 <td><code>"default.md.j2"</code></td>
-<td>The template file for the note. smolscribe looks in <code>general.templates_dir</code> first. See <a href="../templates/">Templates</a>.</td>
+<td>The <a href="../templates/">template</a> for the note.</td>
 </tr>
 <tr>
 <td><code>folder</code></td>
 <td>text</td>
 <td>-</td>
-<td>The vault folder for the note. If it is empty, smolscribe uses <code>general.default_folder</code>. It can have placeholders, for example <code>Meetings/{{ date }}</code>. See <a href="../notes/#folders-from-the-date-and-the-title">Folders from the date and the title</a>.</td>
+<td>The folder in your vault. If it is empty, smolscribe uses <code>general.default_folder</code>. It can have <a href="../notes/#folders-from-the-date-and-the-title">placeholders</a>.</td>
 </tr>
 <tr>
 <td><code>summary</code></td>
 <td><code>true</code> or <code>false</code></td>
 <td>-</td>
-<td>If <code>true</code> and <code>llm.enabled</code> is <code>true</code>, smolscribe makes a summary for this profile.</td>
+<td>Write a summary, when <code>llm.enabled</code> is also <code>true</code>.</td>
 </tr>
 <tr>
 <td><code>write</code></td>
 <td><code>"new"</code> or <code>"append"</code></td>
 <td><code>"new"</code></td>
-<td><code>new</code> writes a new note for each session. <code>append</code> adds each session to the end of one note. See <a href="../config/#one-note-for-many-sessions">One note for many sessions</a>.</td>
-</tr>
-</tbody>
-</table>
-<p>Edit a profile in the Profiles section of the Settings screen. See <a href="../settings/#profiles">Profiles</a>.</p>
-<h2 id="other-files">Other files</h2>
-<table>
-<thead>
-<tr>
-<th>Path</th>
-<th>What it holds</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>~/.config/smolscribe/config.toml.bak-YYYYMMDD-HHMMSS</code></td>
-<td>A backup that smolscribe makes before each save. smolscribe keeps the last 5.</td>
-</tr>
-<tr>
-<td><code>~/.config/smolscribe/templates/</code></td>
-<td>Your note templates, if you did not change <code>general.templates_dir</code>.</td>
-</tr>
-<tr>
-<td><code>~/.config/smolscribe/prompts/summary.md</code></td>
-<td>Your summary prompt, if you changed it.</td>
+<td><code>new</code> writes a note for each session. <code>append</code> keeps <a href="../config/#one-note-for-many-sessions">many sessions in one note</a>.</td>
 </tr>
 </tbody>
 </table>

@@ -774,28 +774,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#which-notes-smolscribe-reads" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Which notes smolscribe reads
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-index" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The index
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#ask-a-question" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -807,10 +785,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#limits" class="md-nav__link">
+  <a href="#which-notes-ask-reads" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Limits
+        Which notes Ask reads
       </span>
     </span>
   </a>
@@ -841,6 +819,33 @@
     
   
   Sessions and audio
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
 
     
   </span>
@@ -1266,28 +1271,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#which-notes-smolscribe-reads" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Which notes smolscribe reads
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#the-index" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        The index
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#ask-a-question" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1299,10 +1282,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#limits" class="md-nav__link">
+  <a href="#which-notes-ask-reads" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Limits
+        Which notes Ask reads
       </span>
     </span>
   </a>
@@ -1330,33 +1313,21 @@
 
 
 <h1 id="ask-your-notes">Ask your notes</h1>
-<p>Press <code>a</code> on the start screen to ask a question about your past notes. Smol answers from the notes and gives numbered sources. Ask uses <a href="https://ollama.com">Ollama</a> on your computer. Your notes do not go to a cloud service.</p>
+<p>Press <code>a</code> on the start screen to ask a question about your past meetings. Smol answers from your notes and shows the source of each answer. Ask uses <a href="https://ollama.com">Ollama</a> on your computer, so your notes stay there.</p>
 <p><img alt="Smol answers a question" src="../screens/104-ask-answer.svg" /></p>
 <h2 id="before-you-ask">Before you ask</h2>
 <ol>
 <li>Install Ollama and start it.</li>
-<li>Set a model for the summary. Ask uses the same model, <code>llm.model</code>, for its answers. See <a href="../summary/#before-you-summarise">Summarise a session</a>. The summary itself can stay off.</li>
+<li><a href="../summary/#before-you-summarise">Select a summary model</a>. Ask uses the same model for its answers. The summaries can stay off.</li>
 <li>
-<p>Download the embedding model:</p>
+<p>Download the embedding model. It finds the correct notes for each question, and its size is about 620 MB:</p>
 <div class="highlight"><pre><span></span><code>ollama<span class="w"> </span>pull<span class="w"> </span>embeddinggemma
 </code></pre></div>
-<p>The model is about 620 MB. To use a different embedding model, set <code>ask.embed_model</code>, or use Settings &gt; Summary &gt; Ask model.</p>
 </li>
 </ol>
-<p>If a model is missing, the Ask screen shows the command to run.</p>
-<p><img alt="No embedding model" src="../screens/105-ask-no-model.svg" /></p>
-<h2 id="which-notes-smolscribe-reads">Which notes smolscribe reads</h2>
-<p>smolscribe reads the Markdown notes in the profile folders. The profile folders are the <code>folder</code> of each profile and <code>general.default_folder</code>, with their subfolders. smolscribe does not read other folders in your vault.</p>
-<p>For a folder with a placeholder, smolscribe reads the folder before the first placeholder. For example, <code>Meetings/{{ date }}/{{ slug }}</code> gives <code>Meetings</code>.</p>
-<p>smolscribe reads the notes in the vault, not the session files. So smolscribe still finds the note of a session after you delete its transcript files. If you edit a note in Obsidian, smolscribe reads your edit.</p>
-<h2 id="the-index">The index</h2>
-<p>When the Ask screen opens, smolscribe reads the notes that are new or changed since the last time. The top bar shows the progress. The first time, smolscribe reads every note.</p>
-<p><img alt="smolscribe reads the notes" src="../screens/102-ask-reading.svg" /></p>
-<p>smolscribe divides each note into parts of about 900 characters. A part does not cross a heading. The embedding model turns each part into a list of numbers. smolscribe keeps the parts and the numbers in <code>notes-index.jsonl</code> in the sessions folder. You can delete this file at any time. smolscribe makes it again the next time you open the Ask screen.</p>
+<p>If a model is missing, the Ask screen shows the command to run. To use a different embedding model, change Settings &gt; Summary &gt; <strong>Ask model</strong>.</p>
 <h2 id="ask-a-question">Ask a question</h2>
-<p>Type a question and press <code>Enter</code>. smolscribe finds the six parts that are nearest to the question. Then <code>llm.model</code> answers from those parts only. The answer cites each part with a number, for example <code>[1]</code>.</p>
-<p><img alt="Smol thinks" src="../screens/103-ask-thinking.svg" /></p>
-<p>If no part is near the question, Smol says that it cannot find the answer. smolscribe then does not send the question to <code>llm.model</code>.</p>
+<p>Type a question and press <code>Enter</code>. smolscribe finds the six parts of your notes that match best, and Ollama answers from those parts only. A number such as <code>[1]</code> refers to a source below the answer. If no part matches the question, Smol tells you.</p>
 <table>
 <thead>
 <tr>
@@ -1367,25 +1338,25 @@
 <tbody>
 <tr>
 <td><code>Enter</code></td>
-<td>Asks the question. With an empty question field, it opens the selected source in Obsidian.</td>
+<td>Ask the question. If the question field is empty, open the selected source in Obsidian.</td>
 </tr>
 <tr>
 <td><code>↑</code> <code>↓</code></td>
-<td>Selects a source. The line under the source is the text in the note that matches best.</td>
+<td>Select a source.</td>
 </tr>
 <tr>
 <td><code>Esc</code></td>
-<td>Stops the answer. Press <code>Esc</code> again to go back.</td>
+<td>Stop the answer. Press <code>Esc</code> again to go back.</td>
 </tr>
 </tbody>
 </table>
-<p>A source opens in Obsidian at its block or heading. The vault name is the name of the <code>general.vault</code> folder.</p>
-<h2 id="limits">Limits</h2>
-<ul>
-<li>A small model can mix up two meetings or leave out the numbers. Check the sources before you use an answer.</li>
-<li>If the answer has no number, the sources are the parts that are nearest to the question.</li>
-<li>With a different <code>ask.embed_model</code>, smolscribe makes the index again.</li>
-</ul>
+<p>Check the sources before you use an answer. A small model can mix up two meetings or leave out the numbers. If an answer has no numbers, the list shows the parts of your notes that match best.</p>
+<h2 id="which-notes-ask-reads">Which notes Ask reads</h2>
+<p>Ask reads the Markdown notes in your profile folders and in your default folder, with their subfolders. It does not read other folders in your vault. If a folder has a placeholder, for example <code>Meetings/{{ date }}</code>, Ask reads all the notes in <code>Meetings</code>.</p>
+<p>Ask reads the notes in your vault, not the session files. If you edit a note in Obsidian, Ask reads your edit. If you delete the transcript of a session, Ask still finds the note.</p>
+<p>The first time that you open Ask, it reads all the notes. After that, it reads only the new and changed notes.</p>
+<p><img alt="smolscribe reads the notes" src="../screens/102-ask-reading.svg" /></p>
+<p>Ask keeps its index in <code>notes-index.jsonl</code> in your sessions folder. You can delete this file at any time. Ask makes it again.</p>
 
 
 

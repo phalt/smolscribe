@@ -753,6 +753,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../obsidian/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Use it in Obsidian
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../config/" class="md-nav__link">
         
   
@@ -1452,9 +1479,9 @@
 
 
 <h1 id="command-reference">Command reference</h1>
-<p>Run <code>smolscribe --help</code>, or <code>smolscribe COMMAND --help</code>, to see this information in your terminal.</p>
+<p>Add <code>--help</code> to any command to see its options in your terminal.</p>
 <h2 id="smolscribe"><code>smolscribe</code></h2>
-<p>With no command, smolscribe opens the app.</p>
+<p>Opens the app.</p>
 <p><img alt="smolscribe --help" src="../clips/help.svg" /></p>
 <table>
 <thead>
@@ -1466,23 +1493,23 @@
 <tbody>
 <tr>
 <td><code>--version</code></td>
-<td>Shows the version and exits.</td>
+<td>Show the version.</td>
 </tr>
 <tr>
 <td><code>--vault FOLDER</code></td>
-<td>Uses this vault for this run, not <code>general.vault</code>. The config file does not change. The environment variable <code>SMOLSCRIBE_VAULT</code> does the same. See <a href="../config/#a-vault-for-one-run">A vault for one run</a>.</td>
+<td>Use a <a href="../config/#a-vault-for-one-run">different vault</a> for this run.</td>
 </tr>
 <tr>
 <td><code>--install-completion</code></td>
-<td>Installs tab completion for your shell.</td>
+<td>Set up tab completion for your shell.</td>
 </tr>
 <tr>
 <td><code>--show-completion</code></td>
-<td>Shows the tab completion script for your shell.</td>
+<td>Print the tab completion script.</td>
 </tr>
 </tbody>
 </table>
-<p>On the start screen:</p>
+<p>Keys on the start screen:</p>
 <table>
 <thead>
 <tr>
@@ -1493,37 +1520,41 @@
 <tbody>
 <tr>
 <td><code>m</code></td>
-<td>Records a meeting. See <a href="../recording/">Record a session</a>.</td>
+<td><a href="../recording/">Record</a> a meeting.</td>
 </tr>
 <tr>
 <td><code>v</code></td>
-<td>Records a voice note.</td>
-</tr>
-<tr>
-<td><code>d</code></td>
-<td>Opens the Doctor screen. See <a href="../doctor/">Doctor and models</a>.</td>
-</tr>
-<tr>
-<td><code>s</code></td>
-<td>Opens the Models screen.</td>
+<td>Record a voice note.</td>
 </tr>
 <tr>
 <td><code>l</code></td>
-<td>Opens the sessions list. See <a href="../sessions/">Sessions and audio</a>.</td>
+<td>Open your <a href="../sessions/">sessions</a>.</td>
+</tr>
+<tr>
+<td><code>a</code></td>
+<td><a href="../ask/">Ask your notes</a> a question.</td>
+</tr>
+<tr>
+<td><code>s</code></td>
+<td>Download or switch <a href="../doctor/#download-a-model">speech models</a>.</td>
+</tr>
+<tr>
+<td><code>d</code></td>
+<td>Run <a href="../doctor/">doctor</a>.</td>
 </tr>
 <tr>
 <td><code>c</code></td>
-<td>Opens the settings. See <a href="../settings/">Settings in the app</a>.</td>
+<td>Open the <a href="../settings/">settings</a>.</td>
 </tr>
 <tr>
 <td><code>ctrl+q</code></td>
-<td>Quits.</td>
+<td>Quit.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="smolscribe-record"><code>smolscribe record</code></h2>
+<p>Records until you press <code>ctrl+c</code>. See <a href="../recording/#record-with-a-command">Record with a command</a>.</p>
 <p><img alt="smolscribe record --help" src="../clips/record.svg" /></p>
-<p>Records the microphone and the system audio until you press Ctrl-C. See <a href="../recording/#record-with-a-command">Record with a command</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1534,17 +1565,17 @@
 <tbody>
 <tr>
 <td><code>--mic-only</code></td>
-<td>Records a voice note: the microphone only, with no consent questions.</td>
+<td>Record a voice note: only your microphone, and no consent questions.</td>
 </tr>
 <tr>
 <td><code>--sessions PATH</code></td>
-<td>The folder for the session folder. The default is <code>general.sessions_dir</code>.</td>
+<td>Save the session in this folder. The default is <code>general.sessions_dir</code>.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="smolscribe-process-session"><code>smolscribe process SESSION</code></h2>
+<p>Transcribes a session and writes <code>note.md</code> in its folder. <code>SESSION</code> is a session id or the path of a session folder. See <a href="../processing/">Process a session</a>.</p>
 <p><img alt="smolscribe process --help" src="../clips/process.svg" /></p>
-<p>Transcribes a session, then writes <code>transcript.jsonl</code> and <code>note.md</code> in the session folder. <code>SESSION</code> is a session folder, or a session id in the sessions folder. See <a href="../processing/">Process a session</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1555,25 +1586,25 @@
 <tbody>
 <tr>
 <td><code>--sessions PATH</code></td>
-<td>The folder that holds the session folders. The default is <code>general.sessions_dir</code>.</td>
+<td>Look for the session in this folder. The default is <code>general.sessions_dir</code>.</td>
 </tr>
 <tr>
 <td><code>--user-name NAME</code></td>
-<td>Your name for the microphone channel. The default is <code>general.user_name</code>.</td>
+<td>Your name in the transcript. The default is <code>general.user_name</code>.</td>
 </tr>
 <tr>
 <td><code>--replace "FROM=TO"</code></td>
-<td>Adds a dictionary replacement for this run. Use it again for more replacements.</td>
+<td>Add a dictionary replacement for this run. Repeat it for more.</td>
 </tr>
 <tr>
 <td><code>--summary</code>, <code>--no-summary</code></td>
-<td>Turns the Ollama summary on or off. The default is on when <code>llm.enabled</code> and the <code>summary</code> of the profile are <code>true</code>.</td>
+<td>Turn the summary on or off. The default is on when both <code>llm.enabled</code> and the profile's <code>summary</code> are <code>true</code>.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="smolscribe-summarise-session"><code>smolscribe summarise SESSION</code></h2>
+<p>Writes a new <a href="../summary/">summary</a> and note for a session that has a transcript.</p>
 <p><img alt="smolscribe summarise --help" src="../clips/summarise.svg" /></p>
-<p>Writes a summary of a processed session with Ollama, then writes <code>summary.md</code> and <code>note.md</code> in the session folder. See <a href="../summary/">Summarise a session</a>.</p>
 <table>
 <thead>
 <tr>
@@ -1584,7 +1615,7 @@
 <tbody>
 <tr>
 <td><code>--sessions PATH</code></td>
-<td>The folder that holds the session folders. The default is <code>general.sessions_dir</code>.</td>
+<td>Look for the session in this folder. The default is <code>general.sessions_dir</code>.</td>
 </tr>
 <tr>
 <td><code>--model NAME</code></td>
@@ -1597,17 +1628,17 @@
 </tbody>
 </table>
 <h2 id="smolscribe-doctor"><code>smolscribe doctor</code></h2>
+<p><a href="../doctor/">Checks your computer</a> and shows how to correct each problem. Exits with code 1 if a check fails.</p>
 <p><img alt="smolscribe doctor --help" src="../clips/doctor.svg" /></p>
-<p>Checks the computer, the audio, the disk, the speech model and Ollama. Exits with code 1 when a check fails. See <a href="../doctor/">Doctor and models</a>.</p>
 <h2 id="smolscribe-upgrade"><code>smolscribe upgrade</code></h2>
+<p>Installs the newest version. This command works only if you installed smolscribe with the installer or with <code>uv tool install</code>. See <a href="../install/#update">Update</a>.</p>
 <p><img alt="smolscribe upgrade --help" src="../clips/upgrade.svg" /></p>
-<p>Upgrades smolscribe to the newest version with <code>uv tool upgrade smolscribe</code>. It works only when you installed smolscribe with the installer or with <code>uv tool install</code>. It does not change your config or your sessions. See <a href="../install/#update">Update</a>.</p>
 <h2 id="smolscribe-templates"><code>smolscribe templates</code></h2>
 <p><img alt="smolscribe templates seed and preview" src="../clips/templates.svg" /></p>
 <h3 id="smolscribe-templates-seed-folder"><code>smolscribe templates seed FOLDER</code></h3>
-<p>Copies the included templates into <code>FOLDER</code>, and sets <code>general.templates_dir</code> to <code>FOLDER</code>. Each copy loses its <code>.j2</code>, so <code>default.md.j2</code> becomes <code>default.md</code>, and Obsidian opens it as a note. smolscribe also copies your templates from the old templates folder. A file that is in <code>FOLDER</code> already stays as it is. A profile that uses an included template changes to the copy.</p>
+<p>Copies the built-in templates and your own templates into <code>FOLDER</code>, and uses that folder. It does not replace a file. See <a href="../templates/#keep-your-templates-in-your-vault">Keep your templates in your vault</a>.</p>
 <h3 id="smolscribe-templates-preview-template"><code>smolscribe templates preview [TEMPLATE]</code></h3>
-<p>Writes a note from <code>TEMPLATE</code> with a sample session, so you can see the result before you record. The sample session has three speakers, notes, a bookmark, a pause and a summary. The default <code>TEMPLATE</code> is the template of the first profile. smolscribe never replaces a file: the second preview of <code>default.md</code> is <code>default preview 2.md</code>.</p>
+<p>Writes a note with a sample session, so you can see the result of a template before you record. Without <code>TEMPLATE</code>, it uses the template of your first profile. It never replaces a file.</p>
 <table>
 <thead>
 <tr>
@@ -1618,11 +1649,11 @@
 <tbody>
 <tr>
 <td><code>--out PATH</code></td>
-<td>The folder for the preview note. The default is the current folder.</td>
+<td>Where to write the note. The default is the current folder.</td>
 </tr>
 <tr>
 <td><code>--append</code></td>
-<td>Writes two sample sessions into one note, as a profile with <code>write = "append"</code> does.</td>
+<td>Write two sample sessions into one note, for a profile with <code>write = "append"</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -1645,15 +1676,19 @@
 </tr>
 <tr>
 <td><code>~/.config/smolscribe/prompts/summary.md</code></td>
-<td>Your summary prompt.</td>
+<td>Your summary prompt, if you changed it.</td>
 </tr>
 <tr>
 <td><code>~/.local/share/smolscribe/sessions/</code></td>
 <td>The <a href="../session-files/">session folders</a>.</td>
 </tr>
 <tr>
+<td><code>~/.config/smolscribe/themes/</code></td>
+<td>Your <a href="../themes/#add-your-own-theme">themes</a>.</td>
+</tr>
+<tr>
 <td><code>~/.cache/huggingface/hub/</code></td>
-<td>The speech model.</td>
+<td>The speech models.</td>
 </tr>
 </tbody>
 </table>
