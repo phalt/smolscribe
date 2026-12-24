@@ -2,6 +2,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime
 
+from smolscribe import platform
 from smolscribe.capture.base import AudioSource, Listener, SourceInfo
 from smolscribe.capture.clock import SessionClock
 from smolscribe.capture.track import Track
@@ -9,11 +10,11 @@ from smolscribe.model import Bookmark, Capture, Channel, Event, Mute, Note, Paus
 from smolscribe.store.session import EventLog, Session
 
 SILENCE_WARNING_S = 10.0
-PERMISSION_HINT = (
-    "This is correct if no call or video is playing. If one is playing, your terminal app needs the System Audio "
-    "Recording permission: System Settings, Privacy & Security, Screen & System Audio Recording, System Audio "
-    "Recording Only. Then quit and reopen the terminal."
-)
+
+
+def silence_hint() -> str:
+    fix = platform.config_profile().silence_fix
+    return f"This is correct if no call or video is playing. If one is playing, {fix}"
 
 
 class RecordError(RuntimeError):
@@ -139,7 +140,7 @@ class Recorder:
         if system.live_bytes < SILENCE_WARNING_S * self._infos["system"].sample_rate * 2:
             return []
         self._warned_silence = True
-        return [f"No system audio for {SILENCE_WARNING_S:.0f} seconds. {PERMISSION_HINT}"]
+        return [f"No system audio for {SILENCE_WARNING_S:.0f} seconds. {silence_hint()}"]
 
     @property
     def system_heard_sound(self) -> bool | None:

@@ -12,7 +12,7 @@ Press `l` on the start screen.
 
     uv run python -m tests.e2e.drive --home lived-in l
 
-Proof: the top bar shows `smolscribe · Sessions`, and the list shows `Sprint planning: Kraken`.
+Proof: the top bar shows `smolscribe · Sessions`, and the list shows `Sprint planning: Nimbus`.
 
 Delete transcript:
 
@@ -22,5 +22,5 @@ Proof: `Delete transcript?` with the title, then the state `Scrubbed` and the to
 
 ## Gotchas
 
-- The `lived-in` session has no audio, so delete audio and process are not available. Review needs a processed
-  session, so it is Mac only.
+- The `lived-in` session has no audio, so delete audio and process are not available. Review works,
+  because the session is processed.

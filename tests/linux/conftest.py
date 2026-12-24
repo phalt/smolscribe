@@ -12,10 +12,11 @@ import pytest
 
 from smolscribe import platform
 from smolscribe.asr.cache import model_on_disk
+from smolscribe.asr.catalog import VOICES
 from tests.capture.pulse_server import HAS_PULSEAUDIO, pulse_server  # noqa: F401  (fixture)
 
 # The tests set HOME to a temporary folder. The model stays in the real Hugging Face cache.
-os.environ.setdefault("HF_HUB_CACHE", str(Path("~/.cache/huggingface/hub").expanduser()))
+HUB_CACHE = os.environ.setdefault("HF_HUB_CACHE", str(Path("~/.cache/huggingface/hub").expanduser()))
 
 REQUIRED = os.environ.get("CLAUDE_CODE_REMOTE") == "true" or os.environ.get("SMOLSCRIBE_LINUX_AUDIO") == "1"
 SETUP = "Run: sh scripts/linux-test-setup.sh"
@@ -31,7 +32,7 @@ def missing() -> str | None:
         return "needs Linux"
     if not HAS_PULSEAUDIO:
         return f"needs pulseaudio and pulseaudio-utils. {SETUP}"
-    for _, model in ASR_MODELS:
+    for model in [*(model for _, model in ASR_MODELS), VOICES.repo]:
         if not model_on_disk(model):
             return f"needs the model {model}. {SETUP}"
     return None

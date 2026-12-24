@@ -1,4 +1,4 @@
-.PHONY: help install hooks test test-fast test-slow test-linux e2e e2e-mine ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check check-fast check-slow release clean
+.PHONY: help install hooks test test-fast test-slow linux-setup test-linux e2e e2e-mine ty lint lint-imports docs docs-media docs-media-check docs-serve deploy-docs format check check-fast check-slow release clean
 
 help:
 	@echo Developer commands for smolscribe
@@ -21,8 +21,10 @@ test-fast:  ## Run the tests that do not start the app
 test-slow:  ## Run the app tests and the real-app tests
 	uv run pytest -q -x tests/tui tests/e2e
 
-test-linux:  ## Record a simulated call on Linux with PulseAudio and the real model. Skips on a Mac.
+linux-setup:  ## Install PulseAudio and the speech models in a cloud session. Does nothing elsewhere.
 	@if [ "$$CLAUDE_CODE_REMOTE" = true ]; then sh scripts/linux-test-setup.sh; fi
+
+test-linux: linux-setup  ## Record a simulated call on Linux with PulseAudio and the real model. Skips on a Mac.
 	uv run pytest -q -x tests/linux
 
 e2e:  ## Run the real app in a terminal with lived-in home folders
@@ -71,13 +73,12 @@ format: ## Format the code correctly
 	uv run ruff format .
 	uv run ruff check --fix .
 
-check-fast: lint ty lint-imports docs test-fast ## Run the fast checks. CI runs this.
+check-fast: hooks lint ty lint-imports docs test-fast ## Run the fast checks. CI runs this.
 
-check-slow: docs-media-check test-slow test-linux ## Run the slow checks. The pre-push hook runs these.
+check-slow: linux-setup docs-media-check test-slow test-linux ## Run the slow checks. The pre-push hook runs these.
 
-check: check-fast check-slow ## Run every check. The pre-push hook runs this.
-	@# The pre-push hook does not run the checks again for a commit that passed them with a clean tree.
-	@if [ -z "$$(git status --porcelain)" ]; then git rev-parse HEAD > "$$(git rev-parse --git-path make-check-passed)"; fi
+check: hooks linux-setup ## Run every check. The pre-push hook runs this.
+	@sh scripts/check.sh
 
 release:  ## Build and publish to PyPI
 	uv build

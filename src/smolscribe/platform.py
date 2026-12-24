@@ -17,6 +17,7 @@ class Profile:
     backends: tuple[str, ...]
     """Names in `asr.base.TRANSCRIBERS`."""
     default_model: str
+    silence_fix: str
     url_opener: tuple[str, ...] = ()
 
     @property
@@ -30,6 +31,10 @@ MAC = Profile(
     sources={"mic": "sounddevice", "system": "coreaudio-tap"},
     backends=("parakeet-mlx", "onnx-nemotron"),
     default_model="mlx-community/parakeet-tdt-0.6b-v3",
+    silence_fix=(
+        "your terminal app needs the System Audio Recording permission: System Settings, Privacy & Security, "
+        "Screen & System Audio Recording, System Audio Recording Only. Then quit and reopen the terminal."
+    ),
     url_opener=("open",),
 )
 LINUX = Profile(
@@ -38,6 +43,10 @@ LINUX = Profile(
     sources={"mic": "pulse", "system": "pulse-monitor"},
     backends=("onnx-parakeet", "onnx-nemotron"),
     default_model="istupakov/parakeet-tdt-0.6b-v3-onnx",
+    silence_fix=(
+        "the call plays on another output. smolscribe records the default output. Pick the call's output as the "
+        "default in the sound settings, then start a new recording."
+    ),
     url_opener=("xdg-open",),
 )
 PROFILES = {p.machine: p for p in (MAC, LINUX)}

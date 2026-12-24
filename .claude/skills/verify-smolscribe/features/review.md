@@ -6,7 +6,7 @@ Edit, label, notes, delete and undo, and the "Add to dictionary?" list after an 
 
 ## How to get to it (user POV)
 
-Press `l` on the start screen, then `Enter` on `Sprint planning: Kraken`.
+Press `l` on the start screen, then `Enter` on `Sprint planning: Nimbus`.
 
 ## Driving it with tests.e2e.drive
 

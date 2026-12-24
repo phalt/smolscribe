@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A shortcut pressed directly after typing no longer loses the last letters. This was a problem with `Ctrl+S` on the wrap-up and prompt screens, and with `Enter` in Ask your notes.
+- On Linux, the warning for a silent call tells you to check the default output. It gave the macOS permission steps before.
 - `smolscribe --vault FOLDER` uses a different vault for one run. The config file does not change. The environment variable `SMOLSCRIBE_VAULT` does the same. The Obsidian plugin uses it to open smolscribe on the vault that Obsidian has open.
 - Smol can find items in your sessions and wear them. Pick one in Settings > Mascot > Item (`mascot.item`).
 - Smol has a few surprises on the start screen. Settings > Mascot > Animation turns them off.

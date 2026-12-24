@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from smolscribe import platform
 from smolscribe.capture import recorder as recorder_module
 from smolscribe.capture.recorder import NamedSource, Recorder, RecordError
 from smolscribe.capture.wav import WavWriter
@@ -155,6 +156,13 @@ def test_digital_silence_on_the_system_track_warns_once(session: Session, monkey
     recorder.stop()
     assert "System Audio Recording" in warning
     assert recorder.system_heard_sound is False
+
+
+def test_the_silence_warning_on_linux_names_the_output_and_not_macos(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(platform, "machine", lambda: platform.LINUX.machine)
+    hint = recorder_module.silence_hint()
+    assert "records the default output" in hint
+    assert "System Settings" not in hint and "terminal" not in hint
 
 
 def test_paused_silence_does_not_count_as_missing_permission(session: Session, monkeypatch: pytest.MonkeyPatch):

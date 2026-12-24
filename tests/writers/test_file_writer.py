@@ -83,3 +83,13 @@ def test_append_starts_a_new_line_when_the_note_does_not_end_with_one(tmp_path: 
 def test_append_outside_the_vault_is_an_error(tmp_path: Path):
     with pytest.raises(ValueError, match="inside the vault"):
         FileWriter(tmp_path / "vault").append("../outside", "Sam", entry)
+
+
+def test_a_write_that_fails_leaves_no_half_note(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    def full(fd: int) -> None:
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr("smolscribe.writers.file.os.fsync", full)
+    with pytest.raises(OSError, match="No space left"):
+        FileWriter(tmp_path).write("Meetings", "Sam", "text")
+    assert list((tmp_path / "Meetings").iterdir()) == []

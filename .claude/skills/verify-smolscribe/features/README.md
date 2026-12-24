@@ -15,7 +15,7 @@ Read this before you drive the app. Each file is a recipe for one feature.
 - [sessions.md](sessions.md): the sessions list.
 - [review.md](review.md): the review screen and the dictionary list after an edit.
 - [ask.md](ask.md): Ask your notes (`a`), with Ollama.
-- [recording.md](recording.md): meeting and voice note recording. Mac only.
+- [recording.md](recording.md): a meeting from the start screen to the note, on Linux with PulseAudio.
 - [models.md](models.md): the Models screen, download, delete and the model of each backend.
 
 ## Proof

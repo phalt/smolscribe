@@ -31,8 +31,8 @@ blank for a long path in a real config (PR 36). These tests find that type of pr
 
 ## Rules
 
-- A new screen goes in `SCREENS`, with the keys that reach it. If it needs audio or a model, write the reason.
-  `test_every_screen_has_a_journey` fails when a screen is missing.
+- A new screen goes in `SCREENS`, with the keys that reach it. If those keys cannot reach it, write the name of the test that
+  shows it. `test_every_screen_has_a_journey` fails when a screen or that test is missing.
 - A new config key gets a real value in `homes/lived-in/`. Use real lengths: paths in the home folder, nested
   vault folders, long names. Short default values hide layout problems.
 - For a bug that Paul sees on his Mac, first copy his state into a home here and make a test fail.
