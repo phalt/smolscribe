@@ -30,59 +30,44 @@
 curl -fsSL https://smolscribe.dev/install.sh | sh
 ```
 
-Then start the app:
+Then run `smolscribe` and follow the [quick start](https://docs.smolscribe.dev/quickstart/).
 
-```sh
-smolscribe
-```
+smolscribe runs on Macs with Apple silicon and macOS 14.2 or later. It also runs on [Linux](https://docs.smolscribe.dev/linux/) on x86_64, but Linux support is alpha.
 
-You need one of these:
-
-- A Mac with Apple silicon and macOS 14.2 or later.
-- Linux on x86_64. Linux support is alpha and uses only the CPU. See [Linux](https://docs.smolscribe.dev/linux/).
-
-The installer gets [uv](https://docs.astral.sh/uv/) if you do not have it, then installs smolscribe as a uv tool. To read the script before it runs:
-
-```sh
-curl -fsSL https://smolscribe.dev/install.sh -o install.sh
-less install.sh
-sh install.sh
-```
-
-Next, follow the [Quick start](https://docs.smolscribe.dev/quickstart/) to record your first meeting. To get a new version, run `smolscribe upgrade`.
+The installer uses [uv](https://docs.astral.sh/uv/), and installs it if you do not have it. You can [read the script first](https://docs.smolscribe.dev/install/#what-the-installer-does). To get a new version, run `smolscribe upgrade`.
 
 ## With you from hello to note
 
-**Start.** Press `m` for a meeting or `v` for a voice note. A meeting records your mic and the call. A voice note records only your mic.
+**Start.** Press `m` to record a meeting, or `v` for a voice note with only your microphone.
 
 <img src="docs/screens/86-start-history.svg" alt="The start screen with recorded time, recent sessions and notes per day">
 
-**Record.** Live text shows on the screen while you talk. Each key stamps the session clock:
+**Record.** Live text shows on the screen while people talk. Use one key to add a note, a bookmark or a name:
 
-| Key | Does |
+| Key | What it does |
 | --- | --- |
-| `n` | Adds a note in line with the transcript. |
-| `b` | Bookmarks a moment with a short label. |
-| `s` | Marks who speaks on the call. Tab completes names. |
-| `m` | Mutes your mic. The call audio continues. |
-| `p` | Pauses. Nothing records until you continue. |
-| `space` | Stops the recording. |
+| `n` | Add a note at this moment. |
+| `b` | Bookmark it. |
+| `s` | Name the person who speaks on the call. |
+| `m` | Mute your microphone. The call audio continues. |
+| `p` | Pause. smolscribe records nothing until you press `p` again. |
+| `space` | Stop. |
 
-**Transcribe.** After you stop, a local speech model transcribes the mic and the call. Your audio never leaves your computer.
+**Transcribe.** When you stop, a speech model on your computer transcribes your microphone and the call. Your audio never leaves your computer.
 
 <img src="docs/screens/23-processing.svg" alt="The processing screen with a progress bar for each channel">
 
-**Review.** Label speakers, correct the text and move notes before you write the note.
+**Review.** Name the speakers, correct the text and move your notes.
 
 <img src="docs/screens/31-review-labelled.svg" alt="The review screen with labelled speakers, a note and a bookmark">
 
-**Write.** smolscribe writes a Markdown note into your folder or Obsidian vault. It never replaces a file that is already there.
+**Write.** smolscribe writes a Markdown note to your Obsidian vault, or to a different folder. It never replaces a file.
 
 <img src="docs/screens/24-written.svg" alt="The written screen with the path of the new note">
 
 ## Transcribed how you like it
 
-A [Jinja template](https://docs.smolscribe.dev/templates/) sets the layout of each note. This is the default template:
+A [template](https://docs.smolscribe.dev/templates/) sets the layout of each note. A note can look like this:
 
 ```markdown
 ---
@@ -111,58 +96,53 @@ source: smolscribe
 **Sam** `00:00:24`: Still on it. It's the blob URL thing again.
 ```
 
-Profiles write a new note for each session, or add each session to the end of one note, for example one note for each 1:1.
+You can keep all the sessions of a repeated meeting in [one note](https://docs.smolscribe.dev/config/#one-note-for-many-sessions), for example a 1:1 each week.
 
 ## Built for you
 
-- **Local.** The speech model runs on your computer. smolscribe sends no audio and no text to a cloud service. See [Privacy](https://docs.smolscribe.dev/privacy/).
-- **Files first.** Each session is a folder of WAV, JSON Lines and TOML files. While the audio is kept, you can process a session again at any time. See [Session files](https://docs.smolscribe.dev/session-files/).
-- **Your words.** A dictionary corrects names and terms that the model gets wrong.
-- **Summaries, if you want them.** A local [Ollama](https://ollama.com) model can add a summary to the note.
-- **Your colours.** Pick a [theme](https://docs.smolscribe.dev/themes/) or write your own, or change any value in [Settings](https://docs.smolscribe.dev/settings/) (`c` on the start screen).
+- **Local.** No cloud, no account, no telemetry. See [Privacy](https://docs.smolscribe.dev/privacy/).
+- **Plain files.** Each session is a folder of plain text and WAV files. See [Session files](https://docs.smolscribe.dev/session-files/).
+- **Your words.** A [dictionary](https://docs.smolscribe.dev/notes/#dictionary) corrects the names that the model gets wrong.
+- **Summaries, if you want them.** A local [Ollama](https://ollama.com) model can [summarise a meeting](https://docs.smolscribe.dev/summary/), or [answer questions about old notes](https://docs.smolscribe.dev/ask/).
+- **Your colours.** Select a [theme](https://docs.smolscribe.dev/themes/) or make your own.
+- **In Obsidian.** An experimental [plugin](https://docs.smolscribe.dev/obsidian/) runs smolscribe in an Obsidian tab.
 
 ## Meet Smol
 
-A little whimsy in your workday. Smol listens, writes and cheers you on. Make Smol a blob, a cat or an octopus, in the colour you like.
+A little whimsy in your workday. Smol listens, writes and cheers you on, as a blob, a cat or an octopus.
 
 <img src="docs/screens/85-settings-mascot-octopus.svg" alt="The mascot settings with Smol as a teal octopus">
 
 ## Report a bug
 
-1. Run `smolscribe doctor`. It checks your computer, the microphone, the disk, the speech model and Ollama, and it shows a fix for each problem.
-2. If the problem stays, [open an issue](https://github.com/phalt/smolscribe/issues/new?template=bug_report.yml). Give the output of `smolscribe --version` and `smolscribe doctor`, and the steps that cause the problem.
+First, run `smolscribe doctor`. It checks your computer and shows how to correct each problem.
 
-Do not attach session audio or transcripts that have other people's words in them.
+If the problem stays, [open an issue](https://github.com/phalt/smolscribe/issues/new?template=bug_report.yml). Give the steps that cause the problem, and the output of `smolscribe --version` and `smolscribe doctor`. Do not attach recordings or transcripts with the words of other people.
 
 ## Contribute
 
-smolscribe is a small personal tool, so open an issue before you start a large change. Each change that adds a dependency needs an issue first.
+smolscribe is a small personal tool. Open an issue before you start a large change or add a dependency.
 
-Set up the project with [uv](https://docs.astral.sh/uv/) and `make`:
+You need [uv](https://docs.astral.sh/uv/) and `make`:
 
 ```sh
 git clone https://github.com/phalt/smolscribe
 cd smolscribe
-make install   # installs the project and turns on the pre-push hook
+make install
 uv run smolscribe
 ```
 
-| Command | Does |
+| Command | What it does |
 | --- | --- |
-| `make check-fast` | Runs ruff, ty, import-linter, the docs build and the fast tests (about 20 s). CI runs this. |
-| `make check` | Runs every check, with the app tests and the Linux test (about 9 min). The pre-push hook runs this. |
-| `make format` | Formats the code and fixes lint. |
-| `make e2e` | Starts the real app in a terminal with a test home folder. |
-| `make docs-serve` | Serves the docs on your computer. |
+| `make check-fast` | Runs lint, the type check, the docs build and the fast tests (about 20 seconds). CI runs this. |
+| `make check` | Runs all the checks (about 9 minutes). The pre-push hook runs this before each push. |
+| `make format` | Formats the code. |
+| `make docs-serve` | Shows the docs on your computer. |
 
-Before you open a pull request:
-
-- Read [AGENTS.md](AGENTS.md). It has the project rules.
-- Make sure that `make check` passes. Do not push with `--no-verify`.
-- Update the docs page for your change, and `CHANGELOG.md`. A change to the screens needs new screenshots from `make docs-media`.
+[AGENTS.md](AGENTS.md) has the project rules. If your change is visible to users, update the docs and `CHANGELOG.md`. For new screenshots, run `make docs-media`.
 
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
 
-smolscribe does not ship the speech models. They are NVIDIA Parakeet models with the CC BY 4.0 licence. See [Credits](https://docs.smolscribe.dev/credits/).
+The speech models are separate downloads with their own licences. See [Credits](https://docs.smolscribe.dev/credits/).

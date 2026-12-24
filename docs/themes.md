@@ -1,40 +1,22 @@
 # Themes
 
-A theme sets the colours of the app. smolscribe has 7 built-in themes. The default theme is Catppuccin Mocha. You can also [add your own theme](#add-your-own-theme).
+smolscribe has 7 themes. You can also [add your own](#add-your-own-theme).
 
-## Change the theme
-
-1. Press `c` on the start screen to open the settings.
-2. In the General section, select **Theme** and press `Enter`.
-3. Select a theme with `↑` and `↓`, then press `Enter`. The colours change at once.
-4. Press `^s` to save.
+Press `c` on the start screen, then select **Theme** in the General section. The colours change when you select a theme. Press `ctrl+s` to save the theme. To go back to the old theme, press `Esc` and discard your changes.
 
 ![The theme list](screens/57-settings-theme.svg)
 
-If you press `Esc` and discard your changes, the old theme comes back.
+## Built-in themes
 
-You can also set `ui.theme` in `~/.config/smolscribe/config.toml`:
-
-```toml
-[ui]
-theme = "tokyo-night"
-```
-
-If the config has no `[ui]` table, smolscribe uses `catppuccin-mocha`. For the rules of the config file, see the [Config reference](config-reference.md#ui).
-
-## The built-in themes
-
-Each theme uses a soft purple from its own palette for the selected item and the key hints. The screens below show the recording screen in each theme.
-
-| Theme | `ui.theme` | Look |
+| Theme | Name in the config | Look |
 | --- | --- | --- |
-| Catppuccin Mocha | `catppuccin-mocha` | Dark. This is the default. |
+| Catppuccin Mocha | `catppuccin-mocha` | Dark. The default. |
 | Catppuccin Macchiato | `catppuccin-macchiato` | Dark, a little lighter than Mocha. |
-| Catppuccin Frappé | `catppuccin-frappe` | Dark, lighter than Macchiato. |
+| Catppuccin Frappé | `catppuccin-frappe` | Dark, a little lighter than Macchiato. |
 | Catppuccin Latte | `catppuccin-latte` | Light. |
 | Rosé Pine | `rose-pine` | Dark. |
 | Tokyo Night | `tokyo-night` | Dark. |
-| smolscribe classic | `classic` | Dark, on near-black. This was the first smolscribe look. |
+| smolscribe classic | `classic` | Almost black. This was the first smolscribe theme. |
 
 <div class="ss-gallery" markdown>
 
@@ -77,7 +59,7 @@ Each theme uses a soft purple from its own palette for the selected item and the
 
 ## Add your own theme
 
-A theme of your own is a TOML file in `~/.config/smolscribe/themes/`. Each file is one theme.
+A theme is a TOML file in `~/.config/smolscribe/themes/`.
 
 1. Make the folder:
 
@@ -85,32 +67,23 @@ A theme of your own is a TOML file in `~/.config/smolscribe/themes/`. Each file 
     mkdir -p ~/.config/smolscribe/themes
     ```
 
-2. Make a file in the folder, for example `gruvbox.toml`. The file name can have letters, digits, `-` and `_`. It cannot be the name of a built-in theme.
-3. Set the colours that you want to change. This file is a full example:
+2. Add a file, for example `gruvbox.toml`:
 
     ```toml
     --8<-- "docs/examples/gruvbox.toml"
     ```
 
-4. Press `c` on the start screen, select **Theme** and press `Enter`. Your theme is at the end of the list.
-5. Select your theme and press `Enter`. Then press `^s` to save.
+3. Select your theme at the end of the theme list, then press `ctrl+s`.
 
 ![A custom theme in the theme list](screens/110-settings-custom-theme.svg)
 
-The recording screen in this theme:
-
 ![The recording screen in the Gruvbox theme](screens/111-meeting-custom-theme.svg)
 
-In `config.toml`, the name of the theme is the file name without `.toml`:
+The file name can have letters, digits, `-` and `_`. It cannot be the name of a built-in theme. In the config, the name of the theme is the file name without `.toml`.
 
-```toml
-[ui]
-theme = "gruvbox"
-```
+### Change only a few colours
 
-### Start from a built-in theme
-
-Each key is optional. smolscribe takes a missing colour from the theme in `base`. This theme is Catppuccin Latte with a blue accent:
+Each key is optional. smolscribe takes a missing colour from the `base` theme. This example is Catppuccin Latte with a blue accent:
 
 ```toml
 label = "Latte blue"
@@ -120,39 +93,35 @@ accent = "#1e66f5"
 
 ### Theme keys
 
-| Key | Type | What it does |
-| --- | --- | --- |
-| `label` | text | The name in the theme list. If it is missing, smolscribe shows the file name. |
-| `base` | the name of a built-in theme | The theme that gives the missing values. The default is `catppuccin-mocha`. |
-| `dark` | `true` or `false` | Set it to `false` for a light theme. If it is missing, smolscribe uses the value of `base`. |
-| `background` | colour | The background of each screen. |
-| `surface` | colour | The bottom bar of the recording screen, and the selected item in a list window. |
-| `panel` | colour | The top bar, the key hints bar, windows and the selected row. |
-| `foreground` | colour | Text. |
-| `muted` | colour | Labels, and the other people in a call before they have a name. |
-| `dim` | colour | Times, hints and live text that can still change. |
-| `accent` | colour | Your name, your notes, borders and keys. |
-| `rec` | colour | The recording dot and errors. |
-| `bookmark` | colour | Bookmarks. |
-| `speaker` | colour | A speaker who has no colour from `people`. |
-| `warning` | colour | Warnings, and the **Unsaved** mark. |
-| `success` | colour | A good result, for example more recorded time than last week. |
-| `people` | list of colours | One colour for each speaker, in the order that they first speak. After the last colour, smolscribe starts again at the first. |
+Write each colour as `#` and 6 hex digits, for example `"#d3869b"`. You cannot use the name of a colour.
 
-Write each colour as `#` and 6 hex digits, for example `"#d3869b"`. smolscribe does not know colour names.
+| Key | What it sets |
+| --- | --- |
+| `label` | The name in the theme list. The default is the file name. |
+| `base` | The built-in theme to start from. The default is `catppuccin-mocha`. |
+| `dark` | `true` or `false`. Use `false` for a light theme. The default comes from `base`. |
+| `background` | The background of each screen. |
+| `surface` | The bottom bar of the recording screen, and the selected item in a list window. |
+| `panel` | The top bar, the key hints, windows and the selected row. |
+| `foreground` | Text. |
+| `muted` | Labels, and the people on a call who have no name. |
+| `dim` | Times, hints, and live text that can still change. |
+| `accent` | Your name, your notes, borders and keys. |
+| `rec` | The recording dot and errors. |
+| `bookmark` | Bookmarks. |
+| `people` | A list of colours for the speakers, in the order that they first speak. After the last colour, smolscribe starts again at the first. |
+| `speaker` | A speaker with no colour from `people`. |
+| `warning` | Warnings, and the **Unsaved** mark. |
+| `success` | A good result, for example more recorded time than last week. |
 
-Smol does not use the theme. To change the colour of Smol, see [Mascot](settings.md#mascot).
+Smol has the same colour in every theme. To change it, see [Mascot](settings.md#mascot).
 
-### Change a theme file
+### If a theme is not in the list
 
-smolscribe reads the theme files when it starts, and each time that you open the theme list. To see a change in your file, open the list and select the theme again.
-
-### Errors
-
-If a theme file has an error, the theme is not in the list, and smolscribe shows the file, the key and the reason. For example:
+If a theme file has an error, the theme is not in the list. smolscribe shows the file and the reason:
 
 ```text
 ~/.config/smolscribe/themes/gruvbox.toml: 'accent' must be a colour such as '#cba6f7', got 'purple'
 ```
 
-If your config uses a theme that has an error or that does not exist, smolscribe starts with Catppuccin Mocha and shows the error. Your config does not change.
+Correct the file, then open the list again. If smolscribe cannot find or read the theme in your config, it uses Catppuccin Mocha. It does not change your config.

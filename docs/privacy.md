@@ -1,40 +1,38 @@
 # Privacy
 
-smolscribe runs on your computer. It sends no audio, transcript or notes to a cloud service. It needs no account and sends no telemetry.
+smolscribe runs on your computer. It has no account, no telemetry and no cloud service. Your audio never leaves your computer.
 
-## What smolscribe connects to
+## What it connects to
+
+These are the only connections that smolscribe makes:
 
 | Connection | When | What it sends |
 | --- | --- | --- |
-| Hugging Face | Only when you download a speech model. | A request for the model files. |
-| Ollama at `llm.base_url` | Only when the summary is on, when `smolscribe doctor` checks Ollama, when you open the Ollama model list in Settings, and on the Ask screen. | The transcript and your notes, for a summary. The notes in your profile folders and your question, for [Ask your notes](ask.md). |
-| PyPI, through uv | Only when you run `smolscribe upgrade`. | A request for the newest smolscribe package. |
-
-smolscribe makes no other connections.
+| Hugging Face | When you download a model. | A request for the model files. |
+| Ollama | When you use summaries or [Ask your notes](ask.md), when doctor checks Ollama, and when you open the list of Ollama models in Settings. | For a summary, the transcript and your notes. For Ask, your question and the notes in your profile folders. Doctor and the model list send no text. |
+| PyPI, through uv | When you run `smolscribe upgrade`. | A request for the newest version. |
 
 ### Hugging Face
 
-During a session, smolscribe sets `HF_HUB_OFFLINE=1`, so recording and processing do not connect to Hugging Face. A model download runs in a separate process that turns offline mode off for that process only. If you set `HF_HUB_OFFLINE` in your shell, smolscribe uses your value. See [Process a session](processing.md#before-you-process).
+The model library can connect to Hugging Face to look for updates. smolscribe sets `HF_HUB_OFFLINE=1` to stop this, except when you download a model. If you set `HF_HUB_OFFLINE` in your shell, smolscribe uses your value.
 
 ### Ollama
 
-The default `llm.base_url` is `http://localhost:11434`, so the transcript stays on your computer. If you set an address on a different computer, smolscribe sends the transcript to that computer. smolscribe never sends the request through a proxy, also when your shell sets `HTTP_PROXY`. The summary is off by default. See [Summarise a session](summary.md).
+Summaries are off by default. When you turn them on, smolscribe connects to Ollama on your own computer, at `http://localhost:11434`. If you set `llm.base_url` to a different computer, smolscribe sends your transcripts and notes to that computer. smolscribe never uses a proxy for these requests, even if you set `HTTP_PROXY`.
 
 ## What smolscribe keeps
 
-smolscribe keeps each session in `~/.local/share/smolscribe/sessions/`: the audio, your notes, the transcript and the summary. All the files are plain text or WAV. See [Session files](session-files.md).
+Each session has a folder in `~/.local/share/smolscribe/sessions/` with the audio, transcript, notes and summary. See [Session files](session-files.md).
 
-smolscribe deletes the audio of a transcribed session after `general.audio_retention_days`, unless you keep it. It never deletes a text file. See [Audio retention](sessions.md#audio-retention).
-
-The note goes into your Obsidian vault. smolscribe never replaces a file in your vault.
+smolscribe deletes the audio of a transcribed session after 7 days, unless you keep it. It keeps the transcript until you delete it, or until the [number of days that you set](sessions.md#transcript-retention). smolscribe never replaces or deletes the note in your vault.
 
 ## Consent
 
-Before a meeting records, smolscribe asks two questions:
+Before a meeting starts, smolscribe asks two questions:
 
 1. Do all participants in this meeting consent to being recorded?
 2. Do you have the right to record this session, under your workplace policy and the law?
 
-If you answer no to a question, smolscribe records nothing. In the app, the recording starts only when you press `Enter` on the ready screen. smolscribe writes the time of your answers to `meta.toml`, and the note shows it. A voice note records only you, so it asks no questions.
+If you answer no to a question, smolscribe records nothing. If you answer yes to both, smolscribe writes the time of your answers to `meta.toml` and to the note.
 
-In the app, `general.require_consent = false` turns the questions off. `smolscribe record` always asks them. You are responsible for the consent of each person that you record.
+To turn off the questions in the app, set `general.require_consent = false`. The `smolscribe record` command always asks. You are responsible for the consent of each person that you record.

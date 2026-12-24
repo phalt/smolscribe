@@ -1,96 +1,72 @@
 # Summarise a session
 
-smolscribe can write a summary of a session with [Ollama](https://ollama.com). Ollama runs the language model on your computer. smolscribe sends the transcript only to the Ollama address in the config, and never through a proxy.
-
-The summary goes into `summary.md` in the session folder. The note shows it in the Summary section.
+smolscribe can add a summary to your notes with [Ollama](https://ollama.com). Ollama runs language models on your own computer. The summary has the decisions, action items, open questions and key quotes. To get different content, [change the prompt](#change-the-prompt).
 
 ## Before you summarise
 
 1. Install Ollama and start it.
-2. Download a model. Pick a model that fits in the memory of your computer. For example:
+2. Download a model that fits in the memory of your computer. For example:
 
     ```sh
     ollama pull qwen2.5:14b
     ```
 
-3. Set the model in the `[llm]` table of the [config](config.md):
+3. In the app, go to Settings > Summary > **Model** and select the model. This also turns on summaries. Press `ctrl+s` to save.
 
-    ```toml
-    [llm]
-    enabled = true
-    model = "qwen2.5:14b"
-    num_ctx = 32768
-    ```
+You can also do step 3 in `~/.config/smolscribe/config.toml`:
 
-## Summarise a processed session
+```toml
+[llm]
+enabled = true
+model = "qwen2.5:14b"
+```
 
-A session must have `transcript.jsonl` first. See [Process a session](processing.md). Then give the session folder, or the session id:
+A session then gets a summary if its [profile](config.md#profiles) has `summary = true`. The `meeting` profile has this setting, and the `voice_note` profile does not. To change it for one session, use the wrap-up screen.
+
+## Title and tags
+
+Ollama also suggests a title and up to 5 tags for each note. When one of your earlier tags fits, Ollama uses it again.
+
+If you typed a title on the wrap-up screen, smolscribe uses your title. If you did not, the app shows the suggested title. Edit it if necessary, then press `Enter` to write the note.
+
+![The suggested title before the write](screens/109-title-suggested.svg)
+
+The tags go in the frontmatter of the note, and Obsidian finds them there. In a [running note](config.md#one-note-for-many-sessions), the tags go on a line below the heading of the session.
+
+![The tags after the note is written](screens/107-written-tags.svg)
+
+To turn this off, set **Title and tags** to Off in Settings > Summary.
+
+## Action items
+
+Each action item is an Obsidian task that you can tick, for example `- [ ] Sam: send the pricing draft by Friday.`
+
+If you have your own prompt, add an instruction to write tasks.
+
+## Change the prompt
+
+Go to Settings > **Prompt**. The [Prompt screen](settings.md#prompt) shows your prompt and the text of a session. With the prompt, smolscribe sends the title, the transcript, your notes and the names in your dictionary.
+
+## Summarise with a command
 
 ```sh
 smolscribe summarise 2026-12-13_140005
 ```
 
-smolscribe shows the summary while the model writes it. Then it writes `summary.md` and `note.md` in the session folder, and tells you how many tokens the prompt used.
+This command writes a new `summary.md` and `note.md` in the session folder. The session must have a transcript. To use a different model or context size for one run, use `--model` and `--num-ctx`.
 
-These options change the config for one run:
+`smolscribe process` also makes a summary, with the same rules as the app.
 
-- `--model` sets the Ollama model. The default is `llm.model`.
-- `--num-ctx` sets the context size in tokens. The default is `llm.num_ctx`.
-- `--sessions` sets the folder that holds the session folders, if you use a session id.
+## Long meetings
 
-You can summarise a session again at any time. Each run replaces `summary.md`.
+A model can read a limited quantity of text at one time. This limit is the context size, in tokens. A token is about four characters. One hour of a meeting is often 10,000 to 20,000 tokens.
 
-## Summarise during process
+The default context size of Ollama can be only 4,096 tokens. If the text is too long, Ollama removes some of it and does not tell you. To prevent this, smolscribe asks for 32,768 tokens and tells Ollama not to remove text. If your session is still too long, smolscribe makes no summary and shows the necessary size. Set this size in Settings > Summary > **Context**. A larger context uses more memory.
 
-`smolscribe process` makes a summary after the transcript when two settings are `true`: `llm.enabled`, and `summary` in the profile of the session. Use `--summary` or `--no-summary` to change this for one run.
+## If the summary fails
 
-If the summary fails during `process`, smolscribe shows a warning and still writes the note. The note then has the old summary, or no summary.
+smolscribe still writes the note, without a new summary, and shows the reason. These are the usual reasons:
 
-## Context size
-
-The context size is the number of tokens that the model can read and write in one request. A token is about four characters of English text. A one-hour meeting is often 10,000 to 20,000 tokens.
-
-Ollama sets its own context size from the GPU memory of your computer. With less than 24 GiB of GPU memory, it is 4096 tokens. That is too small for most meetings. If the prompt is too long, Ollama removes text from it and does not tell you. So smolscribe sends `llm.num_ctx` with each request, and tells Ollama to fail and not to remove text.
-
-Before it calls Ollama, smolscribe estimates the size of the prompt. If the prompt needs more than 80% of `llm.num_ctx`, smolscribe stops. It shows the size to set, and it writes no summary. The other 20% is for the summary. A larger context uses more memory.
-
-## The prompt
-
-smolscribe sends two messages:
-
-1. The prompt file. smolscribe uses `~/.config/smolscribe/prompts/summary.md` if it exists. If not, it uses its own prompt. The prompt asks for decisions, action items with owners, open questions and key quotes. To change the prompt, copy it to `~/.config/smolscribe/prompts/summary.md` and edit it. `llm.prompt_file` sets a different file.
-2. The session. This has the profile label, the title, the transcript with a time and a speaker on each line, and your notes, bookmarks and pauses at their times. If `llm.send_dictionary` is `true`, it also has the dictionary terms and the replacement targets, so the summary spells the names correctly.
-
-## Title and tags
-
-After the summary, smolscribe asks Ollama for a title and tags for the note. Ollama reads only the summary, so this request is short. The tags go into the frontmatter of a new note as `tags`. In a running note, each entry gets its tags on a line below its heading, for example `#nimbus #pricing`. Obsidian finds the tags in both places.
-
-![The tags after the note is written](screens/107-written-tags.svg)
-
-The prompt also has the tags of your earlier sessions, the most used first. Ollama uses a known tag when one fits, so one subject keeps one tag. A tag is lowercase, with `-` between words. smolscribe removes `#`, changes spaces to `-` and keeps up to 5 tags.
-
-The title from the wrap-up screen always wins. If you typed no title, the Title row shows `Auto`. After the summary, the app shows the title from Ollama in a Title field. Press `Enter` to write the note with it, or change it first. Press `Esc` to go back to the review screen. Without a summary, there is no suggested title, and smolscribe uses the session id.
-
-![The suggested title before the write](screens/109-title-suggested.svg)
-
-`smolscribe summarise` and `smolscribe process` ask nothing. They use the title from Ollama when the session has no title.
-
-![The Title and tags row in the settings](screens/108-settings-summary.svg)
-
-smolscribe writes the title and the tags to `labels.toml` in the session folder. `smolscribe summarise` makes them again. To turn this step off, set `llm.title_and_tags` to `false`, or turn off **Title and tags** in the Summary section of the settings.
-
-If this step fails, smolscribe still writes the note with the summary, and the app shows the reason.
-
-## Action items
-
-The included prompt writes each action item as an Obsidian task, for example `- [ ] Sam: send the pricing draft by Friday.` You can tick it in Obsidian. If you have your own prompt file, smolscribe does not change it. To get the tasks, change the Action items part of your prompt file. See [Prompt](settings.md#prompt).
-
-## When the summary fails
-
-smolscribe writes no summary and keeps the old `summary.md` when:
-
-- Ollama does not run, or `llm.base_url` is wrong.
-- Ollama does not have the model. The message shows the `ollama pull` command.
-- The prompt is too long for `llm.num_ctx`.
-- The summary fills the context before it is complete.
-- Ollama stops with an error.
+- Ollama does not run, or **Ollama URL** is wrong.
+- The model is not on your computer. The message shows the `ollama pull` command.
+- The session is too long for the context size.
