@@ -49,6 +49,8 @@ smolscribe runs `parec` for each channel and reads the audio from it. `parec` ta
 
 smolscribe reads the default output device when the recording starts. If you change the output device during a recording, smolscribe continues to record the monitor of the first device.
 
+If the call audio is silent for the first 10 seconds, smolscribe warns you. If a call plays at that time, pick its output as the default in the sound settings, then start a new recording.
+
 The call audio channel records all the sound on the output device, not only the call app. Mute other apps, such as music or notification sounds, before a meeting.
 
 ### Pick a microphone

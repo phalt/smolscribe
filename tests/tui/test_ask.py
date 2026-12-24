@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+from textual import events
 from textual.widgets import Input
 
 from smolscribe.tui.screens.ask import AskScreen, Sources
@@ -19,6 +20,26 @@ async def ask(pilot, app, question: str = "what did we decide about pricing?") -
     await app.workers.wait_for_complete()
     await pilot.pause()
     await submit(pilot, app, question)
+
+
+def test_enter_at_once_after_typing_asks_the_whole_question(tmp_path: Path):
+    backend = FakeBackend(tmp_path)
+
+    async def steps(pilot, app):
+        await pilot.press("a")
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        for key in "why now":
+            app.post_message(events.Key("space" if key == " " else key, key))
+        await pilot.pause(0.2)
+        for key in "?!":
+            app.post_message(events.Key(key, key))
+        app.post_message(events.Key("enter", "\r"))
+        await pilot.pause(0.2)
+        await app.workers.wait_for_complete()
+
+    run(backend, steps)
+    assert backend.asker.asked == ["why now?!"]
 
 
 async def submit(pilot, app, question: str) -> None:

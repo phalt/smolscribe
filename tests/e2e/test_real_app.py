@@ -34,7 +34,7 @@ from smolscribe.tui.screens.start import StartScreen
 from tests.capture.pulse_server import ROOM_SINK, needs_pulseaudio
 from tests.e2e.conftest import MINE
 from tests.e2e.journey import Step, intended, row_problems
-from tests.e2e.terminal import Terminal, command
+from tests.e2e.terminal import KEYS, Terminal, command
 
 CHECKOUT = Path(__file__).parents[2]
 SIZES = [(80, 24), (100, 30), (160, 45)]
@@ -45,6 +45,7 @@ START = "Recorded time, last 7 days"
 SETTINGS = "smolscribe · Settings"
 REVIEW = "smolscribe · Review"
 EDIT_ZOETTY = ("l", "enter", *["down"] * 6, "enter", "ctrl+a", "ctrl+k", *"Show the zoetty clip in the demo.", "enter")
+CALL_TEST = "tests/linux/test_real_app.py::test_a_meeting_from_the_start_screen_to_the_note"
 # A real PulseAudio source name, from `pactl list sources short` with a USB mic. Also in homes/linux/.
 LINUX_MIC = "alsa_input.usb-Generic_Blue_Microphones_2021-00.analog-stereo"
 
@@ -64,8 +65,6 @@ SETTINGS_STEPS = [Step(("c",), "Settings › General", SETTINGS)] + [
 ]
 
 # Each screen in smolscribe.tui.screens, and the steps that reach it from the start screen with the lived-in home.
-# A screen that needs audio or a model cannot run here. It names why instead, and the verify-smolscribe skill
-# drives it on the Mac.
 SCREENS: dict[str, list[Step] | str] = {
     "StartScreen": [Step((), "Start", START)],
     "ConsentScreen": [Step(("m",), "Consent", "smolscribe · Meeting")],
@@ -81,16 +80,16 @@ SCREENS: dict[str, list[Step] | str] = {
     "TemplatesScreen": [Step((*to_row("templates", "templates"), "enter"), "Templates", "smolscribe · Templates")],
     "DictionaryScreen": [Step((*to_section("dictionary"), "right", "enter"), "Dictionary", "smolscribe · Dictionary")],
     "PromptScreen": [Step((*to_section("prompt"), "right", "enter"), "Prompt", "smolscribe · Prompt")],
-    "RecordingScreen": "needs a microphone",
+    "RecordingScreen": CALL_TEST,
     "Help": [Step(("l", "enter"), "Review", REVIEW), Step(("question_mark",), "Review keys", "Review keys")],
-    "ProcessingScreen": "needs a speech model",
+    "ProcessingScreen": CALL_TEST,
     "WizardScreen": [Step(("l", "enter", "w"), "Wrap up", "smolscribe · Wrap up")],
-    "SavedScreen": "writes a note, see test_smol_finds_an_item_and_wears_it",
+    "SavedScreen": "tests/e2e/test_real_app.py::test_smol_finds_an_item_and_wears_it",
     "ReviewScreen": [Step(("l", "enter"), "Review", REVIEW)],
     "MoveNote": [Step(("l", "enter"), "Review", REVIEW), Step(("m",), "Move note", "Moving note")],
-    "ConfirmDelete": "needs a second model on disk, see test_models_screen_deletes_a_model_not_in_use",
+    "ConfirmDelete": "tests/e2e/test_real_app.py::test_models_screen_deletes_a_model_not_in_use",
     "AddWords": [Step(EDIT_ZOETTY, "Add to dictionary", "Add to dictionary?")],
-    "ConfirmStop": "opens from the recording screen",
+    "ConfirmStop": CALL_TEST,
 }
 JOURNEYS = [name for name, steps in SCREENS.items() if isinstance(steps, list) and name != "SettingsScreen"]
 
@@ -127,8 +126,11 @@ def drive(home: Path, size: tuple[int, int], steps: list[Step]) -> tuple[list[st
 
 
 def test_every_screen_has_a_journey() -> None:
-    """A new screen needs a journey here, or a reason that it cannot run without audio."""
     assert screen_classes() == set(SCREENS)
+    for screen, where in SCREENS.items():
+        if isinstance(where, str):
+            path, name = where.split("::")
+            assert f"def {name}(" in (CHECKOUT / path).read_text(encoding="utf-8"), f"{screen}: no test {where}"
 
 
 @pytest.mark.parametrize(
@@ -380,6 +382,33 @@ def test_wrap_up_empty_title_says_auto(user_home: Path) -> None:
         term.settle()
         title = next(line for line in term.lines() if "Title  " in line)
         assert "Auto" in title and "Nimbus" not in title, term.text()
+
+
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_the_prompt_saves_the_letters_typed_just_before_the_key(user_home: Path) -> None:
+    with Terminal(user_home, (100, 30)) as term:
+        term.wait_for(START)
+        term.press(*to_section("prompt"), "right", "enter")
+        term.wait_for("smolscribe · Prompt")
+        term.press("Be brief. " + KEYS["ctrl+s"])
+        term.wait_for("Saved")
+    prompt = user_home / ".config/smolscribe/prompts/summary.md"
+    assert prompt.read_text().startswith("Be brief. ")
+
+
+@pytest.mark.parametrize("key", ["ctrl+s", "escape"])
+@pytest.mark.parametrize("user_home", ["lived-in"], indirect=True)
+def test_wrap_up_keeps_the_whole_title_when_the_next_key_comes_at_once(user_home: Path, key: str) -> None:
+    (session,) = (user_home / ".local/share/smolscribe/sessions").glob("*/")
+    with Terminal(user_home, (100, 30)) as term:
+        term.wait_for(START)
+        term.press("l", "enter", "w")
+        term.wait_for("▶ Process")
+        term.settle()
+        term.press("ctrl+a", "ctrl+k")
+        term.press("Etchings call" + KEYS[key])
+        term.wait_for("✓ Written" if key == "ctrl+s" else REVIEW)
+    assert 'title = "Etchings call"' in (session / "meta.toml").read_text()
 
 
 @pytest.mark.parametrize("size", SIZES, ids=[f"{w}x{r}" for w, r in SIZES])

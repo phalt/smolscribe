@@ -176,6 +176,13 @@ class WizardScreen(Screen[Choices | None]):
         self.refresh_rows()
 
     def action_go(self) -> None:
+        # A priority key runs before the input handles the keys typed just before it, so wait for the input.
+        self.query_one("#name", Input).call_later(self._go)
+
+    def _go(self) -> None:
+        if not self.is_current:
+            return
+        self._set(title=self.query_one("#name", Input).value.strip())
         if self._profile.append and not self.choices.note:
             self.query_one("#note").focus()
             self.notify("Pick a note", severity="warning")

@@ -127,6 +127,12 @@ class AskScreen(Screen[None]):
         self._bubble(text)
 
     def action_ask(self) -> None:
+        # A priority key runs before the input handles the keys typed just before it, so wait for the input.
+        self.query_one("#question", Input).call_later(self._ask)
+
+    def _ask(self) -> None:
+        if self.state == "thinking":
+            return
         field = self.query_one("#question", Input)
         question = field.value.strip()
         if not question:

@@ -526,6 +526,8 @@ CI ran `make check` on a macOS runner for each PR and for each push to `main`. G
 - `make check-slow` runs the docs media check, `tests/tui/` and `tests/e2e/`. `make check` runs both.
 - The git pre-push hook in `scripts/hooks/` runs `make check`. It skips tag and `gh-pages` pushes, and a commit that `make check` already passed on with a clean tree (2026-12-17, so a release does not run the checks four times). `make install` and `make hooks` turn it on. A SessionStart hook in `.claude/settings.json` turns it on in cloud sessions. CLAUDE.md tells agents never to skip it and to put its output in the PR body.
 - The installer job runs on `macos-15` only when `install.sh`, `upgrade.py` or its workflow changes. `install.sh` supports only Apple Silicon.
+- 2026-12-24: the hook stops when the pushed commit is not the checked-out commit, or when new files are not committed. `make check` records a commit only when nothing changed during the run. `make check` and `make check-fast` turn the hook on, because a cloud session that starts outside the repository does not run the SessionStart hook.
+- 2026-12-24: the repository is public, so GitHub's standard runners are free. Paul still keeps the slow checks in the hook, not in CI.
 - Risk: `git push --no-verify` skips the hook, and CI does not catch it. A PR can merge with an out-of-date screenshot or a failing real-app test. Paul chose this risk over the cost.
 
 ## D52. Linux support in v0.1 (Decided by Paul, 2026-12-15)
@@ -576,6 +578,10 @@ Paul cannot test on Linux (2026-12-16: "we will have to go based on our educated
 - **Found by the test: cut at digital silence (amends D2).** The batch transcript lost the turn "A man said to the universe, Sir, I exist." on the call channel in 3 of 6 runs. The model stopped early on a 32 s file that was 67% exact zeros, and gave the full text with 1 s of zeros added at the end, so the cause is the model, not the capture. `process/pipeline.py` now transcribes each part between runs of 1 s or more of exact zeros on its own, with 0.25 s of the silence on each side (`asr/audio.sound_spans`). Exact zeros come from the call channel when nobody talks (the Mac tap and a PulseAudio monitor) and from a pause (D19). A real mic always has some hiss, so the mic channel is not cut. Both backends use the cut, because parakeet-mlx stops early too (L4). After the change: 6 of 6 runs pass, and 0 of 28 offline variants lose a turn (2 of 28 before).
 - **What it does not prove.** PipeWire (`pipewire-pulse`) instead of PulseAudio, a real sound card, a Bluetooth headset, the TUI screens on Linux, and CPUs with fewer than 4 cores.
 - **Installer job.** L5 (PR 58) adds the Ubuntu installer job to `installer.yml`.
+
+### D52 addendum: the real app in the gate (2026-12-24)
+
+`tests/linux/test_real_app.py` drives the real `smolscribe` command in a terminal through a simulated call, from the start screen to the note in the vault. Before this, no automatic test showed the recording, stop or processing screens of the real app. The gate also needs the speaker voices model and runs the real voice split (D54).
 
 ## D53. Delete a model on the Models screen (Decided, 2026-12-18, Paul asked, details can be overruled)
 

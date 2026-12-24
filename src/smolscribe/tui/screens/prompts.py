@@ -87,6 +87,10 @@ class PromptScreen(Screen[None]):
         body.update(Text(user, colors.foreground))
 
     def action_save(self) -> None:
+        # A priority key runs before the text area handles the keys typed just before it, so wait for the text area.
+        self.query_one(TextArea).call_later(self._save)
+
+    def _save(self) -> None:
         try:
             self.editor.save_prompt(self.settings, self.text)
         except OSError as error:

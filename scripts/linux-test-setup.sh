@@ -3,7 +3,7 @@
 # `sh scripts/linux-test-setup.sh packages` installs only the packages. `... model` downloads only the models.
 set -e
 
-MODELS="istupakov/parakeet-tdt-0.6b-v3-onnx onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4"
+MODELS="istupakov/parakeet-tdt-0.6b-v3-onnx onnx-community/nemotron-3.5-asr-streaming-0.6b-onnx-int4 csukuangfj/speaker-embedding-models"
 what=${1:-all}
 
 if [ "$(uname -s)" != Linux ]; then

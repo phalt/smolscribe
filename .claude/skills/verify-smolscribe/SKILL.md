@@ -49,10 +49,20 @@ settings-style row with what the app meant to draw. See `tests/e2e/README.md`.
   run the CLI command that reads it.
 - Put the screen text for the changed feature in the PR body.
 
+## Recording, processing and wrap-up
+
+A cloud session has no sound card, but it can run these screens. `make test-linux` starts a private PulseAudio server,
+plays a call and runs the real speech model. `tests/linux/test_real_app.py` drives the real app through a whole
+meeting, from the start screen to the note. For a change to these screens, add the new keys and screen text to that
+test, then run:
+
+    make linux-setup
+    uv run pytest -q -x tests/linux/test_real_app.py
+
 ## Mac-only steps
 
-Recording, processing, wrap-up, review and Smol need a microphone, a speech model or both. CI and cloud
-containers cannot drive them. For a change to those screens, write the exact steps in the PR for Paul:
+Linux cannot check the macOS permissions, the Core Audio tap, the MLX model or real audio devices. For a change to
+those, write the exact steps in the PR for Paul:
 
 1. `make e2e-mine` on the Mac.
 2. `uv run smolscribe`, then the keys to reach the change, and what he must see.

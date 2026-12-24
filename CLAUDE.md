@@ -39,8 +39,9 @@ Read `spec/decisions.md` first, then `spec/plan.md`. `spec/handoff.md` is the or
 CI does not run the slow checks. You run them. This rule keeps the CI minutes low (D51).
 
 - Before every push, `make check` must pass on the commits that you push. The pre-push hook runs it. Never use `git push --no-verify`.
-- `make check` records the commit that it passed on with a clean tree. The hook skips the checks for that commit, for tags and for `gh-pages`.
-- If `git config core.hooksPath` does not show `scripts/hooks`, run `make hooks` before you push.
+- `make check` records the commit that it passed on with a clean tree. The hook skips the checks for that commit, for tags and for `gh-pages`. Do not commit or edit during the run: then it records nothing.
+- The hook stops when the pushed commit is not the one that you have checked out, or when there are changes or new files that are not committed.
+- If `git config core.hooksPath` does not show `scripts/hooks`, run `make hooks` before you push. `make check` and `make check-fast` also do it. A cloud session that starts outside this repository does not run the SessionStart hook.
 - Put the last lines of the `make check` output in the PR body. A PR without them is not ready for review.
 - Do not add the slow checks, or a macOS runner, to `ci.yml`. Ask Paul first.
 
@@ -49,9 +50,9 @@ CI does not run the slow checks. You run them. This rule keeps the CI minutes lo
 Fake-backend tests and screenshots do not prove that a feature works for Paul. PR 36 passed every check, but its settings row was blank with Paul's real config. These rules stop that.
 
 - Every user-visible change gets a test that reads the screen of the real app. `tests/e2e/` starts the real `smolscribe` command in a pseudo-terminal, with the real backend and a real home folder. Read `tests/e2e/README.md`.
-- A new screen goes in `SCREENS` in `tests/e2e/test_real_app.py`, with the keys that reach it from the start screen. If it needs audio or a model, write the reason there. `test_every_screen_has_a_journey` fails when a screen is missing.
+- A new screen goes in `SCREENS` in `tests/e2e/test_real_app.py`, with the keys that reach it from the start screen. If those keys cannot reach it, write the name of the test that shows it. `test_every_screen_has_a_journey` fails when a screen or that test is missing.
 - A new config key or settings row gets a realistic value in `tests/e2e/homes/lived-in/`: real-length paths in the home folder, nested vault folders, long names. Default values are short, and short values hide layout bugs.
 - Test at more than one terminal size. The real-app tests use 80×24, 100×30 and 160×45.
 - For a bug that Paul sees on his Mac, first copy his state (config, files) into a home in `tests/e2e/homes/` and make a test fail. Then fix the bug.
 - Before you say that a TUI feature is done, run `make e2e` and drive the feature with the `verify-smolscribe` skill. Put the screen text from that run in the PR body.
-- A screen that needs audio or a model (recording, processing, wrap-up, review) cannot run in CI. Say in the PR which steps Paul must run on his Mac, with `make e2e-mine` and the skill's Mac steps.
+- A screen that needs sound or a speech model (recording, processing) gets its test in `tests/linux/test_real_app.py`. It drives the real app through a simulated call. Linux cannot check the macOS permissions, the Core Audio tap or the MLX model. For a change to those, say in the PR which steps Paul must run on his Mac, with `make e2e-mine` and the skill's Mac steps.

@@ -17,7 +17,7 @@ from smolscribe.asr.cache import model_on_disk
 from smolscribe.asr.catalog import VOICES
 from smolscribe.asr.dictionary import Dictionary
 from smolscribe.capture.base import SPEAKERS_WARNING, open_source, speakers_on
-from smolscribe.capture.recorder import PERMISSION_HINT, NamedSource, Recorder, RecordError
+from smolscribe.capture.recorder import NamedSource, Recorder, RecordError, silence_hint
 from smolscribe.model import Consent
 from smolscribe.platform import UnsupportedPlatformError, default_sources, require_supported
 from smolscribe.process.pipeline import NoAudioError, channel_wavs, keep_reviewed_transcript, transcribe_session
@@ -129,7 +129,7 @@ def record(
     finally:
         recorder.stop()
     if recorder.system_heard_sound is False:
-        typer.echo(f"Note: system.wav holds no sound. {PERMISSION_HINT}", err=True)
+        typer.echo(f"Note: system.wav holds no sound. {silence_hint()}", err=True)
     typer.echo(f"Saved {session.path}")
 
 
