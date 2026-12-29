@@ -15,6 +15,7 @@ from smolscribe.tui.backend import Models
 from smolscribe.tui.screens.models import ModelsScreen
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.workers import call_screen
 
 TUI_FIXES = {"ASR model": "m: Models"}
 SYMBOLS = {"ok": ("✓", "accent"), "warn": ("!", "warning"), "fail": ("✗", "rec"), "info": ("·", "muted")}
@@ -57,7 +58,7 @@ class DoctorScreen(Screen[None]):
     @work(thread=True)
     def _check(self) -> None:
         checks = self.run_checks()
-        self.app.call_from_thread(self._show, checks)
+        call_screen(self, self._show, checks)
 
     def _show(self, checks: list[Check]) -> None:
         self._checking = False

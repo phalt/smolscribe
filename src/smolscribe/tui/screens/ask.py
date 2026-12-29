@@ -20,6 +20,7 @@ from smolscribe.tui.screens.sessions import fit
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
 from smolscribe.tui.widgets.smol import Action, Smol
+from smolscribe.tui.workers import call_screen
 
 State = Literal["reading", "ready", "thinking", "answered", "problem"]
 SMOL: dict[State, Action] = {
@@ -157,7 +158,7 @@ class AskScreen(Screen[None]):
                     self._call(run, self._answered, Answer(NO_ANSWER, []))
                     return
                 self._call(run, self._searched, hits)
-                answer = self.asker.answer(question, hits, lambda part: self._part(run, part), self.today)
+                answer = self.asker.answer(question, hits, lambda part: self._call(run, self._part, part), self.today)
             except AskError as error:
                 self._call(run, self._failed, error)
             else:
@@ -169,9 +170,9 @@ class AskScreen(Screen[None]):
         notes = len({hit.chunk.path for hit in hits})
         self._bubble(Text(f"Reading {notes} note{'' if notes == 1 else 's'}…", colors.muted))
 
-    def _part(self, run: int, text: str) -> None:
+    def _part(self, text: str) -> None:
         self._text += text
-        self._call(run, self._bubble, cited_text(self._text))
+        self._bubble(cited_text(self._text))
 
     def _answered(self, answer: Answer) -> None:
         self.sources = answer.sources
@@ -187,9 +188,14 @@ class AskScreen(Screen[None]):
         """Calls `callback` on the app thread. Raises Stopped in a worker of an old run, or when the screen has gone,
         so the worker stops its Ollama call.
         """
-        if run != self.run or not self.is_attached:
+
+        def call() -> None:
+            if run != self.run:
+                raise Stopped
+            callback(*args)
+
+        if not call_screen(self, call):
             raise Stopped
-        self.app.call_from_thread(callback, *args)
 
     def action_source(self, step: int) -> None:
         if self.sources:

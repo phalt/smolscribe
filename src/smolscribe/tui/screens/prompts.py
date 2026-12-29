@@ -13,6 +13,7 @@ from smolscribe.tui.backend import Editor
 from smolscribe.tui.screens.dialogs import Confirm
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.workers import call_screen
 
 
 class PromptScreen(Screen[None]):
@@ -73,7 +74,7 @@ class PromptScreen(Screen[None]):
     @work(thread=True, exclusive=True)
     def _preview(self, text: str) -> None:
         found = self.editor.preview(self.settings, text)
-        self.app.call_from_thread(self._show_preview, found)
+        call_screen(self, self._show_preview, found)
 
     def _show_preview(self, found: tuple[str, str] | None) -> None:
         heading = self.query_one("#preview-heading", Static)
