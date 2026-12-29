@@ -324,9 +324,10 @@ def test_models_screen_switches_to_the_nemotron_backend(user_home: Path, size: t
         term.press("s")
         term.wait_for("smolscribe · Models")
         term.settle()
-        row = next(line for line in term.lines() if nemotron.name in line)
-        assert "32 languages" in row and "0.8 GB" in row and "✓" in row, term.text()
-        term.press("down")
+        lines = term.lines()
+        in_use, row = (next(y for y, line in enumerate(lines) if text in line) for text in ("◆", nemotron.name))
+        assert all(text in lines[row] for text in ("32 languages", "0.8 GB", "✓")), term.text()
+        term.press(*["down"] * (row - in_use))  # The Mac lists more models before Nemotron than Linux does.
         term.settle()
         term.press("enter")
         term.wait_for(f"◆ {nemotron.name}")
