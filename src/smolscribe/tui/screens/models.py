@@ -14,6 +14,7 @@ from smolscribe.tui.backend import Download, Models
 from smolscribe.tui.screens.dialogs import ConfirmDelete
 from smolscribe.tui.theme import colors
 from smolscribe.tui.widgets.bar import TopBar
+from smolscribe.tui.workers import call_screen
 
 NAME_WIDTH = 26
 LANGUAGES_WIDTH = 14
@@ -132,11 +133,12 @@ class ModelsScreen(Screen[bool]):
     def _run(self, download: Download) -> None:
         try:
             for step in download.progress():
-                self.app.call_from_thread(self._progress, step.done, step.total)
+                if not call_screen(self, self._progress, step.done, step.total):
+                    download.cancel()
         except RuntimeError as error:
-            self.app.call_from_thread(self._finish, str(error))
+            call_screen(self, self._finish, str(error))
         else:
-            self.app.call_from_thread(self._finish, None)
+            call_screen(self, self._finish, None)
 
     def _progress(self, done: int, total: int) -> None:
         self.query_one(ProgressBar).update(total=total or None, progress=done)

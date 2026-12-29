@@ -27,6 +27,7 @@
 - A shortcut pressed directly after typing no longer loses the last letters. This was a problem with `Ctrl+S` on the wrap-up and prompt screens, and with `Enter` in Ask your notes.
 - A wrong `ui.theme` no longer stops smolscribe. It starts with the default theme and shows the error.
 - On Linux, the warning for a silent call tells you to check the default output. It gave the macOS permission steps before.
+- Closing a screen while it works no longer stops smolscribe with an error. This was a problem on Ask your notes, Doctor, Models and the prompt screen.
 
 ## 0.1.0
 
