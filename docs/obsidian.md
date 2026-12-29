@@ -42,7 +42,7 @@ Click Smol in the ribbon on the left, or run the command **smolscribe: Open**. T
 
 ### Where notes go
 
-smolscribe 0.1.0 writes notes to the vault in your [settings](settings.md), so set the correct vault there. Later versions write to the vault that Obsidian has open.
+smolscribe 0.1.0 writes notes to the vault in your [settings](settings.md), so set the correct vault there. Version 0.2.0 and later write to the vault that Obsidian has open.
 
 ## If the tab shows "smolscribe not installed"
 

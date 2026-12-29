@@ -26,7 +26,7 @@ You can also do the steps by hand. Each step gives its commands in the order the
 
 Run it on the Mac, in a terminal app that has the Microphone and System Audio Recording permissions. The live check needs them. [SETUP.md](SETUP.md) tells you how to give them, and how to set up the domains, GitHub Pages and PyPI one time.
 
-Before you start, change the `## <version> (unreleased)` heading at the top of `CHANGELOG.md` to `## <version>`, and copy the file to `docs/CHANGELOG.md`. The version commit includes that change.
+Before you start, change the `## Unreleased` heading at the top of `CHANGELOG.md` to `## <version>`, and copy the file to `docs/CHANGELOG.md`. The version commit includes that change.
 
 The tag is `v<version>`, as the handoff (§18.1) says. The installer accepts `0.1.0` and `v0.1.0`.
 
@@ -70,8 +70,13 @@ fi
 
 `pyproject.toml` has the only copy of the version. `uv version` sets it and updates `uv.lock`.
 
+Some docs screenshots and clips show the version, so `make docs-media` makes them again (about 4 minutes). `make check` fails when they show the old version. When a release PR already set the version, this step changes nothing.
+
 ```sh run
-uv version <VERSION>
+if [ "$(uv version --short)" != "<VERSION>" ]; then
+  uv version <VERSION>
+  make docs-media
+fi
 uv run smolscribe --version
 ```
 
@@ -182,7 +187,7 @@ make release
 
 ## Deploy the site
 
-The site at smolscribe.dev serves `install.sh` from the latest GitHub release. The `pages` workflow in phalt/smolscribe.dev copies it. It reads this private repo with the `SMOLSCRIBE_READ_TOKEN` secret.
+The site at smolscribe.dev serves `install.sh` from the latest GitHub release. The `pages` workflow in phalt/smolscribe.dev copies it. It reads this repo with the `SMOLSCRIBE_READ_TOKEN` secret.
 
 The release workflow will start this deploy with a `smolscribe-release` dispatch. Until then, start it by hand:
 

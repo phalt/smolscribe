@@ -53,7 +53,7 @@ text{font-family:ui-monospace,"SF Mono",Menlo,Consolas,"DejaVu Sans Mono","Liber
 <g class="a cover" style="animation-name:zt-help-t0-2"><rect x="40.8" y="52.0" width="176.4" height="21" fill="#1c1c1c"/></g>
 </g>
 <g class="a caret" style="animation-name:zt-help-k0"><g class="a" style="animation-name:zt-help-t0-2"><rect class="blink" x="40.8" y="54.0" width="8.4" height="17" fill="#d0d0d0"/></g></g>
-<g class="a" style="animation-name:zt-help-l1"><text x="24.0" y="88.8" textLength="134.4" lengthAdjust="spacingAndGlyphs">smolscribe 0.1.0</text>
+<g class="a" style="animation-name:zt-help-l1"><text x="24.0" y="88.8" textLength="134.4" lengthAdjust="spacingAndGlyphs">smolscribe 0.2.0</text>
 </g>
 <g class="a" style="animation-name:zt-help-l2"><text x="24.0" y="109.8" textLength="8.4" lengthAdjust="spacingAndGlyphs" opacity=".55">$</text><text x="40.8" y="109.8" textLength="142.8" lengthAdjust="spacingAndGlyphs">smolscribe --help</text>
 <g class="a cover" style="animation-name:zt-help-t2-2"><rect x="40.8" y="94.0" width="151.2" height="21" fill="#1c1c1c"/></g>
