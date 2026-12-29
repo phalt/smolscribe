@@ -1172,10 +1172,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#020" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Unreleased
+        0.2.0
       </span>
     </span>
   </a>
@@ -1242,10 +1242,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#unreleased" class="md-nav__link">
+  <a href="#020" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Unreleased
+        0.2.0
       </span>
     </span>
   </a>
@@ -1284,33 +1284,33 @@
 
 
 <h1 id="change-log">Change log</h1>
-<h2 id="unreleased">Unreleased</h2>
+<h2 id="020">0.2.0</h2>
 <ul>
-<li>A shortcut pressed directly after typing no longer loses the last letters. This was a problem with <code>Ctrl+S</code> on the wrap-up and prompt screens, and with <code>Enter</code> in Ask your notes.</li>
-<li>On Linux, the warning for a silent call tells you to check the default output. It gave the macOS permission steps before.</li>
-<li><code>smolscribe --vault FOLDER</code> uses a different vault for one run. The config file does not change. The environment variable <code>SMOLSCRIBE_VAULT</code> does the same. The Obsidian plugin uses it to open smolscribe on the vault that Obsidian has open.</li>
-<li>Smol can find items in your sessions and wear them. Pick one in Settings &gt; Mascot &gt; Item (<code>mascot.item</code>).</li>
-<li>Smol has a few surprises on the start screen. Settings &gt; Mascot &gt; Animation turns them off.</li>
-<li>Add your own theme: put a TOML file in <code>~/.config/smolscribe/themes/</code>, then select it in Settings. A file can set each colour, or change some colours of a built-in theme.</li>
-<li>A wrong <code>ui.theme</code> no longer stops smolscribe. It starts with the default theme and shows the error.</li>
-<li>The Models screen offers <code>nemotron-3.5-streaming</code>, the NVIDIA Nemotron 3.5 ASR Streaming model, on the Mac and on Linux. It is a 0.8 GB download and finds the language itself. The live text reads each part of the audio one time, so words show sooner and are final at once.</li>
-<li>The Models screen lists the models of every speech library on your computer. When you pick a model, smolscribe also saves its library to <code>asr.backend</code>.</li>
+<li>Press <code>a</code> on the start screen to ask a question about your past notes. Smol answers from the notes in your profile folders with a local Ollama model and shows the sources. <code>Enter</code> opens a source in Obsidian. Run <code>ollama pull embeddinggemma</code> first.</li>
 <li>After the summary, Ollama suggests tags and a title for the note. The tags go into the frontmatter. If you typed no title, the app shows the suggested title for you to edit before it writes the note. Set <code>llm.title_and_tags</code> to <code>false</code> to turn this off.</li>
 <li>The included summary prompt writes each action item as an Obsidian task that you can tick.</li>
-<li>The docs have a Credits page. It names the NVIDIA Parakeet speech models, the voice models and the libraries that run them, with their licences.</li>
-<li>Press <code>a</code> on the start screen to ask a question about your past notes. Smol answers from the notes in your profile folders with a local Ollama model and shows the sources. <code>Enter</code> opens a source in Obsidian. Run <code>ollama pull embeddinggemma</code> first.</li>
-<li>The start screen shows <strong>People</strong>: the people in your sessions of the last 30 days, with how many sessions and how long each one spoke.</li>
-<li>Press <code>t</code> in the sessions list to delete the transcript files of a session. The note in your vault stays. Set <code>general.transcript_retention_days</code> to delete them automatically some days after the note is written.</li>
-<li>After you edit a line on the review screen, smolscribe shows the changed words as replacements for the dictionary. Press <code>Enter</code> to add them. smolscribe also fixes the same words in the other lines of the session.</li>
-<li>Press <code>d</code> on the Models screen to delete a model that you do not use. The top bar shows the disk space that the models use.</li>
-<li>The review screen shows <code>d Delete</code> at the bottom. It shows <code>u Undo</code> after you delete a line, a note or a bookmark.</li>
-<li>The footer and help screens mark each key that needs Shift with <code>⇧</code>, for example <code>⇧?</code> for help and <code>⇧L</code> to label many lines.</li>
 <li>Download "Speaker voices" on the Models screen (about 33 MB). Then processing splits the call audio into voices, and the review screen shows the voice of each call line and a suggested name, for example <code>A · Priya?</code>. Press <code>v</code> to label all the lines of a voice.</li>
-<li><code>u</code> on the review screen also undoes the last label.</li>
 <li>Each speaker and each voice has its own colour on the recording and review screens.</li>
 <li>Settings &gt; Transcription &gt; Voices turns the voice split on or off (<code>asr.voices</code>).</li>
 <li>The wrap-up screen has a Voices row to skip the voice split for one session. smolscribe skips it when your speaker marks name only one person.</li>
+<li>The Models screen offers <code>nemotron-3.5-streaming</code>, the NVIDIA Nemotron 3.5 ASR Streaming model, on the Mac and on Linux. It is a 0.8 GB download and finds the language itself. The live text reads each part of the audio one time, so words show sooner and are final at once.</li>
+<li>The Models screen lists the models of every speech library on your computer. When you pick a model, smolscribe also saves its library to <code>asr.backend</code>.</li>
+<li>Press <code>d</code> on the Models screen to delete a model that you do not use. The top bar shows the disk space that the models use.</li>
+<li>After you edit a line on the review screen, smolscribe shows the changed words as replacements for the dictionary. Press <code>Enter</code> to add them. smolscribe also fixes the same words in the other lines of the session.</li>
+<li><code>u</code> on the review screen also undoes the last label.</li>
+<li>The review screen shows <code>d Delete</code> at the bottom. It shows <code>u Undo</code> after you delete a line, a note or a bookmark.</li>
+<li>The start screen shows <strong>People</strong>: the people in your sessions of the last 30 days, with how many sessions and how long each one spoke.</li>
+<li>Press <code>t</code> in the sessions list to delete the transcript files of a session. The note in your vault stays. Set <code>general.transcript_retention_days</code> to delete them automatically some days after the note is written.</li>
+<li><code>smolscribe --vault FOLDER</code> uses a different vault for one run. The config file does not change. The environment variable <code>SMOLSCRIBE_VAULT</code> does the same. The Obsidian plugin uses it to open smolscribe on the vault that Obsidian has open.</li>
+<li>Add your own theme: put a TOML file in <code>~/.config/smolscribe/themes/</code>, then select it in Settings. A file can set each colour, or change some colours of a built-in theme.</li>
+<li>Smol can find items in your sessions and wear them. Pick one in Settings &gt; Mascot &gt; Item (<code>mascot.item</code>).</li>
+<li>Smol has a few surprises on the start screen. Settings &gt; Mascot &gt; Animation turns them off.</li>
 <li>The processing screen tells you what each step does, with a line under the bars.</li>
+<li>The footer and help screens mark each key that needs Shift with <code>⇧</code>, for example <code>⇧?</code> for help and <code>⇧L</code> to label many lines.</li>
+<li>The docs have a Credits page. It names the NVIDIA Parakeet speech models, the voice models and the libraries that run them, with their licences.</li>
+<li>A shortcut pressed directly after typing no longer loses the last letters. This was a problem with <code>Ctrl+S</code> on the wrap-up and prompt screens, and with <code>Enter</code> in Ask your notes.</li>
+<li>A wrong <code>ui.theme</code> no longer stops smolscribe. It starts with the default theme and shows the error.</li>
+<li>On Linux, the warning for a silent call tells you to check the default output. It gave the macOS permission steps before.</li>
 </ul>
 <h2 id="010">0.1.0</h2>
 <ul>
